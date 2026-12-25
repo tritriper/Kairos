@@ -1,15 +1,9 @@
 # CI contract: .github/workflows/ci.yml runs these targets. Replace each placeholder with the
 # project's real command (e.g. `npm run lint`). Placeholders fail, so a green CI means real checks.
 # A target the project does not need becomes `@true`, with a comment saying why.
-.PHONY: check template-check lint typecheck test build docs
+.PHONY: check lint typecheck test build docs
 
-check: template-check lint typecheck test build
-
-# Fails while texts of the template remain. Delete this target once the setup checklist is done.
-template-check:
-	@! git grep -nE 'TEMPLATE:|Project Name|OWNER/REPO|OWNER\.github\.io|tritriper/project-template' \
-	  -- . ':!Makefile' ':!.github/workflows/ci.yml' \
-	  || { echo "::error::template texts remain (listed above), see README > Using this template"; exit 1; }
+check: lint typecheck test build
 
 lint:
 	@echo "::error::lint not configured, edit the Makefile"; exit 1

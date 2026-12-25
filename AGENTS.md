@@ -8,13 +8,15 @@ and for humans. `CLAUDE.md` only imports this file: **never copy rules into it**
 1. [`.ia/context/project.md`](.ia/context/project.md): what the project is, for whom, stack, glossary.
 2. The skill matching your task, in [`.ia/skills/`](.ia/skills/):
 
-| Skill                                                          | Use it when                                    |
-|----------------------------------------------------------------|------------------------------------------------|
-| [`coding-conventions`](.ia/skills/coding-conventions/SKILL.md) | writing or reviewing any code, test, doc       |
-| [`git-workflow`](.ia/skills/git-workflow/SKILL.md)             | branching, committing, opening a PR, releasing |
+| Skill                                                                | Use it when                                    |
+|----------------------------------------------------------------------|------------------------------------------------|
+| [`coding-conventions`](.ia/skills/coding-conventions/SKILL.md)       | writing or reviewing any code, test, doc       |
+| [`git-workflow`](.ia/skills/git-workflow/SKILL.md)                   | branching, committing, opening a PR, releasing |
+| [`add-source`](.ia/skills/add-source/SKILL.md)                       | connecting a site, an API or a data file       |
+| [`explore-visualisation`](.ia/skills/explore-visualisation/SKILL.md) | designing the space-time view                  |
 
-Claude Code finds the skills, and the agents of [`.ia/agents/`](.ia/agents/) (`researcher`, `reviewer`),
-through symlinks in `.claude/`. Other tools: open the file yourself before the task it covers.
+Claude Code finds the skills, and the agents of [`.ia/agents/`](.ia/agents/) (`researcher`, `reviewer`,
+`data-scout`), through symlinks in `.claude/`. Other tools: open the file yourself before the task it covers.
 
 3. Architecture and decisions: [`docs/dev/architecture/`](docs/dev/architecture/) and [`docs/adr/`](docs/adr/).
    The docs are the source of truth; if code and docs disagree, say so instead of guessing.
@@ -47,8 +49,6 @@ The CI calls the same targets as you. Run them before opening a PR.
 | `make check`     | all of them, in that order     |
 | `make docs`      | build both documentation sites |
 
-<!-- TEMPLATE: replace the Makefile placeholders with the project's real commands, then delete this line. -->
-
 ## Repository map
 
 | Path                 | Contains                                                    |
@@ -71,3 +71,13 @@ Project-specific rules go below this line, kept short.
 ## Project-specific rules
 
 <!-- e.g. framework conventions, data rules, modules that must not depend on each other. -->
+
+- **Data first.** The server and the *Sources* page come before polished screens; local events before other sources.
+- **Public repository.** No fetched data, token, account, travel date, first name, personal code or network detail,
+  in code, tests, screenshots, PRs, logs or the image ([ADR 0008](docs/adr/0008-data-and-tokens-outside-git.md)).
+- **Specification.** In `.ia/context/specification.md`, ✔ is decided: do not change it without asking.
+  ➜ is a proposal: do better if you can, and say why.
+- **Done means seen.** Open the screen in a real browser at phone size. For anything offline: network off, page reloaded.
+  Say what was not tested.
+- **Simplest thing that works.** The maintainer does not necessarily read the code: you maintain it.
+- **Visuals matter.** Start from the "Cartes NZ" design system (specification, section 11), then make it look better.

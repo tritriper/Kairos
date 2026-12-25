@@ -1,36 +1,46 @@
 # Project context
 
-<!-- TEMPLATE: fill every section in a few lines, then delete this comment. Keep it under ~80 lines. -->
+The full specification, in French, is [`specification.md`](specification.md). Read it before any product work.
 
 ## What and why
 
-<!-- One paragraph: the problem solved and for whom. -->
+Kairos answers one question: "if I am at this place on this day in New Zealand, what can I do?"
+It gathers events, races, walks, museums and places to sleep from many sites, and shows what fits a
+place and a time range, best first. It is not a planner.
 
 ## Users
 
-<!-- Who uses it, in which situation. -->
+A few travellers, on a phone, often without network. The site is private; the code is public.
+One of them, the maintainer, also runs the *Sources* page.
 
 ## Languages
 
-| Scope                             | Language             |
-|-----------------------------------|----------------------|
-| Code, comments, commits, dev docs | English              |
-| User interface, user docs         | <!-- e.g. French --> |
+| Scope                             | Language |
+|-----------------------------------|----------|
+| Code, comments, commits, dev docs | English  |
+| User interface, user docs         | French   |
+| Specification and source research | French   |
 
 ## Stack
 
-<!-- Runtime, framework, database, hosting. Link the ADR for each choice. -->
+TypeScript everywhere: React Router (single-page app, PWA) and a small Node server with SQLite.
+See [ADR 0007](../../docs/adr/0007-stack.md).
 
 ## Deployment
 
-- Container image: `ghcr.io/<owner>/<repo>:X.Y.Z`, built on each `vX.Y.Z` tag.
-- Manifests: in the infra repository <!-- link -->; the cluster pulls the image from GHCR.
+- Container image: `ghcr.io/tritriper/kairos:X.Y.Z`, built on each `vX.Y.Z` tag.
+- Manifests: in the maintainer's infra repository; the cluster pulls the image from GHCR.
 
 ## Boundaries
 
-<!-- What the project deliberately does not do. -->
+No day-by-day itinerary, booking, turn-by-turn guidance, public access or user-to-user sharing.
+No weather in the first version.
 
 ## Glossary
 
-| Term | Meaning |
-|------|---------|
+| Term        | Meaning                                                                     |
+|-------------|-----------------------------------------------------------------------------|
+| Opportunity | anything to do or a place to sleep: a place, a time rule, a duration        |
+| Source      | a site, API or file that gives opportunities, and how to fetch it           |
+| Radar       | the spider chart where each person weighs up to 10 interests, from 1 to 5   |
+| Range       | the chosen time: part of a day, a day, a week, or any other span            |

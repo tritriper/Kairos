@@ -1,6 +1,6 @@
 ---
-title: FAQ
-description: Frequently asked questions.
+title: Questions fréquentes
+description: Questions fréquentes.
 ---
 
-<!-- Question as a heading, short answer below. -->
+Rien pour le moment.

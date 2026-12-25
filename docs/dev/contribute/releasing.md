@@ -14,7 +14,7 @@ The step-by-step procedure is in `.ia/skills/git-workflow/SKILL.md` → *Release
 | PR opened or updated    | `ci.yml`       | lint, typecheck, tests, build, docs build                    |
 | PR title edited         | `pr-title.yml` | checks the Conventional Commit title                         |
 | push to `main` or `dev` | `docs.yml`     | user docs from `main` at `/`, dev docs from `dev` at `/dev/` |
-| tag `vX.Y.Z` on `main`  | `release.yml`  | image `ghcr.io/<owner>/<repo>:X.Y.Z` + GitHub Release        |
+| tag `vX.Y.Z` on `main`  | `release.yml`  | image `ghcr.io/tritriper/kairos:X.Y.Z` + GitHub Release        |
 
 ## Deploying
 

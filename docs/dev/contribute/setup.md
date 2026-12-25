@@ -7,16 +7,14 @@ sidebar:
 
 ## Requirements
 
-<!-- TEMPLATE: runtime and tools with versions, e.g. Node 22, Docker. -->
-
 - Git, with symlinks enabled on Windows: `git config --global core.symlinks true`
   (and Developer Mode on), so the `.claude/` links resolve.
-- Node.js ≥ 22.12, only to preview the documentation.
+- Node.js 24.
 
 ## Get the code
 
 ```sh
-git clone <repo-url> && cd <repo>
+git clone https://github.com/tritriper/Kairos && cd Kairos
 git switch dev
 ```
 
