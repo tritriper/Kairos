@@ -5,7 +5,7 @@ description: Reusable agent definitions, shared through a symlink like the skill
 
 | Status   | Date       | Deciders   |
 |----------|------------|------------|
-| Proposed | 2026-12-25 | @tritriper |
+| Accepted | 2026-12-25 | @tritriper |
 
 ## Context
 

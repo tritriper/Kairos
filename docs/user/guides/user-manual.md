@@ -1,10 +1,8 @@
 ---
-title: User manual
-description: How to use each feature.
+title: Mode d'emploi
+description: Utiliser chaque fonction.
 sidebar:
   order: 2
 ---
 
-<!-- One section per task the user wants to do, in the order they meet them. Screenshots welcome. -->
-
-## First steps
+Pas encore disponible.
