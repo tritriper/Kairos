@@ -1,0 +1,151 @@
+import { useId, useState, type ChangeEvent } from 'react';
+import type { SourceStatus, SourceView, TestReport } from '../shared/api.ts';
+import { api } from './api.ts';
+import { TestResult } from './TestResult.tsx';
+import { TokenForm } from './TokenForm.tsx';
+
+const STATUS: Record<SourceStatus, string> = {
+  automatic: 'Automatique',
+  once: 'Une fois',
+  locked: 'À débloquer',
+  failed: 'Pas réussi',
+};
+
+const ago = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
+
+/** One source: its state in one line, the rest when opened. */
+export function SourceRow({ source, onChange }: { source: SourceView; onChange: (source: SourceView) => void }) {
+  const panelId = useId();
+  const [isOpen, setIsOpen] = useState(false);
+  const [busy, setBusy] = useState<'test' | 'import' | 'other' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [report, setReport] = useState<TestReport | null>(null);
+
+  /** Runs one action at a time and shows its error. */
+  async function act(kind: NonNullable<typeof busy>, action: () => Promise<void>) {
+    setBusy(kind);
+    setError(null);
+    try {
+      await action();
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+  const change = (action: Promise<SourceView>) => act('other', async () => onChange(await action));
+
+  function pickFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Lets the same file be picked again after an error.
+    event.target.value = '';
+    if (file) void act('import', async () => onChange(await api.importFile(source.id, file)));
+  }
+
+  const isFetched = source.everyHours !== null;
+  const isRunning = source.activity !== 'idle';
+  return (
+    <li>
+      <div className="row">
+        <button className="title" aria-expanded={isOpen} aria-controls={panelId} onClick={() => setIsOpen(!isOpen)}>
+          <strong>{source.name}</strong>
+          <small>{source.gives}</small>
+          <small className="facts">
+            <span>{source.status === 'locked' && source.unlocked ? 'Débloquée' : STATUS[source.status]}</span>
+            <span>{source.count.toLocaleString('fr')} élément{source.count > 1 ? 's' : ''}</span>
+            <span>{progress(source)}</span>
+          </small>
+          {source.lastError && <small className="warn">{source.lastError}</small>}
+        </button>
+        {isFetched && (
+          <label className="switch">
+            <input
+              type="checkbox"
+              role="switch"
+              aria-label={`Activer ${source.name}`}
+              checked={source.enabled}
+              disabled={busy !== null || (!source.enabled && !source.unlocked)}
+              onChange={(event) => change(api.enable(source.id, event.target.checked))}
+            />
+          </label>
+        )}
+      </div>
+
+      {isOpen && (
+        <div className="panel" id={panelId}>
+          {source.unlock && <TokenForm source={source} isBusy={busy !== null} change={change} />}
+          {source.file && (
+            <section>
+              <ol>{source.file.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+              {source.file.url && <a href={source.file.url} target="_blank" rel="noreferrer">Télécharger le fichier</a>}
+            </section>
+          )}
+          <div className="actions">
+            {isFetched && (
+              <button
+                className="button"
+                disabled={busy !== null || !source.unlocked}
+                onClick={() => act('test', async () => setReport(await api.test(source.id)))}
+              >
+                {busy === 'test' ? 'Test en cours…' : 'Tester'}
+              </button>
+            )}
+            {isFetched && (
+              <button
+                className="button"
+                disabled={busy !== null || !source.enabled || isRunning}
+                onClick={() => change(api.run(source.id))}
+              >
+                Récupérer maintenant
+              </button>
+            )}
+            {source.file && (
+              <label className="button" aria-disabled={busy !== null || isRunning}>
+                {busy === 'import' ? 'Envoi…' : 'Importer un fichier'}
+                <input type="file" accept={source.file.accept} disabled={busy !== null || isRunning} onChange={pickFile} />
+              </label>
+            )}
+          </div>
+          {error && <p className="warn" role="alert">{error}</p>}
+          {report && <TestResult report={report} />}
+          {source.rejected.length > 0 && (
+            <section>
+              <h3>Refusés à la dernière récupération</h3>
+              <ul>{source.rejected.map((r) => <li key={r.reason}>{r.count} × {r.reason}</li>)}</ul>
+            </section>
+          )}
+          {source.tried && (
+            <section>
+              <h3>Déjà essayé</h3>
+              <ul>{source.tried.map((attempt) => <li key={attempt}>{attempt}</li>)}</ul>
+            </section>
+          )}
+          {source.terms.length > 0 && (
+            <section>
+              <h3>Conditions du site</h3>
+              {source.terms.map((term) => (
+                <blockquote key={term.quote}>
+                  {term.quote} <a href={term.url} target="_blank" rel="noreferrer">Lire</a>
+                </blockquote>
+              ))}
+            </section>
+          )}
+          <a href={source.site} target="_blank" rel="noreferrer">Ouvrir le site</a>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function progress(source: SourceView): string {
+  if (source.activity === 'running') return 'récupération en cours…';
+  if (source.activity === 'queued') return 'en attente…';
+  return source.lastSuccessAt ? age(Date.now() - Date.parse(source.lastSuccessAt)) : 'jamais récupérée';
+}
+
+function age(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 60) return ago.format(-minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  return hours < 48 ? ago.format(-hours, 'hour') : ago.format(-Math.round(hours / 24), 'day');
+}

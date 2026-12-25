@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
+import type { SourceView } from '../shared/api.ts';
+import { api, ApiError } from './api.ts';
+import { SourceRow } from './SourceRow.tsx';
+
+const POLL_MS = 1500;
+
+/** The maintainer's dashboard: what is fetched, and what is missing. */
+export function Sources() {
+  const navigate = useNavigate();
+  const [sources, setSources] = useState<SourceView[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setSources(await api.sources());
+      setError(null);
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) await navigate('/code', { replace: true });
+      else setError((failure as Error).message);
+    }
+  }, [navigate]);
+
+  // `load` only sets the state once the server has answered.
+  // oxlint-disable-next-line react/set-state-in-effect
+  useEffect(() => void load(), [load]);
+
+  const isWorking = sources?.some((source) => source.activity !== 'idle') ?? false;
+  useEffect(() => {
+    if (!isWorking) return;
+    const timer = setInterval(load, POLL_MS);
+    return () => clearInterval(timer);
+  }, [isWorking, load]);
+
+  const update = (changed: SourceView) =>
+    setSources((all) => all?.map((source) => (source.id === changed.id ? changed : source)) ?? null);
+
+  async function leave() {
+    await api.close().catch(() => undefined);
+    await navigate('/code', { replace: true });
+  }
+
+  const total = sources?.reduce((sum, source) => sum + source.count, 0) ?? 0;
+  const failing = sources?.filter((source) => source.lastError).length ?? 0;
+  return (
+    <>
+      <header className="bar">
+        <h1>Sources</h1>
+        <button className="link" onClick={leave}>Sortir</button>
+      </header>
+      <main>
+        {error && <p className="warn notice" role="alert">{error}</p>}
+        {sources && (
+          <>
+            <p className="summary">
+              <b>{total.toLocaleString('fr')}</b>
+              <span>
+                {total > 1 ? 'opportunités' : 'opportunité'}
+                <br />
+                {failing > 0 ? `${failing} source${failing > 1 ? 's' : ''} en panne` : 'aucune panne'}
+              </span>
+            </p>
+            <ul className="sources">
+              {sources.map((source) => (
+                <SourceRow key={source.id} source={source} onChange={update} />
+              ))}
+            </ul>
+          </>
+        )}
+      </main>
+    </>
+  );
+}
