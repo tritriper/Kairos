@@ -1,0 +1,19 @@
+# Weekly update PRs for CI actions and the docs site. Add the project's own ecosystems here.
+# The cooldown skips versions younger than a week, when a compromised release is usually found.
+# Third-party actions are pinned by commit; Dependabot updates the commit and its version comment.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: ci }
+  - package-ecosystem: npm
+    directory: /docs/site
+    target-branch: dev
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: build, include: scope }
+    groups:
+      docs-site: { patterns: ['*'] }
