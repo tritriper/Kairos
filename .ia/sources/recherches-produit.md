@@ -40,7 +40,8 @@ Règles :
 
 La fiche dit pourquoi avec les mêmes mots : « Festival 5/5, seulement ces dates, 4 km ».
 
-Essayé autour de Rotorua (30 km, 9 randos réelles, 1 course, 4 fiches inventées ; les deux derniers bonus n'ont pas été essayés) :
+Essayé autour de Rotorua (30 km, 9 randos réelles, 1 course, 4 fiches inventées ; les deux derniers bonus n'ont pas été essayés).
+Produit = niveau × rareté (4, 2 ou 1) × distance (de 1 au centre à 0,5 au bord) :
 
 | Réglage | Addition | Produit |
 |---|---|---|
@@ -86,7 +87,7 @@ Aucun nom ne se chevauche ni ne sort de l'écran, à 360 comme à 390 px.
 ## 4. Trouver un lieu sans réseau
 **➜ La liste officielle LINZ, réduite à 5 224 lieux habités, et MiniSearch pour chercher.** Détails et pièges : [noms-de-lieux-linz.md](noms-de-lieux-linz.md).
 
-Essayé : 34 recherches mal tapées (« wanka », « rotoura », « queenstwon »…) dans nos 652 noms.
+Essayé : 34 recherches mal tapées (« wanka », « rotoura », « queenstwon »…) dans nos 652 noms, plus un.
 
 | Recherche | Bon lieu en 1er | Dans les 5 premiers |
 |---|---|---|
@@ -109,7 +110,8 @@ Dans l'ordre :
 1. Même lien officiel ou même identifiant Eventfinda : même événement. Deux éléments d'une même source : jamais fusionnés.
 2. Dates sans jour commun, heures écartées de plus de 1 h 30, ou lieux trop loin (2 km si les deux positions sont exactes, 25 km sinon) : différent.
 3. Comparer les noms sans accents, année, ville ni mots vides (« festival », « market »… comptent peu).
-   **Même événement** si l'un contient l'autre, qu'il ne reste aucun mot fort, que les plages se recouvrent à 60 % au moins et que
+   Sans mot fort en commun (« Summer Market », « Summer Night Market ») : peut-être si noms et dates sont identiques, sinon différent.
+   **Même événement** s'ils partagent au moins un mot fort, que l'un contient l'autre, qu'il ne reste aucun mot fort, que les plages se recouvrent à 60 % au moins et que
    deux positions exactes sont à moins de 300 m.
 4. Noms en partie semblables : peut-être. Sinon : différent.
 
@@ -121,7 +123,9 @@ Essayé sur 58 paires écrites à la main d'après de vraies annonces. Les étap
 | 28 événements différents | **0** | 19 | 9 |
 
 Les deux doublons manqués ont des noms différents (« A&P Show » et « Agricultural & Pastoral », ou deux noms de lieu) : une courte
-liste de synonymes suffit pour le premier. La colonne « peut-être » est large ; à resserrer avec les vraies données.
+liste de synonymes suffit pour le premier. La colonne « peut-être » est large : 10 doublons sur 30
+montreraient encore deux fiches, alors que le critère 14 de la première version en veut une seule. À resserrer avec les vraies données ;
+l'étape 1 (même lien, même identifiant), pas essayée, devrait en rattraper une partie.
 
 Fiche fusionnée : tous les liens gardés ; le site officiel l'emporte en cas de désaccord, sinon la source la plus précise ; un champ
 inconnu est rempli par l'autre source. La fusion se calcule après chaque récupération et ne réécrit pas les données des sources, donc
