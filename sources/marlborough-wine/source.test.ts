@@ -115,49 +115,51 @@ test('only an event of several days needs its own page', async () => {
   assert.deepEqual(opportunities.map(slotsOf).slice(1), [
     [{ start: '2030-01-19T22:00', end: '2030-01-20T02:00' }],
     [
-      { start: '2030-01-19T19:00', end: '2030-01-19T21:00' },
-      { start: '2030-01-20T19:00', end: '2030-01-20T21:00' },
+      { start: '2030-01-19', end: '2030-01-19' },
+      { start: '2030-01-20', end: '2030-01-20' },
     ],
   ]);
+  const { confirmed, details } = opportunities[2]!;
+  assert.equal(confirmed, true);
+  assert.equal(details.Horaires, 'À vérifier : début à 19:00 le premier jour, fin à 21:00 le dernier');
 });
 
+const daysIn = (o: Awaited<ReturnType<typeof readOne>>) => slotsOf(o)?.map(({ start }) => start);
+
 test('several nights in a row end after midnight, without one too many', async () => {
-  assert.deepEqual(slotsOf(await readOne({ dates: '20300118T070000Z/20300119T130000Z' })), [
-    { start: '2030-01-18T20:00', end: '2030-01-19T02:00' },
-    { start: '2030-01-19T20:00', end: '2030-01-20T02:00' },
-  ]);
+  assert.deepEqual(daysIn(await readOne({ dates: '20300118T070000Z/20300119T130000Z' })), ['2030-01-18', '2030-01-19']);
+});
+
+test('from three days on, only the period is given, to be confirmed', async () => {
+  const o = await readOne({ dates: '20300118T040000Z/20300121T040000Z', body: 'On 18 January and 21 January.' });
+  assert.deepEqual(slotsOf(o), [{ start: '2030-01-18', end: '2030-01-21' }]);
+  assert.equal(o.confirmed, false);
 });
 
 /** Tuesday 1 January to Tuesday 5 March 2030, 17:00 to 19:00. */
 const SERIES = '20300101T040000Z/20300305T060000Z';
 
-test('the dates of a series are read in its page, without the past ones', async () => {
-  for (const body of ['On January 1st, 8 Feb. 2030 and March 5th.', 'Jan 1: jazz. 8th February: folk. 5 March 2030: rock.']) {
+test('the dates of a series are read in its page, without the past ones, and are to be checked', async () => {
+  const texts = [
+    'On Tuesday January 1st, 8 Feb. 2030 and March 5th.', 'Jan 1: jazz. 8th February: folk. 5 March 2030: rock.',
+    'January 1st, 9am to 11am - Invented Duo February 8th, 1pm March 5th',
+  ];
+  for (const body of texts) {
     const o = await readOne({ dates: SERIES, body });
-    assert.deepEqual(slotsOf(o), [
-      { start: '2030-02-08T17:00', end: '2030-02-08T19:00' },
-      { start: '2030-03-05T17:00', end: '2030-03-05T19:00' },
+    assert.deepEqual(daysIn(o), ['2030-02-08', '2030-03-05']);
+    assert.equal(o.confirmed, false);
+    assert.deepEqual([o.details.Dates, o.details.Horaires], [
+      'À vérifier : lues dans le texte du site', 'À vérifier : début à 17:00 le premier jour, fin à 19:00 le dernier',
     ]);
-    assert.equal(o.confirmed, true);
     assert.equal(o.summary, body);
     assert.equal(o.officialUrl, null);
   }
 });
 
-test('« the first Tuesday of every month » gives its dates, and hours that are not those of each day are said', async () => {
-  const o = await readOne({
-    dates: '20300101T060000Z/20300305T040000Z', body: 'The first Tuesday of every month, January 2030 – March 2030.',
-  });
-  assert.deepEqual(slotsOf(o), [{ start: '2030-02-05', end: '2030-02-05' }, { start: '2030-03-05', end: '2030-03-05' }]);
-  assert.equal(o.details.Horaires, 'À vérifier : ceux du site ne valent pas pour chaque jour');
-});
-
-test('the hours written next to a date win over those of the form', async () => {
-  const o = await readOne({ dates: SERIES, body: 'January 1st 9am to 11am - Invented Duo February 8th, 1pm March 5th' });
-  assert.deepEqual(slotsOf(o), [
-    { start: '2030-02-08T13:00', end: null },
-    { start: '2030-03-05T17:00', end: '2030-03-05T19:00' },
-  ]);
+test('« the first Tuesday of every month » gives its dates', async () => {
+  const o = await readOne({ dates: SERIES, body: 'The first Tuesday of every month, January 2030 – March 2030.' });
+  assert.deepEqual(daysIn(o), ['2030-02-05', '2030-03-05']);
+  assert.equal(o.confirmed, false);
 });
 
 test('a text that says more than a list of dates is never read as one', async () => {
@@ -171,6 +173,9 @@ test('a text that says more than a list of dates is never read as one', async ()
     '1 January, 8 February and 5 March. Tickets on sale from noon on 20 January.',
     '1 January, 8 February (cancelled), 5 March.',
     'The first Tuesday of every month, except 5 February.',
+    'Every Tuesday from Tuesday 1 January to Tuesday 5 March. Matariki special Friday 8 February.',
+    '1 January, 8 February and 5 March. Register before Friday 1 February.',
+    '1 January, 8 February and 5 March. No session on 5 February.',
   ];
   for (const body of texts) {
     const o = await readOne({ dates: SERIES, body });
@@ -184,11 +189,10 @@ test('a series without clear dates is to be confirmed', async () => {
   const vague = await readOne({ dates: SERIES, body: 'Once a month. Book before 20 January, or on 3 February.' });
   assert.deepEqual(slotsOf(vague), [{ start: '2030-01-01', end: '2030-03-05' }]);
   assert.equal(vague.confirmed, false);
-  assert.match(String(vague.details.Date), /que la période/);
-  assert.equal(vague.details.Horaires, '17:00 – 19:00');
+  assert.match(String(vague.details.Dates), /que la période/);
   const weekly = await readOne({ name: 'Invented Tuesdays', dates: SERIES, body: '' });
   assert.equal(slotsOf(weekly)?.length, 9);
-  assert.deepEqual(slotsOf(weekly)?.[0], { start: '2030-01-08T17:00', end: '2030-01-08T19:00' });
+  assert.equal(daysIn(weekly)?.[0], '2030-01-08');
   assert.equal(weekly.confirmed, false);
   assert.equal(weekly.summary, 'Songs & stories.');
 });
@@ -199,8 +203,8 @@ test('hours left blank in the form are to be confirmed', async () => {
   assert.equal(o.confirmed, false);
   assert.equal(o.details.Horaires, 'À vérifier : le site ne les donne pas');
   const days = await readOne({ dates: '20300118T105900Z/20300120T115900Z', body: '' });
-  assert.deepEqual(slotsOf(days)?.map(({ start }) => start), ['2030-01-18', '2030-01-19', '2030-01-20']);
-  assert.equal(days.confirmed, false);
+  assert.deepEqual([days.confirmed, days.details.Horaires], [false, 'À vérifier : le site ne les donne pas']);
+  assert.equal(slotsOf(await readOne({ dates: '20300118T110000Z/20300119T105900Z' }))?.[0]?.start, '2030-01-19');
   assert.equal(slotsOf(await readOne({ dates: '20300118T110000Z/20300119T110000Z' }))?.[0]?.start, '2030-01-19');
 });
 

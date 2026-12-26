@@ -1,7 +1,7 @@
 import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Draft } from '../../shared/opportunity.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
-import { hoursInText, slotOn, type Hours, type Slot } from '../hours.ts';
+import { slotOn, type Slot } from '../hours.ts';
 import { defineSource, plainText, webAddress } from '../source.ts';
 
 interface WineryEvent {
@@ -32,8 +32,6 @@ const OWN_ADDRESS = /^85 Budge St/i;
 const MAX_BROKEN_PAGES = 2;
 
 const DAY_MS = 86_400_000;
-/** Over a longer period, an event is a series, not something open every day. */
-const EVERY_DAY_UP_TO = 7;
 /** A session that ends before this is still the evening of the day before. */
 const NIGHT_ENDS = '06:00';
 /** The form left as it was: an event of one hour across midnight. As an end, « late » or nothing. */
@@ -44,25 +42,23 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const MONTH =
   '(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|' +
   'Nov(?:ember)?|Dec(?:ember)?)';
-/** « 7th June », « 21 Jun. 2030 », « June 7th ». */
+/** « 7th June », « Friday 21 Jun. 2030 », « June 7th ». */
 const DATE = new RegExp(
-  String.raw`\b(?:(\d{1,2})(?:st|nd|rd|th)? ${MONTH}\b|${MONTH}\.? (\d{1,2})(?:st|nd|rd|th)?(?!\d))\.?(?:,? \d{4}\b)?`,
+  String.raw`\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?,? (?:the )?)?` +
+    String.raw`(?:(\d{1,2})(?:st|nd|rd|th)? ${MONTH}\b|${MONTH}\.? (\d{1,2})(?:st|nd|rd|th)?(?!\d))\.?(?:,? \d{4}\b)?`,
   'g',
 );
 /** What makes a text more than a list of sessions, once its dates are written « @06-07 ». */
 const DOUBTS = [
-  /\b(cancell?ed|postponed|except|excluding)\b/i,
+  /\b(cancell?ed|postponed|except|excluding|not on|no (session|event|music|show)s?|closed|rain date)\b/i,
   // A period, or a deadline.
   /@\d\d-\d\d ?(to|until|till|through|[-–—]) ?@/i,
   /\b(from|to|until|till|before|by|after) @/i,
-  /\b(sale|tickets?|book\w*|rsvp|deadline|closes?)\b[^.@]{0,40}@/i,
+  /\b(sale|tickets?|book\w*|order|register|rsvp|deadline|closes?)\b[^.@]{0,40}@/i,
   // « 7, 14 and 21 June », « June 7, 14 and 21 »: days without their month.
   /(?<![\d@-])\d{1,2}(st|nd|rd|th)? ?(,|&|and|to|[-–—]) ?@/i,
   /@\d\d-\d\d ?(,|&|and|[-–—]) ?(and )?\d{1,2}(st|nd|rd|th)?\b(?!([:.]\d\d)?\s?[ap]m)/i,
 ];
-/** The hours that follow a date: « @06-07, 3pm to 5pm ». */
-const DATE_AND_HOURS =
-  /@(\d\d-\d\d)(?:[,:]? (\d{1,2}(?:[.:]\d\d)?\s?[ap]m(?:\s*(?:-|–|to)\s*\d{1,2}(?:[.:]\d\d)?\s?[ap]m)?))?/gi;
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const RANKS = ['first', 'second', 'third', 'fourth'];
 const MONTHLY = new RegExp(String.raw`\b(${RANKS.join('|')}) (${WEEKDAYS.join('|')}) of (?:every|each) month\b`, 'i');
@@ -198,38 +194,36 @@ interface When {
   details: Record<string, string>;
 }
 
+const onDays = (list: string[]) => list.map((day) => slotOn(day, null));
+
+/** Only the form gives a sure date. What is worked out from a text is shown, and said to be checked. */
 function timeOf(event: WineryEvent): When {
   const [first, from] = event.start.split('T') as [string, string];
   const to = event.end.slice(11);
   const days = daysOf(event);
   const last = dayAfter(first, days - 1);
-  const details: Record<string, string> = {};
-  let hours: Hours | null = null;
-  const isBlank = from === BLANK || from === to;
-  if (isBlank) details.Horaires = 'À vérifier : le site ne les donne pas';
-  else if (days === 1 || to > from || to < NIGHT_ENDS) hours = { from, to: to === BLANK ? null : to };
-  // From the first day to the last, not those of each day.
-  else details.Horaires = 'À vérifier : ceux du site ne valent pas pour chaque jour';
-  if (days === 1) return { slots: [slotOn(first, hours)], confirmed: !isBlank, details };
+  const isBlank = from === BLANK || from === to || (from === '00:00' && to === BLANK);
+  const noHours = 'À vérifier : le site ne les donne pas';
+  if (days === 1) {
+    const slot = slotOn(first, isBlank ? null : { from, to: to === BLANK ? null : to });
+    return { slots: [slot], confirmed: !isBlank, details: isBlank ? { Horaires: noHours } : {} };
+  }
+  // The form then only says when the first day starts and when the last one ends.
+  const Horaires = isBlank ? noHours : `À vérifier : début à ${from} le premier jour, fin à ${to} le dernier`;
+  if (days === 2) return { slots: onDays([first, last]), confirmed: !isBlank, details: { Horaires } };
 
   const series = seriesIn(plainText(event.text) ?? '', first, last);
   if (series) {
-    const slots = series.map(({ day, hours: own }) => slotOn(day, own ?? hours));
-    if (series.every((session) => session.hours)) delete details.Horaires;
-    return { slots, confirmed: true, details };
-  }
-  if (days <= EVERY_DAY_UP_TO) {
-    return { slots: daysBetween(first, last).map((day) => slotOn(day, hours)), confirmed: !isBlank, details };
+    return { slots: onDays(series), confirmed: false, details: { Dates: 'À vérifier : lues dans le texte du site', Horaires } };
   }
   const weekday = weekdayOf(first);
-  if (weekday === weekdayOf(last) && new RegExp(`\\b${WEEKDAYS[weekday]}`, 'i').test(event.name)) {
-    details.Date = 'À vérifier : le site ne donne que le jour de la semaine et la période';
+  if (days > 7 && weekday === weekdayOf(last) && new RegExp(`\\b${WEEKDAYS[weekday]}`, 'i').test(event.name)) {
     const weeks = daysBetween(first, last).filter((day) => weekdayOf(day) === weekday);
-    return { slots: weeks.map((day) => slotOn(day, hours)), confirmed: false, details };
+    const Dates = 'À vérifier : le site ne donne que le jour de la semaine et la période';
+    return { slots: onDays(weeks), confirmed: false, details: { Dates, Horaires } };
   }
-  details.Date = 'À vérifier : le site ne donne que la période, pas les jours';
-  if (hours) details.Horaires = [hours.from, hours.to].filter(Boolean).join(' – ');
-  return { slots: [{ start: first, end: last }], confirmed: false, details };
+  const Dates = 'À vérifier : le site ne donne que la période, pas les jours';
+  return { slots: [{ start: first, end: last }], confirmed: false, details: { Dates, Horaires } };
 }
 
 const weekdayOf = (day: string) => new Date(day).getUTCDay();
@@ -238,16 +232,16 @@ const daysBetween = (first: string, last: string) =>
   Array.from({ length: (Date.parse(last) - Date.parse(first)) / DAY_MS + 1 }, (_, i) => dayAfter(first, i));
 
 /**
- * Sessions of a series as its text gives them: a list of dates, or « the first Sunday of every month ». Null when the
- * text may speak of something else, or when they do not start and end with the series.
+ * Days of a series as its text gives them: a list of dates, or « the first Sunday of every month ». Null when the text
+ * seems to speak of something else, or when they do not start and end with the series.
  */
-function seriesIn(text: string, first: string, last: string): { day: string; hours: Hours | null }[] | null {
+function seriesIn(text: string, first: string, last: string): string[] | null {
   const marked = text.replace(DATE, (_, day, month, monthBefore, dayAfterIt) => {
     const number = MONTHS.indexOf((month ?? monthBefore).slice(0, 3)) + 1;
     return `@${String(number).padStart(2, '0')}-${(day ?? dayAfterIt).padStart(2, '0')}`;
   });
   if (DOUBTS.some((doubt) => doubt.test(marked))) return null;
-  const written = new Map([...marked.matchAll(DATE_AND_HOURS)].map(([, day, hours]) => [day, hoursInText(hours ?? null)]));
+  const written = new Set([...marked.matchAll(/@(\d\d-\d\d)/g)].map(([, day]) => day));
   const [, rank = '', weekday = ''] = MONTHLY.exec(text) ?? [];
   const week = RANKS.indexOf(rank.toLowerCase());
   const isMonthly = (day: string) =>
@@ -255,8 +249,7 @@ function seriesIn(text: string, first: string, last: string): { day: string; hou
   const days = daysBetween(first, last).filter(week >= 0 ? isMonthly : (day) => written.has(day.slice(5)));
   if (days[0] !== first || days.at(-1) !== last) return null;
   // « Opens on 7 June and ends on 30 August » is a period too.
-  if (week < 0 && days.length < 3) return null;
-  return days.map((day) => ({ day, hours: written.get(day.slice(5)) ?? null }));
+  return week < 0 && days.length < 3 ? null : days;
 }
 
 /** Told by the name: a text may only say that a film was made of the place. */
