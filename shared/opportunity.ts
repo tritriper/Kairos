@@ -96,7 +96,7 @@ export const draftSchema = z.strictObject({
   expiresAt: isoInstant.optional(),
 });
 
-/** For an item without a position: the server looks for its town in the official place names. */
+/** For an item without a sure position: the server looks for its town in the official place names. */
 export const placeToFindSchema = z.strictObject({
   /** Shown as it is, like the `name` of a known place. */
   name: z.string().trim().min(1),
@@ -104,6 +104,9 @@ export const placeToFindSchema = z.strictObject({
   near: z.string().trim().min(1),
   /** Region the site covers, to tell namesakes apart: « Coromandel », « Otago »… */
   region: z.string().trim().min(1).optional(),
+  /** Position given by the site, when it is not reliable: kept only close to the town. */
+  lat: z.number().optional(),
+  lon: z.number().optional(),
 });
 
 type DraftInput = z.input<typeof draftSchema>;
