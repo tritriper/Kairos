@@ -1,19 +1,23 @@
+import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
+import type { Entry } from '../../shared/notebook.ts';
 import { TYPES } from '../../shared/vocabulary.ts';
 import { Lead } from './Lead.tsx';
-import type { Entry } from './notebook.ts';
 import type { Found } from './select.ts';
 import { distanceText, durationText, priceText, slotText, warningTexts } from './texts.ts';
 
 interface Props {
   found: Found;
-  entry: Entry | undefined;
+  /** To recall what the person keeps about it. */
+  entry?: Entry | undefined;
   isOneDay: boolean;
   firstDay: string;
+  isOver?: boolean;
+  children?: ReactNode;
 }
 
 /** One opportunity in the list. Opens its page. */
-export function Row({ found, entry, isOneDay, firstDay }: Props) {
+export function Row({ found, entry, isOneDay, firstDay, isOver = false, children }: Props) {
   const { search } = useLocation();
   const { opportunity: o, km, slot, otherDays } = found;
   const facts = [
@@ -28,7 +32,7 @@ export function Row({ found, entry, isOneDay, firstDay }: Props) {
     priceText(o.price),
     o.source.site,
   ].filter((fact) => typeof fact === 'string');
-  const warnings = warningTexts(found, { firstDay, isOneDay });
+  const warnings = isOver ? ['terminé'] : warningTexts(found, { firstDay, isOneDay });
   const marks = [entry?.favourite && 'favori', entry?.done && 'fait', entry?.note.trim() && 'note'].filter(Boolean);
   return (
     <li>
@@ -43,6 +47,7 @@ export function Row({ found, entry, isOneDay, firstDay }: Props) {
           {warnings.length > 0 && <small className="warn">{warnings.join(', ')}</small>}
         </span>
       </Link>
+      {children}
     </li>
   );
 }

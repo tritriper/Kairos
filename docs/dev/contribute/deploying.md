@@ -107,4 +107,4 @@ Then open the site, enter the code, and touch « Tester » on a source.
 
 ## Back up
 
-Everything is in the volume, in `kairos.db`. Fetched data comes back by itself; tokens and imported files do not.
+Everything is in the volume, in `kairos.db`. Fetched data comes back by itself; tokens, imported files and the notebook (favourites, notes) do not.

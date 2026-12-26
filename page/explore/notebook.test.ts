@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { likedKeys, readNotebook, write } from './notebook.ts';
+import { likedKeys, pages, readNotebook, write } from './notebook.ts';
 
 const lake = { id: 'example:lake', name: 'Lake walk', type: 'walk', tags: ['day-walk', 'beach'] } as unknown as Opportunity;
 const museum = { id: 'example:museum', name: 'Museum', type: 'museum', tags: [] } as unknown as Opportunity;
@@ -13,15 +13,26 @@ test('a favourite, a mark and a note live side by side', () => {
   assert.ok(Date.parse(changedAt) > 0);
 });
 
-test('an entry that keeps nothing disappears', () => {
-  assert.deepEqual(write(write({}, lake, { favourite: true }), lake, { favourite: false }), {});
-  assert.deepEqual(write({}, lake, { note: '  ' }), {});
+test('each entry is in one place, one that keeps nothing in none', () => {
+  let notebook = write(write({}, lake, { favourite: true }), museum, { note: 'Closed on Mondays' });
+  const shown = () => Object.fromEntries(Object.entries(pages(notebook)).map(([key, all]) => [key, all.map(([id]) => id)]));
+  assert.deepEqual(shown(), { favourites: [lake.id], done: [], notes: [museum.id] });
+  notebook = write(write(notebook, lake, { done: true }), museum, { note: ' ' });
+  assert.deepEqual(shown(), { favourites: [], done: [lake.id], notes: [] });
+  notebook = write(notebook, lake, { done: false, favourite: false });
+  assert.deepEqual(shown(), { favourites: [], done: [], notes: [] });
+});
+
+test('a change is always later than the one before, even when the clock goes back', () => {
+  const ahead = { ...write({}, lake, { favourite: true })[lake.id]!, changedAt: '2200-01-01T00:00:00.000Z' };
+  assert.equal(write({ [lake.id]: ahead }, lake, { done: true })[lake.id]!.changedAt, '2200-01-01T00:00:00.001Z');
 });
 
 test('what was saved comes back, without what is damaged', () => {
   const notebook = write({}, lake, { note: 'By bus' });
   assert.deepEqual(readNotebook(JSON.parse(JSON.stringify(notebook))), notebook);
   assert.deepEqual(readNotebook({ ...notebook, 'example:broken': 12, 'example:none': null }), notebook);
+  assert.equal(readNotebook({ 'example:lake': { name: 'Lake walk', changedAt: 'soon' } })[lake.id]!.changedAt, '1970-01-01T00:00:00.000Z');
   assert.deepEqual(readNotebook('nothing'), {});
 });
 

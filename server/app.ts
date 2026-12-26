@@ -20,7 +20,20 @@ import type { Store } from './store.ts';
 
 const COOKIE = 'kairos';
 const COOKIE_DAYS = 365;
+const MAX_NOTEBOOK_BYTES = 5 * 1024 ** 2;
 const MAX_IMPORT_BYTES = 1024 ** 3;
+
+const notebookSchema = z.record(
+  z.string().min(1),
+  z.strictObject({
+    name: z.string(),
+    favourite: z.boolean(),
+    done: z.boolean(),
+    note: z.string(),
+    // Always the same length: the instants are compared as text.
+    changedAt: z.iso.datetime({ precision: 3 }),
+  }),
+);
 
 interface Parts {
   store: Store;
@@ -101,6 +114,12 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
       throw new HTTPException(503, { message: messageOf(error) });
     });
     return c.json(places);
+  });
+
+  // One exchange in both directions: the phone sends all it keeps, and gets everything back.
+  api.post('/notebook', bodyLimit({ maxSize: MAX_NOTEBOOK_BYTES }), async (c) => {
+    store.mergeNotebook(await body(c.req.raw, notebookSchema));
+    return c.json(store.notebook());
   });
 
   api.get('/sources', (c) => c.json(runner.views()));

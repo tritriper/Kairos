@@ -1,5 +1,5 @@
 import { useMemo, useRef, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
@@ -36,6 +36,7 @@ export function Explorer() {
   const notebook = notebookStore.use();
   const { view, change, here, center, now, range } = useView();
   const { spot, radius, moment } = view;
+  const { search } = useLocation();
 
   const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
   const isSearching = spot === 'here' && here === 'searching';
@@ -107,8 +108,11 @@ export function Explorer() {
           </button>
         </h1>
         {isElsewhere && (
-          <button className="link" onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}>Ici, aujourd’hui</button>
+          <button className="link reset" onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}>
+            Ici, aujourd’hui
+          </button>
         )}
+        <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
       </header>
       <main className="explorer">
         {view.panel === 'where' && (
