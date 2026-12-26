@@ -1,7 +1,7 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
 import type { OpportunityType } from '../../shared/vocabulary.ts';
 import {
-  addDays, dayOf, daysBetween, daysOf, firstMinute, lastMinuteOf, minuteOf, overlaps, type Range, type Slot,
+  addDays, dayOf, daysBetween, daysOf, firstMinute, isNight, lastMinuteOf, minuteOf, overlaps, type Range, type Slot,
 } from './days.ts';
 import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type Interests } from './interests.ts';
 import { readHours } from './opening-hours.ts';
@@ -41,7 +41,7 @@ export interface Found {
   points: number;
 }
 
-export type Doubt = 'date' | 'hours' | 'duration' | 'too-long';
+export type Doubt = 'date' | 'hours' | 'time' | 'duration' | 'too-long';
 
 export interface Selection {
   /** Only some days: best first. */
@@ -51,8 +51,10 @@ export interface Selection {
   sleep: Found[];
   /** Walks that no longer fit today, but do tomorrow. */
   tomorrow: Found[];
-  /** For each type around here in this range, how many, even when the type is off. */
+  /** For each type around here in this range, how many, even when the type is off. 0: only for tomorrow. */
   counts: Map<OpportunityType, number>;
+  /** How many are possible here, but have all their tags off on the radar. */
+  hiddenByTags: number;
 }
 
 /** Keeps what is close enough, possible and wanted. Nothing else is left out. */
@@ -60,7 +62,7 @@ export function select(
   all: Opportunity[],
   { area, range, interests, isToday }: { area: Area; range: Range; interests: Interests; isToday: boolean },
 ): Selection {
-  const selection: Selection = { dated: [], always: [], sleep: [], tomorrow: [], counts: new Map() };
+  const selection: Selection = { dated: [], always: [], sleep: [], tomorrow: [], counts: new Map(), hiddenByTags: 0 };
   const tomorrow = addDays(dayOf(range.start), 1);
   const nextRange = { start: `${tomorrow}T00:00`, end: `${tomorrow}T23:59` };
   for (const o of all) {
@@ -70,8 +72,11 @@ export function select(
     const later = !now && isToday && o.time.kind === 'daylight' ? possible(o, nextRange) : null;
     const match = now ?? later;
     if (!match) continue;
-    if (!hasWantedTag(interests, o)) continue;
-    if (now) selection.counts.set(o.type, (selection.counts.get(o.type) ?? 0) + 1);
+    if (!hasWantedTag(interests, o)) {
+      if (now) selection.hiddenByTags += 1;
+      continue;
+    }
+    selection.counts.set(o.type, (selection.counts.get(o.type) ?? 0) + (now ? 1 : 0));
     if (!isOn(interests, o.type)) continue;
     const axis = mainAxis(interests, o);
     const found = { opportunity: o, km, ...match, axis, points: score(o, axis, match.rarity, area ? km! / area.radius : 0) };
@@ -139,7 +144,11 @@ export function possible(o: Opportunity, asked: Range): Match | null {
 }
 
 function inRange(slots: Slot[], range: Range): Pick<Found, 'slot' | 'otherDays'> | null {
-  const kept = slots.filter((slot) => overlaps(slot, range)).toSorted((a, b) => compare(a.start, b.start));
+  // « Demain » starts at midnight, but nobody means the end of tonight's party.
+  const isLastNight = (slot: Slot) => range.start.endsWith('T00:00') && isNight(slot) && slot.start < range.start;
+  const kept = slots
+    .filter((slot) => overlaps(slot, range) && !isLastNight(slot))
+    .toSorted((a, b) => compare(a.start, b.start));
   if (kept.length === 0) return null;
   return { slot: kept[0]!, otherDays: new Set(kept.map((slot) => dayOf(slot.start))).size - 1 };
 }
@@ -150,13 +159,14 @@ function hasLight(o: Opportunity, range: Range, minutes: number): boolean {
     const { rise, set } = sunTimes(day, o.place.lat, o.place.lon);
     const from = day === dayOf(range.start) ? Math.max(rise, minuteOf(range.start)) : rise;
     const to = day === dayOf(range.end) ? Math.min(set - LIGHT_MARGIN, minuteOf(range.end)) : set - LIGHT_MARGIN;
-    return to - from;
+    return { available: to - from, whole: set - LIGHT_MARGIN - rise };
   });
-  if (minutes < DAY && light.some((available) => available >= minutes)) return true;
+  if (minutes < DAY && light.some(({ available }) => available >= minutes)) return true;
   if (minutes <= WALKING_DAY) return false;
   // Too long for one day of light: a night on the way.
   const days = minutes < DAY ? 2 : Math.ceil(minutes / DAY);
-  return light.filter((available) => available >= WALKING_DAY).length >= days;
+  // In the south, no winter day is that long: from sunrise to sunset is then a whole day.
+  return light.filter(({ available, whole }) => available >= Math.min(WALKING_DAY, whole)).length >= days;
 }
 
 /** In a straight line, in kilometres. */

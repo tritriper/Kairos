@@ -53,6 +53,7 @@ export function Explorer() {
   const dated = view.order === 'day' ? selection.dated.toSorted(byDay(range)) : selection.dated;
   const types = (Object.keys(TYPES) as OpportunityType[]).filter((type) => selection.counts.has(type));
   const total = selection.dated.length + selection.always.length + selection.sleep.length;
+  const hidden = selection.hiddenByTags + [...selection.counts.values()].reduce((sum, count) => sum + count, 0) - total;
   const place = center ? (spot === 'here' ? 'Autour de moi' : (spot as { name: string }).name) : 'Nouvelle-Zélande';
   const isElsewhere = spot !== 'here' || !isToday;
 
@@ -129,7 +130,7 @@ export function Explorer() {
             {total === 0 && (
               <p className="notice">
                 {all.length === 0 ? 'Aucune donnée pour l’instant : active une source ou importe un fichier.'
-                  : types.length > 0 ? 'Tous les types trouvés ici sont coupés.'
+                  : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
               </p>
             )}

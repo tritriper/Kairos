@@ -21,7 +21,8 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 - **Intérêt ou Jour** change l'ordre des événements quand tu regardes plusieurs jours.
 - **Une rando** n'apparaît que si elle tient avant le coucher du soleil, avec une heure de marge. Trop tard pour
   aujourd'hui, elle passe dans « pour demain ».
-- **En orange**, ce que le site ne dit pas et qu'il faut vérifier : horaires, durée, date. Rien n'est deviné.
+- **En orange**, ce qu'il faut vérifier parce que le site ne le dit pas : heure, horaires, durée, date. Rien n'est deviné.
+  Aussi le jour où un lieu fermé rouvre.
 
 ### Mes intérêts
 

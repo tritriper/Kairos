@@ -31,6 +31,12 @@ const lastMinute = (time: string) => (hasHour(time) ? time : `${time}T23:59`);
 /** An unknown end counts as the end of the first day, as in `lastMoment` of the shared shape. */
 export const lastMinuteOf = (slot: Slot) => lastMinute(slot.end ?? dayOf(slot.start));
 
+/** Ends in the small hours of the next day: still the same evening. */
+export function isNight({ start, end }: Slot): boolean {
+  if (!end || !hasHour(start) || !hasHour(end)) return false;
+  return daysBetween(dayOf(start), dayOf(end)) === 1 && end.slice(11) <= '08:00' && end.slice(11) < start.slice(11);
+}
+
 export const overlaps = (slot: Slot, range: Range) =>
   firstMinute(slot.start) <= range.end && lastMinuteOf(slot) >= range.start;
 

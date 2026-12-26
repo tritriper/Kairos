@@ -70,6 +70,11 @@ test('a walk of several days needs as many days', () => {
   assert.ok(possible(walk(14), days('2030-02-12')));
 });
 
+test('short winter days are still whole days for a walk over several', () => {
+  const south = { ...walk(48), place: { ...PLACE, lat: -45.4, lon: 167.7 } };
+  assert.ok(possible(south, { start: '2030-06-17T00:00', end: '2030-06-23T23:59' }));
+});
+
 test('too late today, a walk is kept for tomorrow and left out of the summary', () => {
   const range = { start: `${DAY}T16:30`, end: `${DAY}T23:59` };
   const found = select([walk(2), walk(6)], { ...usual, range, isToday: true });
@@ -94,6 +99,18 @@ test('opening hours: a weekly market has its day, a museum open every day is alw
 test('a night that began the day before is still going on', () => {
   const club = opportunity('club', { time: { kind: 'recurring', hours: 'Fr 22:00-03:00' } });
   assert.ok(possible(club, { start: `${DAY}T01:00`, end: `${DAY}T04:00` }));
+});
+
+test('the night before does not count as tomorrow', () => {
+  const concert = event('concert', '2030-02-15T22:00', `${DAY}T03:00`);
+  assert.equal(possible(concert, WHOLE_DAY), null);
+  assert.ok(possible(concert, { start: `${DAY}T01:00`, end: `${DAY}T23:59` }));
+  const club = opportunity('club', { time: { kind: 'recurring', hours: 'Fr,Sa 22:00-03:00' } });
+  const match = possible(club, WHOLE_DAY)!;
+  assert.equal(match.slot!.start, `${DAY}T22:00`);
+  assert.equal(match.otherDays, 0);
+  // A festival over several days is another story.
+  assert.ok(possible(event('festival', '2030-02-14T10:00', '2030-02-17T18:00'), WHOLE_DAY));
 });
 
 test('closed for now: hidden until it opens again', () => {
@@ -149,6 +166,15 @@ test('a tag turned off hides only what has no other tag on the radar', () => {
   const found = select([both, only], { ...usual, interests: toggle(DEFAULT_INTERESTS, 'concert') });
   assert.deepEqual(names(found.dated), ['both']);
   assert.equal(found.counts.get('event'), 1);
+});
+
+test('what is hidden can still be told and brought back', () => {
+  const concert = event('concert', DAY, DAY, { tags: ['concert'] });
+  const off = select([concert], { ...usual, interests: toggle(DEFAULT_INTERESTS, 'concert') });
+  assert.equal(off.hiddenByTags, 1);
+  const night = { start: `${DAY}T20:00`, end: `${DAY}T23:59` };
+  const later = select([walk(6)], { ...usual, range: night, isToday: true, interests: toggle(DEFAULT_INTERESTS, 'walk') });
+  assert.deepEqual([...later.counts], [['walk', 0]]);
 });
 
 test('the summary counts exactly what the lists show', () => {

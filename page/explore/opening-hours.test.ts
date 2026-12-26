@@ -14,6 +14,12 @@ test('days, lists of days and several spans', () => {
   assert.deepEqual(hours(SUNDAY), [{ start: `${SUNDAY}T10:00`, end: `${SUNDAY}T16:00` }]);
 });
 
+test('a rule for public holidays keeps the other days it names', () => {
+  assert.equal(readHours('Mo-Sa 09:00-17:00; PH,Su 10:00-16:00')!(SUNDAY).length, 1);
+  assert.deepEqual(readHours('10:00-17:00; Su,PH off')!(SUNDAY), []);
+  assert.equal(readHours('PH 10:00-16:00'), null);
+});
+
 test('a later rule replaces an earlier one', () => {
   const hours = readHours('10:00-17:00; Mo off')!;
   assert.deepEqual(hours(MONDAY), []);

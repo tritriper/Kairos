@@ -1,6 +1,6 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
-import { dayOf, hasHour, type Range, type Slot } from './days.ts';
+import { dayOf, hasHour, isNight, type Range, type Slot } from './days.ts';
 import type { Doubt } from './select.ts';
 
 const parts = new Intl.DateTimeFormat('fr', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
@@ -89,15 +89,10 @@ export function slotText(slot: Slot, from: string): string | null {
   return hasHour(end) ? `${hourText(start)} à ${hourText(end)}` : `dès ${hourText(start)}`;
 }
 
-/** Ends in the small hours of the next day: still the same evening. */
-function isNight({ start, end }: Slot): boolean {
-  if (!end || !hasHour(start) || !hasHour(end)) return false;
-  return Date.parse(`${end}Z`) - Date.parse(`${start}Z`) < 86_400_000 && end.slice(11) <= '08:00';
-}
-
 export const DOUBTS: Record<Doubt, string> = {
   date: 'date à confirmer',
   hours: 'horaires à vérifier',
+  time: 'heure à vérifier',
   duration: 'durée à vérifier',
   'too-long': 'peut-être trop long',
 };

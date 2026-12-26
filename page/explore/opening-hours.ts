@@ -18,15 +18,15 @@ export type Hours = (day: string) => Slot[];
 
 /**
  * Reads the common part of the OpenStreetMap `opening_hours` format: days, ranks in the month, times.
- * Null for anything else (seasons, sunset…): the text is then shown as it is, never guessed.
+ * Null for anything else (seasons, sunset…): the text is then shown as it is, with a warning.
  */
 export function readHours(text: string): Hours | null {
   if (text.trim() === '24/7') return (day) => [{ start: `${day}T00:00`, end: `${day}T23:59` }];
   const rules: Rule[] = [];
   for (const part of text.split(';').map((p) => p.trim()).filter(Boolean)) {
-    // Public holidays are not known here: the usual hours are shown.
-    if (/^PH\b/.test(part)) continue;
-    const found = RULE.exec(part);
+    // Public holidays are not known here: a rule only for them is left out, the usual hours are shown.
+    if (/^PH(?!\s*,)/.test(part)) continue;
+    const found = RULE.exec(part.replace(/^PH\s*,\s*|\s*,\s*PH\b/, ''));
     if (!found) return null;
     rules.push({ includes: readDays(found[1]), spans: readSpans(found[2]!) });
   }
