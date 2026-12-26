@@ -23,6 +23,7 @@ export function decrypt(key: Buffer, owner: string, sealed: Uint8Array): string 
 }
 
 const base64 = (text: string) => Buffer.from(text).toString('base64');
+const inJson = (text: string) => JSON.stringify(text).slice(1, -1);
 
 /** Leaves everything as it is, until the tokens are known. */
 export const noRedaction = <T>(value: T): T => value;
@@ -35,7 +36,9 @@ export function redactor(source: Source, secrets: Record<string, string>): <T>(v
   const pair = fields.map((f) => secrets[f.name] ?? '').join(':');
   const needles = passwords
     .filter((p) => p !== '')
-    .flatMap((p) => [p, JSON.stringify(p).slice(1, -1), encodeURIComponent(p), base64(p), base64(pair)])
+    .flatMap((p) => [p, encodeURIComponent(p), base64(p), base64(pair)])
+    // As they look inside JSON, with or without PHP's escaped slashes.
+    .flatMap((form) => [form, inJson(form), inJson(form).replaceAll('/', '\\/')])
     // Longest first: a short form inside a longer one would leave a piece behind.
     .toSorted((a, b) => b.length - a.length);
 

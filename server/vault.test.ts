@@ -21,6 +21,7 @@ test('a token is masked in every form a site may echo', () => {
     list: [`https://example.org/?key=${encodeURIComponent(secrets.token)}`],
     header: `Basic ${basic}`,
     name: 'kiwi festival',
+    php: '{"key":"inv\\/ented+token"}',
     count: 3,
   });
   assert.deepEqual(masked, {
@@ -28,6 +29,7 @@ test('a token is masked in every form a site may echo', () => {
     list: ['https://example.org/?key=•••'],
     header: 'Basic •••',
     name: 'kiwi festival',
+    php: '{"key":"•••"}',
     count: 3,
   });
 });

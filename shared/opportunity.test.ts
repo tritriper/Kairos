@@ -43,7 +43,7 @@ test('impossible dates and times with an offset are refused', () => {
 });
 
 test('a place outside New Zealand is refused, the Chatham Islands are not', () => {
-  assert.ok(!isValid({ place: { ...draft.place, lat: 48.1, lon: -1.7 } }));
+  assert.ok(!isValid({ place: { ...draft.place, lat: -33.87, lon: 151.21 } }));
   assert.ok(!isValid({ place: { ...draft.place, lat: Number.NaN } }));
   assert.ok(isValid({ place: { ...draft.place, lat: -43.95, lon: -176.55 } }));
 });
