@@ -55,12 +55,12 @@ export function datesOf(moment: Moment, now: string): Dates {
   return { from: start === now || start.endsWith('T00:00') ? dayOf(start) : start, to: dayOf(end) };
 }
 
-/** Another first day keeps the hours, and the length of the dates in use. A past one is only a date being typed. */
-export function withStart(start: string, shown: Dates, inUse: Dates, today: string): Dates {
+/** Another start. The end moves only when it would come too early: as many days later as it was `before` the change. */
+export function withStart(start: string, before: Dates): Dates {
   const day = dayOf(start);
-  if (day === dayOf(shown.from) || day < today) return { from: start, to: shown.to };
-  const lastDay = addDays(day, daysBetween(dayOf(inUse.from), dayOf(inUse.to)));
-  return { from: start, to: lastDay + shown.to.slice(10) };
+  const [from, to] = [dayOf(before.from), dayOf(before.to)];
+  if (day <= to) return { from: start, to: before.to };
+  return { from: start, to: addDays(day, Math.max(0, daysBetween(from, to))) + before.to.slice(10) };
 }
 
 /** Why these dates cannot replace those in use, or null. A period already begun can still change. */

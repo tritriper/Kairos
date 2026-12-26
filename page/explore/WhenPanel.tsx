@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { addDays, dayOf } from './days.ts';
 import { datesOf, MAX_DAYS, problemOf, withStart, type Dates, type Moment } from './moment.ts';
 
@@ -11,6 +11,8 @@ interface Props {
 /** Two days, and hours if needed. The list follows at each change that makes sense. */
 export function WhenPanel({ moment, now, onChange }: Props) {
   const [dates, setDates] = useState(() => datesOf(moment, now));
+  // A date being typed goes through others: the end follows the last one, not each of them.
+  const before = useRef(dates);
   const { from, to } = dates;
   const today = dayOf(now);
   const inUse = datesOf(moment, now);
@@ -20,7 +22,7 @@ export function WhenPanel({ moment, now, onChange }: Props) {
     if (!problemOf(next, inUse, today)) onChange(next);
   };
   const line = (label: string, value: string, min: string, set: (value: string) => void) => (
-    <div className="when">
+    <div className="when" onFocus={() => void (before.current = dates)}>
       <span>{label}</span>
       <DayInput
         label={`${label}, jour`} min={min} max={addDays(today, 2 * MAX_DAYS)}
@@ -34,7 +36,7 @@ export function WhenPanel({ moment, now, onChange }: Props) {
   );
   return (
     <section className="chooser" aria-label="Quand">
-      {line('Du', from, today, (value) => change(withStart(value, dates, inUse, today)))}
+      {line('Du', from, today, (value) => change(withStart(value, before.current)))}
       {line('Au', to, dayOf(from), (value) => change({ from, to: value }))}
       <p className={problem ? 'warn' : 'hint'} role="status">{problem ?? 'Sans heure, la journée entière.'}</p>
     </section>
