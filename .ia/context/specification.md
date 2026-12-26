@@ -116,7 +116,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 3. Pour une rando : elle tient dans la plage et avant le coucher du soleil, avec une marge. Aujourd'hui, si c'est trop tard, elle passe en « pour demain ».
 4. Son type est activé.
 
-**Score** (piste, à affiner par la recherche) : niveau du tag sur l'araignée, multiplié par la rareté (seulement pendant cette plage, certains jours, toujours là) et par la proximité. Bonus si l'opportunité ressemble à mes favoris. Importance propre quand on sait la mesurer. La fiche dit en quelques mots pourquoi l'idée est bien placée.
+**Score** : on additionne des points ([recherche](../sources/recherches-produit.md)), pour le niveau du tag sur l'araignée, la rareté (seulement pendant cette plage, certains jours, toujours là), la proximité et la note. Bonus si l'opportunité ressemble à mes favoris. Importance propre quand on sait la mesurer. La fiche dit en quelques mots pourquoi l'idée est bien placée.
 
 **Sur une semaine** : ✔ on montre d'abord ce qui est intéressant et important pour la personne, pas les jours dans l'ordre. ➜ Le résumé en tête, puis ce qui est daté, trié par score, avec le jour bien visible. Ensuite, une seule fois, ce qui est toujours là (randos, musées).
 
@@ -128,7 +128,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 | Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, État |
 | Lieu et moment (panneau) | Choisir où et sur quelle plage. Raccourcis : aujourd'hui, demain, ce week-end, cette semaine ; sinon du … au …, avec des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
-| Mes intérêts | L'araignée : tags, niveaux, puis profils | Explorer |
+| Mes intérêts (panneau) | L'araignée : tags, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes | Fiche |
 | État | Prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Explorer |
 | Sources (mainteneur) | Section 2 | — |
@@ -139,8 +139,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 
 Contenu d'Explorer, première version :
 - En haut : le lieu et la plage. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».
-- Une ligne de résumé : « 3 événements, 1 course, 12 randos, 2 musées ».
-- Une rangée de types, chacun activé ou désactivé d'un geste, et l'accès à l'araignée.
+- Le résumé : « 3 événements, 1 course, 12 randos, 2 musées ». C'est aussi la rangée de types : toucher un chiffre active ou désactive ce type. À côté, l'accès à l'araignée.
 - La liste, très visible ; la carte simple avec les mêmes points.
 - Dans la fiche : infos, source et date, favori, note, « Ouvrir dans Maps ».
 - En bas, discret : « Prêt hors ligne, stockage protégé, données du … ».

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import type { SourceView } from '../shared/api.ts';
 import { api, ApiError } from './api.ts';
 import { SourceRow } from './SourceRow.tsx';
@@ -47,7 +47,10 @@ export function Sources() {
     <>
       <header className="bar">
         <h1>Sources</h1>
-        <button className="link" onClick={leave}>Sortir</button>
+        <span>
+          <Link className="link" to="/">Explorer</Link>
+          <button className="link" onClick={leave}>Sortir</button>
+        </span>
       </header>
       <main>
         {error && <p className="warn notice" role="alert">{error}</p>}

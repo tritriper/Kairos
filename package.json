@@ -14,7 +14,7 @@
     "start": "node --env-file-if-exists=.env server/main.ts",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"{server,shared,sources}/**/*.test.ts\""
+    "test": "node --test \"{page,server,shared,sources}/**/*.test.ts\""
   },
   "dependencies": {
     "@hono/node-server": "^2.2.0",

@@ -9,6 +9,33 @@ sidebar:
 
 Ouvre le site et saisis ton code personnel. Il n'est demandé qu'une fois par téléphone.
 
+## Explorer
+
+La page d'accueil répond à une question : que faire ici, à ce moment ? Elle part de la position du téléphone et de
+maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande, elle montre tout le pays.
+
+- **Aujourd'hui, Demain, Week-end, 7 jours** : le week-end commence le vendredi à 17 h.
+- **Les chiffres** comptent ce qu'il y a, par type. Touche un type pour le couper ou le remettre.
+- **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
+  chiffre dit quand, ou à quelle distance. Touche une ligne pour ouvrir la page du site.
+- **Intérêt ou Jour** change l'ordre des événements quand tu regardes plusieurs jours.
+- **Une rando** n'apparaît que si elle tient avant le coucher du soleil, avec une heure de marge. Trop tard pour
+  aujourd'hui, elle passe dans « pour demain ».
+- **En orange**, ce qu'il faut vérifier parce que le site ne le dit pas : heure, horaires, durée, date. Rien n'est deviné.
+  Aussi le jour où un lieu fermé rouvre.
+
+### Mes intérêts
+
+Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
+
+- **Araignée** : pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. Touche un nom pour le couper ; son
+  niveau est gardé.
+- **Crans** : la même chose avec des boutons.
+- **Choisir** : les intérêts à mettre sur l'araignée, de 3 à 10.
+
+L'ordre additionne le niveau de l'intérêt, la rareté, la proximité et la note quand il y en a une. Tes réglages restent
+sur ce téléphone.
+
 ## La page Sources
 
 Réservée au mainteneur. Une ligne par site d'où viennent les informations. Touche une ligne pour l'ouvrir.
