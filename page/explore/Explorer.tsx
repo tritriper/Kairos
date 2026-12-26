@@ -1,21 +1,21 @@
 import { useMemo, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
-import { createSavedStore } from '../store.ts';
-import { useNow } from '../use-now.ts';
-import { readView, writeView, type View } from './address.ts';
+import type { View } from './address.ts';
 import { dayOf } from './days.ts';
-import { locate, useHere, type Here } from './here.ts';
-import { isOn, readInterests, toggle } from './interests.ts';
+import { locate, type Here } from './here.ts';
+import { isOn, toggle } from './interests.ts';
+import { interestsStore } from './interests-store.ts';
 import { InterestsPanel } from './InterestsPanel.tsx';
-import { rangeOf, SHORTCUTS, type Shortcut } from './moment.ts';
+import { SHORTCUTS, type Shortcut } from './moment.ts';
+import { likedKeys } from './notebook.ts';
+import { notebookStore } from './notebook-store.ts';
 import { RadarIcon } from './Radar.tsx';
 import { Row } from './Row.tsx';
 import { byDay, select, type Area, type Found } from './select.ts';
 import { rangeText, typeText } from './texts.ts';
-
-const interestsStore = createSavedStore('kairos.interests', readInterests);
+import { useView } from './use-view.ts';
 
 const NO_POSITION: Record<Extract<Here, string>, string> = {
   searching: 'Recherche de ta position…',
@@ -29,24 +29,18 @@ const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jou
 /** Home: what there is to do, around a place, during a range. */
 export function Explorer() {
   const all = useOpportunities();
-  const now = useNow();
   const interests = interestsStore.use();
-  const [params, setParams] = useSearchParams();
-  const view = useMemo(() => readView(params), [params]);
-  const here = useHere(view.spot === 'here');
-
-  const change = (part: Partial<View>, options?: { replace: boolean }) =>
-    setParams(writeView({ ...view, ...part }), { preventScrollReset: true, ...options });
-
+  const notebook = notebookStore.use();
+  const { view, change, here, center, now, range } = useView();
   const { spot, radius, moment } = view;
+
+  const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
   const isSearching = spot === 'here' && here === 'searching';
-  const center = spot === 'here' ? (typeof here === 'string' ? null : here) : spot === 'country' ? null : spot;
-  const range = useMemo(() => rangeOf(moment, now), [moment, now]);
   const isToday = moment === 'aujourd-hui';
   const selection = useMemo(() => {
     const area: Area = center && { lat: center.lat, lon: center.lon, radius };
-    return select(all, { area, range, interests, isToday });
-  }, [all, center, radius, range, interests, isToday]);
+    return select(all, { area, range, interests, liked, isToday });
+  }, [all, center, radius, range, interests, liked, isToday]);
 
   const firstDay = dayOf(range.start);
   const isOneDay = firstDay === dayOf(range.end);
@@ -72,7 +66,13 @@ export function Explorer() {
         <div className="heading"><h2>{title} <span>{items.length}</span></h2>{choice}</div>
         <ol className="list">
           {items.map((found) => (
-            <Row key={found.opportunity.id} found={found} isOneDay={isOneDay} firstDay={firstDay} />
+            <Row
+              key={found.opportunity.id}
+              found={found}
+              entry={notebook[found.opportunity.id]}
+              isOneDay={isOneDay}
+              firstDay={firstDay}
+            />
           ))}
         </ol>
       </section>

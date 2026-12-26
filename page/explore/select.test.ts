@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { DEFAULT_INTERESTS, setLevel, toggle } from './interests.ts';
-import { byDay, distance, possible, select, type Found } from './select.ts';
+import { byDay, distance, outlook, possible, select, type Found } from './select.ts';
 
 const PLACE = { name: 'Taupō', lat: -38.69, lon: 176.07, exact: true, island: 'north' as const };
 const AREA = { lat: -38.69, lon: 176.07, radius: 30 };
@@ -32,7 +32,7 @@ const evening = (from: string) => ({ start: `${DAY}T${from}`, end: `${DAY}T23:59
 /** From Monday the 11th. */
 const days = (last: string) => ({ start: '2030-02-11T00:00', end: `${last}T23:59` });
 
-const usual = { area: AREA, range: WHOLE_DAY, interests: DEFAULT_INTERESTS, isToday: false };
+const usual = { area: AREA, range: WHOLE_DAY, interests: DEFAULT_INTERESTS, liked: new Set<never>(), isToday: false };
 const names = (list: Found[]) => list.map((found) => found.opportunity.name);
 
 test('an event shows as soon as a part of it is in the range', () => {
@@ -149,6 +149,14 @@ test('best first: the radar, how rare it is, then how close', () => {
   assert.deepEqual(names(found.always), ['near', 'further']);
 });
 
+test('what looks like a favourite goes up a little', () => {
+  const near = opportunity('near', { type: 'nature', tags: ['wildlife'] });
+  const beach = opportunity('beach', { type: 'nature', tags: ['beach'], place: { ...PLACE, lat: -38.75 } });
+  const { always } = select([near, beach], { ...usual, liked: new Set(['beach' as const]) });
+  assert.deepEqual(names(always), ['beach', 'near']);
+  assert.deepEqual(always.map((found) => found.isLiked), [true, false]);
+});
+
 test('raising walks moves them up; turning them off hides them but keeps their count', () => {
   const museum = opportunity('museum', { type: 'museum' });
   const near = { ...walk(2), place: { ...PLACE, lat: -38.75 } };
@@ -190,4 +198,24 @@ test('by day: what already began comes on the first day', () => {
   const { dated } = select([later, exhibition], { ...usual, range: WEEK });
   assert.deepEqual(names(dated), ['later', 'exhibition']);
   assert.deepEqual(names(dated.toSorted(byDay(WEEK))), ['exhibition', 'later']);
+});
+
+test('the page of an event keeps its date before, during and after', () => {
+  const now = `${DAY}T09:00`;
+  const at = (start: string) => outlook(event('event', start, start, { confirmed: false }), WHOLE_DAY, now);
+  assert.equal(at(DAY).when, 'asked');
+  assert.equal(at('2030-03-01').when, 'later');
+  for (const [day, when] of [['2032-01-10', 'later'], ['2030-02-15', 'over']] as const) {
+    const seen = at(day);
+    assert.equal(seen.when, when);
+    assert.equal(seen.slot!.start, day);
+    assert.deepEqual(seen.doubts, ['date']);
+  }
+});
+
+test('the page of a place closed for years still says what is not known', () => {
+  const museum = opportunity('museum', { time: { kind: 'recurring', hours: null }, closedUntil: '2032-01-01' });
+  assert.deepEqual(outlook(museum, WHOLE_DAY, `${DAY}T09:00`).doubts, ['hours']);
+  const closed = { ...walk(null), closedUntil: '2032-01-01', confirmed: false };
+  assert.deepEqual(outlook(closed, WHOLE_DAY, `${DAY}T09:00`).doubts, ['date', 'duration']);
 });

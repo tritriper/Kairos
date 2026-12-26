@@ -10,6 +10,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 - *Explorer*, the new home page: what there is to do around you today, tomorrow, this weekend or in the next 7 days, best first.
 - *Intérêts*: a radar to set with a finger, from 1 to 5; the list follows at once. Each type turns on or off with one touch.
+- A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
+- What looks like a favourite goes up a little in the list.
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
 - New source: the agricultural fairs and horse shows of the Royal Agricultural Society.
