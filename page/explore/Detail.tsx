@@ -5,7 +5,7 @@ import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
 import { dayOf, lastMinuteOf, type Slot } from './days.ts';
-import { mainAxis } from './interests.ts';
+import { hasWantedTag, isOn, mainAxis } from './interests.ts';
 import { interestsStore } from './interests-store.ts';
 import { Lead } from './Lead.tsx';
 import { geoUrl, mapsUrl } from './links.ts';
@@ -83,7 +83,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
       <div className="marks">
         <button className="button" aria-pressed={entry?.favourite ?? false} onClick={() => keep({ favourite: !entry?.favourite })}>Favori</button>
         <button className="button" aria-pressed={entry?.done ?? false} onClick={() => keep({ done: !entry?.done })}>Fait</button>
-        <p className="quiet">{whyText(found)}</p>
+        <p className="quiet">{whyText(found, !isOn(interests, o.type) || !hasWantedTag(interests, o))}</p>
       </div>
 
       {o.summary && <About text={o.summary} />}
@@ -113,7 +113,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
       <ul className="links">
         <li>
           <a href={o.source.url} target="_blank" rel="noreferrer">Voir sur {o.source.site}</a>
-          <small>relevé le {dayText(toNzLocal(o.source.readAt))}</small>
+          <small>relevé le {dayText(toNzLocal(o.source.readAt), now)}</small>
         </li>
         {o.officialUrl && <li><a href={o.officialUrl} target="_blank" rel="noreferrer">Site officiel</a></li>}
         {o.place.exact && <li><a href={geoUrl(o)}>Ouvrir dans une autre app de carte</a></li>}
@@ -142,18 +142,18 @@ function When({ opportunity: { time }, now }: { opportunity: Opportunity; now: s
   return (
     <section>
       <h2>{slots.length} dates</h2>
-      <ul>{slots.slice(0, DATES_SHOWN).map(dateLine)}</ul>
+      <ul>{slots.slice(0, DATES_SHOWN).map((slot) => dateLine(slot, now))}</ul>
       {slots.length > DATES_SHOWN && (
         <details>
           <summary>{slots.length - DATES_SHOWN} de plus</summary>
-          <ul>{slots.slice(DATES_SHOWN).map(dateLine)}</ul>
+          <ul>{slots.slice(DATES_SHOWN).map((slot) => dateLine(slot, now))}</ul>
         </details>
       )}
     </section>
   );
 }
 
-function dateLine(slot: Slot) {
+function dateLine(slot: Slot, now: string) {
   const more = slotText(slot, dayOf(slot.start));
-  return <li key={slot.start}><b>{dayText(slot.start)}</b>{more && `, ${more}`}</li>;
+  return <li key={slot.start}><b>{dayText(slot.start, now)}</b>{more && `, ${more}`}</li>;
 }

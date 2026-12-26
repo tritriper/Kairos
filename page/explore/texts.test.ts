@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { distanceText, durationText, hoursText, priceText, rangeText, slotText, warningTexts, whyText } from './texts.ts';
+import { dayText, distanceText, durationText, hoursText, priceText, rangeText, slotText, warningTexts, whyText } from './texts.ts';
 
 const DAY = '2030-02-13';
 
@@ -22,6 +22,11 @@ test('a session says what is known, and only that', () => {
   assert.equal(slotText({ start: DAY, end: '2030-02-16' }, '2030-02-16'), 'dernier jour');
 });
 
+test('a day far away says its year', () => {
+  assert.equal(dayText('2030-02-16', DAY), 'sam. 16 févr.');
+  assert.equal(dayText('2032-01-10', DAY), 'sam. 10 janv. 2032');
+});
+
 test('durations, prices and distances', () => {
   assert.equal(durationText({ min: 90, max: 90 }), '1 h 30');
   assert.equal(durationText({ min: 240, max: 360 }), '4 à 6 h');
@@ -36,7 +41,7 @@ test('durations, prices and distances', () => {
   assert.equal(distanceText(26.7), '27 km');
 });
 
-const thing = (part: object) => ({ type: 'nature', tags: [], time: { kind: 'always' }, closedUntil: null, interest: null, ...part }) as unknown as Opportunity;
+const thing = (part: object) => ({ type: 'nature', tags: [], time: { kind: 'always' }, closedUntil: null, interest: null, place: { exact: true }, ...part }) as unknown as Opportunity;
 
 test('the reason names the radar, the dates and the distance', () => {
   const base = { slot: null, otherDays: 0, doubts: [], isLiked: false };
@@ -53,6 +58,8 @@ test('the reason names the radar, the dates and the distance', () => {
   assert.match(long, /sur une longue période/);
   const market = thing({ time: { kind: 'recurring', hours: 'Sa 08:00-12:00' } });
   assert.match(whyText({ ...base, opportunity: market, axis: null, rarity: 1, km: null }), /certains jours seulement/);
+  const inTown = thing({ place: { exact: false } });
+  assert.equal(whyText({ ...base, opportunity: inTown, axis: null, rarity: 0, km: 2.8 }, true), 'coupé dans tes intérêts, à env. 2,8 km');
 });
 
 test('warnings: an unknown hour, a reopening, but not for what starts with its first session', () => {
@@ -73,5 +80,7 @@ test('opening hours are in French, or left as they are', () => {
   assert.equal(hoursText('Tu[1,-1] 12:00-13:00'), '1er et dernier mar. 12 h à 13 h');
   assert.equal(hoursText('Sa 07:50+'), 'sam. dès 7 h 50');
   assert.equal(hoursText('24/7'), 'jour et nuit');
+  assert.equal(hoursText('Mo-Fr 09:00-17:00; PH Dec 25-Jan 2 off'), 'Mo-Fr 09:00-17:00; PH Dec 25-Jan 2 off');
+  assert.equal(hoursText('Mo 09:00-17:00; PH off'), 'lun. 9 h à 17 h ; fériés fermé');
   assert.equal(hoursText('Nov-Mar 10:00-17:00'), 'Nov-Mar 10:00-17:00');
 });

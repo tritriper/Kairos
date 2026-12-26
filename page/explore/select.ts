@@ -166,6 +166,7 @@ export function outlook(o: Opportunity, range: Range, now: string): Match & { wh
   if (later) return { ...later, when: 'later' };
   const doubts: Doubt[] = o.confirmed ? [] : ['date'];
   if (o.time.kind === 'daylight' && !o.minutes) doubts.push('duration');
+  if (o.time.kind === 'recurring' && !(o.time.hours && readHours(o.time.hours))) doubts.push('hours');
   if (o.time.kind !== 'dated') return { slot: null, otherDays: 0, rarity: 0, doubts, when: 'later' };
   const slots = o.time.slots.toSorted((a, b) => compare(a.start, b.start));
   const next = slots.find((slot) => lastMinuteOf(slot) >= now);

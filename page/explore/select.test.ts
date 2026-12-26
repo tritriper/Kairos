@@ -213,7 +213,9 @@ test('the page of an event keeps its date before, during and after', () => {
   }
 });
 
-test('the page of a walk closed for years still says what is not known', () => {
+test('the page of a place closed for years still says what is not known', () => {
+  const museum = opportunity('museum', { time: { kind: 'recurring', hours: null }, closedUntil: '2032-01-01' });
+  assert.deepEqual(outlook(museum, WHOLE_DAY, `${DAY}T09:00`).doubts, ['hours']);
   const closed = { ...walk(null), closedUntil: '2032-01-01', confirmed: false };
   assert.deepEqual(outlook(closed, WHOLE_DAY, `${DAY}T09:00`).doubts, ['date', 'duration']);
 });

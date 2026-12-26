@@ -17,7 +17,7 @@ export function Lead({ found: { km, slot, opportunity: o }, isOneDay, firstDay }
   }
   if (slot) {
     // What began earlier is there from the first day asked for; a night keeps the day it began.
-    const { weekday, number, month } = dayParts(slot.start > firstDay || isNight(slot) ? slot.start : firstDay);
+    const { weekday, number, month } = dayParts(slot.start > firstDay || isNight(slot) ? slot.start : firstDay, firstDay);
     return <span className="lead"><b>{number}</b><i>{weekday}<br />{month}</i></span>;
   }
   if (km === null) return null;
