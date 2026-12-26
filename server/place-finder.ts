@@ -117,12 +117,15 @@ export class PlaceFinder {
       if (outcome) {
         found = outcome;
         zone = { districts: area ?? new Set(councils(outcome)), center: outcome, isArea: !!area };
-      } else if (!found) {
-        // Anything before an unknown town is a venue: its name may be that of a far-away village.
-        if (!area) return `ville introuvable : « ${address} »`;
+      } else if (area && !(found && councils(found).some((council) => area.has(council)))) {
+        // « Wairarapa, Wellington »: the region is not around the city, so the city is not the place.
+        found = null;
         const shared = zone && common(area, zone.districts);
         zone = { districts: shared?.size ? shared : area, center: null, isArea: true };
         problem = `région, pas ville : « ${part.trim()} »`;
+      } else if (!found) {
+        // Anything before an unknown town is a venue: its name may be that of a far-away village.
+        return `ville introuvable : « ${address} »`;
       }
     }
     return found ?? problem;

@@ -102,6 +102,10 @@ test('the name of a region is never taken for a suburb elsewhere', () => {
   all([
     ['Northland', 'région, pas ville : « Northland »'],
     ['Marlborough', 'région, pas ville : « Marlborough »'],
+    ['Wairarapa, Wellington', 'région, pas ville : « Wairarapa »'],
+    ['Hall, Wairarapa, Wellington', 'ville introuvable : « Hall, Wairarapa, Wellington »'],
+    ['Hall, Masterton, Wairarapa, Wellington', 'Masterton (Masterton District)'],
+    ['Hall, Selwyn, Canterbury, Lincoln, Selwyn', 'Lincoln (Selwyn District)'],
     ['Town Hall, Marlborough', 'ville introuvable : « Town Hall, Marlborough »'],
   ]);
 });
