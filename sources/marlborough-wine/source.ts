@@ -37,6 +37,7 @@ const NIGHT_ENDS = '06:00';
 /** The form left as it was: an event of one hour across midnight. As an end, « late » or nothing. */
 const BLANK = '23:59';
 
+const OFF = /\b(cancell?ed|postponed)\b/i;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** Whole words with their capital: neither « Marlborough » nor « 10 may come » is a month. */
 const MONTH =
@@ -116,7 +117,7 @@ export default defineSource<WineryEvent>({
     if (!event.isComplete) throw new Error('la page de l’événement est en erreur');
     const { name, path, venue, address } = event;
     if (event.end < event.start) throw new Error('fin avant le début');
-    if (/\b(cancell?ed|postponed)\b/i.test(name)) return null;
+    if (OFF.test(name)) return null;
     const { slots, details, confirmed } = timeOf(event);
     const today = toNzLocal(Date.now()).slice(0, 10);
     const ahead = slots.filter(({ start, end }) => (end ?? start).slice(0, 10) >= today);
@@ -134,7 +135,8 @@ export default defineSource<WineryEvent>({
       summary: text,
       place: placeOf(event),
       time: { kind: 'dated', slots: ahead },
-      confirmed,
+      // In a text, it may also be about the weather, or another day.
+      confirmed: confirmed && !OFF.test(text ?? ''),
       details: {
         ...details,
         ...(street && /\d/.test(street) && { Adresse: street }),
@@ -185,7 +187,8 @@ const dayAfter = (day: string, count: number) =>
 /** How many days it covers; a night counts for the day it starts. */
 function daysOf({ start, end }: WineryEvent): number {
   const days = (Date.parse(end.slice(0, 10)) - Date.parse(start.slice(0, 10))) / DAY_MS + 1;
-  return days > 1 && end.slice(11) < NIGHT_ENDS ? days - 1 : days;
+  const isNight = end.slice(11) < NIGHT_ENDS && end.slice(11) <= start.slice(11);
+  return days > 1 && isNight ? days - 1 : days;
 }
 
 interface When {

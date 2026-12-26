@@ -128,6 +128,9 @@ const daysIn = (o: Awaited<ReturnType<typeof readOne>>) => slotsOf(o)?.map(({ st
 
 test('several nights in a row end after midnight, without one too many', async () => {
   assert.deepEqual(daysIn(await readOne({ dates: '20300118T070000Z/20300119T130000Z' })), ['2030-01-18', '2030-01-19']);
+  // From half past midnight to half past one the next day: not a night.
+  const o = await readOne({ dates: '20300118T113000Z/20300119T123000Z' });
+  assert.deepEqual(daysIn(o), ['2030-01-19', '2030-01-20']);
 });
 
 test('from three days on, only the period is given, to be confirmed', async () => {
@@ -254,10 +257,12 @@ test('concerts, films, workshops and races are told apart', async () => {
   assert.deepEqual(await kindOf('Invented Half Marathon', 'Live music.'), ['race', 'official-race']);
 });
 
-test('a cancelled event is left out', async () => {
+test('a cancelled event is left out, one whose text speaks of it is to be confirmed', async () => {
   site({ name: 'CANCELLED - Invented Tunes' }, { name: 'Invented Tunes (canceled)' });
   const { opportunities, rejected } = await read();
   assert.deepEqual([opportunities, rejected], [[], []]);
+  mock.restoreAll();
+  assert.equal((await readOne({ excerpt: 'This event has been cancelled.' })).confirmed, false);
 });
 
 test('a page in error is refused alone, a removed one is skipped, a site that is down fails', async () => {
