@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, redirect, useRevalidator, useRouteError } from 'react-router';
 import type { Opportunity } from '../shared/opportunity.ts';
+import type { PlaceName } from '../shared/place-name.ts';
 import { ApiError, isRefused } from './api.ts';
 import { Kept } from './offline/kept.ts';
 import { lookForNewPage, protectStorage } from './offline/phone.ts';
@@ -8,13 +9,22 @@ import { lookForNewPage, protectStorage } from './offline/phone.ts';
 /** Coming back to the page asks the server again after this long. */
 const FRESH_MS = 5 * 60_000;
 
-export const kept = new Kept<Opportunity>('/opportunities');
+/** Everything the page needs from the server, kept on the phone. */
+export const kept = {
+  opportunities: new Kept<Opportunity>('/opportunities'),
+  places: new Kept<PlaceName>('/places'),
+};
+const all = Object.values(kept);
+export const checkAll = () => Promise.all(all.map((one) => one.check()));
+export const forgetAll = () => Promise.all(all.map((one) => one.forget()));
 
 /** Loads the opportunities once for all the screens that explore them. */
 export const dataRoute = {
   loader: async () => {
     try {
-      await kept.load();
+      await kept.opportunities.load();
+      // Not awaited: only choosing a place needs it, but it must be there before the network goes.
+      void kept.places.load().catch(() => undefined);
       return null;
     } catch (error) {
       if (isRefused(error)) throw redirect('/code');
@@ -31,22 +41,22 @@ export const dataRoute = {
 };
 
 const NONE: Opportunity[] = [];
-export const useOpportunities = () => kept.use().items ?? NONE;
+export const useOpportunities = () => kept.opportunities.use().items ?? NONE;
 
 /** Asks for fresher data and a fresher page when the phone comes back to them, or finds a network. */
 function Data() {
-  const { items } = kept.use();
+  const { items } = kept.opportunities.use();
   useEffect(() => {
     void protectStorage();
     const reconnect = () => {
-      void kept.checkAgain();
+      for (const one of all) void one.checkAgain();
       lookForNewPage();
     };
     const comeBack = () => {
-      const { checkedAt } = kept.get();
+      const { checkedAt } = kept.opportunities.get();
       const isOld = checkedAt === null || Date.now() - Date.parse(checkedAt) > FRESH_MS;
       if (document.visibilityState !== 'visible' || !isOld) return;
-      void kept.check();
+      void checkAll();
       lookForNewPage();
     };
     window.addEventListener('online', reconnect);

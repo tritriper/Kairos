@@ -13,6 +13,7 @@ import { etag } from 'hono/etag';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
+import { messageOf } from './reader.ts';
 import type { Runner } from './runner.ts';
 import type { Sessions } from './session.ts';
 import type { Store } from './store.ts';
@@ -94,6 +95,13 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
   });
 
   api.get('/opportunities', etag(), (c) => c.body(store.opportunitiesJson(), 200, { 'Content-Type': 'application/json' }));
+
+  api.get('/places', etag(), async (c) => {
+    const places = await runner.places().catch((error: unknown) => {
+      throw new HTTPException(503, { message: messageOf(error) });
+    });
+    return c.json(places);
+  });
 
   api.get('/sources', (c) => c.json(runner.views()));
 

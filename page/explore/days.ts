@@ -26,7 +26,7 @@ export const weekdayOf = (day: string) => (new Date(day).getUTCDay() + 6) % 7;
 export const minuteOf = (time: string) => Number(time.slice(11, 13)) * 60 + Number(time.slice(14, 16));
 
 export const firstMinute = (time: string) => (hasHour(time) ? time : `${time}T00:00`);
-const lastMinute = (time: string) => (hasHour(time) ? time : `${time}T23:59`);
+export const lastMinute = (time: string) => (hasHour(time) ? time : `${time}T23:59`);
 
 /** An unknown end counts as the end of the first day, as in `lastMoment` of the shared shape. */
 export const lastMinuteOf = (slot: Slot) => lastMinute(slot.end ?? dayOf(slot.start));

@@ -11,6 +11,7 @@ test('a range is told shortly', () => {
   assert.equal(rangeText({ start: `${DAY}T14:00`, end: `${DAY}T18:00` }, now), 'Mer. 13 févr., 14 h à 18 h');
   assert.equal(rangeText({ start: now, end: '2030-02-19T23:59' }, now), 'Du mer. 13 au mar. 19 févr.');
   assert.equal(rangeText({ start: '2030-02-27T00:00', end: '2030-03-02T18:30' }, now), 'Du mer. 27 févr. au sam. 2 mars 18 h 30');
+  assert.equal(rangeText({ start: '2031-02-13T00:00', end: '2031-02-13T23:59' }, now), 'Jeu. 13 févr. 2031');
 });
 
 test('a session says what is known, and only that', () => {
@@ -20,6 +21,7 @@ test('a session says what is known, and only that', () => {
   assert.equal(slotText({ start: `${DAY}T22:00`, end: '2030-02-14T03:00' }, DAY), '22 h à 3 h');
   assert.equal(slotText({ start: DAY, end: '2030-02-16' }, DAY), 'jusqu’au sam. 16 févr.');
   assert.equal(slotText({ start: DAY, end: '2030-02-16' }, '2030-02-16'), 'dernier jour');
+  assert.equal(slotText({ start: DAY, end: '2031-03-01' }, DAY), 'jusqu’au sam. 1 mars 2031');
 });
 
 test('a day far away says its year', () => {

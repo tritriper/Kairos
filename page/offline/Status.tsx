@@ -2,20 +2,22 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { toNzLocal } from '../../shared/nz-time.ts';
 import { api } from '../api.ts';
-import { kept, useOpportunities } from '../data.tsx';
+import { checkAll, kept, useOpportunities } from '../data.tsx';
 import { dayText } from '../explore/texts.ts';
 import { useNow } from '../use-now.ts';
 import { phoneStore } from './phone.ts';
+import { useIsReady } from './StatusLink.tsx';
 import { instantText, sites } from './texts.ts';
 
 /** What is on the phone, how old it is, and what is missing to do without network. */
 export function Status() {
   const all = useOpportunities();
   const now = useNow();
-  const { checkedAt, isSaved, isChecking, failure } = kept.use();
+  const { checkedAt, isSaved, isChecking, failure } = kept.opportunities.use();
+  const places = kept.places.use();
+  const isReady = useIsReady();
   const { isPageKept, isProtected, hasNewPage } = phoneStore.use();
   const failing = useFailingSources(!isChecking && !failure);
-  const isReady = isPageKept && isSaved;
   return (
     <>
       <header className="bar">
@@ -26,6 +28,11 @@ export function Status() {
         <h2>{isReady ? 'Prêt hors ligne' : 'Pas encore prêt hors ligne'}</h2>
         {!isPageKept && <p className="warn">La page n’est pas encore gardée sur ce téléphone. Laisse-la ouverte avec du réseau.</p>}
         {!isSaved && <p className="warn">Les données n’ont pas pu être gardées : il manque peut-être de la place sur ce téléphone.</p>}
+        {!places.isSaved && (
+          <p className="warn">
+            {places.isChecking ? 'Les noms de lieux arrivent.' : 'Les noms de lieux manquent : sans réseau, tu ne pourras pas chercher une ville.'}
+          </p>
+        )}
         <dl>
           <div>
             <dt>Données</dt>
@@ -47,7 +54,7 @@ export function Status() {
           </p>
         )}
         <div className="actions">
-          <button className="button" disabled={isChecking} onClick={() => void kept.check()}>
+          <button className="button" disabled={isChecking} onClick={() => void checkAll()}>
             {isChecking ? 'Mise à jour…' : 'Mettre à jour'}
           </button>
           {hasNewPage && <button className="button main" onClick={() => location.reload()}>Ouvrir la nouvelle version</button>}

@@ -3,13 +3,22 @@ import { kept } from '../data.tsx';
 import { phoneStore } from './phone.ts';
 import { instantText, isOld, statusText } from './texts.ts';
 
+/** Whether the page, the opportunities and the place names are all on the phone. */
+export function useIsReady(): boolean {
+  const { isPageKept } = phoneStore.use();
+  const opportunities = kept.opportunities.use();
+  const places = kept.places.use();
+  return isPageKept && opportunities.isSaved && places.isSaved;
+}
+
 /** Discreet, at the bottom of the list: whether everything opens without network, and how old it is. */
 export function StatusLink({ now }: { now: string }) {
-  const { checkedAt, isSaved } = kept.use();
-  const { isPageKept, isProtected, hasNewPage } = phoneStore.use();
+  const { checkedAt } = kept.opportunities.use();
+  const { isProtected, hasNewPage } = phoneStore.use();
+  const isReady = useIsReady();
   return (
     <Link className="status-link" to="/etat">
-      {statusText({ isReady: isPageKept && isSaved, isProtected, checkedAt }, now)}
+      {statusText({ isReady, isProtected, checkedAt }, now)}
       {hasNewPage && ', nouvelle version prête'}
     </Link>
   );
@@ -17,7 +26,7 @@ export function StatusLink({ now }: { now: string }) {
 
 /** At the top of the list, only when what is shown may be out of date. */
 export function OldDataNotice({ now }: { now: string }) {
-  const { checkedAt, failure } = kept.use();
+  const { checkedAt, failure } = kept.opportunities.use();
   if (!failure && !isOld(checkedAt)) return null;
   return (
     <p className="notice" role="status">

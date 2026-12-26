@@ -9,6 +9,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Added
 
 - *Explorer*, the new home page: what there is to do around you today, tomorrow, this weekend or in the next 7 days, best first.
+- Another place and another time: search a town by its name, even misspelled, set how far to look, pick dates and hours.
 - *Intérêts*: a radar to set with a finger, from 1 to 5; the list follows at once. Each type turns on or off with one touch.
 - A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
 - What looks like a favourite goes up a little in the list.
@@ -18,8 +19,9 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - New source: concerts, shows, sport, festivals and exhibitions in Auckland, with the hours of each session.
 - Southland events: Invercargill, Gore, Te Anau, the Catlins and Stewart Island, with their hours and prices.
 - Wellington events: concerts, shows, matches, exhibitions and festivals, with the days of each season; a date known only by its month is marked as to be confirmed.
+- Central Otago events: markets, shows, races, concerts and exhibitions around Cromwell and Alexandra, with every date of a series.
 - Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.
-- Everything opens without network once the site was opened with it: list, pages of opportunities, radar, favourites.
+- Everything opens without network once the site was opened with it: list, pages of opportunities, search for a town, radar, favourites.
 - The site can be installed on the home screen.
 - *État* page: ready offline or not, protected storage, date of the data and of each site.
 - The site opens with a personal code.

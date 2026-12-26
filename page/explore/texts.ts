@@ -74,12 +74,12 @@ export function rangeText(range: Range, now: string): string {
     const hours = isWholeEnd
       ? isWholeStart ? '' : `, dès ${hourText(range.start)}`
       : `, ${hourText(range.start)} à ${hourText(range.end)}`;
-    return capital(dayText(from) + hours);
+    return capital(dayText(from, now) + hours);
   }
-  const { weekday, number, month } = dayParts(from);
-  const firstDay = month === dayParts(to).month ? `${weekday} ${number}` : dayText(from);
+  const { weekday, number, month } = dayParts(from, now);
+  const firstDay = month === dayParts(to, now).month ? `${weekday} ${number}` : dayText(from, now);
   const start = isWholeStart || range.start === now ? firstDay : `${firstDay} ${hourText(range.start)}`;
-  const end = isWholeEnd ? dayText(to) : `${dayText(to)} ${hourText(range.end)}`;
+  const end = isWholeEnd ? dayText(to, now) : `${dayText(to, now)} ${hourText(range.end)}`;
   return `Du ${start} au ${end}`;
 }
 

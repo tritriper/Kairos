@@ -3,7 +3,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Rejection } from '../shared/api.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
-import type { PlaceName } from './place-finder.ts';
+import type { PlaceName } from '../shared/place-name.ts';
 
 /** Each entry upgrades the database by one version. Append only: never edit one that was released. */
 const MIGRATIONS = [

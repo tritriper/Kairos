@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { SourceView } from '../shared/api.ts';
 import { api, isRefused } from './api.ts';
-import { kept } from './data.tsx';
+import { forgetAll } from './data.tsx';
 import { SourceRow } from './SourceRow.tsx';
 
 const POLL_MS = 1500;
@@ -14,7 +14,7 @@ export function Sources() {
   const [error, setError] = useState<string | null>(null);
 
   const askCode = useCallback(async () => {
-    await kept.forget();
+    await forgetAll();
     await navigate('/code', { replace: true });
   }, [navigate]);
 

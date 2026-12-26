@@ -1,9 +1,9 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
-import type { View } from './address.ts';
+import type { Panel, View } from './address.ts';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
 import { isOn, toggle } from './interests.ts';
@@ -17,6 +17,8 @@ import { Row } from './Row.tsx';
 import { byDay, select, type Area, type Found } from './select.ts';
 import { rangeText, typeText } from './texts.ts';
 import { useView } from './use-view.ts';
+import { WhenPanel } from './WhenPanel.tsx';
+import { WherePanel } from './WherePanel.tsx';
 
 const NO_POSITION: Record<Extract<Here, string>, string> = {
   searching: 'Recherche de ta position…',
@@ -52,6 +54,18 @@ export function Explorer() {
   const place = center ? (spot === 'here' ? 'Autour de moi' : (spot as { name: string }).name) : 'Nouvelle-Zélande';
   const isElsewhere = spot !== 'here' || !isToday;
 
+  const titleButton = useRef<HTMLButtonElement>(null);
+  // The title stays in sight while the list scrolls: its panel and the new list start at the top.
+  const changeFromTitle = (part: Partial<View>, options?: { replace: boolean }) => {
+    change(part, options);
+    titleButton.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  };
+  const toggler = (panel: Panel) => ({
+    'aria-expanded': view.panel === panel,
+    onClick: () => change({ panel: view.panel === panel ? null : panel }),
+  });
+
   const orders = (
     <div className="tabs" role="group" aria-label="Ordre">
       {Object.entries(ORDERS).map(([key, label]) => (
@@ -82,17 +96,38 @@ export function Explorer() {
   return (
     <>
       <header className="bar">
-        <h1>{place}{center && <small>{radius} km</small>}</h1>
+        <h1>
+          <button
+            ref={titleButton}
+            className="opens"
+            aria-expanded={view.panel === 'where'}
+            onClick={() => changeFromTitle({ panel: view.panel === 'where' ? null : 'where' })}
+          >
+            <span>{place}</span>{center && <small>{radius} km</small>}
+          </button>
+        </h1>
         {isElsewhere && (
-          <button className="link" onClick={() => change({ spot: 'here', moment: 'aujourd-hui' })}>Ici, aujourd’hui</button>
+          <button className="link" onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}>Ici, aujourd’hui</button>
         )}
       </header>
       <main className="explorer">
+        {view.panel === 'where' && (
+          <WherePanel
+            spot={spot}
+            radius={radius}
+            onSpot={(chosen) => changeFromTitle({ spot: chosen, panel: null }, { replace: true })}
+            onRadius={(km) => change({ radius: km }, { replace: true })}
+          />
+        )}
         <nav className="tabs" aria-label="Quand">
           {Object.entries(SHORTCUTS).map(([key, label]) => (
-            <button key={key} aria-pressed={moment === key} onClick={() => change({ moment: key as Shortcut })}>{label}</button>
+            <button key={key} aria-pressed={moment === key} onClick={() => change({ moment: key as Shortcut, panel: view.panel === 'when' ? null : view.panel })}>{label}</button>
           ))}
+          <button className="opens" aria-pressed={typeof moment !== 'string'} {...toggler('when')}>Dates</button>
         </nav>
+        {view.panel === 'when' && (
+          <WhenPanel moment={moment} now={now} onChange={(dates) => change({ moment: dates }, { replace: true })} />
+        )}
         <OldDataNotice now={now} />
         {spot === 'here' && typeof here === 'string' && (
           <p className="notice" role="status">
@@ -115,17 +150,18 @@ export function Explorer() {
               </div>
               <button
                 className="open-interests"
-                aria-expanded={view.panel === 'interests'}
-                onClick={() => change({ panel: view.panel ? null : 'interests' })}
+                {...toggler('interests')}
               >
                 <RadarIcon interests={interests} />
-                {view.panel ? 'Fermer' : 'Intérêts'}
+                {view.panel === 'interests' ? 'Fermer' : 'Intérêts'}
               </button>
             </div>
             {view.panel === 'interests' && (
               <InterestsPanel interests={interests} onChange={interestsStore.set} />
             )}
-            {list(rangeText(range, now), dated, !isOneDay && orders)}
+            {dated.length > 0 ? list(rangeText(range, now), dated, !isOneDay && orders) : (
+              <div className="heading"><h2>{rangeText(range, now)} <span>rien de daté</span></h2></div>
+            )}
             {list('Toujours là', selection.always)}
             {list('Où dormir', selection.sleep)}
             {list('Trop tard aujourd’hui, pour demain', selection.tomorrow)}

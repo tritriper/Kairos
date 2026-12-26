@@ -43,7 +43,8 @@ export class Kept<T> {
     if (this.get().items) return;
     await checking;
     const { items, failure } = this.get();
-    if (!items) throw failure;
+    // Stopped before the end, by a change of network or by leaving: there is no reason to show.
+    if (!items) throw failure ?? new ApiError(0, 'Chargement interrompu. Réessaie.');
   }
 
   /** Asks the server for something newer. Never throws: the outcome is in the copy. */
