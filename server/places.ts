@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import type { PlaceName } from '../shared/place-name.ts';
 import type { ReadContext } from '../sources/source.ts';
-import { PlaceFinder, type PlaceName } from './place-finder.ts';
+import { PlaceFinder } from './place-finder.ts';
 import { messageOf } from './reader.ts';
 import type { Store } from './store.ts';
 
@@ -29,22 +30,38 @@ const pageSchema = z.object({
   ),
 });
 
+interface Current {
+  places: PlaceName[];
+  finder: PlaceFinder;
+  refreshAt: number;
+}
+
 /** The official place names of New Zealand (LINZ), fetched when first needed, then kept in the database. */
 export class Places {
   readonly #store: Store;
-  #current: { finder: PlaceFinder; refreshAt: number } | null = null;
+  #current: Current | null = null;
 
   constructor(store: Store) {
     this.#store = store;
   }
 
-  /** Ready to search. An old list is better than none; without any, throws. */
-  async finder(fetch: ReadContext['fetch'], now = Date.now()): Promise<PlaceFinder> {
+  /** Finds the position of a town. */
+  async finder(fetch: ReadContext['fetch'], now?: number): Promise<PlaceFinder> {
+    return (await this.#load(fetch, now)).finder;
+  }
+
+  /** The whole list, for the page. */
+  async list(fetch: ReadContext['fetch'], now?: number): Promise<PlaceName[]> {
+    return (await this.#load(fetch, now)).places;
+  }
+
+  /** An old list is better than none; without any, throws. */
+  async #load(fetch: ReadContext['fetch'], now = Date.now()): Promise<Current> {
     if (!this.#current) {
       const saved = this.#store.placeNames();
       if (saved) this.#use(saved.places, Date.parse(saved.readAt) + REFRESH_DAYS * DAY_MS);
     }
-    if (this.#current && now < this.#current.refreshAt) return this.#current.finder;
+    if (this.#current && now < this.#current.refreshAt) return this.#current;
     try {
       const places = await download(fetch);
       this.#store.savePlaceNames(new Date(now).toISOString(), places);
@@ -53,14 +70,13 @@ export class Places {
       if (!this.#current) throw new Error(`Liste des lieux indisponible : ${messageOf(error)}`, { cause: error });
       console.error(`place names: kept the old list: ${messageOf(error)}`);
       this.#current.refreshAt = now + RETRY_DAYS * DAY_MS;
-      return this.#current.finder;
+      return this.#current;
     }
   }
 
-  #use(places: PlaceName[], refreshAt: number): PlaceFinder {
-    const finder = new PlaceFinder(places);
-    this.#current = { finder, refreshAt };
-    return finder;
+  #use(places: PlaceName[], refreshAt: number): Current {
+    this.#current = { places, finder: new PlaceFinder(places), refreshAt };
+    return this.#current;
   }
 }
 

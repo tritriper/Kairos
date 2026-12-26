@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { rangeOf } from './moment.ts';
+import { datesOf, isPossible, moveTo, rangeOf } from './moment.ts';
 
 // 2030-02-13 is a Wednesday.
 const NOW = '2030-02-13T16:20';
@@ -23,4 +23,26 @@ test('days without hours are taken whole, hours are kept', () => {
   assert.deepEqual(rangeOf({ from: '2030-02-20', to: '2030-02-22' }, NOW), { start: '2030-02-20T00:00', end: '2030-02-22T23:59' });
   const afternoon = { from: '2030-02-20T14:00', to: '2030-02-20T18:00' };
   assert.deepEqual(rangeOf(afternoon, NOW), { start: afternoon.from, end: afternoon.to });
+});
+
+test('chosen dates already begun start now, those entirely over stay as asked', () => {
+  assert.deepEqual(rangeOf({ from: '2030-02-10', to: '2030-02-14' }, NOW), { start: NOW, end: '2030-02-14T23:59' });
+  assert.deepEqual(rangeOf({ from: '2030-02-13T14:00', to: '2030-02-13T18:00' }, NOW), { start: NOW, end: '2030-02-13T18:00' });
+  assert.deepEqual(rangeOf({ from: '2030-02-10', to: '2030-02-11' }, NOW), { start: '2030-02-10T00:00', end: '2030-02-11T23:59' });
+});
+
+test('the end follows the start, less than a year or so later', () => {
+  assert.ok(isPossible({ from: '2030-02-13', to: '2030-02-13' }));
+  assert.ok(isPossible({ from: '2030-02-13T14:00', to: '2030-02-13' }));
+  assert.ok(!isPossible({ from: '2030-02-13T14:00', to: '2030-02-13T12:00' }));
+  assert.ok(!isPossible({ from: '2030-02-13', to: '2032-02-13' }));
+});
+
+test('finer dates start from the shortcut in use', () => {
+  assert.deepEqual(datesOf('aujourd-hui', NOW), { from: '2030-02-13', to: '2030-02-13' });
+  assert.deepEqual(datesOf('week-end', NOW), { from: '2030-02-15T17:00', to: '2030-02-17' });
+});
+
+test('another first day keeps the length and the hours', () => {
+  assert.deepEqual(moveTo('2030-02-27', { from: '2030-02-13T14:00', to: '2030-02-15' }), { from: '2030-02-27T14:00', to: '2030-03-01' });
 });

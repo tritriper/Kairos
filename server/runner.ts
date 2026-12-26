@@ -1,15 +1,16 @@
 import { rm } from 'node:fs/promises';
 import type { Rejection, SourceView, TestReport } from '../shared/api.ts';
+import type { PlaceName } from '../shared/place-name.ts';
 import type { Source } from '../sources/source.ts';
-import { countFields, messageOf, readSource } from './reader.ts';
+import { countFields, DEFAULT_PAUSE_MS, messageOf, politeFetch, readSource } from './reader.ts';
 import { Places } from './places.ts';
 import type { Store } from './store.ts';
 import { decrypt, encrypt, noRedaction, redactor } from './vault.ts';
 
 const HOUR_MS = 3_600_000;
 const RUN_TIMEOUT_MS = HOUR_MS;
-// Shorter than the 60 s after which most reverse proxies give up.
-const TEST_TIMEOUT_MS = 45_000;
+// Someone waits: shorter than the 60 s after which most reverse proxies give up.
+const ANSWER_TIMEOUT_MS = 45_000;
 const TEST_ITEMS = 20;
 /** After a failure, wait this long at most before trying again. */
 const RETRY_HOURS = 6;
@@ -158,7 +159,7 @@ export class Runner {
     try {
       const secrets = this.#secrets(source);
       redact = redactor(source, secrets);
-      const signal = AbortSignal.any([this.#stop.signal, AbortSignal.timeout(TEST_TIMEOUT_MS)]);
+      const signal = AbortSignal.any([this.#stop.signal, AbortSignal.timeout(ANSWER_TIMEOUT_MS)]);
       const { read, opportunities, rejected } = await readSource(source, {
         secrets, redact, signal, places: this.#places, limit: TEST_ITEMS,
       });
@@ -173,6 +174,12 @@ export class Runner {
     } catch (error) {
       return { error: redact(messageOf(error)), read: 0, kept: 0, rejected: [], fields: [], example: null };
     }
+  }
+
+  /** The official place names. The first call downloads them. */
+  places(): Promise<PlaceName[]> {
+    const signal = AbortSignal.any([this.#stop.signal, AbortSignal.timeout(ANSWER_TIMEOUT_MS)]);
+    return this.#places.list(politeFetch(DEFAULT_PAUSE_MS, { signal, redact: noRedaction }));
   }
 
   #secrets(source: Source): Record<string, string> {

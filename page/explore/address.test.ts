@@ -15,13 +15,14 @@ test('everything chosen comes back from the address', () => {
     { ...USUAL, spot: 'country', moment: 'week-end', order: 'day' },
     { spot: { lat: -41.2865, lon: 174.7762, name: 'Wellington & co' }, radius: 60, moment: 'semaine', order: 'day', panel: 'interests' },
     { ...USUAL, spot: { lat: -43.95, lon: -176.55, name: 'Waitangi' }, moment: { from: '2030-02-13T14:00', to: '2030-02-13T18:00' } },
-    { ...USUAL, moment: { from: '2030-02-08', to: '2030-02-14' } },
+    { ...USUAL, moment: { from: '2030-02-08', to: '2030-02-14' }, panel: 'when' },
+    { ...USUAL, panel: 'where' },
   ];
   for (const view of views) assert.deepEqual(read(writeView(view).toString()), view);
 });
 
 test('a damaged address falls back to the usual view', () => {
-  for (const text of ['lieu=ici&rayon=-3', 'rayon=abc&quand=hier', 'du=2030-02-14&au=2030-02-08', 'du=2030-13-40&au=2030-13-41', 'du=2030-02-08']) {
+  for (const text of ['lieu=ici&rayon=-3', 'rayon=abc&quand=hier', 'du=2030-02-14&au=2030-02-08', 'du=2030-13-40&au=2030-13-41', 'du=2030-02-08', 'du=2030-02-08&au=2033-02-08', 'panneau=autre']) {
     assert.deepEqual(read(text), USUAL, text);
   }
 });
