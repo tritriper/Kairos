@@ -1,0 +1,14 @@
+# Only what the image needs: no local data, no secret, no test.
+*
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!page
+!public
+!scripts/build-worker.ts
+!server
+!shared
+!sources
+**/*.test.ts
+sources/example.ts

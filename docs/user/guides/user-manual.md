@@ -5,4 +5,85 @@ sidebar:
   order: 2
 ---
 
-Pas encore disponible.
+## Entrer
+
+Ouvre le site et saisis ton code personnel. Il n'est demandé qu'une fois par téléphone.
+
+## Explorer
+
+La page d'accueil répond à une question : que faire ici, à ce moment ? Elle part de la position du téléphone et de
+maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande, elle montre tout le pays.
+
+- **Aujourd'hui, Demain, Week-end, 7 jours** : le week-end commence le vendredi à 17 h.
+- **Dates** : du … au …, avec des heures si besoin, par exemple samedi de 14 h à 18 h. Sans heure, la journée entière.
+- **Le nom du lieu**, tout en haut : touche-le pour en chercher un autre, voir tout le pays ou changer le rayon. La
+  recherche accepte les fautes et les accents oubliés : « wanka » trouve Wānaka.
+- **Ici, aujourd'hui** revient au départ en un geste. L'adresse de la page garde ton choix : tu peux l'envoyer.
+- **Les chiffres** comptent ce qu'il y a, par type. Touche un type pour le couper ou le remettre.
+- **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
+  chiffre dit quand, ou à quelle distance. Touche une ligne pour ouvrir sa fiche.
+- **Intérêt ou Jour** change l'ordre des événements quand tu regardes plusieurs jours.
+- **Une rando** n'apparaît que si elle tient avant le coucher du soleil, avec une heure de marge. Trop tard pour
+  aujourd'hui, elle passe dans « pour demain ».
+- **En orange**, ce qu'il faut vérifier parce que le site ne le dit pas : heure, horaires, durée, date. Rien n'est deviné.
+  Aussi le jour où un lieu fermé rouvre.
+
+### Mes intérêts
+
+Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
+
+- **Araignée** : pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. Touche un nom pour le couper ; son
+  niveau est gardé.
+- **Crans** : la même chose avec des boutons.
+- **Choisir** : les intérêts à mettre sur l'araignée, de 3 à 10.
+
+L'ordre additionne le niveau de l'intérêt, la rareté, la proximité et la note quand il y en a une. Ce qui ressemble à un
+favori gagne un demi-point. Tes réglages restent sur ce téléphone.
+
+### La fiche
+
+Tout ce qu'on sait d'une idée : dates, durée, prix, détails, et pourquoi elle est bien placée. Le lien « Voir sur… » ouvre
+la page d'où vient l'information, avec la date où elle a été lue.
+
+- **Maps** ouvre Google Maps. Pour une rando, « autre app de carte » propose les apps du téléphone, comme Organic Maps, qui
+  guident à pied sans réseau.
+- **Favori, Fait et Ma note** s'enregistrent tout de suite, sur ce téléphone seulement pour l'instant. La liste les rappelle.
+- Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.
+
+## Sans réseau
+
+Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : la liste, les fiches,
+la recherche d'une ville, l'araignée, les favoris et la position GPS. Seuls les liens vers les autres sites et la page
+Sources demandent du réseau.
+
+- **Hors ligne : données du…**, en haut de la liste, rappelle la date de ce que tu regardes. Avec du réseau, tout se met à
+  jour seul, sans rien toucher.
+- **Prêt hors ligne**, tout en bas de la liste, ouvre la page **État** : ce qui est gardé, le stockage, la date de chaque
+  site, les sources en panne, et un bouton pour mettre à jour. Vérifie-la avant de partir loin du réseau.
+- **Stockage non protégé** : le téléphone peut effacer la copie s'il manque de place.
+  [Installe Kairos](../installation/) pour l'éviter.
+- **Nouvelle version prête** : elle s'affichera à la prochaine ouverture, ou tout de suite depuis la page État.
+- **Code changé ou « Sortir »** : les données sont effacées du téléphone, pas tes favoris ni tes notes.
+
+## La page Sources
+
+Réservée au mainteneur. Une ligne par site d'où viennent les informations. Touche une ligne pour l'ouvrir.
+
+| Case        | Ce que ça veut dire                                       |
+|-------------|-----------------------------------------------------------|
+| Automatique | le site la récupère tout seul, une fois activée           |
+| À débloquer | il faut d'abord un compte et un token                     |
+| Une fois    | tu importes un fichier                                    |
+| Pas réussi  | rien n'a marché ; les essais sont listés                  |
+
+- **L'interrupteur** active la récupération régulière. Désactivée, une source garde ses dernières données.
+- **Tester** fait une petite récupération sans rien enregistrer, et montre un exemple ou l'erreur.
+- **Récupérer maintenant** relance une récupération complète.
+- **Le token** se colle une fois. Il n'est plus jamais affiché : tu peux seulement le remplacer ou le supprimer.
+- **Importer un fichier** remplace ce que le fichier précédent avait apporté.
+
+Beaucoup d'agendas ne donnent que la ville : l'événement est alors placé au centre de cette ville. Si la ville est
+introuvable, si plusieurs portent le même nom ou si seule la région est donnée, il est refusé et la raison s'affiche.
+Quand un agenda donne une position douteuse, elle n'est gardée qu'à moins de 15 km de la ville.
+
+Une source en panne garde ses dernières données et affiche l'erreur en orange. Les autres continuent.

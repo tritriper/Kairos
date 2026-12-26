@@ -1,5 +1,4 @@
-# Checks every pull request. The Makefile targets are the contract: replace their placeholders,
-# and add the language setup step below (setup-node, setup-python, …).
+# Checks every pull request. The Makefile targets are the contract.
 name: CI
 
 on:
@@ -19,14 +18,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Language setup, to enable with the first code:
-      # - uses: actions/setup-node@v7
-      #   with: { node-version-file: .nvmrc, cache: npm }
-      # - run: npm ci
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
       - run: make lint
       - run: make typecheck
       - run: make test
       - run: make build
+
+  image:
+    name: Container image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make image
 
   docs:
     name: Docs build

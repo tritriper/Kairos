@@ -18,6 +18,8 @@ The step-by-step procedure is in `.ia/skills/git-workflow/SKILL.md` → *Release
 
 ## Deploying
 
+First time: see [Deploying](../deploying/).
+
 The Kubernetes manifests live in the infra repository and the cluster pulls the image from GHCR.
 For now the image tag is bumped **by hand** in the infra repository after each release
 (see [ADR 0005](../../adr/0005-deployment/)). Argo CD Image Updater is the planned replacement.

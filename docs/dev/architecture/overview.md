@@ -3,7 +3,7 @@ title: Overview
 description: How the system is built. Source of truth for the architecture.
 ---
 
-Target design, not built yet.
+Built so far: the server, the sources, the *Sources* page, *Explorer*, the page of an opportunity and the offline copy.
 
 ## Context
 
@@ -17,11 +17,77 @@ flowchart LR
 
 ## Components
 
-| Component | Responsibility                                                      | Code |
-|-----------|---------------------------------------------------------------------|------|
-| Server    | fetch the sources, keep data and tokens, serve the page             |      |
-| Page      | show what fits a place and a time range, always from the local copy |      |
-| Sources   | one folder each: where, what, how, how often, terms                 |      |
+| Component | Responsibility                                                      | Code       |
+|-----------|---------------------------------------------------------------------|------------|
+| Server    | fetch the sources, keep data and tokens, serve the page             | `server/`  |
+| Page      | show what fits a place and a time range, always from the local copy | `page/`    |
+| Sources   | one folder each: where, what, how, how often, terms                 | `sources/` |
+| Shapes    | the opportunity, its types and tags, what the API answers           | `shared/`  |
+
+## From a site to the page
+
+```mermaid
+flowchart LR
+  read["read: items as the site gives them"] --> map["map: a draft"]
+  map --> check["check: refused items are counted, with the reason"]
+  check --> replace["replace all the data of the source, in one transaction"]
+  replace --> api["/api/opportunities"]
+```
+
+| Where              | Does                                                                              |
+|--------------------|-----------------------------------------------------------------------------------|
+| `server/reader.ts` | gives a source its polite `fetch`, checks each item, adds site, dates and island  |
+| `server/places.ts` | official place names, for items that only name a town and for `/api/places`        |
+| `server/runner.ts` | runs one source at a time, when due or on demand; keeps the old data on a failure |
+| `server/vault.ts`  | encrypts the tokens and masks them in every error, example and stored item        |
+| `server/store.ts`  | SQLite; the only file that knows the tables                                       |
+| `server/app.ts`    | the API; everything under `/api` needs a session, except opening one              |
+
+A read counts as failed when it throws, gives nothing usable, or refuses more items than it keeps. A failed source is
+tried again after 6 hours at most.
+
+## In the page
+
+Everything that decides what to show is plain TypeScript in `page/explore/`, tested without a browser. The components
+only draw.
+
+| Where              | Does                                                                                    |
+|--------------------|-----------------------------------------------------------------------------------------|
+| `../data.tsx`      | what the screens need: opportunities, place names; from the phone, then the server      |
+| `address.ts`       | the place, the range, the order and the open panel live in the address of the page      |
+| `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
+| `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
+| `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
+| `sun.ts`           | sunrise and sunset, for the walks                                                       |
+| `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
+| `interests.ts`     | the levels of the radar and what is turned off, kept on the phone                       |
+| `notebook.ts`      | favourites, done and notes, kept on the phone; not on the server yet                    |
+
+A new view (map, space-time) takes the same `Selection` and the same address.
+
+## Without network
+
+```mermaid
+flowchart LR
+  open[Opening] --> worker["sw.js: files of the page, from the phone"]
+  worker --> copy["Kept: data, from the phone"]
+  copy --> ask{"server: newer?"}
+  ask -- yes, whole and readable --> replace[replace the copy]
+  ask -- no, or no answer --> keep[keep it]
+  ask -- code refused --> erase[erase it, ask for the code]
+```
+
+| Where in `page/offline/`      | Does                                                                       |
+|-------------------------------|----------------------------------------------------------------------------|
+| `worker.js`                   | the service worker; `scripts/build-worker.ts` adds the list of files to it |
+| `kept.ts`                     | keeps one list of the API on the phone; one `Kept` per address             |
+| `phone.ts`                    | installs the worker, asks for persistent storage, notices a new page       |
+| `Status.tsx`, `StatusLink.tsx`| *État* page, and the lines of *Explorer* that say how old the data is      |
+
+The server is asked at each opening, when the network comes back, and on return to the page after 5 minutes. An answer
+that takes more than 2 minutes is given up.
+
+To try it: `npm run build`, `npm start`, open the page once, stop the server, reload. `npm run dev:page` has no worker.
 
 ## Data
 
@@ -34,4 +100,8 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 
 ## Decisions
 
-[Stack](../../adr/0007-stack/) · [Data and tokens outside Git](../../adr/0008-data-and-tokens-outside-git/)
+[Stack](../../adr/0007-stack/) · [Data and tokens outside Git](../../adr/0008-data-and-tokens-outside-git/) ·
+[Common shape](../../adr/0009-common-shape/) · [Server](../../adr/0010-server/) ·
+[Place names](../../adr/0011-place-names/) ·
+[Doubtful positions](../../adr/0012-doubtful-positions/) ·
+[Offline copy](../../adr/0013-offline-copy/)

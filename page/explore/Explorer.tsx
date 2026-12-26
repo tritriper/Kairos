@@ -1,0 +1,184 @@
+import { useMemo, useRef, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
+import { useOpportunities } from '../data.tsx';
+import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
+import type { Panel, View } from './address.ts';
+import { dayOf } from './days.ts';
+import { locate, type Here } from './here.ts';
+import { isOn, toggle } from './interests.ts';
+import { interestsStore } from './interests-store.ts';
+import { InterestsPanel } from './InterestsPanel.tsx';
+import { SHORTCUTS, type Shortcut } from './moment.ts';
+import { likedKeys } from './notebook.ts';
+import { notebookStore } from './notebook-store.ts';
+import { RadarIcon } from './Radar.tsx';
+import { Row } from './Row.tsx';
+import { byDay, select, type Area, type Found } from './select.ts';
+import { rangeText, typeText } from './texts.ts';
+import { useView } from './use-view.ts';
+import { WhenPanel } from './WhenPanel.tsx';
+import { WherePanel } from './WherePanel.tsx';
+
+const NO_POSITION: Record<Extract<Here, string>, string> = {
+  searching: 'Recherche de ta position…',
+  refused: 'Position refusée par le téléphone : voici tout le pays.',
+  unavailable: 'Position introuvable : voici tout le pays.',
+  outside: 'Tu n’es pas en Nouvelle-Zélande : voici tout le pays.',
+};
+
+const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jour' };
+
+/** Home: what there is to do, around a place, during a range. */
+export function Explorer() {
+  const all = useOpportunities();
+  const interests = interestsStore.use();
+  const notebook = notebookStore.use();
+  const { view, change, here, center, now, range } = useView();
+  const { spot, radius, moment } = view;
+
+  const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
+  const isSearching = spot === 'here' && here === 'searching';
+  const isToday = moment === 'aujourd-hui';
+  const selection = useMemo(() => {
+    const area: Area = center && { lat: center.lat, lon: center.lon, radius };
+    return select(all, { area, range, interests, liked, isToday });
+  }, [all, center, radius, range, interests, liked, isToday]);
+
+  const firstDay = dayOf(range.start);
+  const isOneDay = firstDay === dayOf(range.end);
+  const dated = view.order === 'day' ? selection.dated.toSorted(byDay(range)) : selection.dated;
+  const types = (Object.keys(TYPES) as OpportunityType[]).filter((type) => selection.counts.has(type));
+  const total = selection.dated.length + selection.always.length + selection.sleep.length;
+  const hidden = selection.hiddenByTags + [...selection.counts.values()].reduce((sum, count) => sum + count, 0) - total;
+  const place = center ? (spot === 'here' ? 'Autour de moi' : (spot as { name: string }).name) : 'Nouvelle-Zélande';
+  const isElsewhere = spot !== 'here' || !isToday;
+
+  const titleButton = useRef<HTMLButtonElement>(null);
+  // The title stays in sight while the list scrolls: its panel and the new list start at the top.
+  const changeFromTitle = (part: Partial<View>, options?: { replace: boolean }) => {
+    change(part, options);
+    titleButton.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  };
+  const toggler = (panel: Panel) => ({
+    'aria-expanded': view.panel === panel,
+    onClick: () => change({ panel: view.panel === panel ? null : panel }),
+  });
+
+  const orders = (
+    <div className="tabs" role="group" aria-label="Ordre">
+      {Object.entries(ORDERS).map(([key, label]) => (
+        <button key={key} aria-pressed={view.order === key} onClick={() => change({ order: key as View['order'] }, { replace: true })}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+  const list = (title: string, items: Found[], choice?: ReactNode) =>
+    items.length > 0 && (
+      <section>
+        <div className="heading"><h2>{title} <span>{items.length}</span></h2>{choice}</div>
+        <ol className="list">
+          {items.map((found) => (
+            <Row
+              key={found.opportunity.id}
+              found={found}
+              entry={notebook[found.opportunity.id]}
+              isOneDay={isOneDay}
+              firstDay={firstDay}
+            />
+          ))}
+        </ol>
+      </section>
+    );
+
+  return (
+    <>
+      <header className="bar">
+        <h1>
+          <button
+            ref={titleButton}
+            className="opens"
+            aria-expanded={view.panel === 'where'}
+            onClick={() => changeFromTitle({ panel: view.panel === 'where' ? null : 'where' })}
+          >
+            <span>{place}</span>{center && <small>{radius} km</small>}
+          </button>
+        </h1>
+        {isElsewhere && (
+          <button className="link" onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}>Ici, aujourd’hui</button>
+        )}
+      </header>
+      <main className="explorer">
+        {view.panel === 'where' && (
+          <WherePanel
+            spot={spot}
+            radius={radius}
+            onSpot={(chosen) => changeFromTitle({ spot: chosen, panel: null }, { replace: true })}
+            onRadius={(km) => change({ radius: km }, { replace: true })}
+          />
+        )}
+        <nav className="tabs" aria-label="Quand">
+          {Object.entries(SHORTCUTS).map(([key, label]) => (
+            <button key={key} aria-pressed={moment === key} onClick={() => change({ moment: key as Shortcut, panel: view.panel === 'when' ? null : view.panel })}>{label}</button>
+          ))}
+          <button className="opens" aria-pressed={typeof moment !== 'string'} {...toggler('when')}>Dates</button>
+        </nav>
+        {view.panel === 'when' && (
+          <WhenPanel moment={moment} now={now} onChange={(dates) => change({ moment: dates }, { replace: true })} />
+        )}
+        <OldDataNotice now={now} />
+        {spot === 'here' && typeof here === 'string' && (
+          <p className="notice" role="status">
+            {NO_POSITION[here]}
+            {!isSearching && <button className="link" onClick={() => locate()}>Réessayer</button>}
+          </p>
+        )}
+        {!isSearching && (
+          <>
+            <div className="summary-row">
+              <div className="types" role="group" aria-label={`${total} idées, par type`}>
+                {types.map((type) => {
+                  const count = selection.counts.get(type)!;
+                  return (
+                    <button key={type} aria-pressed={isOn(interests, type)} onClick={() => interestsStore.set(toggle(interests, type))}>
+                      <b>{count}</b> {typeText(type, count)}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                className="open-interests"
+                {...toggler('interests')}
+              >
+                <RadarIcon interests={interests} />
+                {view.panel === 'interests' ? 'Fermer' : 'Intérêts'}
+              </button>
+            </div>
+            {view.panel === 'interests' && (
+              <InterestsPanel interests={interests} onChange={interestsStore.set} />
+            )}
+            {dated.length > 0 ? list(rangeText(range, now), dated, !isOneDay && orders) : (
+              <div className="heading"><h2>{rangeText(range, now)} <span>rien de daté</span></h2></div>
+            )}
+            {list('Toujours là', selection.always)}
+            {list('Où dormir', selection.sleep)}
+            {list('Trop tard aujourd’hui, pour demain', selection.tomorrow)}
+            {total === 0 && (
+              <p className="notice">
+                {all.length === 0 ? 'Aucune donnée pour l’instant : active une source ou importe un fichier.'
+                  : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
+                  : 'Rien de connu ici pour ce moment.'}
+              </p>
+            )}
+          </>
+        )}
+        <footer>
+          <StatusLink now={now} />
+          {all.length.toLocaleString('fr')} fiches dans tout le pays <Link to="/sources">Sources</Link>
+        </footer>
+      </main>
+    </>
+  );
+}

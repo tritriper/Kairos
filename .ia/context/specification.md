@@ -68,7 +68,7 @@ Les tokens sont chiffrés dans la base du serveur. La clé de chiffrement est un
 2. **La page** : installée sur le téléphone, elle garde une copie de tout et lit toujours cette copie. Avec du réseau, elle demande seulement s'il y a plus récent.
 
 Langages ✔ : **TypeScript partout, avec React Router**, un seul dépôt. Détails proposés :
-- Page : React Router 8 en application monopage, Vite et vite-plugin-pwa pour le hors ligne.
+- Page : React Router 8 en application monopage, Vite, et un petit service worker maison pour le hors ligne ([ADR 0013](../../docs/adr/0013-offline-copy.md)).
 - Serveur : petit service TypeScript sur Node, stockage SQLite sur un volume.
 - Une source = un dossier dans le dépôt : sa description (où, quoi, comment, fréquence, conditions) et le code qui transforme sa réponse en fiches.
 
@@ -116,7 +116,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 3. Pour une rando : elle tient dans la plage et avant le coucher du soleil, avec une marge. Aujourd'hui, si c'est trop tard, elle passe en « pour demain ».
 4. Son type est activé.
 
-**Score** (piste, à affiner par la recherche) : niveau du tag sur l'araignée, multiplié par la rareté (seulement pendant cette plage, certains jours, toujours là) et par la proximité. Bonus si l'opportunité ressemble à mes favoris. Importance propre quand on sait la mesurer. La fiche dit en quelques mots pourquoi l'idée est bien placée.
+**Score** : on additionne des points ([recherche](../sources/recherches-produit.md)), pour le niveau du tag sur l'araignée, la rareté (seulement pendant cette plage, certains jours, toujours là), la proximité et la note. Bonus si l'opportunité ressemble à mes favoris. Importance propre quand on sait la mesurer. La fiche dit en quelques mots pourquoi l'idée est bien placée.
 
 **Sur une semaine** : ✔ on montre d'abord ce qui est intéressant et important pour la personne, pas les jours dans l'ordre. ➜ Le résumé en tête, puis ce qui est daté, trié par score, avec le jour bien visible. Ensuite, une seule fois, ce qui est toujours là (randos, musées).
 
@@ -128,7 +128,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 | Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, État |
 | Lieu et moment (panneau) | Choisir où et sur quelle plage. Raccourcis : aujourd'hui, demain, ce week-end, cette semaine ; sinon du … au …, avec des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
-| Mes intérêts | L'araignée : tags, niveaux, puis profils | Explorer |
+| Mes intérêts (panneau) | L'araignée : tags, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes | Fiche |
 | État | Prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Explorer |
 | Sources (mainteneur) | Section 2 | — |
@@ -139,8 +139,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 
 Contenu d'Explorer, première version :
 - En haut : le lieu et la plage. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».
-- Une ligne de résumé : « 3 événements, 1 course, 12 randos, 2 musées ».
-- Une rangée de types, chacun activé ou désactivé d'un geste, et l'accès à l'araignée.
+- Le résumé : « 3 événements, 1 course, 12 randos, 2 musées ». C'est aussi la rangée de types : toucher un chiffre active ou désactive ce type. À côté, l'accès à l'araignée.
 - La liste, très visible ; la carte simple avec les mêmes points.
 - Dans la fiche : infos, source et date, favori, note, « Ouvrir dans Maps ».
 - En bas, discret : « Prêt hors ligne, stockage protégé, données du … ».
@@ -210,7 +209,8 @@ Aller à fond, le plus loin possible, sans se restreindre. L'agent ne juge pas l
 - **Automatique** : GeoNet, DOC open data.
 - **Une fois** : OpenStreetMap (extrait NZ de Geofabrik), marées LINZ 2027, et la section 8.
 - **À débloquer** : Eventfinda, API du DOC et Ticketmaster (clé), Tourism New Zealand (accès sur demande).
-- **À tester vraiment, rien n'a encore été essayé** : pages publiques d'Eventfinda, agendas des 21 régions, CamperMate, Rankers, Humanitix, Under the Radar, NZTA, LAWA, BBH et YHA, calendriers de courses.
+- **Testés, à confirmer depuis le serveur** : agendas régionaux, billetteries, Humanitix, Under the Radar (sections 4 et 7 de `sources.md`). Pages publiques d'Eventfinda : à retester depuis le serveur.
+- **À tester vraiment, rien n'a encore été essayé** : CamperMate, Rankers, NZTA, LAWA, BBH et YHA, calendriers de courses.
 
 ## 10. Hors ligne : ce qui est exigé
 - La page, la carte et toutes les données s'ouvrent en mode avion, après un redémarrage.
