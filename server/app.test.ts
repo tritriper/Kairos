@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, mock, test } from 'node:test';
@@ -104,6 +104,13 @@ test('an imported file fills the site, and is deleted', async () => {
   assert.deepEqual(await readdir(importDir), []);
   const list = await (await app.request('/api/opportunities', { headers: cookie })).json();
   assert.equal(list[0].source.site, 'Autre site');
+});
+
+test('a new version of the page is seen at once', async () => {
+  await writeFile(path.join(folder, 'index.html'), '<title>Kairos</title>');
+  const answer = await setUp().app.request('/sources');
+  assert.equal(answer.status, 200);
+  assert.equal(answer.headers.get('cache-control'), 'no-cache');
 });
 
 test('search engines are told to stay away', async () => {

@@ -1,5 +1,5 @@
 import { rm } from 'node:fs/promises';
-import type { SourceView, TestReport } from '../shared/api.ts';
+import type { Rejection, SourceView, TestReport } from '../shared/api.ts';
 import type { Source } from '../sources/source.ts';
 import { countFields, messageOf, readSource } from './reader.ts';
 import type { Store } from './store.ts';
@@ -107,7 +107,9 @@ export class Runner {
     const done = this.#queue.then(async () => {
       this.#activity.set(source.id, 'running');
       try {
-        if (!this.#stop.signal.aborted) await this.#read(source, file);
+        // It may have been turned off while it waited. An import was asked for by hand: it always runs.
+        const isWanted = file !== undefined || this.#store.state(source.id).enabled;
+        if (isWanted && !this.#stop.signal.aborted) await this.#read(source, file);
       } catch (error) {
         console.error(`${source.id}: could not save the result: ${messageOf(error)}`);
       } finally {
@@ -121,11 +123,14 @@ export class Runner {
 
   async #read(source: Source, file?: string): Promise<void> {
     let redact = noRedaction;
+    let rejected: Rejection[] = [];
     try {
       const secrets = this.#secrets(source);
       redact = redactor(source, secrets);
       const signal = AbortSignal.any([this.#stop.signal, AbortSignal.timeout(RUN_TIMEOUT_MS)]);
-      const { read, opportunities, rejected } = await readSource(source, { secrets, signal, ...(file && { file }) });
+      const result = await readSource(source, { secrets, redact, signal, ...(file && { file }) });
+      const { read, opportunities } = result;
+      rejected = result.rejected;
       const refused = rejected.reduce((sum, r) => sum + r.count, 0);
       if (opportunities.length === 0) {
         throw new Error(`Aucune fiche utilisable sur ${read} lues. ${rejected[0]?.reason ?? ''}`.trim());
@@ -139,7 +144,7 @@ export class Runner {
     } catch (error) {
       if (this.#stop.signal.aborted) return;
       const message = redact(messageOf(error));
-      this.#store.saveFailure(source.id, new Date().toISOString(), message);
+      this.#store.saveFailure(source.id, new Date().toISOString(), message, redact(rejected));
       console.error(`${source.id}: failed: ${message}`);
     }
   }
@@ -151,7 +156,7 @@ export class Runner {
       const secrets = this.#secrets(source);
       redact = redactor(source, secrets);
       const signal = AbortSignal.any([this.#stop.signal, AbortSignal.timeout(TEST_TIMEOUT_MS)]);
-      const { read, opportunities, rejected } = await readSource(source, { secrets, signal, limit: TEST_ITEMS });
+      const { read, opportunities, rejected } = await readSource(source, { secrets, redact, signal, limit: TEST_ITEMS });
       return redact({
         error: read === 0 ? 'Le site a répondu, mais sans aucun élément.' : null,
         read,

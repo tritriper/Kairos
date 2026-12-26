@@ -1,4 +1,4 @@
-import type { OptionalField, TestReport } from '../shared/api.ts';
+import type { OptionalField, Rejection, TestReport } from '../shared/api.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
 import { TAGS, TYPES } from '../shared/vocabulary.ts';
 
@@ -20,17 +20,29 @@ export function TestResult({ report }: { report: TestReport }) {
     <section aria-live="polite">
       <h3>Test : {report.kept} sur {report.read} utilisables</h3>
       {report.example && <Example opportunity={report.example} />}
-      <ul className="fields">
+      {report.kept > 0 && <ul className="fields">
         {report.fields.map((field) => (
           <li key={field.name} className={field.filled === 0 ? 'none' : ''}>
             {FIELDS[field.name]} <b>{field.filled}/{report.kept}</b>
           </li>
         ))}
-      </ul>
-      {report.rejected.map((r) => (
-        <p className="warn" key={r.reason}>{r.count} × {r.reason}</p>
-      ))}
+      </ul>}
+      <Rejections rejected={report.rejected} />
     </section>
+  );
+}
+
+/** What was refused, why, and the start of one refused item. */
+export function Rejections({ rejected }: { rejected: Rejection[] }) {
+  return (
+    <ul className="rejections">
+      {rejected.map((r) => (
+        <li key={r.reason}>
+          <span className="warn">{r.count} × {r.reason}</span>
+          <code>{r.example}</code>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -66,7 +78,7 @@ function timeText(time: Opportunity['time']): string {
     case 'always': return 'toujours';
     case 'daylight': return 'de jour';
     case 'recurring': return time.hours ?? 'horaires à vérifier';
-    case 'dated': return time.slots.map((s) => (s.start === s.end ? s.start : `${s.start} → ${s.end}`)).join(', ');
+    case 'dated': return time.slots.map((s) => (s.end === null || s.start === s.end ? s.start : `${s.start} → ${s.end}`)).join(', ');
   }
 }
 

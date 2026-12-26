@@ -166,9 +166,10 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
   app.route('/api', api);
 
   // Built files have a hash in their name; the page itself must stay fresh.
-  app.use('/assets/*', async (c, next) => {
+  app.use(async (c, next) => {
     await next();
-    if (c.res.ok) c.header('Cache-Control', 'public, max-age=31536000, immutable');
+    const isHashed = c.res.ok && c.req.path.startsWith('/assets/');
+    c.header('Cache-Control', isHashed ? 'public, max-age=31536000, immutable' : 'no-cache');
   });
   app.use(serveStatic({ root: pageDir }));
   app.get('/assets/*', (c) => c.notFound());

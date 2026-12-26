@@ -12,5 +12,5 @@ test('midnight is 00:00 of the new day', () => {
 });
 
 test('a time without an offset is refused rather than guessed', () => {
-  assert.throws(() => toNzLocal('2030-01-15T02:00:00'), /offset/);
+  assert.throws(() => toNzLocal('2030-01-15T02:00:00'), /décalage/);
 });

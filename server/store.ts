@@ -93,13 +93,14 @@ export class Store {
   }
 
   /** Notes the failure and leaves the previous data alone. */
-  saveFailure(id: string, at: string, error: string): void {
+  saveFailure(id: string, at: string, error: string, rejected: Rejection[]): void {
     this.#db
       .prepare(
-        `INSERT INTO source (id, last_attempt_at, last_error) VALUES (?, ?, ?)
-         ON CONFLICT DO UPDATE SET last_attempt_at = excluded.last_attempt_at, last_error = excluded.last_error`,
+        `INSERT INTO source (id, last_attempt_at, last_error, rejected) VALUES (?, ?, ?, ?)
+         ON CONFLICT DO UPDATE SET last_attempt_at = excluded.last_attempt_at, last_error = excluded.last_error,
+           rejected = excluded.rejected`,
       )
-      .run(id, at, error);
+      .run(id, at, error, JSON.stringify(rejected));
   }
 
   secrets(id: string): Record<string, Uint8Array> {

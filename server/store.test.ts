@@ -10,7 +10,7 @@ test('the database survives a restart', async () => {
   try {
     const first = new Store(folder);
     first.setEnabled('example', true);
-    first.saveFailure('example', '2030-01-01T00:00:00.000Z', 'en panne');
+    first.saveFailure('example', '2030-01-01T00:00:00.000Z', 'en panne', []);
     first.close();
     const second = new Store(folder);
     const { enabled, lastError } = second.state('example');

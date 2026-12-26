@@ -19,6 +19,7 @@ beforeEach(() => {
 
 function setUp(...sources: Source[]) {
   const store = new Store(null);
+  for (const source of sources) store.setEnabled(source.id, true);
   return { store, runner: new Runner(store, sources, key) };
 }
 
@@ -41,6 +42,7 @@ test('a source that breaks keeps its last good data and its date', async () => {
     const view = runner.view(source);
     assert.match(view.lastError ?? '', message);
     assert.equal(view.count, 2);
+    assert.equal(view.rejected.length, next === 'changed' ? 1 : 0);
     assert.equal(view.lastSuccessAt, lastSuccessAt);
   }
   mode = 'good';
@@ -75,6 +77,7 @@ test('only enabled sources run, and only when their time has come', async () => 
     });
   const [on, off] = [watched('on'), watched('off')];
   const { runner } = setUp(on, off);
+  runner.setEnabled(off, false);
   runner.setEnabled(on, true);
   while (runner.isBusy(on)) await setImmediate();
   runner.runDue(Date.now() + 23 * 3_600_000);
@@ -83,6 +86,30 @@ test('only enabled sources run, and only when their time has come', async () => 
   assert.ok(runner.isBusy(on));
   await runner.run(on);
   assert.deepEqual(reads, ['on', 'on', 'on']);
+});
+
+test('a source turned off while it waits does not run', async () => {
+  const [first, second] = [exampleSource({ id: 'first' }), exampleSource({ id: 'second' })];
+  const { runner } = setUp(first, second);
+  const runs = [runner.run(first), runner.run(second)];
+  runner.setEnabled(second, false);
+  await Promise.all(runs);
+  assert.equal(runner.view(first).count, 2);
+  assert.equal(runner.view(second).lastAttemptAt, null);
+});
+
+test('stopping does not wait for a source that never answers', { timeout: 2000 }, async () => {
+  const stuck = exampleSource({
+    async *read() {
+      await new Promise(() => undefined);
+      yield exampleDraft('1');
+    },
+  });
+  const { runner } = setUp(stuck);
+  void runner.run(stuck);
+  await setImmediate();
+  await runner.stop();
+  assert.equal(runner.view(stuck).lastError, null);
 });
 
 test('turning a source off keeps its data', async () => {

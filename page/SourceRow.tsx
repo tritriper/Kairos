@@ -1,7 +1,7 @@
 import { useId, useState, type ChangeEvent } from 'react';
 import type { SourceStatus, SourceView, TestReport } from '../shared/api.ts';
 import { api } from './api.ts';
-import { TestResult } from './TestResult.tsx';
+import { Rejections, TestResult } from './TestResult.tsx';
 import { TokenForm } from './TokenForm.tsx';
 
 const STATUS: Record<SourceStatus, string> = {
@@ -21,14 +21,16 @@ export function SourceRow({ source, onChange }: { source: SourceView; onChange: 
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<TestReport | null>(null);
 
-  /** Runs one action at a time and shows its error. */
-  async function act(kind: NonNullable<typeof busy>, action: () => Promise<void>) {
+  /** Runs one action at a time and shows its error. Says whether it worked. */
+  async function act(kind: NonNullable<typeof busy>, action: () => Promise<void>): Promise<boolean> {
     setBusy(kind);
     setError(null);
     try {
       await action();
+      return true;
     } catch (failure) {
       setError((failure as Error).message);
+      return false;
     } finally {
       setBusy(null);
     }
@@ -111,7 +113,7 @@ export function SourceRow({ source, onChange }: { source: SourceView; onChange: 
           {source.rejected.length > 0 && (
             <section>
               <h3>Refusés à la dernière récupération</h3>
-              <ul>{source.rejected.map((r) => <li key={r.reason}>{r.count} × {r.reason}</li>)}</ul>
+              <Rejections rejected={source.rejected} />
             </section>
           )}
           {source.tried && (

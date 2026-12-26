@@ -5,7 +5,7 @@ description: How the server runs, stores, and keeps the site private.
 
 | Status   | Date       | Deciders   |
 |----------|------------|------------|
-| Proposed | 2026-12-26 | @tritriper |
+| Accepted | 2026-12-26 | @tritriper |
 
 ## Context
 

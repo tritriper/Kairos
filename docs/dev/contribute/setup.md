@@ -21,6 +21,7 @@ git switch dev
 ## Run the checks
 
 ```sh
+npm ci       # once
 make check   # lint, typecheck, test, build: the same as CI
 ```
 

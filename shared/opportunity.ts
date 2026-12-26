@@ -9,16 +9,19 @@ const localTime = z.union([
   z.iso.date(),
   z
     .string()
-    .regex(/^.{10}T([01]\d|2[0-3]):[0-5]\d$/, 'expected YYYY-MM-DD or YYYY-MM-DDTHH:MM')
-    .refine((time) => z.iso.date().safeParse(time.slice(0, 10)).success, 'no such day'),
+    .regex(/^.{10}T([01]\d|2[0-3]):[0-5]\d$/, 'attendu : AAAA-MM-JJ ou AAAA-MM-JJTHH:MM')
+    .refine((time) => z.iso.date().safeParse(time.slice(0, 10)).success, 'ce jour n’existe pas'),
 ]);
 
 const lastMinute = (time: string) => (time.length === 10 ? `${time}T23:59` : time);
 
-/** `end` is included: a day alone means until the end of that day. */
+/**
+ * `end` is included: a day alone means until the end of that day.
+ * Null when the site gives only a start: never invent an end, the app says it is unknown.
+ */
 const slot = z
-  .strictObject({ start: localTime, end: localTime })
-  .refine((s) => s.start <= lastMinute(s.end), 'end before start');
+  .strictObject({ start: localTime, end: localTime.nullable() })
+  .refine((s) => s.end === null || s.start <= lastMinute(s.end), 'fin avant le début');
 
 /** When it can be done. */
 const timeRule = z.discriminatedUnion('kind', [
@@ -37,7 +40,7 @@ const price = z.discriminatedUnion('kind', [
     kind: z.literal('paid'),
     min: z.number().nonnegative().nullable(),
     max: z.number().nonnegative().nullable(),
-  }),
+  }).refine((p) => p.min === null || p.max === null || p.min <= p.max, 'maximum sous le minimum'),
   z.strictObject({ kind: z.literal('unknown') }),
 ]);
 
@@ -53,7 +56,7 @@ const place = z
     /** False when the position is only that of the town or the area. */
     exact: z.boolean(),
   })
-  .refine(inNewZealand, 'outside New Zealand');
+  .refine(inNewZealand, 'hors de Nouvelle-Zélande');
 
 /** What a source gives. The server adds the rest to make an `Opportunity`. */
 export const draftSchema = z.strictObject({
@@ -71,7 +74,7 @@ export const draftSchema = z.strictObject({
   closedUntil: z.iso.date().nullable().default(null),
   minutes: z
     .strictObject({ min: z.number().positive(), max: z.number().positive() })
-    .refine((m) => m.min <= m.max, 'max below min')
+    .refine((m) => m.min <= m.max, 'maximum sous le minimum')
     .nullable()
     .default(null),
   price: price.default({ kind: 'unknown' }),
@@ -115,8 +118,8 @@ export function islandAt(lat: number, lon: number): Island {
   return lat < -41.75 || (lat < -40.45 && lon < 174.5) ? 'south' : 'north';
 }
 
-/** Last minute of the last slot, or null when it has no dates. */
+/** Last minute of the last slot, or null when it has no dates. An unknown end counts as the end of the start day. */
 export function lastMoment(time: Opportunity['time']): string | null {
   if (time.kind !== 'dated') return null;
-  return time.slots.map((s) => lastMinute(s.end)).reduce((a, b) => (a > b ? a : b));
+  return time.slots.map((s) => lastMinute(s.end ?? s.start.slice(0, 10))).reduce((a, b) => (a > b ? a : b));
 }

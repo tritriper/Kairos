@@ -35,7 +35,7 @@ export function redactor(source: Source, secrets: Record<string, string>): <T>(v
   const pair = fields.map((f) => secrets[f.name] ?? '').join(':');
   const needles = passwords
     .filter((p) => p !== '')
-    .flatMap((p) => [p, encodeURIComponent(p), base64(p), base64(pair)])
+    .flatMap((p) => [p, JSON.stringify(p).slice(1, -1), encodeURIComponent(p), base64(p), base64(pair)])
     // Longest first: a short form inside a longer one would leave a piece behind.
     .toSorted((a, b) => b.length - a.length);
 

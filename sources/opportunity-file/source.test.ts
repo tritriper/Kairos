@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { readSource } from '../../server/reader.ts';
+import { noRedaction } from '../../server/vault.ts';
 import { exampleDraft } from '../example.ts';
 import source from './source.ts';
 
@@ -12,7 +13,7 @@ async function read(content: string) {
   try {
     const file = path.join(folder, 'import');
     await writeFile(file, content);
-    return await readSource(source, { secrets: {}, file, signal: new AbortController().signal });
+    return await readSource(source, { secrets: {}, redact: noRedaction, file, signal: new AbortController().signal });
   } finally {
     await rm(folder, { recursive: true });
   }

@@ -15,7 +15,7 @@ const format = new Intl.DateTimeFormat('en-CA', {
 export function toNzLocal(instant: Date | number | string): string {
   // A string without an offset would silently be read in the server's own time zone.
   if (typeof instant === 'string' && !/(Z|[+-]\d\d:?\d\d)$/.test(instant)) {
-    throw new Error(`Not an instant, the offset is missing: ${instant}`);
+    throw new Error('heure sans décalage horaire');
   }
   const parts = Object.fromEntries(format.formatToParts(new Date(instant)).map((p) => [p.type, p.value]));
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;

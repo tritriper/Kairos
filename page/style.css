@@ -96,6 +96,9 @@ h1 { font-size: 16px; font-weight: 800; }
 .fields .none { color: var(--mut); }
 .fields .none b { font-weight: 400; }
 
+.rejections { display: grid; gap: 8px; }
+.rejections code { display: block; color: var(--mut); font-size: 12px; }
+
 .login { display: grid; align-content: center; gap: 18px; min-height: 100dvh; max-width: 320px; padding: 0 var(--gutter); }
 .login h1 { font-size: 31px; letter-spacing: -0.02em; }
 .login form { display: grid; gap: 12px; }

@@ -22,7 +22,9 @@ const app = createApp({
   importDir,
   pageDir: config.pageDir,
 });
-const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => console.log(`Kairos on port ${port}`));
+// A big file sent from a phone takes longer than the 5 minutes Node allows.
+const serverOptions = { requestTimeout: 3_600_000 };
+const server = serve({ fetch: app.fetch, port: config.port, serverOptions }, ({ port }) => console.log(`Kairos on port ${port}`));
 runner.start();
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {

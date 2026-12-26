@@ -26,6 +26,17 @@ test('the end day is included, whatever the time of the start', () => {
   assert.ok(!isValidSlot('2030-02-10', '2030-02-09'));
 });
 
+test('a missing end stays unknown', () => {
+  const time = { kind: 'dated' as const, slots: [{ start: '2030-02-10T15:00', end: null }] };
+  assert.ok(isValid({ time }));
+  assert.equal(lastMoment(time), '2030-02-10T23:59');
+});
+
+test('a price range goes up', () => {
+  assert.ok(isValid({ price: { kind: 'paid', min: 10, max: null } }));
+  assert.ok(!isValid({ price: { kind: 'paid', min: 50, max: 10 } }));
+});
+
 test('impossible dates and times with an offset are refused', () => {
   assert.ok(!isValidSlot('2030-02-30', '2030-03-01'));
   assert.ok(!isValidSlot('2030-02-10T15:00Z', '2030-02-10T16:00Z'));

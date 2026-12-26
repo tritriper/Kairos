@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
 import { readSource } from '../../server/reader.ts';
+import { noRedaction } from '../../server/vault.ts';
 import source, { type Campsite } from './source.ts';
 
 /** An invented campsite, in the format of the real answer. */
@@ -25,8 +26,10 @@ const campsite = (assetId: number, properties: Partial<Campsite['properties']> =
   },
 });
 const answer = (body: unknown) => async () => Response.json(body);
+const { signal } = new AbortController();
+const options = { secrets: {}, redact: noRedaction, signal };
 const read = (limit?: number) =>
-  readSource({ ...source, pauseMs: 0 }, { secrets: {}, signal: new AbortController().signal, ...(limit && { limit }) });
+  readSource({ ...source, pauseMs: 0 }, { ...options, ...(limit && { limit }) });
 
 afterEach(() => mock.restoreAll());
 
@@ -64,7 +67,7 @@ test('it reads page after page until a short one', async () => {
   const pages = [{ features: [campsite(1), campsite(2)] }, { features: [campsite(3)] }];
   const calls = mock.method(globalThis, 'fetch', async () => Response.json(pages.shift()));
   const items = [];
-  const context = { fetch: globalThis.fetch, secrets: {}, file: '', limit: 2 };
+  const context = { fetch: globalThis.fetch, secrets: {}, file: '', limit: 2, signal };
   for await (const item of source.read(context)) items.push(item);
   assert.equal(items.length, 3);
   assert.match(String(calls.mock.calls[1]?.arguments[0]), /resultOffset=2/);

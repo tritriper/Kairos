@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
-import { exampleDraft, exampleSource } from '../sources/example.ts';
+import { setTimeout } from 'node:timers/promises';
+import { exampleDraft, exampleSource, exampleUnlock } from '../sources/example.ts';
 import type { ReadContext } from '../sources/source.ts';
 import { countFields, readSource } from './reader.ts';
+import { noRedaction, redactor } from './vault.ts';
 
-const options = { secrets: {}, signal: new AbortController().signal };
+const options = { secrets: {}, redact: noRedaction, signal: new AbortController().signal };
 const fetching = (call: (fetch: ReadContext['fetch']) => Promise<unknown>) =>
   exampleSource({
     async *read({ fetch }) {
@@ -73,4 +75,60 @@ test('fields are counted only when they are known', async () => {
   const filled = Object.fromEntries(countFields(opportunities).map((f) => [f.name, f.filled]));
   assert.equal(filled.position, 2);
   assert.equal(filled.price, 0);
+});
+
+test('calls made together still leave one by one, with the pause', async () => {
+  let running = 0;
+  const starts: number[] = [];
+  mock.method(globalThis, 'fetch', async () => {
+    assert.equal((running += 1), 1);
+    starts.push(performance.now());
+    await setTimeout(5);
+    running -= 1;
+    return new Response('fine');
+  });
+  const together = fetching((fetch) => Promise.all([1, 2, 3].map((n) => fetch(`https://example.org/${n}`))));
+  await readSource({ ...together, pauseMs: 30 }, options);
+  assert.ok(starts[2]! - starts[0]! >= 55);
+});
+
+test('a source that never answers is left behind when the signal fires', async () => {
+  const stuck = fetching(() => new Promise(() => undefined));
+  const signal = AbortSignal.timeout(20);
+  await assert.rejects(readSource(stuck, { ...options, signal }), { name: 'TimeoutError' });
+});
+
+test('a token cut or escaped in an excerpt is still masked', async () => {
+  const token = 'inv"ented-token-abcdefghijklmnop';
+  const redact = redactor(exampleSource({ unlock: exampleUnlock }), { user: 'kiwi', token });
+  const secret = { ...options, redact };
+  mock.method(globalThis, 'fetch', async () => new Response(`${'x'.repeat(285)} ${token}`, { status: 401 }));
+  await assert.rejects(
+    readSource(fetching((fetch) => fetch('https://example.org/api')), secret),
+    (error: Error) => !error.message.includes('inv"'),
+  );
+  const refused = exampleSource({ map: () => exampleDraft('1', { name: '' }) });
+  refused.read = async function* () {
+    for (let padding = 230; padding < 300; padding += 1) yield { text: `${'x'.repeat(padding)}${token}` };
+    yield { text: token };
+  };
+  const { rejected } = await readSource(refused, secret);
+  assert.ok(!/inv\\?"/.test(JSON.stringify(rejected)));
+});
+
+test('refusal reasons are French, and grouped past a limit', async () => {
+  const source = exampleSource({
+    async *read() {
+      yield exampleDraft('1', { name: '' });
+      for (let i = 0; i < 50; i += 1) yield exampleDraft(`bad-${i}`);
+    },
+    map: (draft) => {
+      if (draft.key.startsWith('bad')) throw new Error(draft.key);
+      return draft;
+    },
+  });
+  const { rejected } = await readSource(source, options);
+  assert.match(rejected[0]!.reason, /Trop petit/);
+  assert.equal(rejected.length, 21);
+  assert.equal(rejected.reduce((sum, r) => sum + r.count, 0), 51);
 });

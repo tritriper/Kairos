@@ -5,7 +5,7 @@ import { api } from './api.ts';
 interface Props {
   source: SourceView;
   isBusy: boolean;
-  change: (action: Promise<SourceView>) => Promise<void>;
+  change: (action: Promise<SourceView>) => Promise<boolean>;
 }
 
 /** How to get the token, and where to paste it. Once saved it can only be replaced or deleted. */
@@ -13,12 +13,11 @@ export function TokenForm({ source, isBusy, change }: Props) {
   if (!source.unlock) return null;
   const { url, steps, fields } = source.unlock;
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value)]));
-    form.reset();
-    void change(api.saveSecrets(source.id, values));
+    if (await change(api.saveSecrets(source.id, values))) form.reset();
   }
 
   return (

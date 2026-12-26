@@ -5,7 +5,7 @@ description: What every source must give, and where the common work is done.
 
 | Status   | Date       | Deciders   |
 |----------|------------|------------|
-| Proposed | 2026-12-26 | @tritriper |
+| Accepted | 2026-12-26 | @tritriper |
 
 ## Context
 
@@ -17,7 +17,7 @@ them all without knowing where they come from.
 - **Opportunity**: `shared/opportunity.ts`, checked at run time with Zod. Required: key, type, name, position, time rule,
   link. Everything else says "unknown" when it is not known.
 - **Time**: four rules (always, recurring, dated, daylight). Dates are New Zealand wall-clock text without an offset
-  (`2030-02-10T15:00`), because that is what sites publish and what the app shows.
+  (`2030-02-10T15:00`), because that is what sites publish and what the app shows. A missing end is `null`.
 - **Position**: required, with `exact: false` when it is only that of the town. An item without one is refused, and the
   *Sources* page says how many.
 - **Source**: one folder in `sources/` with a description, `read` (gets the items) and `map` (makes a draft). The server
