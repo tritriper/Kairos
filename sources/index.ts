@@ -1,4 +1,5 @@
 import aucklandEvents from './auckland-events/source.ts';
+import centralOtago from './central-otago/source.ts';
 import docCampsites from './doc-campsites/source.ts';
 import opportunityFile from './opportunity-file/source.ts';
 import rasShows from './ras-shows/source.ts';
@@ -8,5 +9,5 @@ import wellingtonEvents from './wellington-events/source.ts';
 
 /** Every source, in the order of the *Sources* page. */
 export const sources: Source[] = [
-  docCampsites, rasShows, southland, aucklandEvents, wellingtonEvents, opportunityFile,
+  docCampsites, rasShows, southland, centralOtago, aucklandEvents, wellingtonEvents, opportunityFile,
 ];

@@ -1,5 +1,6 @@
 import type { Draft } from '../../shared/opportunity.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
+import { priceInText } from '../price.ts';
 import { defineSource, plainText } from '../source.ts';
 import { readTime } from './time.ts';
 
@@ -125,7 +126,7 @@ export default defineSource<EventPage>({
       summary: plainText(event.description),
       place: placeOf(event, isDefaultPosition),
       ...readTime({ ...datesOf(html), times, frequency, isSingle: event.recurType === 0 }),
-      price: priceOf(admission, custom('Ticketing') === 'Free'),
+      price: priceInText(admission, custom('Ticketing') === 'Free'),
       details,
       url,
       officialUrl: webAddress(event.linkUrl),
@@ -202,21 +203,6 @@ function tagsOf(categories: string[], name: string): Tag[] {
   if (/\bfestival\b/i.test(name)) tags.push('festival');
   else if (categories.includes('Music, Festivals & Gigs')) tags.push('concert');
   return tags;
-}
-
-/**
- * The amounts win over the « Free » box, which some organisers tick for a paid event. In a sentence, « free » may be
- * for children only: it counts when it is alone.
- */
-function priceOf(admission: string | null, isMarkedFree: boolean): Draft['price'] {
-  const amounts = [...(admission ?? '').matchAll(/\$\s?([\d,]+(?:\.\d+)?)(?:[-–]([\d,]+(?:\.\d+)?))?/g)]
-    .map(([, from, to]) => [from, to].map((amount) => Number(amount?.replaceAll(',', '') ?? 0)))
-    // « $50-2 adults » is no range.
-    .flatMap(([from = 0, to = 0]) => (to > from ? [from, to] : [from]))
-    .filter((amount) => amount > 0);
-  if (amounts.length > 0) return { kind: 'paid', min: Math.min(...amounts), max: Math.max(...amounts) };
-  const isFree = isMarkedFree || /^(free|complimentary)( entry| admission)?$/i.test(admission ?? '');
-  return { kind: isFree ? 'free' : 'unknown' };
 }
 
 function webAddress(link: string | undefined): string | null {

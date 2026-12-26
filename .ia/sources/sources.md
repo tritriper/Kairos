@@ -10,7 +10,7 @@ Où aller chercher quoi. Relevé le 25/12/2026 ; sections 4 et 7 testées le 26/
 Les conditions ont été lues via un outil qui résume les pages : relire l'original avant de brancher une source.
 
 ## À brancher en premier (proposé)
-1. **Événements locaux** : d'abord les flux (E11, E7), puis Central Otago. Eventfinda (E1) dès que la clé existe : c'est la voie principale pour le Mackenzie, le Marlborough, Hawke's Bay et le Waikato, dont les agendas sont des reprises d'Eventfinda.
+1. **Événements locaux** : d'abord les flux (E11, E7). Eventfinda (E1) dès que la clé existe : c'est la voie principale pour le Mackenzie, le Marlborough, Hawke's Bay et le Waikato, dont les agendas sont des reprises d'Eventfinda.
 2. **DOC open data (N2)** : licence ouverte, cœur du voyage.
 3. **OpenStreetMap (D1)** : un seul fichier pour auberges, campings, douches, commerces.
 
@@ -145,7 +145,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Waitaki, Oamaru | waitaki.govt.nz/events, position sur la fiche | Automatique | Une expo ouverte s'affiche à la date du jour ; conditions : usage personnel et non commercial, source citée (paraphrase) |
 | Wānaka | wanaka.co.nz/events | Automatique | — |
 | Queenstown | RSS queenstownnz.co.nz/event/rss/ | Automatique, **de côté** | Relu en direct le 26/12/2026 : répond, 30 éléments, sans position ; même outil que Southland, dont le lecteur resservirait. Conditions (queenstownnz.co.nz/legal), à accepter pour utiliser le site : « you may not in any form or by any means: use, copy, […] store, distribute » sans accord écrit. Le mainteneur décide |
-| Central Otago | GraphQL sans clé dottie.centralotagonz.com/graphql, avec position : `{upcomingEvents{name urlSlug street cityName latitude longitude priceInfo website ...on Event{startDate endDate}}}` (champs lus en deux requêtes) | Automatique | `minPrice` à 0 n'est pas « gratuit » : lire `priceInfo` ; **3 événements par défaut** : `limit`, `startDate`, `endDate` et `offset` (dans `paginatedListings`) sont à tester depuis le serveur, ils ont échoué ici. Conditions : usage personnel et non commercial, source citée (paraphrase) |
+| Central Otago | **Branché** : GraphQL sans clé dottie.centralotagonz.com/graphql, `paginatedListings(listingType: "Event", limit, offset)` | Automatique | 40 fiches le 26/12/2026, aucune reprise d'Eventfinda (`source` et `externalID` vides partout). Une seule requête. Pièges : une erreur répond quand même 200 ; prix à 0 = non rempli, lire `priceInfo` ; 4 fiches sans ville et 1 position dans la mauvaise ville ; dates en double ; sur plusieurs jours, les heures sont celles d'ouverture. Le site répond 403 à l'agent par défaut de curl, pas à celui de Kairos ; pas de robots.txt. Conditions (centralotagonz.com/terms-and-conditions, lues en direct) : reproduction, stockage et usage permis à titre personnel, informatif et non commercial, en citant la source et ses droits |
 | Central Otago | The Central App, centralapp.nz/Menu/internal-link/5ba97a6c6e9e5e002a48139c | Automatique | Heures parfois décalées ; conditions : robots interdits |
 | Dunedin | dunedinnz.com/visit/dunedin-events/upcoming-events | Automatique | Dates sans année |
 | Dunedin | cityofliterature.co.nz/whats-on/show/AAAAMMJJ/AAAAMMJJ | Automatique | Lectures, théâtre, expos |
