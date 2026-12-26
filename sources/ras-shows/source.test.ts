@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { afterEach, mock, test } from 'node:test';
+import { PlaceFinder } from '../../server/place-finder.ts';
+import { readSource } from '../../server/reader.ts';
+import { noRedaction } from '../../server/vault.ts';
+import { toNzLocal } from '../../shared/nz-time.ts';
+import source, { type SiteEvent } from './source.ts';
+
+const day = (offset: number) => toNzLocal(Date.now() + offset * 86_400_000).slice(0, 10);
+const NEXT_MONTH = day(30);
+
+/** An invented show, in the format of the real answer. */
+const show = (changes: Partial<SiteEvent> = {}) => ({
+  id: 10000001,
+  slug: 'invented-agricultural-pastoral-association',
+  title: 'Invented Agricultural &#038; Pastoral Association 2020',
+  description: '<p>NAIT National No: 000000</p>\n<h4>SHOW SCHEDULES</h4>\n<ul>\n<li>TBC</li>\n</ul>',
+  url: 'https://example.org/event/invented/',
+  website: '',
+  timezone: 'UTC+12',
+  start_date: `${NEXT_MONTH} 08:00:00`,
+  end_date: `${NEXT_MONTH} 17:00:00`,
+  venue: { venue: 'Invented Showgrounds', address: '1 Example Road', city: 'Taupō' },
+  organizer: [{ organizer: 'Private Person', phone: '000 000 000', email: 'person@example.org' }],
+  ...changes,
+});
+const page = (events: unknown[], total_pages = 1) => ({ events, total: events.length, total_pages });
+const answer = (body: unknown) => mock.method(globalThis, 'fetch', async () => Response.json(body));
+
+const { signal } = new AbortController();
+const taupo = { name: 'Taupō', kind: 'Town', isFormer: false, districts: ['Taupo District'], lat: -38.69, lon: 176.07 };
+const places = { finder: async () => new PlaceFinder([taupo]) };
+const read = () => readSource({ ...source, pauseMs: 0 }, { secrets: {}, redact: noRedaction, places, signal });
+const readOne = async (changes?: Partial<SiteEvent>) => {
+  answer(page([show(changes)]));
+  return (await read()).opportunities[0]!;
+};
+
+afterEach(() => mock.restoreAll());
+
+test('a show becomes an opportunity, placed in its town', async () => {
+  const o = await readOne();
+  assert.equal(o.id, 'ras-shows:invented-agricultural-pastoral-association');
+  assert.equal(o.name, 'Invented Agricultural & Pastoral Association');
+  assert.deepEqual(o.tags, ['community', 'family']);
+  assert.deepEqual(o.place, { name: 'Taupō', lat: -38.69, lon: 176.07, exact: false, island: 'north' });
+  assert.equal(o.details['Adresse'], 'Invented Showgrounds, 1 Example Road');
+  assert.equal(o.confirmed, true);
+  assert.equal(o.summary, null);
+  assert.equal(o.officialUrl, null);
+});
+
+test('the default hours of the site are not shown as opening hours', async () => {
+  const usual = await readOne();
+  assert.deepEqual(usual.time, { kind: 'dated', slots: [{ start: NEXT_MONTH, end: NEXT_MONTH }] });
+  assert.ok('Horaires' in usual.details);
+
+  const known = await readOne({ start_date: `${NEXT_MONTH} 09:00:00`, end_date: `${NEXT_MONTH} 15:30:00` });
+  assert.deepEqual(known.time, {
+    kind: 'dated',
+    slots: [{ start: `${NEXT_MONTH}T09:00`, end: `${NEXT_MONTH}T15:30` }],
+  });
+  assert.ok(!('Horaires' in known.details));
+
+  const overnight = await readOne({ start_date: `${NEXT_MONTH} 19:00:00`, end_date: `${day(31)} 04:00:00` });
+  assert.deepEqual(overnight.time, { kind: 'dated', slots: [{ start: NEXT_MONTH, end: day(31) }] });
+});
+
+test('only the next edition is kept, to be confirmed when the site repeated it by itself', async () => {
+  const on = (offset: number) => ({ start_date: `${day(offset)} 08:00:00`, end_date: `${day(offset)} 17:00:00` });
+  const pages = [page([show(on(-364)), show({ slug: 'over', ...on(-20) })], 2), page([show(on(0)), show(on(364))], 2)];
+  const calls = mock.method(globalThis, 'fetch', async () => Response.json(pages.shift()));
+  const { opportunities } = await read();
+  assert.equal(calls.mock.callCount(), 2);
+  assert.match(String(calls.mock.calls[1]?.arguments[0]), /[?&]page=2/);
+  assert.equal(opportunities.length, 1);
+  assert.deepEqual(opportunities[0]!.time, { kind: 'dated', slots: [{ start: day(0), end: day(0) }] });
+  assert.equal(opportunities[0]!.confirmed, false);
+  assert.ok('Date' in opportunities[0]!.details);
+});
+
+test('a show called off in its title is left out', async () => {
+  answer(page([show({ title: 'Invented Horse Show &#8211; NO SHOW IN 2030' }), show({ slug: 'other' })]));
+  const { read: count, opportunities, rejected } = await read();
+  assert.deepEqual([count, opportunities.length, rejected.length], [2, 1, 0]);
+});
+
+test('a horse show is a sport to watch, and real sentences make the summary', async () => {
+  const o = await readOne({
+    title: 'Invented Horse Show',
+    description: '<p>A day of invented jumping.</p><p>Show Results</p>',
+    website: 'www.example.org',
+  });
+  assert.deepEqual(o.tags, ['spectator-sport']);
+  const onlyHorses = await readOne({ title: 'Invented Agricultural Association &#8211; EQUESTRIAN ONLY' });
+  assert.deepEqual(onlyHorses.tags, ['spectator-sport']);
+  assert.equal(o.summary, 'A day of invented jumping.');
+  assert.equal(o.officialUrl, 'https://www.example.org');
+});
+
+test('a town with namesakes is looked for in its region', async () => {
+  const richmond = { ...taupo, name: 'Richmond', lat: -41.34, lon: 173.18, districts: ['Tasman District'] };
+  const namesake = { ...richmond, lat: -43.52, lon: 172.65, districts: ['Christchurch City'] };
+  const finder = async () => new PlaceFinder([richmond, namesake]);
+  answer(page([show({ venue: { city: 'Richmond' } })]));
+  const options = { secrets: {}, redact: noRedaction, places: { finder }, signal };
+  const { opportunities } = await readSource({ ...source, pauseMs: 0 }, options);
+  assert.equal(opportunities[0]!.place.lat, -41.34);
+});
+
+test('a show without a place is refused, without keeping the people it names', async () => {
+  answer(page([show({ venue: [] })]));
+  const { opportunities, rejected } = await read();
+  assert.equal(opportunities.length, 0);
+  assert.match(rejected[0]!.reason, /^place/);
+  assert.doesNotMatch(JSON.stringify(rejected), /Private Person|person@|000 000 000/);
+});
+
+test('an empty calendar gives nothing; an unknown answer or an error stops the read', async () => {
+  answer(page([], 0));
+  assert.equal((await read()).read, 0);
+  answer({ code: 'rest_no_route', message: 'No route' });
+  await assert.rejects(read(), /sans événements/);
+  mock.method(globalThis, 'fetch', async () => new Response('Forbidden', { status: 403 }));
+  await assert.rejects(read(), /HTTP 403/);
+});
