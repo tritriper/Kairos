@@ -1,22 +1,25 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
-import { addDays, dayOf, lastMinuteOf, type Slot } from './days.ts';
+import { dayOf, lastMinuteOf, type Slot } from './days.ts';
 import { mainAxis } from './interests.ts';
 import { interestsStore } from './interests-store.ts';
 import { Lead } from './Lead.tsx';
 import { geoUrl, mapsUrl } from './links.ts';
 import { likedKeys, mainKey, write } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
-import { Warnings } from './Row.tsx';
-import { distance, possible } from './select.ts';
-import { dayText, distanceText, durationText, priceText, rangeText, slotText, whyText } from './texts.ts';
+import { distance, outlook } from './select.ts';
+import {
+  dayText, distanceText, durationText, hoursText, priceText, rangeText, slotText, warningTexts, whyText,
+} from './texts.ts';
 import { useView } from './use-view.ts';
 
 const DATES_SHOWN = 5;
+/** About five lines on a phone. */
+const LONG_TEXT = 260;
 
 /** Everything known about one opportunity, where it comes from, and what the person keeps about it. */
 export function Detail() {
@@ -46,26 +49,13 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
   const entry = notebook[o.id];
   const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
 
-  const asked = useMemo(() => possible(o, range), [o, range]);
-  // Not in the chosen range: the next time, within a year.
-  const next = useMemo(
-    () => asked ?? possible(o, { start: now, end: `${addDays(dayOf(now), 365)}T23:59` }),
-    [asked, o, now],
-  );
+  const { when, ...match } = useMemo(() => outlook(o, range, now), [o, range, now]);
   const km = center && distance(center, o.place);
-  const found = {
-    opportunity: o,
-    km,
-    slot: null,
-    otherDays: 0,
-    rarity: 0 as const,
-    doubts: [],
-    ...next,
-    axis: mainAxis(interests, o),
-    isLiked: !entry?.favourite && liked.has(mainKey(o)),
-  };
-  const firstDay = dayOf(asked ? range.start : now);
-  const why = whyText(found);
+  const isLiked = !entry?.favourite && liked.has(mainKey(o));
+  const found = { opportunity: o, km, ...match, axis: mainAxis(interests, o), isLiked };
+  // What is over keeps its own date; what comes later is seen from today.
+  const firstDay = when === 'asked' ? dayOf(range.start) : when === 'later' ? dayOf(now) : dayOf(found.slot!.start);
+  const warnings = warningTexts(found, { firstDay, isOneDay: false });
   const facts = [
     TYPES[o.type],
     o.minutes && durationText(o.minutes),
@@ -84,18 +74,19 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
         <a className="maps" href={mapsUrl(o)} target="_blank" rel="noreferrer">Maps</a>
       </div>
       <p className="facts">{[...new Set(facts)].map((fact) => <span key={fact}>{fact}</span>)}</p>
-      <Warnings found={found} isOneDay={false} firstDay={firstDay} />
-      {!asked && <p className="warn">Pas au moment choisi : {rangeText(range, now).toLowerCase()}</p>}
+      {warnings.length > 0 && <p className="warn">{warnings.join(', ')}</p>}
+      {when === 'over' && <p className="warn">Terminé</p>}
+      {when === 'later' && <p className="warn">Pas au moment choisi : {rangeText(range, now).toLowerCase()}</p>}
       {o.source.expiresAt.slice(0, 10) < dayOf(now) && <p className="warn">Information ancienne, à revérifier sur le site</p>}
       {!o.place.exact && <p className="quiet">Position de la ville, pas du lieu exact.</p>}
 
       <div className="marks">
         <button className="button" aria-pressed={entry?.favourite ?? false} onClick={() => keep({ favourite: !entry?.favourite })}>Favori</button>
         <button className="button" aria-pressed={entry?.done ?? false} onClick={() => keep({ done: !entry?.done })}>Fait</button>
-        {why && <p className="quiet">{why}</p>}
+        <p className="quiet">{whyText(found)}</p>
       </div>
 
-      {o.summary && <p className="summary-text">{o.summary}</p>}
+      {o.summary && <About text={o.summary} />}
       <When opportunity={o} now={now} />
       {o.time.kind === 'daylight' && (
         <p className="warn">
@@ -131,9 +122,20 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
   );
 }
 
+/** The text of the site. A long one is cut, so that dates and details stay close. */
+function About({ text }: { text: string }) {
+  const [isOpen, setIsOpen] = useState(text.length <= LONG_TEXT);
+  return (
+    <div>
+      <p className={isOpen ? 'about' : 'about cut'}>{text}</p>
+      {!isOpen && <button className="link" onClick={() => setIsOpen(true)}>Lire la suite</button>}
+    </div>
+  );
+}
+
 /** Dates still to come, or the opening hours. */
 function When({ opportunity: { time }, now }: { opportunity: Opportunity; now: string }) {
-  if (time.kind === 'recurring') return time.hours && <p>Horaires : {time.hours}</p>;
+  if (time.kind === 'recurring') return time.hours && <p>Horaires : {hoursText(time.hours)}</p>;
   if (time.kind !== 'dated') return null;
   const slots = time.slots.filter((slot) => lastMinuteOf(slot) >= now).toSorted((a, b) => (a.start < b.start ? -1 : 1));
   if (slots.length < 2) return null;

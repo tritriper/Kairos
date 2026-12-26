@@ -1,7 +1,9 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { dayOf, hasHour, isNight, type Range, type Slot } from './days.ts';
-import { LABELS } from './interests.ts';
+import { LABELS, NEUTRAL } from './interests.ts';
+import { mainKey } from './notebook.ts';
+import { readHours } from './opening-hours.ts';
 import type { Doubt, Found } from './select.ts';
 
 const parts = new Intl.DateTimeFormat('fr', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
@@ -98,15 +100,47 @@ export const DOUBTS: Record<Doubt, string> = {
   'too-long': 'peut-être trop long',
 };
 
-/** Why it is ranked there, with the words of the radar: « Festival 5/5, seulement ces dates ». */
-export function whyText({ axis, rarity, isLiked, opportunity: { interest } }: Omit<Found, 'points'>): string | null {
+/** What has to be checked before going. */
+export function warningTexts(
+  { opportunity: o, slot, doubts }: Pick<Found, 'opportunity' | 'slot' | 'doubts'>,
+  { firstDay, isOneDay }: { firstDay: string; isOneDay: boolean },
+): string[] {
+  const isHourMissing = slot && !hasHour(slot.start) && (isOneDay || slotText(slot, firstDay) === null);
+  const all: Doubt[] = isHourMissing ? [...doubts, 'time'] : doubts;
+  // With a session, its date already says when it starts again.
+  const reopens = !slot && o.closedUntil && o.closedUntil > firstDay ? [`rouvre ${dayText(o.closedUntil)}`] : [];
+  return [...reopens, ...all.map((doubt) => DOUBTS[doubt])];
+}
+
+/** Why it is ranked there, with the words of the radar: « Festival 5/5, seulement ces dates, à 4 km ». */
+export function whyText({ axis, rarity, isLiked, km, opportunity: o }: Omit<Found, 'points'>): string {
   const texts = [
-    axis && `${LABELS[axis.key]} ${axis.level}/5`,
-    ['', 'certains jours seulement', 'seulement ces dates'][rarity],
+    axis ? `${LABELS[axis.key]} ${axis.level}/5` : `${LABELS[mainKey(o)]} ${NEUTRAL}/5 par défaut`,
+    rarity === 2 && 'seulement ces dates',
+    rarity === 1 && (o.time.kind === 'dated' ? 'sur une longue période' : 'certains jours seulement'),
     isLiked && 'ressemble à un favori',
-    interest && `intérêt ${interest.basis === 'rated' ? 'noté' : 'estimé'} ${interest.level}/5`,
-  ].filter(Boolean);
-  return texts.length > 0 ? texts.join(', ') : null;
+    o.interest && `intérêt ${o.interest.basis === 'rated' ? 'noté' : 'estimé'} ${o.interest.level}/5`,
+    km !== null && `à ${distanceText(km)}`,
+  ];
+  return texts.filter(Boolean).join(', ');
+}
+
+const DAYS: Record<string, string> = { Mo: 'lun.', Tu: 'mar.', We: 'mer.', Th: 'jeu.', Fr: 'ven.', Sa: 'sam.', Su: 'dim.', PH: 'fériés' };
+const RANKS: Record<string, string> = { '1': '1er', '-1': 'dernier' };
+
+/** Opening hours in French, or as the site wrote them when they are not understood. */
+export function hoursText(hours: string): string {
+  if (!readHours(hours)) return hours;
+  if (hours.trim() === '24/7') return 'jour et nuit';
+  return hours
+    .replace(/(\w\w)\[([^\]]+)\]/g, (_, day, ranks) =>
+      `${ranks.split(',').map((rank: string) => RANKS[rank] ?? `${rank}e`).join(' et ')} ${DAYS[day]}`)
+    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (day) => DAYS[day]!)
+    .replace(/\s*-\s*/g, ' à ')
+    .replace(/(\d?\d):(\d\d)\+?/g, (time, h, m) => `${time.endsWith('+') ? 'dès ' : ''}${Number(h)} h${m === '00' ? '' : ` ${m}`}`)
+    .replace(/\b(off|closed)\b/g, 'fermé')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/\s*;\s*/g, ' ; ');
 }
 
 const PLURALS: Record<OpportunityType, string> = {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { distanceText, durationText, priceText, rangeText, slotText } from './texts.ts';
+import type { Opportunity } from '../../shared/opportunity.ts';
+import { distanceText, durationText, hoursText, priceText, rangeText, slotText, warningTexts, whyText } from './texts.ts';
 
 const DAY = '2030-02-13';
 
@@ -33,4 +34,44 @@ test('durations, prices and distances', () => {
   assert.equal(distanceText(0.01), '50 m');
   assert.equal(distanceText(4.46), '4,5 km');
   assert.equal(distanceText(26.7), '27 km');
+});
+
+const thing = (part: object) => ({ type: 'nature', tags: [], time: { kind: 'always' }, closedUntil: null, interest: null, ...part }) as unknown as Opportunity;
+
+test('the reason names the radar, the dates and the distance', () => {
+  const base = { slot: null, otherDays: 0, doubts: [], isLiked: false };
+  const festival = thing({ time: { kind: 'dated', slots: [] }, interest: { level: 4, basis: 'rated' } });
+  assert.equal(
+    whyText({ ...base, opportunity: festival, axis: { key: 'festival', level: 5 }, rarity: 2, km: 4.2 }),
+    'Festival 5/5, seulement ces dates, intérêt noté 4/5, à 4,2 km',
+  );
+  assert.equal(
+    whyText({ ...base, opportunity: thing({ tags: ['beach'] }), axis: null, rarity: 0, km: null, isLiked: true }),
+    'Plage 3/5 par défaut, ressemble à un favori',
+  );
+  const long = whyText({ ...base, opportunity: festival, axis: null, rarity: 1, km: null });
+  assert.match(long, /sur une longue période/);
+  const market = thing({ time: { kind: 'recurring', hours: 'Sa 08:00-12:00' } });
+  assert.match(whyText({ ...base, opportunity: market, axis: null, rarity: 1, km: null }), /certains jours seulement/);
+});
+
+test('warnings: an unknown hour, a reopening, but not for what starts with its first session', () => {
+  const closed = thing({ closedUntil: '2030-02-16' });
+  const week = { firstDay: DAY, isOneDay: false };
+  assert.deepEqual(warningTexts({ opportunity: closed, slot: null, doubts: ['hours'] }, week), ['rouvre sam. 16 févr.', 'horaires à vérifier']);
+  const session = { start: '2030-02-16T12:00', end: '2030-02-16T13:00' };
+  assert.deepEqual(warningTexts({ opportunity: closed, slot: session, doubts: [] }, week), []);
+  const day = { start: DAY, end: DAY };
+  assert.deepEqual(warningTexts({ opportunity: thing({}), slot: day, doubts: [] }, week), ['heure à vérifier']);
+  const festival = { start: DAY, end: '2030-02-16' };
+  assert.deepEqual(warningTexts({ opportunity: thing({}), slot: festival, doubts: [] }, week), []);
+  assert.deepEqual(warningTexts({ opportunity: thing({}), slot: festival, doubts: [] }, { ...week, isOneDay: true }), ['heure à vérifier']);
+});
+
+test('opening hours are in French, or left as they are', () => {
+  assert.equal(hoursText('Mo-Fr 09:00-12:30,13:30-17:00; Sa,Su off'), 'lun. à ven. 9 h à 12 h 30, 13 h 30 à 17 h ; sam., dim. fermé');
+  assert.equal(hoursText('Tu[1,-1] 12:00-13:00'), '1er et dernier mar. 12 h à 13 h');
+  assert.equal(hoursText('Sa 07:50+'), 'sam. dès 7 h 50');
+  assert.equal(hoursText('24/7'), 'jour et nuit');
+  assert.equal(hoursText('Nov-Mar 10:00-17:00'), 'Nov-Mar 10:00-17:00');
 });

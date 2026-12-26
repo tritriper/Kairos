@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { DEFAULT_INTERESTS, setLevel, toggle } from './interests.ts';
-import { byDay, distance, possible, select, type Found } from './select.ts';
+import { byDay, distance, outlook, possible, select, type Found } from './select.ts';
 
 const PLACE = { name: 'Taupō', lat: -38.69, lon: 176.07, exact: true, island: 'north' as const };
 const AREA = { lat: -38.69, lon: 176.07, radius: 30 };
@@ -198,4 +198,22 @@ test('by day: what already began comes on the first day', () => {
   const { dated } = select([later, exhibition], { ...usual, range: WEEK });
   assert.deepEqual(names(dated), ['later', 'exhibition']);
   assert.deepEqual(names(dated.toSorted(byDay(WEEK))), ['exhibition', 'later']);
+});
+
+test('the page of an event keeps its date before, during and after', () => {
+  const now = `${DAY}T09:00`;
+  const at = (start: string) => outlook(event('event', start, start, { confirmed: false }), WHOLE_DAY, now);
+  assert.equal(at(DAY).when, 'asked');
+  assert.equal(at('2030-03-01').when, 'later');
+  for (const [day, when] of [['2032-01-10', 'later'], ['2030-02-15', 'over']] as const) {
+    const seen = at(day);
+    assert.equal(seen.when, when);
+    assert.equal(seen.slot!.start, day);
+    assert.deepEqual(seen.doubts, ['date']);
+  }
+});
+
+test('the page of a walk closed for years still says what is not known', () => {
+  const closed = { ...walk(null), closedUntil: '2032-01-01', confirmed: false };
+  assert.deepEqual(outlook(closed, WHOLE_DAY, `${DAY}T09:00`).doubts, ['date', 'duration']);
 });

@@ -89,6 +89,8 @@
 .marks { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
 .marks .quiet { flex: 1; padding-left: 4px; line-height: 1.25; }
 .marks [aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 800; }
+.about { white-space: pre-line; }
+.about.cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
 .detail h2 { font-size: 15px; font-weight: 800; }
 .detail section { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
 .detail summary { min-height: var(--tap); padding-top: 12px; color: var(--mut); font-weight: 600; cursor: pointer; }

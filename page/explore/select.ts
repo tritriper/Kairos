@@ -117,7 +117,7 @@ function score(o: Opportunity, axis: Axis | null, rarity: number, remoteness: nu
   return (axis?.level ?? NEUTRAL) + rarity - remoteness + rated;
 }
 
-type Match = Pick<Found, 'slot' | 'otherDays' | 'rarity' | 'doubts'>;
+export type Match = Pick<Found, 'slot' | 'otherDays' | 'rarity' | 'doubts'>;
 
 /** Null when it cannot be done in the range. What nobody knows is a doubt, never a reason to hide it. */
 export function possible(o: Opportunity, asked: Range): Match | null {
@@ -146,11 +146,30 @@ export function possible(o: Opportunity, asked: Range): Match | null {
     }
     case 'dated': {
       const sessions = inRange(o.time.slots, range);
-      const first = o.time.slots.map((slot) => dayOf(slot.start)).reduce((a, b) => (a < b ? a : b));
-      const last = o.time.slots.map((slot) => dayOf(lastMinuteOf(slot))).reduce((a, b) => (a > b ? a : b));
-      return sessions && { ...sessions, rarity: daysBetween(first, last) < RARE_DAYS ? 2 : 1, doubts };
+      return sessions && { ...sessions, rarity: rarityOf(o.time.slots), doubts };
     }
   }
+}
+
+/** Long or repeated over weeks: less of a rare chance. */
+function rarityOf(slots: Slot[]): 1 | 2 {
+  const first = slots.map((slot) => dayOf(slot.start)).reduce((a, b) => (a < b ? a : b));
+  const last = slots.map((slot) => dayOf(lastMinuteOf(slot))).reduce((a, b) => (a > b ? a : b));
+  return daysBetween(first, last) < RARE_DAYS ? 2 : 1;
+}
+
+/** For the page of one opportunity: when it can be done in the range, or else the next time, or else the last one. */
+export function outlook(o: Opportunity, range: Range, now: string): Match & { when: 'asked' | 'later' | 'over' } {
+  const asked = possible(o, range);
+  if (asked) return { ...asked, when: 'asked' };
+  const later = possible(o, { start: now, end: `${addDays(dayOf(now), 365)}T23:59` });
+  if (later) return { ...later, when: 'later' };
+  const doubts: Doubt[] = o.confirmed ? [] : ['date'];
+  if (o.time.kind === 'daylight' && !o.minutes) doubts.push('duration');
+  if (o.time.kind !== 'dated') return { slot: null, otherDays: 0, rarity: 0, doubts, when: 'later' };
+  const slots = o.time.slots.toSorted((a, b) => compare(a.start, b.start));
+  const next = slots.find((slot) => lastMinuteOf(slot) >= now);
+  return { slot: next ?? slots.at(-1)!, otherDays: 0, rarity: rarityOf(slots), doubts, when: next ? 'later' : 'over' };
 }
 
 function inRange(slots: Slot[], range: Range): Pick<Found, 'slot' | 'otherDays'> | null {

@@ -1,10 +1,9 @@
 import { Link, useLocation } from 'react-router';
 import { TYPES } from '../../shared/vocabulary.ts';
-import { hasHour } from './days.ts';
 import { Lead } from './Lead.tsx';
 import type { Entry } from './notebook.ts';
-import type { Doubt, Found } from './select.ts';
-import { dayText, distanceText, DOUBTS, durationText, priceText, slotText } from './texts.ts';
+import type { Found } from './select.ts';
+import { distanceText, durationText, priceText, slotText, warningTexts } from './texts.ts';
 
 interface Props {
   found: Found;
@@ -29,7 +28,8 @@ export function Row({ found, entry, isOneDay, firstDay }: Props) {
     priceText(o.price),
     o.source.site,
   ].filter((fact) => typeof fact === 'string');
-  const marks = [entry?.favourite && 'favori', entry?.done && 'fait', entry?.note && 'note'].filter(Boolean);
+  const warnings = warningTexts(found, { firstDay, isOneDay });
+  const marks = [entry?.favourite && 'favori', entry?.done && 'fait', entry?.note.trim() && 'note'].filter(Boolean);
   return (
     <li>
       <Link className="found" to={{ pathname: `/fiche/${encodeURIComponent(o.id)}`, search }}>
@@ -40,23 +40,9 @@ export function Row({ found, entry, isOneDay, firstDay }: Props) {
             {marks.length > 0 && <span className="mark">{marks.join(', ')}</span>}
             {[...new Set(facts)].map((fact) => <span key={fact}>{fact}</span>)}
           </small>
-          <Warnings found={found} isOneDay={isOneDay} firstDay={firstDay} />
+          {warnings.length > 0 && <small className="warn">{warnings.join(', ')}</small>}
         </span>
       </Link>
     </li>
   );
-}
-
-/** What has to be checked, in orange. */
-export function Warnings({ found: { opportunity: o, slot, doubts }, isOneDay, firstDay }: Pick<Props, 'isOneDay' | 'firstDay'> & {
-  found: Pick<Found, 'opportunity' | 'slot' | 'doubts'>;
-}) {
-  const isHourMissing = slot && !hasHour(slot.start) && (isOneDay || slotText(slot, firstDay) === null);
-  const all: Doubt[] = isHourMissing ? [...doubts, 'time'] : doubts;
-  const texts = [
-    // With a session, its date already says when it starts again.
-    !slot && o.closedUntil && o.closedUntil > firstDay && `rouvre ${dayText(o.closedUntil)}`,
-    ...all.map((doubt) => DOUBTS[doubt]),
-  ].filter(Boolean);
-  return texts.length > 0 && <small className="warn">{texts.join(', ')}</small>;
 }
