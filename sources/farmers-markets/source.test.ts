@@ -84,9 +84,24 @@ test('a seasonal market only has the dates of its season', async () => {
   assert.equal(time.slots.length, 17);
 });
 
+test('months are read in full or cut short', async () => {
+  const { time } = await readOne({ Seasonal: 'Yes', SeasonMonths: 'September – Sept' });
+  assert.ok(time.kind === 'dated');
+  assert.deepEqual(time.slots.map(({ start }) => start.slice(0, 10)), [
+    '2030-09-01', '2030-09-08', '2030-09-15', '2030-09-22', '2030-09-29',
+  ]);
+});
+
+test('a place that the text of the page contradicts is to be checked', async () => {
+  assert.match(String((await readOne({ Name: 'Katikati Sunday Farmers Market' })).details.Lieu), /^À vérifier/);
+  assert.equal((await readOne()).details.Lieu, undefined);
+});
+
 test('a season that cannot be read leaves a doubt', async () => {
-  for (const SeasonMonths of ['', 'Summer']) {
-    const { confirmed, details, time } = await readOne({ Seasonal: 'Yes', SeasonMonths });
+  const texts = ['', 'Summer', 'Oct-Apr (closed Jan)', 'Oct-Apr, Jul', 'Nov-Dec-Feb', 'Octopus-Apr'];
+  const seasons = texts.map((SeasonMonths) => ({ Seasonal: 'Yes', SeasonMonths }));
+  for (const season of [...seasons, { Seasonal: 'Summer only' }]) {
+    const { confirmed, details, time } = await readOne(season);
     assert.equal(confirmed, false);
     assert.match(String(details.Saison), /^À vérifier/);
     assert.equal(time.kind, 'recurring');

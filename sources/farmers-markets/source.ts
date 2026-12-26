@@ -19,7 +19,15 @@ const DAY_MS = 86_400_000;
 const DAYS_AHEAD = 365;
 const WEEKDAY = /^(sun|mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?)(days?)?$/i;
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTHS = [
+  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november',
+  'december',
+];
+
+/** What the text of the page adds to its sheet, by key. */
+const DOUBTS_ON_PLACE = new Map([
+  ['katikati-sunday-farmers-market', 'À vérifier : la page dit « Town Centre » en été, cette adresse en hiver'],
+]);
 
 export default defineSource<Market>({
   id: 'farmers-markets',
@@ -48,8 +56,10 @@ export default defineSource<Market>({
   map(market) {
     const { Name: name, Address: address } = market;
     const { details, ...when } = timeOf(market);
+    const key = name.toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\d]+/gu, '-');
+    const doubtOnPlace = DOUBTS_ON_PLACE.get(key);
     return {
-      key: name.toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\d]+/gu, '-'),
+      key,
       type: 'market',
       tags: ['food-drink'],
       name,
@@ -59,6 +69,7 @@ export default defineSource<Market>({
       details: {
         ...details,
         ...(address && { Adresse: address }),
+        ...(doubtOnPlace && { Lieu: doubtOnPlace }),
         'Jours fériés': 'À vérifier : le site ne dit pas si le marché a lieu',
       },
       url: PAGE,
@@ -89,7 +100,7 @@ function timeOf({ Day, Time, Seasonal, SeasonMonths }: Market): When {
     };
     return { time: { kind: 'recurring', hours: null }, details };
   }
-  const isSeasonal = SeasonMonths !== '' || /^(y|true|1)/i.test(Seasonal);
+  const isSeasonal = SeasonMonths !== '' || !/^(no?|false|0)?$/i.test(Seasonal);
   const months = monthsIn(SeasonMonths);
   if (isSeasonal && months) {
     return { time: { kind: 'dated', slots: seasonSlots(weekdays, months, hours) }, details: {} };
@@ -98,7 +109,7 @@ function timeOf({ Day, Time, Seasonal, SeasonMonths }: Market): When {
   return {
     time: { kind: 'recurring', hours: osm },
     confirmed: !isSeasonal,
-    details: isSeasonal ? { Saison: `À vérifier : « ${SeasonMonths || 'marché saisonnier'} »` } : {},
+    details: isSeasonal ? { Saison: `À vérifier : « ${SeasonMonths || Seasonal} »` } : {},
   };
 }
 
@@ -111,7 +122,8 @@ function weekdaysIn(text: string): number[] | null {
 
 /** « Oct-Apr » gives 9, 10, 11, 0, 1, 2, 3. Null for anything else. */
 function monthsIn(text: string): number[] | null {
-  const [first = -1, last = -1] = text.split(/\s*[-–]\s*/).map((name) => MONTHS.indexOf(name.slice(0, 3).toLowerCase()));
+  const names = /^([a-z]{3,})\s*[-–]\s*([a-z]{3,})$/.exec(text.toLowerCase())?.slice(1) ?? [];
+  const [first = -1, last = -1] = names.map((name) => MONTHS.findIndex((month) => month.startsWith(name)));
   if (first < 0 || last < 0) return null;
   return Array.from({ length: ((last - first + 12) % 12) + 1 }, (_, i) => (first + i) % 12);
 }
