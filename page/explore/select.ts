@@ -173,6 +173,12 @@ export function outlook(o: Opportunity, range: Range, now: string): Match & { wh
   return { slot: next ?? slots.at(-1)!, otherDays: 0, rarity: rarityOf(slots), doubts, when: next ? 'later' : 'over' };
 }
 
+/** One opportunity whatever its dates and place, ready to show. */
+export function lookUp(o: Opportunity, center: Point | null, range: Range, now: string): Found & Pick<ReturnType<typeof outlook>, 'when'> {
+  const km = center && distance(center, o.place);
+  return { opportunity: o, km, ...outlook(o, range, now), axis: null, isLiked: false, points: 0 };
+}
+
 function inRange(slots: Slot[], range: Range): Pick<Found, 'slot' | 'otherDays'> | null {
   // « Demain » starts at midnight, but nobody means the end of tonight's party.
   const isLastNight = (slot: Slot) => range.start.endsWith('T00:00') && isNight(slot) && slot.start < range.start;

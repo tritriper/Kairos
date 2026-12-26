@@ -4,6 +4,8 @@ import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
+import { openOn } from '../map/map-store.ts';
+import { writeView } from './address.ts';
 import { dayOf, lastMinuteOf, type Slot } from './days.ts';
 import { hasWantedTag, isOn, mainAxis } from './interests.ts';
 import { interestsStore } from './interests-store.ts';
@@ -44,7 +46,7 @@ export function Detail() {
 }
 
 function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportunity[] }) {
-  const { center, now, range } = useView();
+  const { view, center, now, range } = useView();
   const interests = interestsStore.use();
   const notebook = notebookStore.use();
   const entry = notebook[o.id];
@@ -112,6 +114,11 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
       </label>
 
       <ul className="links">
+        <li>
+          <Link to={{ pathname: '/', search: writeView({ ...view, display: 'map', panel: null }).toString() }} onClick={() => openOn(o.id)}>
+            Voir sur la carte
+          </Link>
+        </li>
         <li>
           <a href={o.source.url} target="_blank" rel="noreferrer">Voir sur {o.source.site}</a>
           <small>relevé le {dayText(toNzLocal(o.source.readAt), now)}</small>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import type { SourceView } from '../shared/api.ts';
 import { api, isRefused } from './api.ts';
 import { forgetAll } from './data.tsx';
+import { MapRow } from './MapRow.tsx';
 import { SourceRow } from './SourceRow.tsx';
 
 const POLL_MS = 1500;
@@ -82,6 +83,7 @@ export function Sources() {
               {sources.map((source) => (
                 <SourceRow key={source.id} source={source} onChange={update} onRefused={() => void askCode()} />
               ))}
+              <MapRow onRefused={() => void askCode()} />
             </ul>
             <p className="credit">
               Position des villes :{' '}
