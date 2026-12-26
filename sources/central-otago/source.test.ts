@@ -98,6 +98,7 @@ test('an event becomes an opportunity', async () => {
   assert.deepEqual(o.details, { Tarif: 'Adults $20 Children $5', Adresse: '1 Invented Street' });
   assert.equal(o.source.url, 'https://www.centralotagonz.com/explore/listing/invented-folk-night/');
   assert.equal(o.officialUrl, 'https://example.org/folk');
+  assert.equal((await readOne({ website: null })).officialUrl, 'https://example.com/tickets');
 });
 
 test('what the organiser leaves empty stays unknown', async () => {
@@ -118,6 +119,7 @@ test('the price comes from the text, then from the amounts', async () => {
   assert.deepEqual(await priced({ priceInfo: 'Free entry' }), { kind: 'free' });
   assert.deepEqual(await priced({ priceInfo: 'Cash only', minPrice: 15, maxPrice: 15 }), { kind: 'paid', min: 15, max: 15 });
   assert.deepEqual(await priced({ priceInfo: null, maxPrice: 10 }), { kind: 'paid', min: null, max: 10 });
+  assert.deepEqual(await priced({ priceInfo: null, minPrice: 20 }), { kind: 'paid', min: 20, max: null });
 });
 
 test('dates already past and dates entered twice are left out', async () => {
@@ -126,6 +128,11 @@ test('dates already past and dates entered twice are left out', async () => {
     { start: '2030-05-05T09:00', end: '2030-05-05T13:00' },
     { start: '2030-05-12T09:00', end: null },
   ]);
+});
+
+test('an event is kept until the end of its last day', async () => {
+  const slots = await slotsOf(date('2030-05-04', '2030-05-04', '08:00:00', '09:00:00'));
+  assert.deepEqual(slots, [{ start: '2030-05-04T08:00', end: '2030-05-04T09:00' }]);
 });
 
 test('an evening may end the next morning; an end before the start is unknown', async () => {
@@ -159,6 +166,8 @@ test('a long period that is no exhibition has to be confirmed', async () => {
 test('a position in another town gives way to the town, found at the end of the address when needed', async () => {
   const o = await readOne({ cityName: null, venue: null, street: '1 Invented Street, Cromwell ' });
   assert.deepEqual([o.place.name, o.place.lat, o.place.exact], ['1 Invented Street, Cromwell', -45.04, false]);
+  const { place } = await readOne({ cityName: null, venue: 'Invented Hall', street: '1 A St, Cromwell, Otago 9310, New Zealand' });
+  assert.deepEqual([place.name, place.lat], ['Invented Hall, Cromwell', -45.04]);
 });
 
 test('a place without a town keeps its position, and is refused without one', async () => {
@@ -179,10 +188,14 @@ test('a town given as the venue is only a town; the events centre is named after
   assert.equal((await readOne({ venue: 'Clyde', street: 'Invented Grounds' })).place.name, 'Invented Grounds, Clyde');
   const { place } = await readOne({ cityName: 'Cromwell ', venue: null, categories: [{ title: 'Te Puna Mahara' }] });
   assert.equal(place.name, 'Te Puna Mahara, Cromwell');
+  const named = await readOne({ categories: [{ title: 'Te Puna Mahara' }] });
+  assert.equal(named.place.name, 'Invented Hall, Clyde');
 });
 
 test('markets, races, sports to watch and films are told apart', async () => {
   assert.deepEqual(await kindOf('Invented Summer Markets', 'Food & Wine'), ['market', 'food-drink']);
+  assert.deepEqual(await kindOf('Invented Market 2030', 'Summer Events'), ['market']);
+  assert.deepEqual(await kindOf('Invented Festival', 'Arts & Culture', 'A comedy.'), ['event', 'theatre', 'festival']);
   const sports = 'Sports & Outdoor Events';
   assert.deepEqual(await kindOf('Invented 50', sports, 'A mountain ultra.'), ['race', 'official-race', 'trail']);
   assert.deepEqual(await kindOf('Invented Trots', sports), ['event', 'spectator-sport']);
@@ -191,16 +204,17 @@ test('markets, races, sports to watch and films are told apart', async () => {
 });
 
 test('cancelled events and business training are left out', async () => {
-  site([event({ name: 'CANCELLED: Invented Night' }), event({ id: '8', name: 'Invented Marketing Training' })]);
+  site(['CANCELLED: Invented Night', 'Invented Night - Postponed', 'Invented Marketing Training', 'Invented Dog Training']
+    .map((name, id) => event({ id: String(id), name })));
   const { read: count, opportunities, rejected } = await read();
-  assert.deepEqual([count, opportunities, rejected], [2, [], []]);
+  assert.deepEqual([count, opportunities.map((o) => o.name), rejected], [4, ['Invented Dog Training'], []]);
 });
 
 test('the list is read page after page, without the contacts of the organisers', async () => {
   const fetch = site([event()], [event({ id: '8' })]);
   const { opportunities } = await read();
   assert.deepEqual(opportunities.map((o) => o.id), ['central-otago:7', 'central-otago:8']);
-  assert.deepEqual(fetch.mock.calls.map((call) => /offset: (\d+)/.exec(queryOf(call))?.[1]), ['0', '100']);
+  assert.deepEqual(fetch.mock.calls.map((call) => /offset: (\d+)/.exec(queryOf(call))?.[1]), ['0', '1']);
   assert.doesNotMatch(queryOf(fetch.mock.calls[0]!), /email|phone|contact|organiser/i);
 });
 
@@ -211,10 +225,14 @@ test('a test asks for a few events only', async () => {
   assert.match(queryOf(fetch.mock.calls[0]!), /limit: 5,/);
 });
 
-test('an error or an empty list keeps the previous data', async () => {
-  mock.method(globalThis, 'fetch', async () => Response.json({ data: null, errors: [{ message: 'invented error' }] }));
-  await assert.rejects(read(), /invented error/);
-  mock.restoreAll();
+test('an error, even with a part of the list, or an empty list keeps the previous data', async () => {
+  const errors = [{ message: 'invented error' }];
+  const list = { pageInfo: { hasNextPage: false }, nodes: [event()] };
+  for (const data of [null, { paginatedListings: list }]) {
+    mock.method(globalThis, 'fetch', async () => Response.json({ data, errors }));
+    await assert.rejects(read(), /invented error/);
+    mock.restoreAll();
+  }
   site([]);
   await assert.rejects(read(), /vide/);
 });

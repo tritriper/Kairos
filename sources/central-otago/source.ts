@@ -84,7 +84,7 @@ export default defineSource<CentralOtagoEvent>({
 
   async *read({ fetch, limit }) {
     const size = Math.min(limit ?? PAGE_SIZE, PAGE_SIZE);
-    for (let offset = 0, hasMore = true; hasMore; offset += size) {
+    for (let offset = 0, hasMore = true; hasMore; ) {
       const url = new URL(API);
       url.searchParams.set(
         'query',
@@ -97,6 +97,7 @@ export default defineSource<CentralOtagoEvent>({
       if (errors?.length || !list) throw new Error(`Réponse sans événements : ${errors?.[0]?.message ?? 'vide'}`);
       if (list.nodes.length === 0) throw new Error('Liste d’événements vide.');
       yield* list.nodes;
+      offset += list.nodes.length;
       hasMore = limit === null && list.pageInfo.hasNextPage;
     }
   },
@@ -104,7 +105,7 @@ export default defineSource<CentralOtagoEvent>({
   map(event) {
     const name = plainText(event.name) ?? '';
     // Training is for businesses, not for a visitor.
-    if (/\b(cancelled|postponed|training)\b/i.test(name)) return null;
+    if (/\b(cancelled|postponed|(business|marketing)\b.*\btraining)\b/i.test(name)) return null;
     const today = toNzLocal(Date.now()).slice(0, 10);
     const ahead = event.occurrenceDates.filter((date) => lastDayOf(date) >= today);
     if (ahead.length === 0) return null;
@@ -121,7 +122,7 @@ export default defineSource<CentralOtagoEvent>({
     const priceInfo = plainText(event.priceInfo);
     return {
       key: event.id,
-      type: isRace ? 'race' : /\bmarkets?$/i.test(name) ? 'market' : 'event',
+      type: isRace ? 'race' : /\bmarkets?( \d{4})?$/i.test(name) ? 'market' : 'event',
       tags: tagsOf(name, text ?? '', categories, { isExhibition, isFilm, isRace }),
       name,
       summary: text,
@@ -186,9 +187,14 @@ function tagsOf(name: string, text: string, categories: string[], { isExhibition
   return [...new Set(tags)].filter((tag) => !(isFilm && tag === 'concert'));
 }
 
-/** « 36 Invented Terrace, Cromwell » when the town has no field of its own. */
-const townOf = ({ cityName, street }: CentralOtagoEvent) =>
-  plainText(cityName) ?? /,\s*([^,]+?)\s*$/.exec(street ?? '')?.[1] ?? null;
+/** Part of an address wider than a town: « Otago 9310 ». */
+const isWider = (part: string) => /^(new zealand|nz|(central )?otago)?( \d{4})?$/i.test(part);
+
+/** The end of the address when the town has no field of its own: « 36 Invented Terrace, Cromwell, New Zealand ». */
+function townOf({ cityName, street }: CentralOtagoEvent): string | null {
+  const [, ...afterVenue] = (street ?? '').split(',').map((part) => part.trim());
+  return plainText(cityName) ?? afterVenue.findLast((part) => !isWider(part)) ?? null;
+}
 
 /** Null when the organiser only gave the town. */
 function venueOf(event: CentralOtagoEvent, categories: string[]): string | null {
@@ -213,8 +219,8 @@ function placeOf(event: CentralOtagoEvent, venue: string | null): Draft['place']
 function priceOf({ minPrice, maxPrice }: CentralOtagoEvent, priceInfo: string | null): Draft['price'] {
   const price = priceInText(priceInfo);
   // 0 also means « not filled in »: it never says that an event is free.
-  if (price.kind !== 'unknown' || !maxPrice) return price;
-  return { kind: 'paid', min: minPrice || null, max: maxPrice };
+  if (price.kind !== 'unknown' || (!minPrice && !maxPrice)) return price;
+  return { kind: 'paid', min: minPrice || null, max: maxPrice || null };
 }
 
 function webAddress(link: string | null): string | null {
