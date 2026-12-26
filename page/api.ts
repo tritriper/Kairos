@@ -1,4 +1,5 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
+import type { MapSummary } from '../shared/map.ts';
 import type { NewCode, PersonView } from '../shared/person.ts';
 
 /** The server refused, with a sentence to show. Status 0: it could not be reached. */
@@ -69,6 +70,8 @@ export const api = {
   renewCode: (id: string) => call<NewCode>('POST', `${person(id)}/code`),
   takeCodeBack: (id: string) => call<PersonView>('DELETE', `${person(id)}/code`),
   deletePerson: (id: string) => call<void>('DELETE', person(id)),
+  map: () => call<MapSummary>('GET', '/map'),
+  importMap: (file: File) => call<MapSummary>('POST', '/map', file),
   sources: () => call<SourceView[]>('GET', '/sources'),
   enable: (id: string, enabled: boolean) => call<SourceView>('PUT', `${source(id)}/enabled`, { enabled }),
   test: (id: string) => call<TestReport>('POST', `${source(id)}/test`),

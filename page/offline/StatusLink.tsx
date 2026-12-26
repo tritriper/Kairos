@@ -3,12 +3,11 @@ import { kept } from '../data.tsx';
 import { phoneStore } from './phone.ts';
 import { instantText, isOld, statusText } from './texts.ts';
 
-/** Whether the page, the opportunities and the place names are all on the phone. */
+/** Whether the page, the opportunities, the place names and the map are all on the phone. */
 export function useIsReady(): boolean {
   const { isPageKept } = phoneStore.use();
-  const opportunities = kept.opportunities.use();
-  const places = kept.places.use();
-  return isPageKept && opportunities.isSaved && places.isSaved;
+  const copies = [kept.opportunities.use(), kept.places.use(), kept.tracks.use(), kept.tiles.use()];
+  return isPageKept && copies.every((copy) => copy.isSaved);
 }
 
 /** Discreet, at the bottom of the list: whether everything opens without network, and how old it is. */

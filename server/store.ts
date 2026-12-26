@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Rejection } from '../shared/api.ts';
+import type { MapSummary, Tile, Track } from '../shared/map.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
 import type { Person, PersonView } from '../shared/person.ts';
 import type { Dated } from '../shared/personal.ts';
@@ -39,6 +40,14 @@ const MIGRATIONS = [
      changed_at TEXT NOT NULL,
      content TEXT NOT NULL
    ) STRICT;`,
+  `CREATE TABLE map (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     imported_at TEXT NOT NULL,
+     tile_count INTEGER NOT NULL,
+     track_count INTEGER NOT NULL,
+     tiles TEXT NOT NULL,
+     tracks TEXT NOT NULL
+   ) STRICT;`,
   // What was kept before belongs to the maintainer, who had the only code.
   `CREATE TABLE person (
      id TEXT PRIMARY KEY,
@@ -69,7 +78,7 @@ export interface SourceState {
   count: number;
 }
 
-/** The SQLite database: fetched data, place names, sealed tokens, the state of each source, people and what they keep. */
+/** The SQLite database: fetched data, place names, the map, sealed tokens, the state of each source, people and what they keep. */
 export class Store {
   readonly #db: DatabaseSync;
 
@@ -169,6 +178,24 @@ export class Store {
          ON CONFLICT DO UPDATE SET read_at = excluded.read_at, content = excluded.content`,
       )
       .run(readAt, JSON.stringify(places));
+  }
+
+  map(): MapSummary {
+    const row = this.#db.prepare('SELECT imported_at, tile_count, track_count FROM map').get();
+    if (!row) return { importedAt: null, tiles: 0, tracks: 0 };
+    return { importedAt: row.imported_at as string, tiles: row.tile_count as number, tracks: row.track_count as number };
+  }
+
+  /** The images or the tracks, as a JSON array. */
+  mapJson(part: 'tiles' | 'tracks'): string {
+    return (this.#db.prepare(`SELECT ${part} AS content FROM map`).get()?.content as string | undefined) ?? '[]';
+  }
+
+  /** Replaces the whole map. */
+  saveMap(importedAt: string, tiles: Tile[], tracks: Track[]): void {
+    this.#db
+      .prepare('INSERT OR REPLACE INTO map VALUES (1, ?, ?, ?, ?, ?)')
+      .run(importedAt, tiles.length, tracks.length, JSON.stringify(tiles), JSON.stringify(tracks));
   }
 
   /** Everyone but the maintainer, by name. */

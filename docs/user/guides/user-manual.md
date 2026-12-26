@@ -32,6 +32,19 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 - **En orange**, ce qu'il faut vérifier parce que le site ne le dit pas : heure, horaires, durée, date. Rien n'est deviné.
   Aussi le jour où un lieu fermé rouvre.
 
+### La carte
+
+Le bouton **Carte**, en bas de la liste, montre les mêmes idées sur le relief du pays. **Liste** revient à la liste.
+
+- **Un rond plein** n'a lieu qu'à certaines dates, un rond vide est toujours là, un rond pâle n'est plus possible
+  aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
+- **Les lignes** sont les tracés des randos. Zoome pour les voir ; celui de la rando choisie passe en rose.
+- **Touche un endroit vide**, puis « Chercher autour de ce point », pour regarder ailleurs.
+- **Recentrer** revient sur le lieu et le rayon choisis.
+- Depuis une fiche, **Voir sur la carte** ouvre la carte dessus.
+
+La carte n'a pas de rues : pour l'itinéraire, ouvre **Maps** depuis la fiche.
+
 ### Mes intérêts
 
 Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
@@ -69,7 +82,7 @@ Tout ce que tu gardes : tes favoris, les prochaines dates d'abord, puis ce que t
 
 ## Sans réseau
 
-Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : la liste, les fiches,
+Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : la liste, la carte, les fiches,
 la recherche d'une ville, l'araignée, les favoris, le Carnet et la position GPS. Seuls les liens vers les autres sites et la page
 Sources demandent du réseau.
 
@@ -107,6 +120,8 @@ Réservée au mainteneur. Une ligne par site d'où viennent les informations. To
 - **Récupérer maintenant** relance une récupération complète.
 - **Le token** se colle une fois. Il n'est plus jamais affiché : tu peux seulement le remplacer ou le supprimer.
 - **Importer un fichier** remplace ce que le fichier précédent avait apporté.
+- **Carte**, en bas, reçoit le fichier du relief et des tracés. Chaque téléphone le garde ensuite : environ 15 Mo, une seule
+  fois. Préfère le Wi-Fi.
 
 Beaucoup d'agendas ne donnent que la ville : l'événement est alors placé au centre de cette ville. Si la ville est
 introuvable, si plusieurs portent le même nom ou si seule la région est donnée, il est refusé et la raison s'affiche.

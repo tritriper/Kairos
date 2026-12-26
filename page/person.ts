@@ -1,4 +1,4 @@
-import { MAINTAINER, type Person } from '../shared/person.ts';
+import { isMaintainer, MAINTAINER, type Person } from '../shared/person.ts';
 import { ApiError } from './api.ts';
 import { createSavedStore } from './store.ts';
 
@@ -11,6 +11,9 @@ function readPerson(value: unknown): Person | null {
 
 /** Who entered their code on this phone last. Phones older than the other people only knew the maintainer. */
 export const personStore = createSavedStore(KEY, (saved) => readPerson(saved) ?? MAINTAINER);
+
+/** Only the maintainer sees the way to *Sources*. The server refuses the others anyway. */
+export const useIsMaintainer = () => isMaintainer(personStore.use());
 
 /** Whose favourites and radar this page has opened. Someone else needs a page opened again. */
 const owner = personStore.get().id;

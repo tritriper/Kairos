@@ -1,10 +1,10 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { isMaintainer } from '../../shared/person.ts';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useIdeas } from '../data.tsx';
+import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
-import { personStore } from '../person.ts';
+import { useIsMaintainer } from '../person.ts';
 import type { Panel, View } from './address.ts';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
@@ -36,7 +36,7 @@ export function Explorer() {
   const all = useIdeas();
   const interests = interestsStore.use();
   const notebook = notebookStore.use();
-  const runsSources = isMaintainer(personStore.use());
+  const runsSources = useIsMaintainer();
   const { view, change, here, center, now, range } = useView();
   const { spot, radius, moment } = view;
   const { search } = useLocation();
@@ -69,6 +69,12 @@ export function Explorer() {
     'aria-expanded': view.panel === panel,
     onClick: () => change({ panel: view.panel === panel ? null : panel }),
   });
+
+  const isMap = view.display === 'map';
+  const show = (display: View['display']) => {
+    change({ display });
+    window.scrollTo(0, 0);
+  };
 
   const orders = (
     <div className="tabs" role="group" aria-label="Ordre">
@@ -117,7 +123,7 @@ export function Explorer() {
         )}
         <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
       </header>
-      <main className="explorer">
+      <main className={`explorer ${isMap ? 'on-map' : 'on-list'}`}>
         {view.panel === 'where' && (
           <WherePanel
             spot={spot}
@@ -166,12 +172,6 @@ export function Explorer() {
             {view.panel === 'interests' && (
               <InterestsPanel interests={interests} onChange={interestsStore.set} />
             )}
-            {dated.length > 0 ? list(rangeText(range, now), dated, !isOneDay && orders) : (
-              <div className="heading"><h2>{rangeText(range, now)} <span>rien de daté</span></h2></div>
-            )}
-            {list('Toujours là', selection.always)}
-            {list('Où dormir', selection.sleep)}
-            {list('Trop tard aujourd’hui, pour demain', selection.tomorrow)}
             {total === 0 && (
               <p className="notice">
                 {all.length === 0 ? `Aucune donnée pour l’instant${runsSources ? ' : active une source ou importe un fichier' : ''}.`
@@ -179,12 +179,33 @@ export function Explorer() {
                   : 'Rien de connu ici pour ce moment.'}
               </p>
             )}
+            {isMap ? (
+              <MapView
+                all={all} selection={selection} view={view} center={center} now={now} range={range}
+                onSpot={(chosen) => change({ spot: chosen, panel: null })}
+                onList={() => show('list')}
+              />
+            ) : (
+              <>
+                {dated.length > 0 ? list(rangeText(range, now), dated, !isOneDay && orders) : (
+                  <div className="heading"><h2>{rangeText(range, now)} <span>rien de daté</span></h2></div>
+                )}
+                {list('Toujours là', selection.always)}
+                {list('Où dormir', selection.sleep)}
+                {list('Trop tard aujourd’hui, pour demain', selection.tomorrow)}
+              </>
+            )}
           </>
         )}
-        <footer>
-          <StatusLink now={now} />
-          {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
-        </footer>
+        {!isMap && (
+          <>
+            <footer>
+              <StatusLink now={now} />
+              {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
+            </footer>
+            {!isSearching && <button className="button main to-map" onClick={() => show('map')}>Carte</button>}
+          </>
+        )}
       </main>
     </>
   );

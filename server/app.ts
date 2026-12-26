@@ -22,6 +22,7 @@ import type { Store } from './store.ts';
 const COOKIE = 'kairos';
 const COOKIE_DAYS = 365;
 const MAX_PERSONAL_BYTES = 5 * 1024 ** 2;
+const MAX_MAP_BYTES = 100 * 1024 ** 2;
 const MAX_IMPORT_BYTES = 1024 ** 3;
 
 // Always the same length: the instants are compared as text.
@@ -42,6 +43,22 @@ const personalSchemas = {
     }),
   ),
 };
+
+/** The file of the map: see ADR 0016. */
+const mapSchema = z.strictObject({
+  tiles: z
+    .record(z.string().regex(/^\d+\/\d+\/\d+$/), z.base64().min(1))
+    // An empty map would erase a good one.
+    .refine((tiles) => Object.keys(tiles).length > 0),
+  tracks: z.record(z.string().min(1), z.array(z.string().regex(/^[?-~]+$/)).min(1)),
+});
+
+const mapLimit = bodyLimit({
+  maxSize: MAX_MAP_BYTES,
+  onError: () => {
+    throw new HTTPException(413, { message: 'Fichier trop gros (100 Mo au plus).' });
+  },
+});
 
 interface Parts {
   store: Store;
@@ -128,6 +145,10 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
     return c.json(places);
   });
 
+  for (const part of ['tiles', 'tracks'] as const) {
+    api.get(`/map/${part}`, etag(), (c) => c.body(store.mapJson(part), 200, { 'Content-Type': 'application/json' }));
+  }
+
   for (const kind of ['notebook', 'interests'] as const) {
     // One exchange in both directions: the phone sends all it keeps, and gets everything back.
     api.post(`/personal/:person/${kind}`, bodyLimit({ maxSize: MAX_PERSONAL_BYTES }), async (c) => {
@@ -145,6 +166,17 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
   api.use(async (c, next) => {
     if (!isMaintainer(c.get('person'))) throw new HTTPException(403, { message: 'Réservé au mainteneur.' });
     await next();
+  });
+
+  api.get('/map', (c) => c.json(store.map()));
+  api.post('/map', mapLimit, async (c) => {
+    const { tiles, tracks } = await body(c.req.raw, mapSchema, 'Ce fichier n’est pas une carte Kairos.');
+    store.saveMap(
+      new Date().toISOString(),
+      Object.entries(tiles),
+      Object.entries(tracks).map(([id, lines]) => ({ id, lines })),
+    );
+    return c.json(store.map());
   });
 
   const findPerson = (id: string): PersonView => {
@@ -266,10 +298,10 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
 
 const refuse = (message: string) => new HTTPException(409, { message });
 
-async function body<T extends z.ZodType>(request: Request, schema: T): Promise<z.output<T>> {
+async function body<T extends z.ZodType>(request: Request, schema: T, message = 'Demande mal remplie.'): Promise<z.output<T>> {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   // The details could quote a token: say nothing more.
-  if (!parsed.success) throw new HTTPException(400, { message: 'Demande mal remplie.' });
+  if (!parsed.success) throw new HTTPException(400, { message });
   return parsed.data;
 }
 
