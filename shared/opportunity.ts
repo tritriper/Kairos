@@ -96,8 +96,20 @@ export const draftSchema = z.strictObject({
   expiresAt: isoInstant.optional(),
 });
 
+/** For an item without a position: the server looks for its town in the official place names. */
+export const placeToFindSchema = z.strictObject({
+  /** Shown as it is, like the `name` of a known place. */
+  name: z.string().trim().min(1),
+  /** Town, or address with commas from the most to the least precise. Never a venue alone. */
+  near: z.string().trim().min(1),
+  /** Region the site covers, to tell namesakes apart: « Coromandel », « Otago »… */
+  region: z.string().trim().min(1).optional(),
+});
+
+type DraftInput = z.input<typeof draftSchema>;
+
 /** What a source's `map` returns. */
-export type Draft = z.input<typeof draftSchema>;
+export type Draft = Omit<DraftInput, 'place'> & { place: DraftInput['place'] | z.input<typeof placeToFindSchema> };
 type CheckedDraft = z.output<typeof draftSchema>;
 
 export type Island = 'north' | 'south' | 'stewart' | 'chatham';

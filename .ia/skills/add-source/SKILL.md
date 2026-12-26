@@ -15,7 +15,9 @@ Read first: [`sources/source.ts`](../../../sources/source.ts) (the contract),
 3. `read` yields the items one by one, through the `fetch` it receives; it throws when something is missing. Several
    dates of one event are one opportunity with several `slots`: merge them in `read`.
 4. `map` makes the opportunity. An unknown value stays unknown, never guessed. `key` stays the same at each update. Times
-   are New Zealand wall-clock: use `toNzLocal` for anything with an offset. A slot without a known end has `end: null`. No position: the item is refused and counted.
+   are New Zealand wall-clock: use `toNzLocal` for anything with an offset. A slot without a known end has `end: null`.
+   No position: give `place: { name, near, region }`. `near` is the town, or an address with commas ending with the town
+   or region, never a venue alone; `region` tells namesakes apart. The server finds the town, or refuses the item.
 5. Tests use an **invented** example in the real format: normal case, missing fields, error, empty answer.
 6. Update `.ia/sources/sources.md`.
 

@@ -2,6 +2,7 @@ import { rm } from 'node:fs/promises';
 import type { Rejection, SourceView, TestReport } from '../shared/api.ts';
 import type { Source } from '../sources/source.ts';
 import { countFields, messageOf, readSource } from './reader.ts';
+import { Places } from './places.ts';
 import type { Store } from './store.ts';
 import { decrypt, encrypt, noRedaction, redactor } from './vault.ts';
 
@@ -16,6 +17,7 @@ const RETRY_HOURS = 6;
 /** Runs the sources one at a time, so that a slow or broken one never disturbs the others. */
 export class Runner {
   readonly #store: Store;
+  readonly #places: Places;
   readonly #key: Buffer;
   readonly #sources: Map<string, Source>;
   readonly #stop = new AbortController();
@@ -25,6 +27,7 @@ export class Runner {
 
   constructor(store: Store, sources: Source[], secretKey: Buffer) {
     this.#store = store;
+    this.#places = new Places(store);
     this.#key = secretKey;
     this.#sources = new Map(sources.map((source) => [source.id, source]));
   }
@@ -128,7 +131,7 @@ export class Runner {
       const secrets = this.#secrets(source);
       redact = redactor(source, secrets);
       const signal = AbortSignal.any([this.#stop.signal, AbortSignal.timeout(RUN_TIMEOUT_MS)]);
-      const result = await readSource(source, { secrets, redact, signal, ...(file && { file }) });
+      const result = await readSource(source, { secrets, redact, signal, places: this.#places, ...(file && { file }) });
       const { read, opportunities } = result;
       rejected = result.rejected;
       const refused = rejected.reduce((sum, r) => sum + r.count, 0);
@@ -156,7 +159,9 @@ export class Runner {
       const secrets = this.#secrets(source);
       redact = redactor(source, secrets);
       const signal = AbortSignal.any([this.#stop.signal, AbortSignal.timeout(TEST_TIMEOUT_MS)]);
-      const { read, opportunities, rejected } = await readSource(source, { secrets, redact, signal, limit: TEST_ITEMS });
+      const { read, opportunities, rejected } = await readSource(source, {
+        secrets, redact, signal, places: this.#places, limit: TEST_ITEMS,
+      });
       return redact({
         error: read === 0 ? 'Le site a répondu, mais sans aucun élément.' : null,
         read,

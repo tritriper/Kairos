@@ -3,6 +3,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Rejection } from '../shared/api.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
+import type { PlaceName } from './place-finder.ts';
 
 /** Each entry upgrades the database by one version. Append only: never edit one that was released. */
 const MIGRATIONS = [
@@ -26,6 +27,11 @@ const MIGRATIONS = [
      content TEXT NOT NULL
    ) STRICT;
    CREATE INDEX opportunity_source ON opportunity (source_id);`,
+  `CREATE TABLE place_names (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     read_at TEXT NOT NULL,
+     content TEXT NOT NULL
+   ) STRICT;`,
 ];
 
 export interface SourceState {
@@ -37,7 +43,7 @@ export interface SourceState {
   count: number;
 }
 
-/** The SQLite database: fetched data, sealed tokens and the state of each source. */
+/** The SQLite database: fetched data, place names, sealed tokens and the state of each source. */
 export class Store {
   readonly #db: DatabaseSync;
 
@@ -122,6 +128,21 @@ export class Store {
   opportunitiesJson(): string {
     const rows = this.#db.prepare('SELECT content FROM opportunity ORDER BY id').all();
     return `[${rows.map((row) => row.content).join(',')}]`;
+  }
+
+  /** The official place names, or null before the first fetch. */
+  placeNames(): { readAt: string; places: PlaceName[] } | null {
+    const row = this.#db.prepare('SELECT read_at, content FROM place_names').get();
+    return row ? { readAt: row.read_at as string, places: JSON.parse(row.content as string) } : null;
+  }
+
+  savePlaceNames(readAt: string, places: PlaceName[]): void {
+    this.#db
+      .prepare(
+        `INSERT INTO place_names VALUES (1, ?, ?)
+         ON CONFLICT DO UPDATE SET read_at = excluded.read_at, content = excluded.content`,
+      )
+      .run(readAt, JSON.stringify(places));
   }
 
   #transaction(work: () => void): void {

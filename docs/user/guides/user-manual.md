@@ -26,4 +26,7 @@ Réservée au mainteneur. Une ligne par site d'où viennent les informations. To
 - **Le token** se colle une fois. Il n'est plus jamais affiché : tu peux seulement le remplacer ou le supprimer.
 - **Importer un fichier** remplace ce que le fichier précédent avait apporté.
 
+Beaucoup d'agendas ne donnent que la ville : l'événement est alors placé au centre de cette ville. Si la ville est
+introuvable, si plusieurs portent le même nom ou si seule la région est donnée, il est refusé et la raison s'affiche.
+
 Une source en panne garde ses dernières données et affiche l'erreur en orange. Les autres continuent.
