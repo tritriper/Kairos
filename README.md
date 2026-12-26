@@ -2,7 +2,7 @@
 
 What can I do here, now? Activities around a place and a time in New Zealand, usable offline.
 
-> Early stage: nothing runs yet. The specification is in
+> Early stage: the server fetches its first sources; the screens to explore come next. The specification is in
 > [`.ia/context/specification.md`](.ia/context/specification.md) (French).
 
 **Documentation:** [user guide](https://tritriper.github.io/Kairos/) ·
@@ -10,7 +10,15 @@ What can I do here, now? Activities around a place and a time in New Zealand, us
 
 ## Quick start
 
-Not available yet.
+With Node.js 24:
+
+```sh
+npm ci
+cp .env.example .env   # then fill it in
+npm run build && npm start   # http://localhost:3000
+```
+
+To run it on a server, see [Deploying](docs/dev/contribute/deploying.md).
 
 ## What is in this repository
 
