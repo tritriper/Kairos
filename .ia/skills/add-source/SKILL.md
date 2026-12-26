@@ -12,8 +12,9 @@ Read first: [`sources/source.ts`](../../../sources/source.ts) (the contract),
 1. Get a real sample first (`data-scout` agent), or the API documentation when a token is missing.
 2. One folder per source, `sources/<id>/` with `source.ts` and `source.test.ts`, added to `sources/index.ts`. Fill the
    whole description: the *Sources* page shows it as is, in French. Quote the terms with their link.
-3. `read` yields the items one by one, through the `fetch` it receives; it throws when something is missing. Several
-   dates of one event are one opportunity with several `slots`: merge them in `read`.
+3. `read` yields the items one by one, through the `fetch` it receives; it throws when something is missing.
+   With one page per item, let a few pages in error through and cap them, as `auckland-events` does. Several dates of one
+   event are one opportunity with several `slots`: merge them in `read`.
 4. `map` makes the opportunity. An unknown value stays unknown, never guessed. `key` stays the same at each update. Times
    are New Zealand wall-clock: use `toNzLocal` for anything with an offset. A slot without a known end has `end: null`.
    No position: give `place: { name, near, region }`. `near` is the town, or an address with commas ending with the town

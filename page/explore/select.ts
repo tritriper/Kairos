@@ -3,7 +3,8 @@ import type { OpportunityType } from '../../shared/vocabulary.ts';
 import {
   addDays, dayOf, daysBetween, daysOf, firstMinute, isNight, lastMinuteOf, minuteOf, overlaps, type Range, type Slot,
 } from './days.ts';
-import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type Interests } from './interests.ts';
+import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type InterestKey, type Interests } from './interests.ts';
+import { mainKey } from './notebook.ts';
 import { readHours } from './opening-hours.ts';
 import { sunTimes } from './sun.ts';
 
@@ -16,6 +17,9 @@ const DAY = 1440;
 const RARE_DAYS = 14;
 /** Open at least this many days a week: as good as always there. */
 const MOST_DAYS = 5;
+
+/** Bonus of what looks like a favourite. */
+const LIKED = 0.5;
 
 export interface Point {
   lat: number;
@@ -38,6 +42,8 @@ export interface Found {
   /** What has to be checked before going. */
   doubts: Doubt[];
   axis: Axis | null;
+  /** Has the same main tag as a favourite. */
+  isLiked: boolean;
   points: number;
 }
 
@@ -60,7 +66,9 @@ export interface Selection {
 /** Keeps what is close enough, possible and wanted. Nothing else is left out. */
 export function select(
   all: Opportunity[],
-  { area, range, interests, isToday }: { area: Area; range: Range; interests: Interests; isToday: boolean },
+  { area, range, interests, liked, isToday }: {
+    area: Area; range: Range; interests: Interests; liked: Set<InterestKey>; isToday: boolean;
+  },
 ): Selection {
   const selection: Selection = { dated: [], always: [], sleep: [], tomorrow: [], counts: new Map(), hiddenByTags: 0 };
   const tomorrow = addDays(dayOf(range.start), 1);
@@ -79,7 +87,9 @@ export function select(
     selection.counts.set(o.type, (selection.counts.get(o.type) ?? 0) + (now ? 1 : 0));
     if (!isOn(interests, o.type)) continue;
     const axis = mainAxis(interests, o);
-    const found = { opportunity: o, km, ...match, axis, points: score(o, axis, match.rarity, area ? km! / area.radius : 0) };
+    const isLiked = liked.has(mainKey(o));
+    const points = score(o, axis, match.rarity, area ? km! / area.radius : 0) + (isLiked ? LIKED : 0);
+    const found = { opportunity: o, km, ...match, axis, isLiked, points };
     if (later) selection.tomorrow.push(found);
     else if (o.type === 'sleep') selection.sleep.push(found);
     else selection[match.rarity > 0 ? 'dated' : 'always'].push(found);
@@ -107,7 +117,7 @@ function score(o: Opportunity, axis: Axis | null, rarity: number, remoteness: nu
   return (axis?.level ?? NEUTRAL) + rarity - remoteness + rated;
 }
 
-type Match = Pick<Found, 'slot' | 'otherDays' | 'rarity' | 'doubts'>;
+export type Match = Pick<Found, 'slot' | 'otherDays' | 'rarity' | 'doubts'>;
 
 /** Null when it cannot be done in the range. What nobody knows is a doubt, never a reason to hide it. */
 export function possible(o: Opportunity, asked: Range): Match | null {
@@ -136,11 +146,31 @@ export function possible(o: Opportunity, asked: Range): Match | null {
     }
     case 'dated': {
       const sessions = inRange(o.time.slots, range);
-      const first = o.time.slots.map((slot) => dayOf(slot.start)).reduce((a, b) => (a < b ? a : b));
-      const last = o.time.slots.map((slot) => dayOf(lastMinuteOf(slot))).reduce((a, b) => (a > b ? a : b));
-      return sessions && { ...sessions, rarity: daysBetween(first, last) < RARE_DAYS ? 2 : 1, doubts };
+      return sessions && { ...sessions, rarity: rarityOf(o.time.slots), doubts };
     }
   }
+}
+
+/** Long or repeated over weeks: less of a rare chance. */
+function rarityOf(slots: Slot[]): 1 | 2 {
+  const first = slots.map((slot) => dayOf(slot.start)).reduce((a, b) => (a < b ? a : b));
+  const last = slots.map((slot) => dayOf(lastMinuteOf(slot))).reduce((a, b) => (a > b ? a : b));
+  return daysBetween(first, last) < RARE_DAYS ? 2 : 1;
+}
+
+/** For the page of one opportunity: when it can be done in the range, or else the next time, or else the last one. */
+export function outlook(o: Opportunity, range: Range, now: string): Match & { when: 'asked' | 'later' | 'over' } {
+  const asked = possible(o, range);
+  if (asked) return { ...asked, when: 'asked' };
+  const later = possible(o, { start: now, end: `${addDays(dayOf(now), 365)}T23:59` });
+  if (later) return { ...later, when: 'later' };
+  const doubts: Doubt[] = o.confirmed ? [] : ['date'];
+  if (o.time.kind === 'daylight' && !o.minutes) doubts.push('duration');
+  if (o.time.kind === 'recurring' && !(o.time.hours && readHours(o.time.hours))) doubts.push('hours');
+  if (o.time.kind !== 'dated') return { slot: null, otherDays: 0, rarity: 0, doubts, when: 'later' };
+  const slots = o.time.slots.toSorted((a, b) => compare(a.start, b.start));
+  const next = slots.find((slot) => lastMinuteOf(slot) >= now);
+  return { slot: next ?? slots.at(-1)!, otherDays: 0, rarity: rarityOf(slots), doubts, when: next ? 'later' : 'over' };
 }
 
 function inRange(slots: Slot[], range: Range): Pick<Found, 'slot' | 'otherDays'> | null {

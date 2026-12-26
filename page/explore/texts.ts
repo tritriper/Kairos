@@ -1,19 +1,26 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
-import { dayOf, hasHour, isNight, type Range, type Slot } from './days.ts';
-import type { Doubt } from './select.ts';
+import { dayOf, daysBetween, hasHour, isNight, type Range, type Slot } from './days.ts';
+import { LABELS, NEUTRAL } from './interests.ts';
+import { mainKey } from './notebook.ts';
+import { readHours } from './opening-hours.ts';
+import type { Doubt, Found } from './select.ts';
+
+/** Past that, a day and a month could be those of this year or the next. */
+const FAR_DAYS = 300;
 
 const parts = new Intl.DateTimeFormat('fr', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 
-/** « jeu. », « 11 », « févr. ». */
-export function dayParts(day: string): { weekday: string; number: string; month: string } {
+/** « jeu. », « 11 », « févr. »; or « févr. 2032 » when that is far from the day it is seen from. */
+export function dayParts(day: string, from = day): { weekday: string; number: string; month: string } {
   const found = Object.fromEntries(parts.formatToParts(new Date(dayOf(day))).map((p) => [p.type, p.value]));
-  return { weekday: found.weekday!, number: found.day!, month: found.month! };
+  const isFar = Math.abs(daysBetween(dayOf(from), dayOf(day))) > FAR_DAYS;
+  return { weekday: found.weekday!, number: found.day!, month: isFar ? `${found.month} ${day.slice(0, 4)}` : found.month! };
 }
 
-/** « jeu. 11 févr. » */
-export function dayText(day: string): string {
-  const { weekday, number, month } = dayParts(day);
+/** « jeu. 11 févr. », with the year when it could be mistaken, seen from another day. */
+export function dayText(day: string, from = day): string {
+  const { weekday, number, month } = dayParts(day, from);
   return `${weekday} ${number} ${month}`;
 }
 
@@ -82,7 +89,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export function slotText(slot: Slot, from: string): string | null {
   const { start, end } = slot;
   if (end !== null && dayOf(end) !== dayOf(start) && !isNight(slot)) {
-    return dayOf(end) <= from ? 'dernier jour' : `jusqu’au ${dayText(end)}`;
+    return dayOf(end) <= from ? 'dernier jour' : `jusqu’au ${dayText(end, from)}`;
   }
   if (!hasHour(start)) return null;
   if (end === null) return `${hourText(start)}, fin inconnue`;
@@ -96,6 +103,49 @@ export const DOUBTS: Record<Doubt, string> = {
   duration: 'durée à vérifier',
   'too-long': 'peut-être trop long',
 };
+
+/** What has to be checked before going. */
+export function warningTexts(
+  { opportunity: o, slot, doubts }: Pick<Found, 'opportunity' | 'slot' | 'doubts'>,
+  { firstDay, isOneDay }: { firstDay: string; isOneDay: boolean },
+): string[] {
+  const isHourMissing = slot && !hasHour(slot.start) && (isOneDay || slotText(slot, firstDay) === null);
+  const all: Doubt[] = isHourMissing ? [...doubts, 'time'] : doubts;
+  // With a session, its date already says when it starts again.
+  const reopens = !slot && o.closedUntil && o.closedUntil > firstDay ? [`rouvre ${dayText(o.closedUntil, firstDay)}`] : [];
+  return [...reopens, ...all.map((doubt) => DOUBTS[doubt])];
+}
+
+/** Why it is ranked there, with the words of the radar: « Festival 5/5, seulement ces dates, à 4 km ». */
+export function whyText({ axis, rarity, isLiked, km, opportunity: o }: Omit<Found, 'points'>, isOff = false): string {
+  const texts = [
+    isOff ? 'coupé dans tes intérêts' : axis ? `${LABELS[axis.key]} ${axis.level}/5` : `${LABELS[mainKey(o)]} ${NEUTRAL}/5 par défaut`,
+    rarity === 2 && 'seulement ces dates',
+    rarity === 1 && (o.time.kind === 'dated' ? 'sur une longue période' : 'certains jours seulement'),
+    isLiked && 'ressemble à un favori',
+    o.interest && `intérêt ${o.interest.basis === 'rated' ? 'noté' : 'estimé'} ${o.interest.level}/5`,
+    km !== null && `à ${o.place.exact ? '' : 'env. '}${distanceText(km)}`,
+  ];
+  return texts.filter(Boolean).join(', ');
+}
+
+const DAYS: Record<string, string> = { Mo: 'lun.', Tu: 'mar.', We: 'mer.', Th: 'jeu.', Fr: 'ven.', Sa: 'sam.', Su: 'dim.', PH: 'fériés' };
+const RANKS: Record<string, string> = { '1': '1er', '-1': 'dernier' };
+
+/** Opening hours in French, or as the site wrote them when they are not understood. */
+export function hoursText(hours: string): string {
+  if (!readHours(hours) || /\bPH (?!off|closed|\d)/.test(hours)) return hours;
+  if (hours.trim() === '24/7') return 'jour et nuit';
+  return hours
+    .replace(/(\w\w)\[([^\]]+)\]/g, (_, day, ranks) =>
+      `${ranks.split(',').map((rank: string) => RANKS[rank] ?? `${rank}e`).join(' et ')} ${DAYS[day]}`)
+    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (day) => DAYS[day]!)
+    .replace(/\s*-\s*/g, ' à ')
+    .replace(/(\d?\d):(\d\d)\+?/g, (time, h, m) => `${time.endsWith('+') ? 'dès ' : ''}${Number(h)} h${m === '00' ? '' : ` ${m}`}`)
+    .replace(/\b(off|closed)\b/g, 'fermé')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/\s*;\s*/g, ' ; ');
+}
 
 const PLURALS: Record<OpportunityType, string> = {
   event: 'Événements',

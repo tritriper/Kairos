@@ -17,7 +17,7 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 - **Aujourd'hui, Demain, Week-end, 7 jours** : le week-end commence le vendredi à 17 h.
 - **Les chiffres** comptent ce qu'il y a, par type. Touche un type pour le couper ou le remettre.
 - **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
-  chiffre dit quand, ou à quelle distance. Touche une ligne pour ouvrir la page du site.
+  chiffre dit quand, ou à quelle distance. Touche une ligne pour ouvrir sa fiche.
 - **Intérêt ou Jour** change l'ordre des événements quand tu regardes plusieurs jours.
 - **Une rando** n'apparaît que si elle tient avant le coucher du soleil, avec une heure de marge. Trop tard pour
   aujourd'hui, elle passe dans « pour demain ».
@@ -33,8 +33,18 @@ Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
 - **Crans** : la même chose avec des boutons.
 - **Choisir** : les intérêts à mettre sur l'araignée, de 3 à 10.
 
-L'ordre additionne le niveau de l'intérêt, la rareté, la proximité et la note quand il y en a une. Tes réglages restent
-sur ce téléphone.
+L'ordre additionne le niveau de l'intérêt, la rareté, la proximité et la note quand il y en a une. Ce qui ressemble à un
+favori gagne un demi-point. Tes réglages restent sur ce téléphone.
+
+### La fiche
+
+Tout ce qu'on sait d'une idée : dates, durée, prix, détails, et pourquoi elle est bien placée. Le lien « Voir sur… » ouvre
+la page d'où vient l'information, avec la date où elle a été lue.
+
+- **Maps** ouvre Google Maps. Pour une rando, « autre app de carte » propose les apps du téléphone, comme Organic Maps, qui
+  guident à pied sans réseau.
+- **Favori, Fait et Ma note** s'enregistrent tout de suite, sur ce téléphone seulement pour l'instant. La liste les rappelle.
+- Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.
 
 ## La page Sources
 

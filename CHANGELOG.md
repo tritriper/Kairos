@@ -10,9 +10,12 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 - *Explorer*, the new home page: what there is to do around you today, tomorrow, this weekend or in the next 7 days, best first.
 - *Intérêts*: a radar to set with a finger, from 1 to 5; the list follows at once. Each type turns on or off with one touch.
+- A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
+- What looks like a favourite goes up a little in the list.
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
 - New source: the agricultural fairs and horse shows of the Royal Agricultural Society.
+- New source: concerts, shows, sport, festivals and exhibitions in Auckland, with the hours of each session.
 - Southland events: Invercargill, Gore, Te Anau, the Catlins and Stewart Island, with their hours and prices.
 - Wellington events: concerts, shows, matches, exhibitions and festivals, with the days of each season; a date known only by its month is marked as to be confirmed.
 - Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.

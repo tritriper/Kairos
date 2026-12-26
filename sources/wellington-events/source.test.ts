@@ -5,8 +5,8 @@ import { readSource } from '../../server/reader.ts';
 import { noRedaction } from '../../server/vault.ts';
 import source from './source.ts';
 
-/** Saturday 9 January 2027 in New Zealand. */
-const NOW = new Date('2027-01-08T20:00:00Z');
+/** Saturday 4 May 2030 in New Zealand. */
+const NOW = new Date('2030-05-03T20:00:00Z');
 const SITE = 'https://www.wellingtonnz.com';
 
 interface PageOptions {
@@ -27,7 +27,7 @@ const link = (href: string, name: string) => `<a href="${href}" rel="noopener" c
 function page({
   event = {},
   address = { streetAddress: '1 Invented Street', addressLocality: 'Wellington', postalCode: '6011' },
-  facts = { Date: '12 March 2027', Venue: 'Invented Hall &amp; Theatre' },
+  facts = { Date: '12 June 2030', Venue: 'Invented Hall &amp; Theatre' },
   categories = ['Music', 'Kids event'],
   website = 'https://example.org/night?a=1&amp;b=2',
   badge,
@@ -36,9 +36,9 @@ function page({
   const data = {
     '@type': 'MusicEvent',
     name: 'Invented Night',
-    description: 'An evening of invented songs &amp; stories.',
-    startDate: '2027-03-12',
-    endDate: '2027-03-12',
+    description: 'An evening of invented songs &amp; stories to feel free.',
+    startDate: '2030-06-12',
+    endDate: '2030-06-12',
     location: { '@type': 'Place', address: { addressRegion: 'Wellington', ...address } },
     ...event,
   };
@@ -112,12 +112,12 @@ test('an event becomes an opportunity, placed in its town', async () => {
   assert.equal(o.id, 'wellington-events:night-0');
   assert.equal(o.type, 'event');
   assert.equal(o.name, 'Invented Night');
-  assert.equal(o.summary, 'An evening of invented songs & stories.');
+  assert.equal(o.summary, 'An evening of invented songs & stories to feel free.');
   assert.deepEqual(o.tags, ['concert', 'family']);
   assert.deepEqual(o.place, {
     name: 'Invented Hall & Theatre, Wellington', lat: -41.29, lon: 174.78, exact: false, island: 'north',
   });
-  assert.deepEqual(o.time, { kind: 'dated', slots: [{ start: '2027-03-12', end: '2027-03-12' }] });
+  assert.deepEqual(o.time, { kind: 'dated', slots: [{ start: '2030-06-12', end: '2030-06-12' }] });
   assert.equal(o.confirmed, true);
   assert.deepEqual(o.price, { kind: 'unknown' });
   assert.equal(o.details['Adresse'], '1 Invented Street');
@@ -132,7 +132,7 @@ test('without a website, the booking page is the official one', async () => {
 });
 
 test('categories: no double tag, an unknown one is kept as text, none is fine', async () => {
-  const facts = { Date: '12 March 2027', 'Age restriction': '18+' };
+  const facts = { Date: '12 June 2030', 'Age restriction': '18+' };
   const o = await readOne({ categories: ['Arts &amp; Theatre', 'Comedy', 'Talks'], facts });
   assert.deepEqual(o.tags, ['theatre']);
   assert.equal(o.details['Genre'], 'Arts & Theatre, Comedy, Talks');
@@ -144,21 +144,21 @@ const announced = (text: string, day: string) =>
   readOne({ event: { startDate: day, endDate: day }, facts: { Date: text } });
 
 test('when only the month is known, the made-up day of the site is not used', async () => {
-  const month = await announced('February 2027', '2027-02-28');
-  assert.deepEqual(month.time, { kind: 'dated', slots: [{ start: '2027-02-01', end: '2027-02-28' }] });
+  const month = await announced('June 2030', '2030-06-30');
+  assert.deepEqual(month.time, { kind: 'dated', slots: [{ start: '2030-06-01', end: '2030-06-30' }] });
   assert.equal(month.confirmed, false);
   assert.match(String(month.details['Date']), /que le mois/);
 
-  const months = await announced('February to March 2028', '2028-03-31');
-  assert.deepEqual(months.time, { kind: 'dated', slots: [{ start: '2028-02-01', end: '2028-03-31' }] });
+  const months = await announced('August to October 2031', '2031-10-31');
+  assert.deepEqual(months.time, { kind: 'dated', slots: [{ start: '2031-08-01', end: '2031-10-31' }] });
 
-  const summer = await announced('December 2027 to January 2028', '2028-01-31');
-  assert.deepEqual(summer.time, { kind: 'dated', slots: [{ start: '2027-12-01', end: '2028-01-31' }] });
+  const across = await announced('November 2030 – January 2031', '2031-01-31');
+  assert.deepEqual(across.time, { kind: 'dated', slots: [{ start: '2030-11-01', end: '2031-01-31' }] });
 });
 
 const SEASON = {
-  event: { startDate: '2026-10-18', endDate: '2027-03-28' },
-  facts: { Dates: '18 October 2026 – 28 March 2027', Venue: 'Invented Stadium and Invented Park' },
+  event: { startDate: '2030-02-03', endDate: '2030-08-25' },
+  facts: { Dates: '3 February – 25 August 2030', Venue: 'Two invented grounds' },
   categories: ['Sports'],
 };
 
@@ -166,43 +166,43 @@ test('a season becomes the days of its matches still to come, with the programme
   const o = await readOne({
     ...SEASON,
     sessions: [
-      ['Home v North', '2 January 2027', 'Invented Park'],
-      ['Home v East', '14 February 2027', 'Invented Park'],
-      ['Home v &amp; West', '9 January 2027', 'Invented Park'],
+      ['Home v North', '20 April 2030', 'Invented Park'],
+      ['Home v East', '6 July 2030', 'Invented Park'],
+      ['Home v &amp; West', '11 May 2030', 'Invented Park'],
     ],
   });
   assert.deepEqual(o.time, {
     kind: 'dated',
-    slots: [{ start: '2027-01-09', end: '2027-01-09' }, { start: '2027-02-14', end: '2027-02-14' }],
+    slots: [{ start: '2030-05-11', end: '2030-05-11' }, { start: '2030-07-06', end: '2030-07-06' }],
   });
   assert.equal(o.confirmed, true);
   assert.ok(!('Date' in o.details));
-  assert.equal(o.details['Programme'], '09/01 Home v & West · 14/02 Home v East');
+  assert.equal(o.details['Programme'], '11/05 Home v & West · 06/07 Home v East');
   assert.equal(o.place.name, 'Invented Park, Wellington');
 });
 
 const show = (...sessions: string[][]) =>
-  readOne({ ...SEASON, facts: { Dates: '7 – 8 March 2027', Venue: 'Various venues' }, sessions });
+  readOne({ ...SEASON, facts: { Dates: '21 – 29 June 2030', Venue: 'Several halls' }, sessions });
 
 test('sessions of a show: one slot a day, venues named only when they differ', async () => {
-  const same = await show(...['7', '7', '10'].map((day) => ['Invented Night', `${day} March 2027`, 'Hall']));
+  const same = await show(...['21', '21', '24'].map((day) => ['Invented Night', `${day} June 2030`, 'Hall']));
   assert.equal(same.time.kind === 'dated' && same.time.slots.length, 2);
   assert.ok(!('Programme' in same.details));
-  assert.equal((await show(['Final', '7 March 2027', 'Hall'])).details['Programme'], '07/03 Final');
-  const moved = await show(['Night', '7 March 2027', 'Hall'], ['Night', '8 March 2027', 'Theatre']);
-  assert.equal(moved.details['Programme'], '07/03 Night (Hall) · 08/03 Night (Theatre)');
-  assert.equal(moved.place.name, 'Various venues, Wellington');
+  assert.equal((await show(['Final', '21 June 2030', 'Hall'])).details['Programme'], '21/06 Final');
+  const moved = await show(['Night', '21 June 2030', 'Hall'], ['Night', '29 June 2030', 'Theatre']);
+  assert.equal(moved.details['Programme'], '21/06 Night (Hall) · 29/06 Night (Theatre)');
+  assert.equal(moved.place.name, 'Several halls, Wellington');
 });
 
 test('a venue known to be in another town is placed there', async () => {
-  const o = await readOne({ ...SEASON, address: null, sessions: [['Home v North', '16 January 2027', 'Porirua Park']] });
+  const o = await readOne({ ...SEASON, address: null, sessions: [['Home v North', '1 June 2030', 'Porirua Park']] });
   assert.deepEqual([o.place.name, o.place.lat], ['Porirua Park', -41.13]);
 });
 
 test('a list without any date is not a programme; one that lacks a single date refuses the event', async () => {
   const other = await readOne({ sessions: [['Invented article', 'Read more']] });
-  assert.deepEqual(other.time, { kind: 'dated', slots: [{ start: '2027-03-12', end: '2027-03-12' }] });
-  const reason = await reasonFor(page({ ...SEASON, sessions: [['One', '14 March 2027'], ['Two', 'March 2027']] }));
+  assert.deepEqual(other.time, { kind: 'dated', slots: [{ start: '2030-06-12', end: '2030-06-12' }] });
+  const reason = await reasonFor(page({ ...SEASON, sessions: [['One', '15 June 2030'], ['Two', 'June 2030']] }));
   assert.match(reason, /séance sans date : « Two »/);
 });
 
@@ -215,13 +215,13 @@ test('the badge tells a free event, or one called off', async () => {
 });
 
 test('a long period without its days is sure for an exhibition, to be checked for anything else', async () => {
-  const run = { event: { startDate: '2027-01-02', endDate: '2027-01-25' }, facts: { Dates: '2 – 25 January 2027' } };
+  const run = { event: { startDate: '2030-06-06', endDate: '2030-06-13' }, facts: { Dates: '6 – 13 June 2030' } };
   const matches = await readOne({ ...run, categories: ['Sports'] });
   assert.equal(matches.confirmed, false);
-  assert.deepEqual(matches.time, { kind: 'dated', slots: [{ start: '2027-01-02', end: '2027-01-25' }] });
+  assert.deepEqual(matches.time, { kind: 'dated', slots: [{ start: '2030-06-06', end: '2030-06-13' }] });
   assert.equal((await readOne({ ...run, categories: ['Exhibitions'] })).confirmed, true);
-  const weekend = { event: { startDate: '2027-03-12', endDate: '2027-03-14' }, facts: { Dates: '12 – 14 March 2027' } };
-  assert.equal((await readOne(weekend)).confirmed, true);
+  const week = { event: { startDate: '2030-06-06', endDate: '2030-06-12' }, facts: { Dates: '6 – 12 June 2030' } };
+  assert.equal((await readOne(week)).confirmed, true);
 });
 
 async function placeOf(options: PageOptions) {
@@ -229,37 +229,37 @@ async function placeOf(options: PageOptions) {
   return [name, lat];
 }
 
-const at = (Venue: string) => ({ Date: '12 March 2027', Venue });
+const at = (Venue: string) => ({ Date: '12 June 2030', Venue });
 
 test('places: swapped postcode, other town, suburb, no venue', async () => {
   const swapped = { addressLocality: '6011', postalCode: 'Wellington' };
   assert.deepEqual(await placeOf({ facts: at('Invented Arena'), address: swapped }), ['Invented Arena, Wellington', -41.29]);
   const hutt = { addressLocality: 'Upper Hutt', postalCode: '5018' };
   assert.deepEqual(await placeOf({ facts: at('Invented Yard, Upper Hutt'), address: hutt }), ['Invented Yard, Upper Hutt', -41.12]);
-  const suburb = { Date: '12 March 2027', Location: 'Newtown' };
+  const suburb = { Date: '12 June 2030', Location: 'Newtown' };
   assert.deepEqual(await placeOf({ facts: suburb, address: null }), ['Newtown, Wellington', -41.31]);
-  assert.deepEqual(await placeOf({ facts: { Date: '12 March 2027' }, address: null }), ['Wellington', -41.29]);
+  assert.deepEqual(await placeOf({ facts: { Date: '12 June 2030' }, address: null }), ['Wellington', -41.29]);
 });
 
 test('an event is refused with the reason when its place, its date or its data cannot be read', async () => {
-  const region = page({ facts: { Date: '12 March 2027', Location: 'Wellington Region' }, address: null });
+  const region = page({ facts: { Date: '12 June 2030', Location: 'Wellington Region' }, address: null });
   assert.match(await reasonFor(region), /région, pas ville/);
   assert.match(await reasonFor(page({ facts: { Date: 'Opening soon' } })), /date illisible : « Opening soon »/);
   assert.match(await reasonFor(page({ facts: {} })), /date illisible/);
-  assert.match(await reasonFor(page({ facts: { Date: '2027' } })), /date illisible/);
+  assert.match(await reasonFor(page({ facts: { Date: '2030' } })), /date illisible/);
   assert.match(await reasonFor('<html></html>'), /page sans événement/);
 });
 
 const on = (day: string, text: string) => page({ event: { startDate: day, endDate: day }, facts: { Date: text } });
 
 test('past events are left out, one that ends today is kept', async () => {
-  site(on('2027-01-08', '8 January 2027'), on('2027-01-09', '9 January 2027'));
+  site(on('2030-05-03', '3 May 2030'), on('2030-05-04', '4 May 2030'));
   const { read: count, opportunities, rejected } = await read();
   assert.deepEqual([count, opportunities.map((o) => o.id), rejected], [2, ['wellington-events:night-1'], []]);
 });
 
 test('a removed page is skipped, a few in error are counted, more stop the read', async () => {
-  site(404, 500, page());
+  site(404, 410, 500, page());
   const { read: count, opportunities, rejected } = await read();
   assert.deepEqual([count, opportunities.length], [2, 1]);
   assert.match(rejected[0]!.reason, /page de l’événement est en erreur/);
