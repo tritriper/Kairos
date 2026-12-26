@@ -12,6 +12,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Intérêts*: a radar to set with a finger, from 1 to 5; the list follows at once. Each type turns on or off with one touch.
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
+- New source: the agricultural fairs and horse shows of the Royal Agricultural Society.
+- Southland events: Invercargill, Gore, Te Anau, the Catlins and Stewart Island, with their hours and prices.
 - Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.
 - The site opens with a personal code.
 

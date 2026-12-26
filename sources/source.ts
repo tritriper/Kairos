@@ -3,7 +3,10 @@ import type { Draft } from '../shared/opportunity.ts';
 
 /** What the server hands to a source while it reads. */
 export interface ReadContext {
-  /** `fetch` for sources: one call at a time with a pause, retries when the site is busy, throws on an HTTP error. */
+  /**
+   * `fetch` for sources: one call at a time with a pause, retries when the site is busy, throws on an HTTP error,
+   * with the status as `cause`.
+   */
   fetch: (url: string | URL, init?: RequestInit) => Promise<Response>;
   /** Values pasted by the maintainer, by field name. */
   secrets: Record<string, string>;
