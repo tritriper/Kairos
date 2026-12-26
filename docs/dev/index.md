@@ -11,7 +11,8 @@ which may be ahead of the released version described in the user docs.
 | [Setup](contribute/setup/)                           | getting a working dev environment         |
 | [Workflow](contribute/workflow/)                     | branches, commits, PRs, conventions       |
 | [Work in progress](contribute/board/)                | the kanban board (GitHub Projects)        |
-| [Releasing](contribute/releasing/)                   | shipping a version and deploying it       |
+| [Releasing](contribute/releasing/)                   | shipping a version                        |
+| [Deploying](contribute/deploying/)                   | running it on a Kubernetes cluster        |
 | [Architecture](architecture/overview/)               | how the system is built (source of truth) |
 | [Decisions](adr/0001-record-architecture-decisions/) | why it is built that way (ADR)            |
 

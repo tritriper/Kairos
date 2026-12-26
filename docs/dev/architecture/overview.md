@@ -3,7 +3,7 @@ title: Overview
 description: How the system is built. Source of truth for the architecture.
 ---
 
-Target design, not built yet.
+Built so far: the server, the sources and the *Sources* page. The offline copy and the screens to explore are not.
 
 ## Context
 
@@ -17,11 +17,33 @@ flowchart LR
 
 ## Components
 
-| Component | Responsibility                                                      | Code |
-|-----------|---------------------------------------------------------------------|------|
-| Server    | fetch the sources, keep data and tokens, serve the page             |      |
-| Page      | show what fits a place and a time range, always from the local copy |      |
-| Sources   | one folder each: where, what, how, how often, terms                 |      |
+| Component | Responsibility                                                      | Code       |
+|-----------|---------------------------------------------------------------------|------------|
+| Server    | fetch the sources, keep data and tokens, serve the page             | `server/`  |
+| Page      | show what fits a place and a time range, always from the local copy | `page/`    |
+| Sources   | one folder each: where, what, how, how often, terms                 | `sources/` |
+| Shapes    | the opportunity, its types and tags, what the API answers           | `shared/`  |
+
+## From a site to the page
+
+```mermaid
+flowchart LR
+  read["read: items as the site gives them"] --> map["map: a draft"]
+  map --> check["check: refused items are counted, with the reason"]
+  check --> replace["replace all the data of the source, in one transaction"]
+  replace --> api["/api/opportunities"]
+```
+
+| Where              | Does                                                                              |
+|--------------------|-----------------------------------------------------------------------------------|
+| `server/reader.ts` | gives a source its polite `fetch`, checks each item, adds site, dates and island  |
+| `server/runner.ts` | runs one source at a time, when due or on demand; keeps the old data on a failure |
+| `server/vault.ts`  | encrypts the tokens and masks them in every error, example and stored item        |
+| `server/store.ts`  | SQLite; the only file that knows the tables                                       |
+| `server/app.ts`    | the API; everything under `/api` needs a session, except opening one              |
+
+A read counts as failed when it throws, gives nothing usable, or refuses more items than it keeps. A failed source is
+tried again after 6 hours at most.
 
 ## Data
 
@@ -34,4 +56,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 
 ## Decisions
 
-[Stack](../../adr/0007-stack/) · [Data and tokens outside Git](../../adr/0008-data-and-tokens-outside-git/)
+[Stack](../../adr/0007-stack/) · [Data and tokens outside Git](../../adr/0008-data-and-tokens-outside-git/) ·
+[Common shape](../../adr/0009-common-shape/) · [Server](../../adr/0010-server/)

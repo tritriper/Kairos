@@ -1,6 +1,6 @@
 # Sources de données
 
-Où aller chercher quoi. Relevé le 25/12/2026, à reprendre de zéro : rien n'a encore été branché, et les avis sur les droits ne sont pas des décisions.
+Où aller chercher quoi. Relevé le 25/12/2026, à reprendre de zéro : une seule source est branchée (N2, campings), et les avis sur les droits ne sont pas des décisions.
 
 ## Comment lire
 **Accès** : API (interrogeable) · Fichier (à télécharger) · Site (à relever à la main ou à demander) · Lien (l'app ouvre juste la page).
@@ -34,7 +34,7 @@ Météo (C1 à C3) : pas dans la première version.
 | ID | Source | Donne | Accès | Hors ligne | Rythme | État |
 |---|---|---|---|---|---|---|
 | N1 | DOC API, doc.govt.nz | Sentiers, huttes, campings ; alertes pas mentionnées | API sur demande de clé | ? | Jours | ✅ |
-| N2 | DOC open data, doc-deptconservation.opendata.arcgis.com | Mêmes objets, tracés, zones | Fichier (GPX, KML, GeoJSON…) ou API ; certaines adresses changent en 2026 | Oui, CC BY, mention « Crown Copyright: Department of Conservation Te Papa Atawhai » | Jours | ✅ |
+| N2 | DOC open data, doc-deptconservation.opendata.arcgis.com. **Branché : campings**, couche `DOC_Campsites` (services1.arcgis.com, GeoJSON, sans clé, 2 000 par page) | Mêmes objets, tracés, zones | Fichier (GPX, KML, GeoJSON…) ou API ; certaines adresses changent en 2026 | Oui, CC BY, mention « Crown Copyright: Department of Conservation Te Papa Atawhai » | Jours | ✅ |
 | N3 | Nos 705 randos | Distances, D+, tracés | Déjà là | Oui | Fixe | ✅ |
 | N4 | Herenga ā Nuku, walkingaccess.govt.nz/gis-data | Te Araroa, accès publics, pistes cyclables | Fichier ou API | ? | Rare | 🟡 |
 | N5 | DOC alertes, doc.govt.nz/parks-and-recreation/know-before-you-go/alerts | Fermetures et dangers | Site | ? | Jour | ❓ |
