@@ -7,7 +7,7 @@ import { priceInText } from '../price.ts';
 import { defineSource, plainText, webAddress } from '../source.ts';
 import { findInPage } from './page-data.ts';
 
-/** What we keep of an event. Its page also has names, e-mails and phones: never copy them. */
+/** What we keep of an event. Its page also has fields for names, e-mails and phones: never copy them. */
 interface WanakaEvent {
   recId: string;
   title: string;
@@ -29,8 +29,8 @@ interface WanakaEvent {
 
 interface EventPage {
   url: string;
-  /** Null when the page does not hold its event. */
-  event: WanakaEvent | null;
+  /** Or why the page could not be read. */
+  event: WanakaEvent | string;
 }
 
 type Slot = { start: string; end: string | null };
@@ -38,12 +38,14 @@ type Slot = { start: string; end: string | null };
 const SITE = 'https://wanaka.co.nz';
 /** One page every 10 s: more would not fit in the time of a test. */
 const TEST_PAGES = 3;
+/** One page in error must not hold back the others. More means the site is down. */
+const MAX_BROKEN_PAGES = 3;
 /** Next days kept for something that repeats. The following ones come with the next reads. */
 const MAX_SLOTS = 100;
 const DAY_MS = 86_400_000;
 
 /** The other villages of the area, when the organiser names one instead of filling in the town. */
-const VILLAGE = /\b(Lake H[āa]wea|H[āa]wea Flat|Cardrona|Luggate|Albert Town|Makarora)\b(?! Valley Road)/i;
+const VILLAGE = /\b((?:Lake )?H[āa]wea(?: Flat)?|Cardrona|Luggate|Albert Town|Makarora)\b(?! Valley Road)/i;
 const TAGS_BY_CATEGORY = new Map<string, Tag>([
   ['Community', 'community'],
   ['Volunteer', 'community'],
@@ -71,22 +73,24 @@ export default defineSource<EventPage>({
     const urls = [...siteMap.matchAll(/<loc>([^<]+\/event\/[^<]+\/\d+\/)<\/loc>/g)].map((m) => plainText(m[1])!);
     if (urls.length === 0) throw new Error('Plan du site sans événements.');
     const pages: EventPage[] = [];
+    let broken = 0;
     for (const url of limit === null ? urls : urls.slice(0, Math.min(limit, TEST_PAGES))) {
-      const html = await fetch(url).then(
-        (response) => response.text(),
-        (error: Error) => {
-          // Removed since the site map was made.
-          if (error.cause === 404 || error.cause === 410) return null;
-          throw error;
-        },
-      );
-      if (html !== null) pages.push({ url, event: eventIn(html, url) });
+      try {
+        pages.push({ url, event: eventIn(await (await fetch(url)).text(), url) });
+      } catch (error) {
+        const status = (error as Error).cause;
+        // Removed since the site map was made.
+        if (status === 404 || status === 410) continue;
+        broken += 1;
+        if (typeof status !== 'number' || status < 500 || broken > MAX_BROKEN_PAGES) throw error;
+        pages.push({ url, event: 'la page de l’événement est en erreur' });
+      }
     }
     yield* withoutCopies(pages);
   },
 
   map({ url, event }) {
-    if (!event) throw new Error('page sans événement');
+    if (typeof event === 'string') throw new Error(event);
     const name = plainText(event.title) ?? '';
     const isOff = /^(cancelled|postponed)$/i.test(field(event, 'Event Status') ?? '');
     if (isOff || /\b(cancelled|postponed)\b/i.test(name)) return null;
@@ -97,7 +101,7 @@ export default defineSource<EventPage>({
     const text = plainText(event.description);
     const categories = (event.categories ?? []).map(({ catName }) => catName);
     if (/^volunteer\b/i.test(name)) categories.push('Volunteer');
-    const isRace = !categories.includes('Volunteer') && RACE.test(`${name} ${text}`);
+    const isRace = isRaceIn(name, text ?? '', categories);
     const times = plainText(event.times);
     const hours = hoursInText(times);
     // « 12:00pm - 12:00pm » is a form left as it was.
@@ -112,7 +116,7 @@ export default defineSource<EventPage>({
       summary: text,
       place: placeOf(event),
       time: { kind: 'dated', slots: days.slice(0, MAX_SLOTS).map((day) => slotOn(day, isBlank ? null : hours)) },
-      price: priceInText(admission ?? `${field(event, 'Min Price')} ${field(event, 'Max Price')}`),
+      price: priceOf(event, admission),
       details: {
         Horaires: isBlank ? 'À vérifier : le site ne les donne pas' : times,
         ...(admission && { Tarif: admission }),
@@ -124,10 +128,15 @@ export default defineSource<EventPage>({
   },
 });
 
-function eventIn(html: string, url: string): WanakaEvent | null {
+function eventIn(html: string, url: string): WanakaEvent | string {
   const id = /\/(\d+)\/$/.exec(url)?.[1];
-  const found = findInPage(html, (item) => item.recId === id && 'dates' in item) as WanakaEvent | null;
-  if (!found?.dates) return null;
+  let found: WanakaEvent | null = null;
+  try {
+    found = findInPage(html, (item) => item.recId === id && 'dates' in item) as WanakaEvent | null;
+  } catch {
+    // Data cut short or in another format: this page only is refused.
+  }
+  if (!found?.dates) return 'page sans événement';
   const {
     recId, title, description, categories, dates, times, admission, location, address1, city, latitude, longitude,
     linkUrl, udfs,
@@ -145,8 +154,10 @@ const field = (event: WanakaEvent, name: string) =>
 
 /** An event is sometimes entered twice, some months apart: the last one says more. */
 function withoutCopies(pages: EventPage[]): EventPage[] {
-  const copyKey = ({ url, event }: EventPage) => (event ? `${event.title} ${event.dates[0]?.eventDate}` : url);
-  const byAge = pages.toSorted((a, b) => Number(a.event?.recId ?? 0) - Number(b.event?.recId ?? 0));
+  const copyKey = ({ url, event }: EventPage) => 
+    typeof event === 'string' ? url : `${event.title} ${event.dates[0]?.eventDate}`;
+  const age = ({ event }: EventPage) => (typeof event === 'string' ? 0 : Number(event.recId));
+  const byAge = pages.toSorted((a, b) => age(a) - age(b));
   return [...new Map(byAge.map((page) => [copyKey(page), page])).values()];
 }
 
@@ -157,7 +168,19 @@ function slotOn(day: string, hours: Hours | null): Slot {
   return { start: `${day}T${from}`, end: to && `${lastDay}T${to}` };
 }
 
-const RACE = /\b(marathon|triathlon|ultra run|trail running event)\b/i;
+function priceOf(event: WanakaEvent, admission: string | null): Draft['price'] {
+  const price = priceInText(admission);
+  // The text may only say what is included.
+  if (price.kind !== 'unknown') return price;
+  return priceInText(`${field(event, 'Min Price')} ${field(event, 'Max Price')}`);
+}
+
+/** Few races have the category « Sporting »: the others must give a distance or call themselves a running event. */
+function isRaceIn(name: string, text: string, categories: string[]): boolean {
+  if (categories.includes('Volunteer')) return false;
+  const isNamed = /\b(marathon|triathlon|ultra run|trail running event)\b/i.test(`${name} ${text}`);
+  return isNamed && (categories.includes('Sporting') || /\b\d+\s?km\b/i.test(text));
+}
 
 function tagsOf(name: string, text: string, categories: string[], isRace: boolean): Tag[] {
   const tags = categories.flatMap((category) => TAGS_BY_CATEGORY.get(category) ?? []);
@@ -171,7 +194,8 @@ function tagsOf(name: string, text: string, categories: string[], isRace: boolea
 
 function placeOf(event: WanakaEvent): Draft['place'] {
   const venue = plainText(event.location) ?? plainText(event.address1);
-  const town = plainText(event.city) ?? VILLAGE.exec(venue ?? '')?.[1] ?? 'Wānaka';
+  const named = plainText(event.city) ?? VILLAGE.exec(venue ?? '')?.[1] ?? 'Wānaka';
+  const town = simplify(named) === 'hawea' ? 'Lake Hāwea' : named;
   const shown = simplify(town) === 'wanaka' ? 'Wānaka' : town;
   const near = { near: town, region: 'Otago' };
   const { latitude, longitude } = event;

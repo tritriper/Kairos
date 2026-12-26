@@ -63,6 +63,7 @@ const places = {
     new PlaceFinder([
       { name: 'Wānaka', kind: 'Town', ...lakes, lat: -44.701, lon: 169.13 },
       { name: 'Cardrona', kind: 'Locality', ...lakes, lat: -44.88, lon: 169 },
+      { name: 'Lake Hāwea', kind: 'Town', ...lakes, lat: -44.61, lon: 169.26 },
     ]),
 };
 const { signal } = new AbortController();
@@ -87,6 +88,8 @@ async function readOne(changes?: Record<string, unknown>) {
   assert.deepEqual(rejected, []);
   return opportunities[0]!;
 }
+
+const broken = () => new Response('broken', { status: 500 });
 
 async function placeOf(location: string) {
   const { place } = await readOne({ location, city: undefined, latitude: undefined, longitude: undefined });
@@ -154,23 +157,30 @@ test('hours that say nothing are not shown as hours', async () => {
 test('the price and the age come from the fields of the organiser when there is no admission', async () => {
   const priced = (...udfs: string[][]) =>
     readOne({ admission: undefined, udfs: udfs.map(([name, value_string]) => ({ name, value_string })) });
-  const range = await priced(['Min Price', '$10'], ['Max Price', '$52']);
-  assert.deepEqual(range.price, { kind: 'paid', min: 10, max: 52 });
+  const range = await priced(['Min Price', '$15'], ['Max Price', '$40']);
+  assert.deepEqual(range.price, { kind: 'paid', min: 15, max: 40 });
+  const explained = await priced(['Price Info', 'Includes an invented lunch.'], ['Min Price', '$70']);
+  assert.deepEqual(explained.price, { kind: 'paid', min: 70, max: 70 });
   assert.deepEqual((await priced(['Price Info', 'Free'])).price, { kind: 'free' });
   assert.equal((await priced(['Min Age', '18'])).details['Âge minimum'], '18 ans');
   assert.equal((await priced(['Min Age', '0'])).details['Âge minimum'], undefined);
   assert.deepEqual((await readOne({ admission: '$200+' })).price, { kind: 'paid', min: 200, max: null });
+  assert.deepEqual((await readOne({ admission: '$30+bf' })).price, { kind: 'paid', min: 30, max: 30 });
 });
 
 test('a village named by the venue is the town, a road that bears its name is not', async () => {
   assert.deepEqual(await placeOf('Snow Hut Cardrona Valley'), ['Snow Hut Cardrona Valley', -44.88]);
   assert.deepEqual(await placeOf('1 Cardrona Valley Road'), ['1 Cardrona Valley Road, Wānaka', -44.701]);
+  assert.deepEqual(await placeOf('Hawea Hall'), ['Hawea Hall, Lake Hāwea', -44.61]);
   assert.deepEqual(await placeOf('Lake Front, Wanaka 9382'), ['Lake Front, Wanaka 9382', -44.701]);
 });
 
 test('races, markets and volunteering are told apart', async () => {
-  const race = await readOne({ title: 'The Invented', description: 'A 42km Trail Marathon.', categories: [] });
+  const race = await readOne({ title: 'The Invented', description: 'An invented 12km trail marathon.', categories: [] });
   assert.deepEqual([race.type, race.tags], ['race', ['official-race', 'trail']]);
+  const triathlon = await readOne({ title: 'Invented Triathlon', categories: [{ catName: 'Sporting' }] });
+  assert.equal(triathlon.type, 'race');
+  assert.equal((await readOne({ title: 'Invented movie marathon' })).type, 'event');
   assert.equal((await readOne({ title: 'Invented Artisan Market' })).type, 'market');
   const help = await readOne({ title: 'Volunteer: marshal the marathon', categories: [{ catName: 'All Events' }] });
   assert.deepEqual([help.type, help.tags], ['event', ['community']]);
@@ -194,14 +204,27 @@ test('cancelled and past events are left out', async () => {
   assert.deepEqual([count, opportunities.length, rejected.length], [3, 0, 0]);
 });
 
-test('a page without its event is refused, a removed one is skipped, any other error stops the read', async () => {
-  site('<html></html>', page({ recId: '2' }), new Response('gone', { status: 404 }));
+test('an unreadable page is refused, a removed one is skipped, the others are kept', async () => {
+  const cutShort = '<script>window.__reactRouterContext.streamController.enqueue("[{");</script>';
+  site('<html></html>', cutShort, page({ recId: '3' }), new Response('gone', { status: 404 }));
+  const { read: count, opportunities, rejected } = await read();
+  assert.equal(count, 3);
+  assert.deepEqual(rejected.map(({ reason, count: times }) => [reason, times]), [
+    ['lecture impossible : page sans événement', 2],
+  ]);
+  assert.deepEqual(opportunities.map((o) => o.id), ['wanaka:3']);
+});
+
+test('a few pages in error do not hold back the others; more, or a refusal, stop the read', async () => {
+  site(broken(), broken(), broken(), page({ recId: '4' }));
   const { opportunities, rejected } = await read();
-  assert.match(rejected[0]!.reason, /page sans événement/);
-  assert.deepEqual(opportunities.map((o) => o.id), ['wanaka:2']);
+  assert.deepEqual([opportunities.length, rejected[0]!.count], [1, 3]);
   mock.restoreAll();
-  site(page(), new Response('broken', { status: 500 }));
+  site(broken(), broken(), broken(), broken(), page({ recId: '5' }));
   await assert.rejects(read(), /HTTP 500/);
+  mock.restoreAll();
+  site(page(), new Response('refused', { status: 403 }));
+  await assert.rejects(read(), /HTTP 403/);
 });
 
 test('a site map without events stops the read; a test reads only a few pages', async () => {
