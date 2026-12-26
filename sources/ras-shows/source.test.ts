@@ -76,7 +76,9 @@ test('only the next edition is kept, whatever the page, with the same key every 
   const calls = mock.method(globalThis, 'fetch', async () => Response.json(pages.shift()));
   const { opportunities } = await read();
   assert.equal(calls.mock.callCount(), 2);
-  assert.match(String(calls.mock.calls[1]?.arguments[0]), /[?&]page=2/);
+  const query = new URL(String(calls.mock.calls[1]?.arguments[0])).searchParams;
+  assert.equal(query.get('page'), '2');
+  assert.ok(query.get('start_date')! < day(0) && query.get('end_date')! > day(364));
   assert.deepEqual(opportunities.map((o) => o.id), ['ras-shows:fair']);
   assert.deepEqual(opportunities[0]!.time, { kind: 'dated', slots: [{ start: day(0), end: day(0) }] });
 
@@ -108,6 +110,19 @@ test('a show called off in its title is left out', async () => {
   assert.deepEqual([count, opportunities.length, rejected.length], [2, 1, 0]);
 });
 
+test('a show moved within its season is given at its new date, not one called off for the year', async () => {
+  const calledOff = show({ slug: 'fair-2021', title: 'Invented Pastoral Fair - POSTPONED', ...on(30) });
+  const byRule = show({ id: 10_000_001, slug: 'fair-2020', ...on(30) });
+  const moved = show({ slug: 'fair-2021-2', ...on(44) });
+  for (const first of [calledOff, byRule]) {
+    answer(page([first, moved]));
+    const { opportunities } = await read();
+    assert.deepEqual(opportunities.map((o) => o.time), [{ kind: 'dated', slots: [{ start: day(44), end: day(44) }] }]);
+  }
+  answer(page([calledOff, show({ id: 10_000_001, slug: 'fair-2020', ...on(364) })]));
+  assert.equal((await read()).opportunities.length, 0);
+});
+
 test('a horse show is a sport to watch, and real sentences make the summary', async () => {
   const o = await readOne({
     title: 'Invented Horse Show',
@@ -129,12 +144,20 @@ test('a town with namesakes is looked for in its region', async () => {
   assert.equal(opportunities[0]!.place.lat, -41.34);
 });
 
-test('a show without a place is refused, without keeping the people it names', async () => {
+test('a show without a place is refused', async () => {
   answer(page([show({ venue: [] })]));
   const { opportunities, rejected } = await read();
   assert.equal(opportunities.length, 0);
   assert.match(rejected[0]!.reason, /^place/);
-  assert.doesNotMatch(JSON.stringify(rejected), /Private Person|person@|000 000 000/);
+});
+
+test('the people the site names never leave the read', async () => {
+  answer(page([show()]));
+  const items = [];
+  const context = { fetch: globalThis.fetch, secrets: {}, file: '', limit: null, signal };
+  for await (const item of source.read(context)) items.push(item);
+  assert.equal(items.length, 1);
+  assert.doesNotMatch(JSON.stringify(items), /organizer|Private Person|person@|000 000 000/);
 });
 
 test('an empty calendar gives nothing; an unknown answer or an error stops the read', async () => {

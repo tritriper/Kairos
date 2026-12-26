@@ -23,6 +23,7 @@ const DAY_MS = 86_400_000;
 const DAYS_BACK = 10;
 /** A little over a year: « third Saturday of January » can move by a week. */
 const DAYS_AHEAD = 380;
+const SEASON_DAYS = 180;
 /** The site numbers the dates of a yearly series from here; an entry of its own has a small number. */
 const FIRST_SERIES_ID = 10_000_000;
 
@@ -60,21 +61,19 @@ export default defineSource<SiteEvent>({
         events.push({ id, slug, title, description, url, website, start_date, end_date, venue });
       }
     }
-    // One item per show: its next edition. The following one may be there too, a year later.
     const today = dayFromNow(0);
-    const seen = new Set<string>();
-    for (const event of events.toSorted((a, b) => a.start_date.localeCompare(b.start_date))) {
+    const editions = new Map<string, SiteEvent[]>();
+    for (const event of events.toSorted((x, y) => x.start_date.localeCompare(y.start_date))) {
+      if (event.end_date.slice(0, 10) < today) continue;
       const key = keyOf(event);
-      if (event.end_date.slice(0, 10) < today || seen.has(key)) continue;
-      seen.add(key);
-      yield event;
+      editions.set(key, [...(editions.get(key) ?? []), event]);
     }
+    for (const entries of editions.values()) yield nextEdition(entries);
   },
 
   map(event) {
     const title = plainText(event.title) ?? '';
-    // The site announces it in the title: « NO SHOW IN 2027 ».
-    if (/\bno show\b|cancel|postponed|abandoned/i.test(title)) return null;
+    if (isCalledOff(event)) return null;
 
     const isFair = /agricultur|pastoral|A&P/i.test(title) && !isEquestrian(event);
     const isRepeated = isMadeByRule(event);
@@ -105,6 +104,9 @@ export default defineSource<SiteEvent>({
   },
 });
 
+/** The site announces it in the title: « NO SHOW IN 2027 ». */
+const isCalledOff = ({ title }: SiteEvent) => /\bno show\b|cancel|postponed|abandoned/i.test(title);
+
 const isEquestrian = ({ title }: SiteEvent) => /equestrian/i.test(title);
 
 /**
@@ -113,6 +115,19 @@ const isEquestrian = ({ title }: SiteEvent) => /equestrian/i.test(title);
  */
 function keyOf(event: SiteEvent): string {
   return event.slug.replace(/(-20\d\d)?(-\d)*$/, '') + (isEquestrian(event) ? '-equestrian' : '');
+}
+
+/**
+ * One item per show, from its entries in order of date. One season can have several, when a show is moved:
+ * the best is not called off, and was entered by someone. Next year's never replaces this year's.
+ */
+function nextEdition(entries: SiteEvent[]): SiteEvent {
+  const first = entries[0]!;
+  const seasonEnd = Date.parse(first.start_date) + SEASON_DAYS * DAY_MS;
+  const doubt = (event: SiteEvent) => Number(isCalledOff(event)) * 2 + Number(isMadeByRule(event));
+  return entries
+    .filter((event) => Date.parse(event.start_date) < seasonEnd)
+    .reduce((best, event) => (doubt(event) < doubt(best) ? event : best), first);
 }
 
 /** True when nobody entered this date: it comes from a series whose slug names an earlier year, or none. */
