@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
+import { opportunity } from './example.ts';
 import { DEFAULT_INTERESTS, setLevel, toggle } from './interests.ts';
 import { byDay, distance, outlook, possible, select, type Found } from './select.ts';
 
@@ -11,14 +12,6 @@ const DAY = '2030-02-16';
 const WHOLE_DAY = { start: `${DAY}T00:00`, end: `${DAY}T23:59` };
 const WEEK = { start: '2030-02-11T00:00', end: '2030-02-17T23:59' };
 
-function opportunity(id: string, part: Partial<Opportunity>): Opportunity {
-  return {
-    id, type: 'event', tags: [], name: id, summary: null, place: PLACE, time: { kind: 'always' }, confirmed: true,
-    closedUntil: null, minutes: null, price: { kind: 'unknown' }, interest: null, details: {}, officialUrl: null,
-    source: { id: 'example', site: 'Example', url: 'https://example.org/', readAt: '2030-01-01T00:00:00Z', expiresAt: '2030-12-31T00:00:00Z' },
-    ...part,
-  };
-}
 const walk = (hours: number | null, maxHours = hours) =>
   opportunity(`walk of ${hours} h`, {
     type: 'walk',
