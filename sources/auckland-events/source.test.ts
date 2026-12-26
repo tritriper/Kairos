@@ -114,7 +114,7 @@ test('sessions past midnight, all day, or entered twice', async () => {
 });
 
 test('the weekday gives the year of a session', async () => {
-  assert.deepEqual(await slotsOf('Thu 21 Sep 9am'), [['2028-09-21T09:00', null]]);
+  assert.deepEqual(await slotsOf('Mon 15 May 10am'), [['2028-05-15T10:00', null]]);
   assert.deepEqual(await slotsOf('Tue 29 Feb 9am'), [['2028-02-29T09:00', null]]);
 });
 
@@ -151,6 +151,9 @@ test('a weekly event becomes its next days, one year ahead at most unless it is 
     kind: 'dated',
     slots: [{ start: '2027-01-09', end: '2030-05-17' }],
   });
+  site([listed({ Date: { Type: 'schedule', Value: ['Monday'], EndDate: '10/01/2027' } })]);
+  assert.deepEqual([(await read()).opportunities, (await read()).rejected], [[], []]);
+
   const saturdays = (await weekly(['Saturday'], '18/05/2030')).time;
   assert.equal(saturdays.kind === 'dated' && saturdays.slots.at(-1)?.start, '2028-01-22');
 });
@@ -169,7 +172,7 @@ test('prices: free, from, unknown, and the words that say more', async () => {
   assert.deepEqual(await priceOf('$11 pp'), [{ kind: 'paid', min: 11, max: 11 }, '$11 par personne']);
   assert.deepEqual(await priceOf(''), [{ kind: 'unknown' }, undefined]);
   assert.deepEqual(await priceOf('TBC'), [{ kind: 'unknown' }, undefined]);
-  assert.deepEqual(await priceOf('FREE with museum entry'), [{ kind: 'unknown' }, 'FREE with museum entry']);
+  assert.deepEqual(await priceOf('FREE with invented entry'), [{ kind: 'unknown' }, 'FREE with invented entry']);
   assert.deepEqual(await priceOf('On sale, 9 Dec 10am'), [{ kind: 'unknown' }, 'On sale, 9 Dec 10am']);
 });
 
@@ -188,23 +191,35 @@ test('markets, festivals, sold out and called off events', async () => {
 test('an event without a position is refused; one without a website is kept', async () => {
   assert.equal((await readOne({}, html({ link: '' }))).officialUrl, null);
   assert.equal((await readOne({}, html({ link: LINK.replace('https://example.org', '/local') }))).officialUrl, null);
+  const bare = await readOne({}, html({ link: LINK.replace('https://example.org', 'www.example.org') }));
+  assert.equal(bare.officialUrl, 'https://www.example.org/night?a=1&b=2');
   site([listed()], html({ map: '' }));
   const { opportunities, rejected } = await read();
   assert.equal(opportunities.length, 0);
-  assert.match(rejected[0]!.reason, /^place/);
+  assert.match(rejected[0]!.reason, /ne donne pas sa position/);
 });
 
+const countItems = async (limit: number | null) => {
+  let items = 0;
+  const context = { fetch: globalThis.fetch, secrets: {}, file: '', limit, signal };
+  for await (const _ of source.read(context)) items += 1;
+  return items;
+};
+
 test('every batch is read, and « Tester » asks only for what it needs', async () => {
-  const [one, two, three] = ['1', '2', '3'].map((NodeGUID) => listed({ NodeGUID, TotalCount: 3 }));
-  const batches = [[one, two], [three]];
-  const calls = mock.method(globalThis, 'fetch', async (url: string | URL) =>
-    String(url).includes('/api/') ? Response.json(batches.shift()) : new Response(html()));
-  const items = [];
-  const context = { fetch: globalThis.fetch, secrets: {}, file: '', limit: 2, signal };
-  for await (const item of source.read(context)) items.push(item);
-  assert.equal(items.length, 3);
-  const lists = calls.mock.calls.map((c) => new URL(String(c.arguments[0]))).filter((u) => u.pathname.startsWith('/api'));
-  assert.deepEqual(lists.map((u) => [u.searchParams.get('batchSize'), u.searchParams.get('batchNumber')]), [['2', '1'], ['2', '2']]);
+  const events = Array.from({ length: 501 }, (_, n) => listed({ NodeGUID: `${n}`, TotalCount: 501 }));
+  const asked: string[] = [];
+  mock.method(globalThis, 'fetch', async (url: string | URL) => {
+    const { pathname, searchParams } = new URL(url);
+    if (!pathname.startsWith('/api/')) return new Response(html());
+    const size = Number(searchParams.get('batchSize'));
+    const batch = Number(searchParams.get('batchNumber'));
+    asked.push(`${batch} × ${size}`);
+    return Response.json(events.slice((batch - 1) * size, batch * size));
+  });
+  assert.equal(await countItems(null), 501);
+  assert.equal(await countItems(2), 2);
+  assert.deepEqual(asked, ['1 × 500', '2 × 500', '1 × 2']);
 });
 
 const siteWithBroken = (broken: number) => {

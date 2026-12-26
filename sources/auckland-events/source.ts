@@ -89,24 +89,28 @@ export default defineSource<AucklandEvent>({
 
   async *read({ fetch, limit }) {
     const size = limit ?? BATCH_SIZE;
-    let broken = 0;
-    for (let batch = 1, seen = 0; ; batch += 1) {
+    // The whole list before the pages, which take minutes: it could change between two batches.
+    const events = [];
+    for (let batch = 1, total = 1; events.length < Math.min(total, limit ?? total); batch += 1) {
       const query = new URLSearchParams({ isLiveSite: 'True', batchSize: String(size), batchNumber: String(batch) });
-      const events = await (await fetch(`${SITE}/api/events/get?${query}`)).json();
-      if (!Array.isArray(events)) throw new Error('Réponse sans événements.');
-      for (const event of events) {
-        const page = await fetchPage(event, fetch).catch((error: Error) => {
-          const isBroken = [404, 410, 500].includes(error.cause as number);
-          if (!isBroken || (broken += 1) > MAX_BROKEN_PAGES) throw error;
-          return null;
-        });
-        const { NodeGUID, URL, Title, Description, Category, SubCategories, Date, Price, StickerText } = event;
-        yield { NodeGUID, URL, Title, Description, Category, SubCategories, Date, Price, StickerText, page };
+      const answer = await (await fetch(`${SITE}/api/events/get?${query}`)).json();
+      if (!Array.isArray(answer)) throw new Error('Réponse sans événements.');
+      if (batch === 1 && answer.length === 0) return;
+      total = answer[0]?.TotalCount ?? total;
+      events.push(...answer);
+      if (answer.length < size && events.length < total) {
+        throw new Error(`Liste incomplète : ${events.length} événements sur ${total}.`);
       }
-      seen += events.length;
-      const total = events[0]?.TotalCount ?? seen;
-      if (seen >= total) return;
-      if (events.length < size) throw new Error(`Liste incomplète : ${seen} événements sur ${total}.`);
+    }
+    let broken = 0;
+    for (const event of events) {
+      const page = await fetchPage(event, fetch).catch((error: Error) => {
+        const isBroken = [404, 410, 500].includes(error.cause as number);
+        if (!isBroken || (broken += 1) > MAX_BROKEN_PAGES) throw error;
+        return null;
+      });
+      const { NodeGUID, URL, Title, Description, Category, SubCategories, Date, Price, StickerText } = event;
+      yield { NodeGUID, URL, Title, Description, Category, SubCategories, Date, Price, StickerText, page };
     }
   },
 
@@ -116,6 +120,7 @@ export default defineSource<AucklandEvent>({
 
     if (!event.page) throw new Error('la page de l’événement est en erreur sur le site');
     const { position, venue, website } = event.page;
+    if (!position) throw new Error('la page de l’événement ne donne pas sa position');
     const category = event.Category?.CategoryName ?? '';
     const genres = (event.SubCategories ?? []).map((sub) => sub.SubCategoryName);
     const tags = new Set(TAGS_BY_CATEGORY.get(category));
@@ -124,6 +129,8 @@ export default defineSource<AucklandEvent>({
 
     const sessions = slotsOf(event.page.sessions);
     const slots = sessions.length > 0 ? sessions : wholeDays(event.Date);
+    // A weekly event with no day left.
+    if (slots.length === 0) return null;
     const hasHours = slots.every((slot) => slot.start.length > 10);
     const { price, isPlain } = priceOf(event.Price);
     return {
@@ -132,10 +139,7 @@ export default defineSource<AucklandEvent>({
       tags: [...tags],
       name: title,
       summary: plainText(event.Description),
-      // Without a position, the empty `near` has the server refuse the item: a region is too wide to stand for it.
-      place: position
-        ? { name: placeName(venue), ...position, exact: !SEVERAL_VENUES.test(venue ?? '') }
-        : { name: placeName(venue), near: '' },
+      place: { name: placeName(venue), ...position, exact: !SEVERAL_VENUES.test(venue ?? '') },
       time: { kind: 'dated', slots },
       price,
       details: {
@@ -165,8 +169,9 @@ async function fetchPage(event: Pick<AucklandEvent, 'URL'>, fetch: ReadContext['
 /** The site has two layouts: major festivals have their own. */
 function readPage(html: string): EventPage {
   const first = (pattern: RegExp) => html.match(pattern)?.[1] ?? null;
-  const position = html.match(/data-latitude="(-?[\d.]+)" data-longitude="(-?[\d.]+)"/);
-  const website = plainText(first(/<a href="([^"]*)"[^>]*>\s*Visit website/));
+  // The site writes « 0, 0 » when it has none.
+  const position = html.match(/data-latitude="(-[\d.]+)" data-longitude="(-?[\d.]+)"/);
+  const website = plainText(first(/<a href="([^"]*)"[^>]*>\s*Visit website/i))?.replace(/^www\./i, 'https://www.');
   return {
     position: position && { lat: Number(position[1]), lon: Number(position[2]) },
     venue: plainText(
@@ -235,6 +240,7 @@ function wholeDays({ Type, Value, EndDate }: AucklandEvent['Date']): Slot[] {
 
   const today = toNzLocal(Date.now()).slice(0, 10);
   const lastDay = EndDate ? isoDay(EndDate) : null;
+  if (lastDay && lastDay < today) return [];
   if (Value.length === 7) return [{ start: today, end: lastDay }];
   const horizon = addDays(today, WEEKLY_DAYS_AHEAD);
   const last = lastDay && lastDay < horizon ? lastDay : horizon;
@@ -253,7 +259,7 @@ const addDays = (day: string, days: number) => new Date(Date.parse(day) + days *
 const inFrench = (price: string) =>
   price.trim().replace(/\+ BF$/, '+ frais de réservation').replace(/ pp$/, ' par personne');
 
-/** `isPlain` is false when the text says more than the amounts: « + BF », « with museum entry »… */
+/** `isPlain` is false when the text says more than the amounts: « + BF », « with entry »… */
 function priceOf(text: string): { price: NonNullable<Draft['price']>; isPlain: boolean } {
   const said = text.trim();
   if (/^(tbc)?$/i.test(said)) return { price: { kind: 'unknown' }, isPlain: true };
