@@ -2,6 +2,7 @@ import { useMemo, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
+import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
 import type { Panel, View } from './address.ts';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
@@ -131,6 +132,7 @@ export function Explorer() {
         {view.panel === 'when' && (
           <WhenPanel moment={moment} now={now} onChange={(dates) => change({ moment: dates }, { replace: true })} />
         )}
+        <OldDataNotice now={now} />
         {spot === 'here' && typeof here === 'string' && (
           <p className="notice" role="status">
             {NO_POSITION[here]}
@@ -177,6 +179,7 @@ export function Explorer() {
           </>
         )}
         <footer>
+          <StatusLink now={now} />
           {all.length.toLocaleString('fr')} fiches dans tout le pays <Link to="/sources">Sources</Link>
         </footer>
       </main>

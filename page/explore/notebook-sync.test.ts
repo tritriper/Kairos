@@ -24,7 +24,7 @@ function phone() {
     kept = merge(kept, mine);
     return structuredClone(kept);
   });
-  const sync = new NotebookSync(store, exchange);
+  const sync = new NotebookSync(store, createStore<Notebook>({}), exchange);
   const change = (o: typeof lake, part: Parameters<typeof write>[2]) => store.set(write(store.get(), o, part));
   return { store, sync, exchange, change };
 }
@@ -81,6 +81,36 @@ test('what is written while the server answers is neither lost nor said to be co
   assert.equal(sync.state.get(), 'waiting');
   await sync.now();
   assert.equal(kept[lake.id]!.note, 'By bus');
+  assert.equal(sync.state.get(), 'copied');
+});
+
+test('after a failure it tries again by itself, once, then stays quiet', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { sync, exchange, change } = phone();
+  isReachable = false;
+  change(lake, { favourite: true });
+  await Promise.all([sync.now(), sync.now(), sync.now()]);
+  assert.equal(exchange.mock.callCount(), 1);
+  isReachable = true;
+  t.mock.timers.tick(60_000);
+  await sync.now();
+  assert.equal(sync.state.get(), 'copied');
+  const calls = exchange.mock.callCount();
+  t.mock.timers.tick(600_000);
+  assert.equal(exchange.mock.callCount(), calls);
+});
+
+test('an answer that is not a notebook, or a surprise, does not stop the next exchanges', async () => {
+  const { sync, exchange, change } = phone();
+  change(lake, { favourite: true });
+  exchange.mock.mockImplementationOnce(async () => null as never);
+  await sync.now();
+  assert.equal(sync.state.get(), 'waiting');
+  exchange.mock.mockImplementationOnce(async () => {
+    throw new TypeError('surprise');
+  });
+  await assert.rejects(sync.now(), /surprise/);
+  await sync.now();
   assert.equal(sync.state.get(), 'copied');
 });
 

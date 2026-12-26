@@ -45,7 +45,7 @@ export function Notebook() {
           <footer>
             {isCopied
               ? 'Copié sur le serveur : tu le retrouveras sur un autre téléphone.'
-              : 'Gardé sur ce téléphone, pas encore copié sur le serveur. Ce sera fait dès qu’il répond.'}
+              : 'Gardé sur ce téléphone, pas encore copié sur le serveur. Ce sera fait tout seul dès qu’il répond.'}
           </footer>
         )}
       </main>

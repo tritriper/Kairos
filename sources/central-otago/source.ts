@@ -2,7 +2,7 @@ import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Draft } from '../../shared/opportunity.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
 import { priceInText } from '../price.ts';
-import { defineSource, plainText } from '../source.ts';
+import { defineSource, plainText, webAddress } from '../source.ts';
 
 /** Days are `YYYY-MM-DD`, times `HH:MM:SS`, in New Zealand. */
 interface Occurrence {
@@ -221,9 +221,4 @@ function priceOf({ minPrice, maxPrice }: CentralOtagoEvent, priceInfo: string | 
   // 0 also means « not filled in »: it never says that an event is free.
   if (price.kind !== 'unknown' || (!minPrice && !maxPrice)) return price;
   return { kind: 'paid', min: minPrice || null, max: maxPrice || null };
-}
-
-function webAddress(link: string | null): string | null {
-  const url = URL.parse(link?.trim() ?? '');
-  return url && /^https?:$/.test(url.protocol) ? url.href : null;
 }

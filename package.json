@@ -10,11 +10,11 @@
   "scripts": {
     "dev:server": "node --watch --env-file-if-exists=.env server/main.ts",
     "dev:page": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-worker.ts",
     "start": "node --env-file-if-exists=.env server/main.ts",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"{page,server,shared,sources}/**/*.test.ts\""
+    "test": "node --test \"{page,scripts,server,shared,sources}/**/*.test.ts\""
   },
   "dependencies": {
     "@hono/node-server": "^2.2.0",

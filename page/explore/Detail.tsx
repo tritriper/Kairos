@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
@@ -34,6 +34,7 @@ export function Detail() {
     <>
       <header className="bar">
         <button className="link" onClick={() => void leave()}>Retour</button>
+        <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
       </header>
       <main className="detail">
         {o ? <Sheet key={o.id} opportunity={o} all={all} /> : <p className="notice">Cette fiche n’existe plus. Sa source ne la donne peut-être plus.</p>}
@@ -78,7 +79,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
       {when === 'over' && <p className="warn">Terminé</p>}
       {when === 'later' && <p className="warn">Pas au moment choisi : {rangeText(range, now).toLowerCase()}</p>}
       {o.source.expiresAt.slice(0, 10) < dayOf(now) && <p className="warn">Information ancienne, à revérifier sur le site</p>}
-      {!o.place.exact && <p className="quiet">Position de la ville, pas du lieu exact.</p>}
+      {!o.place.exact && <p className="quiet">Position approximative, pas celle du lieu exact.</p>}
 
       <div className="marks">
         <button className="button" aria-pressed={entry?.favourite ?? false} onClick={() => keep({ favourite: !entry?.favourite })}>Favori</button>

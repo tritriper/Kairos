@@ -7,7 +7,11 @@ import { readNotebook } from './notebook.ts';
 export const notebookStore = createSavedStore('kairos.notebook', readNotebook);
 
 /** The same on the server, for another phone or after an installation. */
-export const notebookSync = new NotebookSync(notebookStore, api.notebook);
+export const notebookSync = new NotebookSync(
+  notebookStore,
+  createSavedStore('kairos.notebook.server', readNotebook),
+  api.notebook,
+);
 
 /** Exchanges with the server when the page opens, comes back, or finds a network. */
 export function copyNotebook(): void {

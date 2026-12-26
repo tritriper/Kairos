@@ -3,8 +3,7 @@ title: Overview
 description: How the system is built. Source of truth for the architecture.
 ---
 
-Built so far: the server, the sources, the *Sources* page, *Explorer* and the page of an opportunity. The offline copy is not: the page asks the
-server for the data each time it opens.
+Built so far: the server, the sources, the *Sources* page, *Explorer*, the page of an opportunity and the offline copy.
 
 ## Context
 
@@ -54,7 +53,7 @@ only draw.
 
 | Where              | Does                                                                                    |
 |--------------------|-----------------------------------------------------------------------------------------|
-| `../data.tsx`      | loads the opportunities once; the only place to change for the offline copy             |
+| `../data.tsx`      | what the screens need: opportunities, place names; from the phone, then the server      |
 | `address.ts`       | the place, the range, the order and the open panel live in the address of the page      |
 | `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
 | `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
@@ -66,6 +65,30 @@ only draw.
 | `notebook-sync.ts` | exchanges them with the server; the phone never waits for it                            |
 
 A new view (map, space-time) takes the same `Selection` and the same address.
+
+## Without network
+
+```mermaid
+flowchart LR
+  open[Opening] --> worker["sw.js: files of the page, from the phone"]
+  worker --> copy["Kept: data, from the phone"]
+  copy --> ask{"server: newer?"}
+  ask -- yes, whole and readable --> replace[replace the copy]
+  ask -- no, or no answer --> keep[keep it]
+  ask -- code refused --> erase[erase it, ask for the code]
+```
+
+| Where in `page/offline/`      | Does                                                                       |
+|-------------------------------|----------------------------------------------------------------------------|
+| `worker.js`                   | the service worker; `scripts/build-worker.ts` adds the list of files to it |
+| `kept.ts`                     | keeps one list of the API on the phone; one `Kept` per address             |
+| `phone.ts`                    | installs the worker, asks for persistent storage, notices a new page       |
+| `Status.tsx`, `StatusLink.tsx`| *État* page, and the lines of *Explorer* that say how old the data is      |
+
+The server is asked at each opening, when the network comes back, and on return to the page after 5 minutes. An answer
+that takes more than 2 minutes is given up.
+
+To try it: `npm run build`, `npm start`, open the page once, stop the server, reload. `npm run dev:page` has no worker.
 
 ## Data
 
@@ -82,4 +105,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Common shape](../../adr/0009-common-shape/) · [Server](../../adr/0010-server/) ·
 [Place names](../../adr/0011-place-names/) ·
 [Doubtful positions](../../adr/0012-doubtful-positions/) ·
+[Offline copy](../../adr/0013-offline-copy/) ·
 [Notebook](../../adr/0014-notebook/)
