@@ -2,7 +2,7 @@ import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Draft } from '../../shared/opportunity.ts';
 import { simplify } from '../../shared/place-name.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
-import { hoursInText, type Hours } from '../hours.ts';
+import { hoursInText, slotOn } from '../hours.ts';
 import { priceInText } from '../price.ts';
 import { defineSource, plainText, webAddress } from '../source.ts';
 import { findInPage } from './page-data.ts';
@@ -33,8 +33,6 @@ interface EventPage {
   event: WanakaEvent | string;
 }
 
-type Slot = { start: string; end: string | null };
-
 const SITE = 'https://wanaka.co.nz';
 /** One page every 10 s: more would not fit in the time of a test. */
 const TEST_PAGES = 3;
@@ -42,7 +40,6 @@ const TEST_PAGES = 3;
 const MAX_BROKEN_PAGES = 3;
 /** Next days kept for something that repeats. The following ones come with the next reads. */
 const MAX_SLOTS = 100;
-const DAY_MS = 86_400_000;
 
 /** The other villages of the area, when the organiser names one instead of filling in the town. */
 const VILLAGE = /\b((?:Lake )?H[āa]wea(?: Flat)?|Cardrona|Luggate|Albert Town|Makarora)\b(?! Valley Road)/i;
@@ -159,13 +156,6 @@ function withoutCopies(pages: EventPage[]): EventPage[] {
   const age = ({ event }: EventPage) => (typeof event === 'string' ? 0 : Number(event.recId));
   const byAge = pages.toSorted((a, b) => age(a) - age(b));
   return [...new Map(byAge.map((page) => [copyKey(page), page])).values()];
-}
-
-function slotOn(day: string, hours: Hours | null): Slot {
-  if (!hours) return { start: day, end: day };
-  const { from, to } = hours;
-  const lastDay = to && to < from ? new Date(Date.parse(day) + DAY_MS).toISOString().slice(0, 10) : day;
-  return { start: `${day}T${from}`, end: to && `${lastDay}T${to}` };
 }
 
 function priceOf(event: WanakaEvent, admission: string | null): Draft['price'] {
