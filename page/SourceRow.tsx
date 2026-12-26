@@ -1,6 +1,6 @@
 import { useId, useState, type ChangeEvent } from 'react';
 import type { SourceStatus, SourceView, TestReport } from '../shared/api.ts';
-import { api } from './api.ts';
+import { api, isRefused } from './api.ts';
 import { Rejections, TestResult } from './TestResult.tsx';
 import { TokenForm } from './TokenForm.tsx';
 
@@ -14,7 +14,12 @@ const STATUS: Record<SourceStatus, string> = {
 const ago = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
 
 /** One source: its state in one line, the rest when opened. */
-export function SourceRow({ source, onChange }: { source: SourceView; onChange: (source: SourceView) => void }) {
+export function SourceRow({ source, onChange, onRefused }: {
+  source: SourceView;
+  onChange: (source: SourceView) => void;
+  /** The code is no longer accepted. */
+  onRefused: () => void;
+}) {
   const panelId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [busy, setBusy] = useState<'test' | 'import' | 'other' | null>(null);
@@ -29,7 +34,8 @@ export function SourceRow({ source, onChange }: { source: SourceView; onChange: 
       await action();
       return true;
     } catch (failure) {
-      setError((failure as Error).message);
+      if (isRefused(failure)) onRefused();
+      else setError((failure as Error).message);
       return false;
     } finally {
       setBusy(null);

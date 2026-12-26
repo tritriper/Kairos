@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, redirect, useRevalidator, useRouteError } from 'react-router';
 import type { Opportunity } from '../shared/opportunity.ts';
-import { ApiError } from './api.ts';
+import { ApiError, isRefused } from './api.ts';
 import { Kept } from './offline/kept.ts';
 import { lookForNewPage, protectStorage } from './offline/phone.ts';
 
@@ -17,7 +17,7 @@ export const dataRoute = {
       await kept.load();
       return null;
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) throw redirect('/code');
+      if (isRefused(error)) throw redirect('/code');
       throw error;
     }
   },

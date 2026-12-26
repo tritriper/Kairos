@@ -12,6 +12,9 @@ export class ApiError extends Error {
 
 const UNREACHABLE = 'Serveur injoignable. Vérifie le réseau.';
 
+/** The personal code is missing, or no longer the right one. */
+export const isRefused = (failure: unknown) => failure instanceof ApiError && failure.status === 401;
+
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   const isFile = body instanceof Blob;
   const init: RequestInit = { method };

@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { SourceView } from '../shared/api.ts';
-import { api, ApiError } from './api.ts';
+import { api, isRefused } from './api.ts';
 import { kept } from './data.tsx';
 import { SourceRow } from './SourceRow.tsx';
 
 const POLL_MS = 1500;
-
-const isRefused = (failure: unknown) => failure instanceof ApiError && failure.status === 401;
 
 /** The maintainer's dashboard: what is fetched, and what is missing. */
 export function Sources() {
@@ -82,7 +80,7 @@ export function Sources() {
             </p>
             <ul className="sources">
               {sources.map((source) => (
-                <SourceRow key={source.id} source={source} onChange={update} />
+                <SourceRow key={source.id} source={source} onChange={update} onRefused={() => void askCode()} />
               ))}
             </ul>
             <p className="credit">

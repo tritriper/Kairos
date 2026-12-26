@@ -43,7 +43,7 @@ export function Status() {
         {failure && <p className="warn" role="status">Dernière mise à jour ratée. {failure.message}</p>}
         {failing.length > 0 && (
           <p className="warn">
-            {failing.length === 1 ? 'Source en panne' : 'Sources en panne'} : {failing.join(', ')}. Leurs dernières données sont gardées.
+            {failing.length === 1 ? 'Source en panne' : 'Sources en panne'} : {failing.join(', ')}. Les dernières données sont gardées.
           </p>
         )}
         <div className="actions">

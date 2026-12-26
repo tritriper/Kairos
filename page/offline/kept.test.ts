@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
-import { setImmediate } from 'node:timers/promises';
 import { ApiError } from '../api.ts';
 import { fakeCaches } from './fake-caches.ts';
 import { Kept } from './kept.ts';
@@ -37,7 +36,10 @@ function server(answer: Answer) {
 function stall() {
   Object.assign(globalThis, {
     fetch: (_path: string, { signal }: RequestInit) =>
-      new Promise((_, reject) => signal!.addEventListener('abort', () => reject(signal!.reason))),
+      new Promise((_, reject) => {
+        if (signal!.aborted) reject(signal!.reason);
+        signal!.addEventListener('abort', () => reject(signal!.reason));
+      }),
   });
 }
 
@@ -130,8 +132,7 @@ test('leaving erases the copy, even when a check was still running', async () =>
   // The answer is there; saving it takes longer than leaving.
   server(list(['market'], '"2"'));
   const working = caches.open;
-  const put = Promise.withResolvers<void>();
-  const saving = Promise.withResolvers<void>();
+  const [saving, put, saved] = [Promise.withResolvers<void>(), Promise.withResolvers<void>(), Promise.withResolvers<void>()];
   caches.open = async (name) => {
     const cache = await working(name);
     return {
@@ -140,6 +141,7 @@ test('leaving erases the copy, even when a check was still running', async () =>
         saving.resolve();
         await put.promise;
         await cache.put(path, response);
+        saved.resolve();
       },
     };
   };
@@ -149,7 +151,7 @@ test('leaving erases the copy, even when a check was still running', async () =>
   const leaving = kept.forget();
   setTimeout(put.resolve, 5);
   await leaving;
-  await setImmediate();
+  await saved.promise;
   assert.equal(kept.get().items, null);
   assert.deepEqual(caches.paths('data'), []);
 });
@@ -169,6 +171,21 @@ test('a server that never answers blocks neither leaving nor the check on the ne
   void kept.check();
   await kept.forget();
   assert.deepEqual(caches.paths('data'), []);
+});
+
+test('a server that takes too long is given up, and asked again next time', async () => {
+  await openedOnce();
+  stall();
+  const late = mock.method(AbortSignal, 'timeout', () => AbortSignal.abort(new DOMException('late', 'TimeoutError')));
+  const kept = open();
+  await kept.load();
+  await kept.check();
+  assert.equal(kept.get().failure?.status, 0);
+  assert.equal(kept.get().isChecking, false);
+  late.mock.restore();
+  server(list(['market'], '"2"'));
+  await kept.check();
+  assert.deepEqual(kept.get().items, ['market']);
 });
 
 test('with nothing on the phone nor from the server, the reason is thrown', async () => {

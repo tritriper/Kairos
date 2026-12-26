@@ -1,4 +1,4 @@
-import { ApiError, readIfNewer } from '../api.ts';
+import { ApiError, isRefused, readIfNewer } from '../api.ts';
 import { createStore } from '../store.ts';
 
 /** Not one of the caches that the worker cleans. */
@@ -90,7 +90,7 @@ export class Kept<T> {
     } catch (error) {
       if (signal.aborted) return;
       const failure = error instanceof ApiError ? error : new ApiError(200, 'Réponse illisible du serveur.');
-      if (failure.status === 401) await this.#erase();
+      if (isRefused(failure)) await this.#erase();
       this.#change({ failure });
     } finally {
       this.#change({ isChecking: false });
