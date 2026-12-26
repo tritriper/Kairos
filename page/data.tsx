@@ -38,19 +38,21 @@ function Data() {
   const { items } = kept.use();
   useEffect(() => {
     void protectStorage();
-    const check = () => {
-      void kept.check();
+    const reconnect = () => {
+      void kept.checkAgain();
       lookForNewPage();
     };
     const comeBack = () => {
       const { checkedAt } = kept.get();
       const isOld = checkedAt === null || Date.now() - Date.parse(checkedAt) > FRESH_MS;
-      if (document.visibilityState === 'visible' && isOld) check();
+      if (document.visibilityState !== 'visible' || !isOld) return;
+      void kept.check();
+      lookForNewPage();
     };
-    window.addEventListener('online', check);
+    window.addEventListener('online', reconnect);
     document.addEventListener('visibilitychange', comeBack);
     return () => {
-      window.removeEventListener('online', check);
+      window.removeEventListener('online', reconnect);
       document.removeEventListener('visibilitychange', comeBack);
     };
   }, []);

@@ -21,7 +21,7 @@ export function OldDataNotice({ now }: { now: string }) {
   if (!failure && !isOld(checkedAt)) return null;
   return (
     <p className="notice" role="status">
-      {failure ? 'Hors ligne' : 'Mise à jour en cours'}
+      {!failure ? 'Mise à jour en cours' : failure.status === 0 ? 'Hors ligne' : 'Mise à jour ratée'}
       {checkedAt && ` : données du ${instantText(checkedAt, now)}`}
     </p>
   );

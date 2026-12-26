@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 import { ApiError } from '../api.ts';
 import { fakeCaches } from './fake-caches.ts';
 import { Kept } from './kept.ts';
@@ -30,6 +31,14 @@ function server(answer: Answer) {
   const fetch = mock.fn(async (_path: string, init: RequestInit) => answer(init));
   Object.assign(globalThis, { fetch });
   return fetch;
+}
+
+/** Makes the server take the call and never answer. */
+function stall() {
+  Object.assign(globalThis, {
+    fetch: (_path: string, { signal }: RequestInit) =>
+      new Promise((_, reject) => signal!.addEventListener('abort', () => reject(signal!.reason))),
+  });
 }
 
 /** The page closed, then opened again on the same phone. */
@@ -118,18 +127,47 @@ test('a refused code erases the copy', async () => {
 
 test('leaving erases the copy, even when a check was still running', async () => {
   await openedOnce();
-  let answerNow!: () => void;
-  Object.assign(globalThis, {
-    fetch: () => new Promise<Response>((resolve) => {
-      answerNow = () => resolve(new Response('["market"]'));
-    }),
-  });
+  // The answer is there; saving it takes longer than leaving.
+  server(list(['market'], '"2"'));
+  const working = caches.open;
+  const put = Promise.withResolvers<void>();
+  const saving = Promise.withResolvers<void>();
+  caches.open = async (name) => {
+    const cache = await working(name);
+    return {
+      ...cache,
+      put: async (path, response) => {
+        saving.resolve();
+        await put.promise;
+        await cache.put(path, response);
+      },
+    };
+  };
   const kept = open();
   await kept.load();
+  await saving.promise;
   const leaving = kept.forget();
-  answerNow();
+  setTimeout(put.resolve, 5);
   await leaving;
+  await setImmediate();
   assert.equal(kept.get().items, null);
+  assert.deepEqual(caches.paths('data'), []);
+});
+
+test('a server that never answers blocks neither leaving nor the check on the next network', async () => {
+  await openedOnce();
+  stall();
+  const kept = open();
+  await kept.load();
+  server(list(['market'], '"2"'));
+  await kept.checkAgain();
+  assert.deepEqual(kept.get().items, ['market']);
+  assert.equal(kept.get().failure, null);
+  assert.equal(kept.get().isChecking, false);
+
+  stall();
+  void kept.check();
+  await kept.forget();
   assert.deepEqual(caches.paths('data'), []);
 });
 
@@ -145,7 +183,7 @@ test('with nothing on the phone nor from the server, the reason is thrown', asyn
 test('a phone without room still shows the list, says so, and tries again', async () => {
   const working = caches.open;
   caches.open = async (name) => ({ ...(await working(name)), put: () => Promise.reject(new Error('QuotaExceededError')) });
-  server(list(['beach']));
+  server((init) => ('If-None-Match' in init.headers! ? new Response(null, { status: 304 }) : list(['beach'])(init)));
   const kept = open();
   await kept.load();
   assert.deepEqual(kept.get().items, ['beach']);

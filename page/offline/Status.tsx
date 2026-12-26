@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { toNzLocal } from '../../shared/nz-time.ts';
+import { api } from '../api.ts';
 import { kept, useOpportunities } from '../data.tsx';
 import { dayText } from '../explore/texts.ts';
 import { useNow } from '../use-now.ts';
@@ -12,6 +14,7 @@ export function Status() {
   const now = useNow();
   const { checkedAt, isSaved, isChecking, failure } = kept.use();
   const { isPageKept, isProtected, hasNewPage } = phoneStore.use();
+  const failing = useFailingSources(!isChecking && !failure);
   const isReady = isPageKept && isSaved;
   return (
     <>
@@ -38,6 +41,11 @@ export function Status() {
           </div>
         </dl>
         {failure && <p className="warn" role="status">Dernière mise à jour ratée. {failure.message}</p>}
+        {failing.length > 0 && (
+          <p className="warn">
+            {failing.length === 1 ? 'Source en panne' : 'Sources en panne'} : {failing.join(', ')}. Leurs dernières données sont gardées.
+          </p>
+        )}
         <div className="actions">
           <button className="button" disabled={isChecking} onClick={() => void kept.check()}>
             {isChecking ? 'Mise à jour…' : 'Mettre à jour'}
@@ -61,4 +69,21 @@ export function Status() {
       </main>
     </>
   );
+}
+
+/** Names of the sources whose last fetch failed, asked again after each check. Without network, the last known ones. */
+function useFailingSources(isReachable: boolean): string[] {
+  const [names, setNames] = useState<string[]>([]);
+  useEffect(() => {
+    if (!isReachable) return;
+    let isGone = false;
+    api.sources().then(
+      (sources) => !isGone && setNames(sources.filter((source) => source.lastError).map((source) => source.name)),
+      () => undefined,
+    );
+    return () => {
+      isGone = true;
+    };
+  }, [isReachable]);
+  return names;
 }

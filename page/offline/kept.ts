@@ -3,6 +3,8 @@ import { createStore } from '../store.ts';
 
 /** Not one of the caches that the worker cleans. */
 const CACHE = 'data';
+/** Long enough for a few megabytes on a bad network. Without a limit, a dead connection would block the next checks. */
+const TIMEOUT_MS = 120_000;
 
 export interface Copy<T> {
   /** Null before the first download, and once the code is refused. */
@@ -25,6 +27,7 @@ export class Kept<T> {
   #etag: string | null = null;
   #reading: Promise<void> | null = null;
   #checking: Promise<void> | null = null;
+  #stopper = new AbortController();
 
   constructor(path: string) {
     this.#path = path;
@@ -50,18 +53,32 @@ export class Kept<T> {
     }));
   }
 
+  /** The same, on a new network: what was running on the previous one may never end. */
+  async checkAgain(): Promise<void> {
+    await this.#stop();
+    await this.check();
+  }
+
   /** Erases the copy: nothing stays readable without a code. */
   async forget(): Promise<void> {
     // A check that ends later would save it again.
-    await this.#checking;
+    await this.#stop();
     await this.#erase();
   }
 
+  async #stop(): Promise<void> {
+    this.#stopper.abort();
+    await this.#checking;
+  }
+
   async #ask(): Promise<void> {
+    this.#stopper = new AbortController();
+    const { signal } = this.#stopper;
     this.#change({ isChecking: true });
     try {
       // What could not be saved is asked again in full, for another try.
-      const newer = await readIfNewer(this.#path, this.get().isSaved ? this.#etag : null);
+      const etag = this.get().isSaved ? this.#etag : null;
+      const newer = await readIfNewer(this.#path, etag, AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]));
       const checkedAt = new Date().toISOString();
       if (newer) {
         const items = this.#parse(newer.text);
@@ -71,6 +88,7 @@ export class Kept<T> {
       this.#change({ checkedAt, failure: null });
       if (this.get().isSaved) await this.#write(`${this.#path}/checked-at`, new Response(checkedAt)).catch(() => undefined);
     } catch (error) {
+      if (signal.aborted) return;
       const failure = error instanceof ApiError ? error : new ApiError(200, 'Réponse illisible du serveur.');
       if (failure.status === 401) await this.#erase();
       this.#change({ failure });

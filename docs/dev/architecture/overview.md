@@ -83,7 +83,8 @@ flowchart LR
 | `phone.ts`                    | installs the worker, asks for persistent storage, notices a new page       |
 | `Status.tsx`, `StatusLink.tsx`| *État* page, and the lines of *Explorer* that say how old the data is      |
 
-The server is asked at each opening, when the network comes back, and on return to the page after 5 minutes.
+The server is asked at each opening, when the network comes back, and on return to the page after 5 minutes. An answer
+that takes more than 2 minutes is given up.
 
 To try it: `npm run build`, `npm start`, open the page once, stop the server, reload. `npm run dev:page` has no worker.
 

@@ -40,8 +40,8 @@ export interface Text {
 }
 
 /** The whole answer of an address, or null when it has not changed since `etag`. */
-export async function readIfNewer(path: string, etag: string | null): Promise<Text | null> {
-  const response = await send(path, etag === null ? {} : { headers: { 'If-None-Match': etag } });
+export async function readIfNewer(path: string, etag: string | null, signal: AbortSignal): Promise<Text | null> {
+  const response = await send(path, { signal, headers: etag === null ? {} : { 'If-None-Match': etag } });
   if (response.status === 304) return null;
   const text = await response.text().catch(() => {
     throw new ApiError(0, UNREACHABLE);

@@ -7,21 +7,28 @@ import { SourceRow } from './SourceRow.tsx';
 
 const POLL_MS = 1500;
 
+const isRefused = (failure: unknown) => failure instanceof ApiError && failure.status === 401;
+
 /** The maintainer's dashboard: what is fetched, and what is missing. */
 export function Sources() {
   const navigate = useNavigate();
   const [sources, setSources] = useState<SourceView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const askCode = useCallback(async () => {
+    await kept.forget();
+    await navigate('/code', { replace: true });
+  }, [navigate]);
+
   const load = useCallback(async () => {
     try {
       setSources(await api.sources());
       setError(null);
     } catch (failure) {
-      if (failure instanceof ApiError && failure.status === 401) await navigate('/code', { replace: true });
+      if (isRefused(failure)) await askCode();
       else setError((failure as Error).message);
     }
-  }, [navigate]);
+  }, [askCode]);
 
   // `load` only sets the state once the server has answered.
   // oxlint-disable-next-line react/set-state-in-effect
@@ -42,11 +49,12 @@ export function Sources() {
       // Without the server, the copy could not come back: stay in.
       await api.close();
     } catch (failure) {
-      setError((failure as Error).message);
-      return;
+      if (!isRefused(failure)) {
+        setError((failure as Error).message);
+        return;
+      }
     }
-    await kept.forget();
-    await navigate('/code', { replace: true });
+    await askCode();
   }
 
   const total = sources?.reduce((sum, source) => sum + source.count, 0) ?? 0;
