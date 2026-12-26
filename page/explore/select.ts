@@ -3,7 +3,8 @@ import type { OpportunityType } from '../../shared/vocabulary.ts';
 import {
   addDays, dayOf, daysBetween, daysOf, firstMinute, isNight, lastMinuteOf, minuteOf, overlaps, type Range, type Slot,
 } from './days.ts';
-import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type Interests } from './interests.ts';
+import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type InterestKey, type Interests } from './interests.ts';
+import { mainKey } from './notebook.ts';
 import { readHours } from './opening-hours.ts';
 import { sunTimes } from './sun.ts';
 
@@ -16,6 +17,9 @@ const DAY = 1440;
 const RARE_DAYS = 14;
 /** Open at least this many days a week: as good as always there. */
 const MOST_DAYS = 5;
+
+/** Bonus of what looks like a favourite. */
+const LIKED = 0.5;
 
 export interface Point {
   lat: number;
@@ -38,6 +42,8 @@ export interface Found {
   /** What has to be checked before going. */
   doubts: Doubt[];
   axis: Axis | null;
+  /** Has the same main tag as a favourite. */
+  isLiked: boolean;
   points: number;
 }
 
@@ -60,7 +66,9 @@ export interface Selection {
 /** Keeps what is close enough, possible and wanted. Nothing else is left out. */
 export function select(
   all: Opportunity[],
-  { area, range, interests, isToday }: { area: Area; range: Range; interests: Interests; isToday: boolean },
+  { area, range, interests, liked, isToday }: {
+    area: Area; range: Range; interests: Interests; liked: Set<InterestKey>; isToday: boolean;
+  },
 ): Selection {
   const selection: Selection = { dated: [], always: [], sleep: [], tomorrow: [], counts: new Map(), hiddenByTags: 0 };
   const tomorrow = addDays(dayOf(range.start), 1);
@@ -79,7 +87,9 @@ export function select(
     selection.counts.set(o.type, (selection.counts.get(o.type) ?? 0) + (now ? 1 : 0));
     if (!isOn(interests, o.type)) continue;
     const axis = mainAxis(interests, o);
-    const found = { opportunity: o, km, ...match, axis, points: score(o, axis, match.rarity, area ? km! / area.radius : 0) };
+    const isLiked = liked.has(mainKey(o));
+    const points = score(o, axis, match.rarity, area ? km! / area.radius : 0) + (isLiked ? LIKED : 0);
+    const found = { opportunity: o, km, ...match, axis, isLiked, points };
     if (later) selection.tomorrow.push(found);
     else if (o.type === 'sleep') selection.sleep.push(found);
     else selection[match.rarity > 0 ? 'dated' : 'always'].push(found);

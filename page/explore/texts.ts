@@ -1,7 +1,8 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { dayOf, hasHour, isNight, type Range, type Slot } from './days.ts';
-import type { Doubt } from './select.ts';
+import { LABELS } from './interests.ts';
+import type { Doubt, Found } from './select.ts';
 
 const parts = new Intl.DateTimeFormat('fr', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -96,6 +97,17 @@ export const DOUBTS: Record<Doubt, string> = {
   duration: 'durée à vérifier',
   'too-long': 'peut-être trop long',
 };
+
+/** Why it is ranked there, with the words of the radar: « Festival 5/5, seulement ces dates ». */
+export function whyText({ axis, rarity, isLiked, opportunity: { interest } }: Omit<Found, 'points'>): string | null {
+  const texts = [
+    axis && `${LABELS[axis.key]} ${axis.level}/5`,
+    ['', 'certains jours seulement', 'seulement ces dates'][rarity],
+    isLiked && 'ressemble à un favori',
+    interest && `intérêt ${interest.basis === 'rated' ? 'noté' : 'estimé'} ${interest.level}/5`,
+  ].filter(Boolean);
+  return texts.length > 0 ? texts.join(', ') : null;
+}
 
 const PLURALS: Record<OpportunityType, string> = {
   event: 'Événements',

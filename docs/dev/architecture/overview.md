@@ -3,7 +3,7 @@ title: Overview
 description: How the system is built. Source of truth for the architecture.
 ---
 
-Built so far: the server, the sources, the *Sources* page and *Explorer*. The offline copy is not: the page asks the
+Built so far: the server, the sources, the *Sources* page, *Explorer* and the page of an opportunity. The offline copy is not: the page asks the
 server for the data each time it opens.
 
 ## Context
@@ -61,6 +61,7 @@ only draw.
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
 | `interests.ts`     | the levels of the radar and what is turned off, kept on the phone                       |
+| `notebook.ts`      | favourites, done and notes, kept on the phone; not on the server yet                    |
 
 A new view (map, space-time) takes the same `Selection` and the same address.
 

@@ -32,7 +32,7 @@ const evening = (from: string) => ({ start: `${DAY}T${from}`, end: `${DAY}T23:59
 /** From Monday the 11th. */
 const days = (last: string) => ({ start: '2030-02-11T00:00', end: `${last}T23:59` });
 
-const usual = { area: AREA, range: WHOLE_DAY, interests: DEFAULT_INTERESTS, isToday: false };
+const usual = { area: AREA, range: WHOLE_DAY, interests: DEFAULT_INTERESTS, liked: new Set<never>(), isToday: false };
 const names = (list: Found[]) => list.map((found) => found.opportunity.name);
 
 test('an event shows as soon as a part of it is in the range', () => {
@@ -147,6 +147,14 @@ test('best first: the radar, how rare it is, then how close', () => {
   const found = select([further, race, near, concert], range);
   assert.deepEqual(names(found.dated), ['concert', 'race']);
   assert.deepEqual(names(found.always), ['near', 'further']);
+});
+
+test('what looks like a favourite goes up a little', () => {
+  const near = opportunity('near', { type: 'nature', tags: ['wildlife'] });
+  const beach = opportunity('beach', { type: 'nature', tags: ['beach'], place: { ...PLACE, lat: -38.75 } });
+  const { always } = select([near, beach], { ...usual, liked: new Set(['beach' as const]) });
+  assert.deepEqual(names(always), ['beach', 'near']);
+  assert.deepEqual(always.map((found) => found.isLiked), [true, false]);
 });
 
 test('raising walks moves them up; turning them off hides them but keeps their count', () => {
