@@ -115,8 +115,8 @@ test('every way to write a date is read', async () => {
   assert.deepEqual(await slotsOf('12th Jun, 2030 - 9am–3:30pm'), [
     { start: '2030-06-12T09:00', end: '2030-06-12T15:30' },
   ]);
-  assert.deepEqual(await slotsOf('31st Dec 2030 9.30pm - 1.00am'), [
-    { start: '2030-12-31T21:30', end: '2031-01-01T01:00' },
+  assert.deepEqual(await slotsOf('30th Jun 2030 10.15pm - 2.30am'), [
+    { start: '2030-06-30T22:15', end: '2030-07-01T02:30' },
   ]);
   assert.deepEqual(await slotsOf('7th June 2030 8.30pm - late'), [{ start: '2030-06-07T20:30', end: null }]);
 });
@@ -135,18 +135,20 @@ test('missing hours are said, and words next to the hours are kept', async () =>
   assert.deepEqual(unknown.time, { kind: 'dated', slots: [{ start: '2030-06-01', end: '2030-06-01' }] });
   assert.equal(unknown.details.Horaires, 'À vérifier : le site ne les donne pas');
   const market = await readOne({
-    name: 'Invented Night Market', category: null,
-    times: ['Thursday 6 June 2030, 5pm–9pm (weather permitting)', 'Thursday 13 June 2030, 5pm–9pm (weather permitting)'],
+    name: 'Invented Tuesday Market', category: null,
+    times: ['Tuesday 4 June 2030, 1pm–3pm (rain or shine)', 'Tuesday 11 June 2030, 1pm–3pm (rain or shine)'],
   });
   assert.equal(market.type, 'market');
-  assert.equal(market.details.Horaires, '5pm–9pm (weather permitting)');
+  assert.equal(market.details.Horaires, '1pm–3pm (rain or shine)');
   assert.deepEqual(market.time.kind === 'dated' && market.time.slots[1], {
-    start: '2030-06-13T17:00', end: '2030-06-13T21:00',
+    start: '2030-06-11T13:00', end: '2030-06-11T15:00',
   });
 });
 
 test('a date in another form is refused, never guessed', async () => {
-  const periods = ['12 - 14 June 2030', '12 June 2030 - 14 June 2030', 'Every Friday', '12 Smarch 2030'];
+  const periods = [
+    '12 - 14 June 2030', '12 June 2030 - 14 June 2030', '12 June 2030 to Friday 14th June', 'Every Friday', '12 Smarch 2030',
+  ];
   site(...periods.map((time) => page({ times: [time] })));
   const { opportunities, rejected } = await read();
   assert.deepEqual(opportunities, []);
@@ -154,10 +156,10 @@ test('a date in another form is refused, never guessed', async () => {
 });
 
 test('the price is that of an adult', async () => {
-  const text = 'Prices • Adults: $20 • Children: $15 • Family Pass: $45. Book a seat for just $5 extra.';
-  assert.deepEqual((await readOne({ text })).price, { kind: 'paid', min: 20, max: 20 });
-  const twoDays = 'Saturday: Adults $25, Children $20. Sunday: Adults $30, Children $20.';
-  assert.deepEqual((await readOne({ text: twoDays })).price, { kind: 'paid', min: 25, max: 30 });
+  const text = 'Prices: child $7, adult $11, group of five $38. Cushions are $2.';
+  assert.deepEqual((await readOne({ text })).price, { kind: 'paid', min: 11, max: 11 });
+  const twoDays = 'Matinee: adults: $12, children $6. Evening: adults $17, children $6.';
+  assert.deepEqual((await readOne({ text: twoDays })).price, { kind: 'paid', min: 12, max: 17 });
   assert.deepEqual((await readOne({ ticket: 'Free' })).price, { kind: 'free' });
   assert.deepEqual((await readOne({ ticket: '' })).price, { kind: 'unknown' });
 });

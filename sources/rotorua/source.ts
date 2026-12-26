@@ -28,6 +28,8 @@ const TAGS_BY_CATEGORY = new Map<string, Tag>([
 ]);
 const RACE = /\b(marathon|triathlon|trail run|ultra-trail)\b/i;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** After a day, makes it a period, which the site does not write today. */
+const SECOND_DATE = new RegExp(String.raw`\b\d{4}\b|\b\d{1,2}(?:st|nd|rd|th)? (?:${MONTHS.join('|')})`, 'i');
 
 export default defineSource<EventPage>({
   id: 'rotorua',
@@ -130,15 +132,14 @@ const textsOf = (html = '') =>
 const linesOf = (html = '') => html.split(/&#xA;|\n/i).map(plainText).filter((line) => line !== null);
 
 /**
- * « 12th Mar, 2027 - 4:00pm - 9:30pm », « Thursday 24 December 2026, 5pm–9pm (weather permitting) ». `words` is what
+ * « 2nd Jun, 2030 - 1:00pm - 3:30pm », « Tuesday 4 June 2030, 1pm–3pm (rain or shine) ». `words` is what
  * follows the day.
  */
 function sessionOf(text: string): { day: string; slot: Slot; words: string } {
   const [, date = '', month = '', year = '', rest = ''] =
     /^(?:\w+day,? )?(\d{1,2})(?:st|nd|rd|th)? ([a-z]+),? (\d{4})\b[\s,–-]*(.*)$/i.exec(text) ?? [];
   const number = MONTHS.indexOf(month.slice(0, 3).toLowerCase()) + 1;
-  // Another year after the day: a period, which the site does not write today.
-  if (!number || /\b\d{4}\b/.test(rest)) throw new Error(`date illisible : « ${text} »`);
+  if (!number || SECOND_DATE.test(rest)) throw new Error(`date illisible : « ${text} »`);
   const day = `${year}-${String(number).padStart(2, '0')}-${date.padStart(2, '0')}`;
   return { day, slot: slotOn(day, hoursInText(rest.replace(/\([^)]*\)/g, '').trim())), words: rest };
 }
