@@ -1,5 +1,5 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { changeAfter, readChangedAt, type Dated } from '../../shared/personal.ts';
+import { readChangedAt, type Dated } from '../../shared/personal.ts';
 import { TAGS, TYPES, type OpportunityType, type Tag } from '../../shared/vocabulary.ts';
 
 /** Something the radar can weigh: a fine tag, or a whole type. */
@@ -56,16 +56,6 @@ export function readSavedInterests(saved: unknown): SavedInterests {
   const interests = readInterests(radar);
   if (interests === DEFAULT_INTERESTS) return {};
   return { radar: { ...interests, changedAt: readChangedAt((radar as Partial<Dated>).changedAt) } };
-}
-
-/**
- * Changes the radar. Before the server gave or took one, this one is built on the default, so its date stays near 1970:
- * a real one, set before a reinstallation, wins over it.
- */
-export function changeRadar(mine: SavedInterests, server: SavedInterests, { axes, off }: Interests): SavedInterests {
-  const old = mine.radar;
-  const changedAt = server.radar ? changeAfter(old) : new Date(old ? Date.parse(old.changedAt) + 1 : 0).toISOString();
-  return { radar: { axes, off, changedAt } };
 }
 
 export const isOn = (interests: Interests, key: InterestKey) => !interests.off.includes(key);

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { merge } from '../../shared/personal.ts';
-import { changeRadar, DEFAULT_INTERESTS, MAX_AXES, MIN_AXES, readInterests, readSavedInterests, setLevel, toggle, toggleAxis } from './interests.ts';
+import { DEFAULT_INTERESTS, MAX_AXES, MIN_AXES, readInterests, readSavedInterests, setLevel, toggle, toggleAxis } from './interests.ts';
 
 const levelOf = (interests: typeof DEFAULT_INTERESTS, key: string) => interests.axes.find((axis) => axis.key === key)?.level;
 
@@ -57,19 +56,4 @@ test('a radar never set is not kept, so that it cannot replace a real one', () =
   for (const saved of [null, {}, { radar: null }, { radar: { axes: 'damaged', off: [] } }]) {
     assert.deepEqual(readSavedInterests(saved), {});
   }
-});
-
-test('on a phone installed again, a radar changed before the first exchange gives way to the real one', () => {
-  const real = changeRadar({}, { radar: { ...DEFAULT_INTERESTS, changedAt: '2026-01-01T00:00:00.000Z' } }, setLevel(DEFAULT_INTERESTS, 'walk', 5));
-  let fresh = changeRadar({}, {}, toggle(DEFAULT_INTERESTS, 'event'));
-  fresh = changeRadar(fresh, {}, toggle(DEFAULT_INTERESTS, 'race'));
-  assert.deepEqual(merge(real, fresh), real);
-  assert.deepEqual(merge({}, fresh).radar!.off, ['race']);
-});
-
-test('once exchanged, the latest change of the radar wins', () => {
-  const first = changeRadar({}, {}, setLevel(DEFAULT_INTERESTS, 'walk', 5));
-  const second = changeRadar(first, first, setLevel(DEFAULT_INTERESTS, 'walk', 1));
-  assert.ok(Date.parse(second.radar!.changedAt) > Date.now() - 60_000);
-  assert.deepEqual(merge(first, second), second);
 });
