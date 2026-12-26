@@ -6,6 +6,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
 ### Added
 
 - *Explorer*, the new home page: what there is to do around you today, tomorrow, this weekend or in the next 7 days, best first.
@@ -27,4 +29,5 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: ready offline or not, protected storage, date of the data and of each site.
 - The site opens with a personal code.
 
-[Unreleased]: https://github.com/tritriper/Kairos/commits/dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.1.0...dev
+[0.1.0]: https://github.com/tritriper/Kairos/releases/tag/v0.1.0

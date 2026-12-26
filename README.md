@@ -2,7 +2,8 @@
 
 What can I do here, now? Activities around a place and a time in New Zealand, usable offline.
 
-> Early stage: the server fetches its first sources; the screens to explore come next. The specification is in
+> First version: it fetches several sources, shows what fits a place and a time, and opens without network. The map and
+> the space-time view come next. The specification is in
 > [`.ia/context/specification.md`](.ia/context/specification.md) (French).
 
 **Documentation:** [user guide](https://tritriper.github.io/Kairos/) ·
