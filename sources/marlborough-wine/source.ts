@@ -1,7 +1,7 @@
 import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Draft } from '../../shared/opportunity.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
-import { slotOn, type Hours, type Slot } from '../hours.ts';
+import { hoursInText, slotOn, type Hours, type Slot } from '../hours.ts';
 import { defineSource, plainText, webAddress } from '../source.ts';
 
 interface WineryEvent {
@@ -36,13 +36,33 @@ const DAY_MS = 86_400_000;
 const EVERY_DAY_UP_TO = 7;
 /** A session that ends before this is still the evening of the day before. */
 const NIGHT_ENDS = '06:00';
-/** The form left as it was: an event of one hour across midnight. */
-const BLANK_START = '23:59';
+/** The form left as it was: an event of one hour across midnight. As an end, « late » or nothing. */
+const BLANK = '23:59';
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const MONTH = `(${MONTHS.join('|')})[a-z]*`;
-/** « 9th January », « 16 Jan. 2030 », « January 9th ». */
-const DATE = new RegExp(String.raw`\b(\d{1,2})(?:st|nd|rd|th)? ${MONTH}\b|\b${MONTH}\.? (\d{1,2})(?!\d)`, 'gi');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Whole words with their capital: neither « Marlborough » nor « 10 may come » is a month. */
+const MONTH =
+  '(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|' +
+  'Nov(?:ember)?|Dec(?:ember)?)';
+/** « 7th June », « 21 Jun. 2030 », « June 7th ». */
+const DATE = new RegExp(
+  String.raw`\b(?:(\d{1,2})(?:st|nd|rd|th)? ${MONTH}\b|${MONTH}\.? (\d{1,2})(?:st|nd|rd|th)?(?!\d))\.?(?:,? \d{4}\b)?`,
+  'g',
+);
+/** What makes a text more than a list of sessions, once its dates are written « @06-07 ». */
+const DOUBTS = [
+  /\b(cancell?ed|postponed|except|excluding)\b/i,
+  // A period, or a deadline.
+  /@\d\d-\d\d ?(to|until|till|through|[-–—]) ?@/i,
+  /\b(from|to|until|till|before|by|after) @/i,
+  /\b(sale|tickets?|book\w*|rsvp|deadline|closes?)\b[^.@]{0,40}@/i,
+  // « 7, 14 and 21 June », « June 7, 14 and 21 »: days without their month.
+  /(?<![\d@-])\d{1,2}(st|nd|rd|th)? ?(,|&|and|to|[-–—]) ?@/i,
+  /@\d\d-\d\d ?(,|&|and|[-–—]) ?(and )?\d{1,2}(st|nd|rd|th)?\b(?!([:.]\d\d)?\s?[ap]m)/i,
+];
+/** The hours that follow a date: « @06-07, 3pm to 5pm ». */
+const DATE_AND_HOURS =
+  /@(\d\d-\d\d)(?:[,:]? (\d{1,2}(?:[.:]\d\d)?\s?[ap]m(?:\s*(?:-|–|to)\s*\d{1,2}(?:[.:]\d\d)?\s?[ap]m)?))?/gi;
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const RANKS = ['first', 'second', 'third', 'fourth'];
 const MONTHLY = new RegExp(String.raw`\b(${RANKS.join('|')}) (${WEEKDAYS.join('|')}) of (?:every|each) month\b`, 'i');
@@ -87,6 +107,8 @@ export default defineSource<WineryEvent>({
         text = textIn(await (await fetch(SITE + event.path)).text());
       } catch (error) {
         const status = (error as Error).cause;
+        // Removed since the list was made.
+        if (status === 404 || status === 410) continue;
         broken += 1;
         if (typeof status !== 'number' || status < 500 || broken > MAX_BROKEN_PAGES) throw error;
       }
@@ -96,15 +118,16 @@ export default defineSource<WineryEvent>({
 
   map(event) {
     if (!event.isComplete) throw new Error('la page de l’événement est en erreur');
-    const { name, path, address } = event;
-    if (/\b(cancelled|postponed)\b/i.test(name)) return null;
+    const { name, path, venue, address } = event;
+    if (event.end < event.start) throw new Error('fin avant le début');
+    if (/\b(cancell?ed|postponed)\b/i.test(name)) return null;
     const { slots, details, confirmed } = timeOf(event);
     const today = toNzLocal(Date.now()).slice(0, 10);
     const ahead = slots.filter(({ start, end }) => (end ?? start).slice(0, 10) >= today);
     if (ahead.length === 0) return null;
 
     const text = plainText(event.text);
-    const isRace = /\bmarathon\b/i.test(name);
+    const isRace = /\bmarathon\b/i.test(name) && !FILM.test(name);
     const street = address?.split(', ')[0];
     const links = [...event.text.matchAll(/href="([^"]+)"/g)].map(([, link]) => webAddress(plainText(link)));
     return {
@@ -119,7 +142,8 @@ export default defineSource<WineryEvent>({
       details: {
         ...details,
         ...(street && /\d/.test(street) && { Adresse: street }),
-        ...(!address && { Lieu: 'À vérifier : le site ne le donne pas' }),
+        ...(!address && !venue && { Lieu: 'À vérifier : le site ne le donne pas' }),
+        ...(!address && venue && { Adresse: 'À vérifier : le site ne la donne pas' }),
       },
       url: SITE + path,
       officialUrl: links.find((link) => link && !AGENDAS.test(link)) ?? null,
@@ -137,13 +161,15 @@ function eventIn(article: string): WineryEvent {
     .map((instant) => instant.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, '$1-$2-$3T$4:$5:$6Z'));
   const name = plainText(title);
   if (!name || !start || !end) throw new Error('Événement sans nom ou sans date : la page a changé.');
-  const address = plainText(calendar.get('location'));
+  const location = plainText(calendar.get('location'));
+  const venue = plainText(/eventlist-meta-address [^>]*>(.*?)<a /s.exec(article)?.[1]);
+  const isOffice = OWN_ADDRESS.test(location ?? '');
   return {
     path,
     name,
-    venue: plainText(/eventlist-meta-address [^>]*>(.*?)<a /s.exec(article)?.[1]),
-    // A region alone says nothing.
-    address: address && address.includes(',') && !OWN_ADDRESS.test(address) ? address : null,
+    // A region alone says nothing. Some repeat the name of the event as its venue.
+    venue: isOffice || !venue || isWider(venue) || venue === name ? null : venue,
+    address: isOffice || !location || location.split(', ').every(isWider) ? null : location,
     start: toNzLocal(start),
     end: toNzLocal(end),
     text: /class="eventlist-excerpt">(.*?)<\/div>/s.exec(article)?.[1] ?? '',
@@ -177,19 +203,24 @@ function timeOf(event: WineryEvent): When {
   const to = event.end.slice(11);
   const days = daysOf(event);
   const last = dayAfter(first, days - 1);
-  if (days === 1) {
-    if (from !== BLANK_START) return { slots: [slotOn(first, { from, to })], confirmed: true, details: {} };
-    const details = { Horaires: 'À vérifier : le site ne les donne pas' };
-    return { slots: [slotOn(first, null)], confirmed: false, details };
+  const details: Record<string, string> = {};
+  let hours: Hours | null = null;
+  const isBlank = from === BLANK || from === to;
+  if (isBlank) details.Horaires = 'À vérifier : le site ne les donne pas';
+  else if (days === 1 || to > from || to < NIGHT_ENDS) hours = { from, to: to === BLANK ? null : to };
+  // From the first day to the last, not those of each day.
+  else details.Horaires = 'À vérifier : ceux du site ne valent pas pour chaque jour';
+  if (days === 1) return { slots: [slotOn(first, hours)], confirmed: !isBlank, details };
+
+  const series = seriesIn(plainText(event.text) ?? '', first, last);
+  if (series) {
+    const slots = series.map(({ day, hours: own }) => slotOn(day, own ?? hours));
+    if (series.every((session) => session.hours)) delete details.Horaires;
+    return { slots, confirmed: true, details };
   }
-  // Over several days, the hours are those of each day.
-  const hours: Hours | null = to > from || to < NIGHT_ENDS ? { from, to } : null;
-  const details: Record<string, string> = hours ? {} : { Horaires: 'À vérifier : ceux du site se contredisent' };
   if (days <= EVERY_DAY_UP_TO) {
-    return { slots: daysBetween(first, last).map((day) => slotOn(day, hours)), confirmed: true, details };
+    return { slots: daysBetween(first, last).map((day) => slotOn(day, hours)), confirmed: !isBlank, details };
   }
-  const known = seriesIn(plainText(event.text) ?? '', first, last);
-  if (known) return { slots: known.map((day) => slotOn(day, hours)), confirmed: true, details };
   const weekday = weekdayOf(first);
   if (weekday === weekdayOf(last) && new RegExp(`\\b${WEEKDAYS[weekday]}`, 'i').test(event.name)) {
     details.Date = 'À vérifier : le site ne donne que le jour de la semaine et la période';
@@ -197,7 +228,7 @@ function timeOf(event: WineryEvent): When {
     return { slots: weeks.map((day) => slotOn(day, hours)), confirmed: false, details };
   }
   details.Date = 'À vérifier : le site ne donne que la période, pas les jours';
-  if (hours) details.Horaires = `${from} – ${to}`;
+  if (hours) details.Horaires = [hours.from, hours.to].filter(Boolean).join(' – ');
   return { slots: [{ start: first, end: last }], confirmed: false, details };
 }
 
@@ -207,29 +238,34 @@ const daysBetween = (first: string, last: string) =>
   Array.from({ length: (Date.parse(last) - Date.parse(first)) / DAY_MS + 1 }, (_, i) => dayAfter(first, i));
 
 /**
- * Days of a series as its text gives them: a list of dates, or « the first Sunday of every month ». Null unless they
- * start and end with the series: the text may speak of something else.
+ * Sessions of a series as its text gives them: a list of dates, or « the first Sunday of every month ». Null when the
+ * text may speak of something else, or when they do not start and end with the series.
  */
-function seriesIn(text: string, first: string, last: string): string[] | null {
-  const all = daysBetween(first, last);
+function seriesIn(text: string, first: string, last: string): { day: string; hours: Hours | null }[] | null {
+  const marked = text.replace(DATE, (_, day, month, monthBefore, dayAfterIt) => {
+    const number = MONTHS.indexOf((month ?? monthBefore).slice(0, 3)) + 1;
+    return `@${String(number).padStart(2, '0')}-${(day ?? dayAfterIt).padStart(2, '0')}`;
+  });
+  if (DOUBTS.some((doubt) => doubt.test(marked))) return null;
+  const written = new Map([...marked.matchAll(DATE_AND_HOURS)].map(([, day, hours]) => [day, hoursInText(hours ?? null)]));
   const [, rank = '', weekday = ''] = MONTHLY.exec(text) ?? [];
   const week = RANKS.indexOf(rank.toLowerCase());
-  const written = new Set(
-    [...text.matchAll(DATE)].map(([, day, month, monthBefore, dayAfterIt]) => {
-      const number = MONTHS.indexOf((month ?? monthBefore ?? '').toLowerCase()) + 1;
-      return `${String(number).padStart(2, '0')}-${(day ?? dayAfterIt ?? '').padStart(2, '0')}`;
-    }),
-  );
   const isMonthly = (day: string) =>
     weekdayOf(day) === WEEKDAYS.indexOf(weekday.toLowerCase()) && Math.floor((Number(day.slice(8)) - 1) / 7) === week;
-  const days = all.filter(week >= 0 ? isMonthly : (day) => written.has(day.slice(5)));
-  return days[0] === first && days.at(-1) === last ? days : null;
+  const days = daysBetween(first, last).filter(week >= 0 ? isMonthly : (day) => written.has(day.slice(5)));
+  if (days[0] !== first || days.at(-1) !== last) return null;
+  // « Opens on 7 June and ends on 30 August » is a period too.
+  if (week < 0 && days.length < 3) return null;
+  return days.map((day) => ({ day, hours: written.get(day.slice(5)) ?? null }));
 }
+
+/** Told by the name: a text may only say that a film was made of the place. */
+const FILM = /\b(movie|film|screening)\b/i;
 
 function tagsOf(name: string, text: string, isRace: boolean): Tag[] {
   if (isRace) return ['official-race'];
   const all = `${name} ${text}`;
-  const isFilm = /\b(movie|film|screening)\b/i.test(name);
+  const isFilm = FILM.test(name);
   const tags: Tag[] = ['food-drink'];
   if (isFilm) tags.push('film');
   if (!isFilm && /\b(live music|music (series|on|at|in)|musicians?|live bands?|DJs?|concert)\b/i.test(all)) tags.push('concert');
@@ -239,12 +275,11 @@ function tagsOf(name: string, text: string, isRace: boolean): Tag[] {
   return tags;
 }
 
-function placeOf({ name, venue, address }: WineryEvent): Draft['place'] {
-  if (!address) return { name: REGION, near: MAIN_TOWN, region: REGION };
-  const town = address.split(', ').findLast((part) => !isWider(part)) ?? MAIN_TOWN;
-  // Some repeat the name of the event as its venue.
-  const shown = venue && venue !== name ? venue : null;
-  return { name: !shown || shown.includes(town) ? (shown ?? town) : `${shown}, ${town}`, near: TOWN_BY_AREA.get(town) ?? town, region: REGION };
+function placeOf({ venue, address }: WineryEvent): Draft['place'] {
+  if (!address) return { name: venue ? `${venue}, ${REGION}` : REGION, near: MAIN_TOWN, region: REGION };
+  const town = address.split(', ').findLast((part) => !isWider(part))!;
+  const name = !venue ? town : venue.includes(town) ? venue : `${venue}, ${town}`;
+  return { name, near: TOWN_BY_AREA.get(town) ?? town, region: REGION };
 }
 
 /** Part of an address wider than a town, or its postcode. */

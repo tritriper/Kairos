@@ -144,12 +144,40 @@ test('the dates of a series are read in its page, without the past ones', async 
   }
 });
 
-test('« the first Tuesday of every month » gives its dates, and hours that contradict each other are said', async () => {
+test('« the first Tuesday of every month » gives its dates, and hours that are not those of each day are said', async () => {
   const o = await readOne({
     dates: '20300101T060000Z/20300305T040000Z', body: 'The first Tuesday of every month, January 2030 – March 2030.',
   });
   assert.deepEqual(slotsOf(o), [{ start: '2030-02-05', end: '2030-02-05' }, { start: '2030-03-05', end: '2030-03-05' }]);
-  assert.equal(o.details.Horaires, 'À vérifier : ceux du site se contredisent');
+  assert.equal(o.details.Horaires, 'À vérifier : ceux du site ne valent pas pour chaque jour');
+});
+
+test('the hours written next to a date win over those of the form', async () => {
+  const o = await readOne({ dates: SERIES, body: 'January 1st 9am to 11am - Invented Duo February 8th, 1pm March 5th' });
+  assert.deepEqual(slotsOf(o), [
+    { start: '2030-02-08T13:00', end: null },
+    { start: '2030-03-05T17:00', end: '2030-03-05T19:00' },
+  ]);
+});
+
+test('a text that says more than a list of dates is never read as one', async () => {
+  const texts = [
+    'Once a month from 1 January to 5 March.',
+    'Every week, 1 January – 5 March.',
+    'Every week. Opens on 1 January and ends on 5 March.',
+    'January 1, 8, 15 and March 5.',
+    '1, 8 and 15 January, 5 March.',
+    '1 January, 8 February and 5 March. Early bird until 20 January.',
+    '1 January, 8 February and 5 March. Tickets on sale from noon on 20 January.',
+    '1 January, 8 February (cancelled), 5 March.',
+    'The first Tuesday of every month, except 5 February.',
+  ];
+  for (const body of texts) {
+    const o = await readOne({ dates: SERIES, body });
+    assert.deepEqual([body, o.confirmed, slotsOf(o)], [body, false, [{ start: '2030-01-01', end: '2030-03-05' }]]);
+  }
+  const wineries = await readOne({ dates: SERIES, body: '1 January and 5 March. Meet 12 Marlborough wineries; 10 may come.' });
+  assert.equal(slotsOf(wineries)?.length, 1);
 });
 
 test('a series without clear dates is to be confirmed', async () => {
@@ -170,16 +198,31 @@ test('hours left blank in the form are to be confirmed', async () => {
   assert.deepEqual(slotsOf(o), [{ start: '2030-01-19', end: '2030-01-19' }]);
   assert.equal(o.confirmed, false);
   assert.equal(o.details.Horaires, 'À vérifier : le site ne les donne pas');
+  const days = await readOne({ dates: '20300118T105900Z/20300120T115900Z', body: '' });
+  assert.deepEqual(slotsOf(days)?.map(({ start }) => start), ['2030-01-18', '2030-01-19', '2030-01-20']);
+  assert.equal(days.confirmed, false);
+  assert.equal(slotsOf(await readOne({ dates: '20300118T110000Z/20300119T110000Z' }))?.[0]?.start, '2030-01-19');
+});
+
+test('an end at the last minute of the day is unknown, one before the start is refused', async () => {
+  assert.deepEqual(slotsOf(await readOne({ dates: '20300119T040000Z/20300119T105900Z' })), [
+    { start: '2030-01-19T17:00', end: null },
+  ]);
+  site({ dates: '20300119T040000Z/20300119T020000Z' });
+  assert.match((await read()).rejected[0]!.reason, /fin avant le début/);
 });
 
 test('a place that is not given is said, never shown as the office of the organisation', async () => {
   const office = '85 Budge Street, Blenheim, Marlborough, 7201, New Zealand';
-  for (const location of ['', 'Marlborough', office]) {
-    const o = await readOne({ location, venue: location && 'Wine Marlborough' });
+  for (const location of ['', 'Marlborough', 'Marlborough, 7201, New Zealand', office]) {
+    const o = await readOne({ location, venue: location === office ? 'Wine Marlborough' : 'Marlborough' });
     assert.equal(o.place.name, 'Marlborough');
     assert.equal(o.place.exact, false);
     assert.deepEqual(o.details, { Lieu: 'À vérifier : le site ne le donne pas' });
   }
+  const o = await readOne({ location: 'Marlborough, New Zealand' });
+  assert.equal(o.place.name, 'Invented Estate, Marlborough');
+  assert.deepEqual(o.details, { Adresse: 'À vérifier : le site ne la donne pas' });
 });
 
 test('an area missing from the official names is placed at the closest town, an unknown one is refused', async () => {
@@ -201,21 +244,24 @@ test('another agenda is not the page of the organiser', async () => {
 test('concerts, films, workshops and races are told apart', async () => {
   assert.deepEqual(await kindOf('Invented Evening', 'Live music and techno.'), ['event', 'food-drink', 'concert', 'electronic']);
   assert.deepEqual(await kindOf('Invented Movie Night', 'With live music.'), ['event', 'food-drink', 'film']);
+  assert.deepEqual(await kindOf('Invented Movie Marathon'), ['event', 'food-drink', 'film']);
   assert.deepEqual(await kindOf('Paint and Sip'), ['event', 'food-drink', 'workshop']);
   assert.deepEqual(await kindOf('Invented Festival'), ['event', 'food-drink', 'festival']);
   assert.deepEqual(await kindOf('Invented Half Marathon', 'Live music.'), ['race', 'official-race']);
 });
 
 test('a cancelled event is left out', async () => {
-  site({ name: 'CANCELLED - Invented Tunes' });
+  site({ name: 'CANCELLED - Invented Tunes' }, { name: 'Invented Tunes (canceled)' });
   const { opportunities, rejected } = await read();
   assert.deepEqual([opportunities, rejected], [[], []]);
 });
 
-test('a page in error is refused alone, a site that is down fails', async () => {
-  site({}, { dates: SERIES, body: broken() });
+test('a page in error is refused alone, a removed one is skipped, a site that is down fails', async () => {
+  const removed = new Response('gone', { status: 404 });
+  site({}, { dates: SERIES, body: broken() }, { dates: SERIES, body: removed });
   const { opportunities, rejected } = await read();
   assert.equal(opportunities.length, 1);
+  assert.equal(rejected.length, 1);
   assert.equal(rejected[0]!.reason, 'lecture impossible : la page de l’événement est en erreur');
   mock.restoreAll();
   site(...[1, 2, 3].map(() => ({ dates: SERIES, body: broken() })));
