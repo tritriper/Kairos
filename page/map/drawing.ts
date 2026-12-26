@@ -36,6 +36,8 @@ export interface Pin {
   opportunity: Opportunity;
   /** Only at some dates: drawn full. */
   isDated: boolean;
+  /** Not possible in the range: drawn pale. */
+  isLater: boolean;
 }
 
 export interface Scene {
@@ -50,7 +52,8 @@ export interface Scene {
 }
 
 export interface Listener {
-  onPins: (ids: string[]) => void;
+  /** `isKey`: with the keyboard, which has to follow to what opens. */
+  onPins: (ids: string[], isKey: boolean) => void;
   onPoint: (point: Point) => void;
   /** The map no longer shows the area as it did at first. */
   onMove: (isAway: boolean) => void;
@@ -98,6 +101,8 @@ export class Drawing {
   #groups: { zoom: number; groups: Group<Pin>[] } | null = null;
   #home: Camera | null = null;
   #touch: ReturnType<typeof setTimeout> | undefined;
+  #isZooming = false;
+  #isGone = false;
 
   constructor(element: HTMLElement, listener: Listener) {
     this.#listener = listener;
@@ -114,7 +119,14 @@ export class Drawing {
       maxBoundsViscosity: 1,
     }).fitBounds(COUNTRY);
     for (const layer of [this.#area, this.#lines, this.#marks]) layer.addTo(this.#map);
+    this.#map.on('zoomanim', () => {
+      this.#isZooming = true;
+    });
+    this.#map.on('zoomend', () => {
+      this.#isZooming = false;
+    });
     this.#map.on('moveend', () => {
+      if (this.#isGone) return;
       this.#draw();
       this.#listener.onMove(this.#isAway());
     });
@@ -132,9 +144,12 @@ export class Drawing {
   }
 
   remove(): void {
+    this.#isGone = true;
     clearTimeout(this.#touch);
     this.#resize.disconnect();
-    this.#map.remove();
+    // Leaflet still moves a removed map at the end of a zoom, and fails.
+    if (this.#isZooming) this.#map.once('moveend', () => setTimeout(() => this.#map.remove()));
+    else this.#map.remove();
   }
 
   get camera(): Camera {
@@ -259,14 +274,20 @@ export class Drawing {
       const ids = group.items.map((pin) => pin.opportunity.id);
       const isChosen = ids.some((id) => chosen.ids.has(id));
       const size = count === 1 ? 13 : count < 100 ? 24 : 30;
-      const dot = span(['pin', group.items.some((pin) => pin.isDated) && 'dated', count > 1 && 'many', isChosen && 'chosen']);
+      const dot = span(['pin', group.items.some((pin) => pin.isDated) && 'dated', count > 1 && 'many', group.items.every((pin) => pin.isLater) && 'later', isChosen && 'chosen']);
       if (count > 1) dot.textContent = String(count);
       const best = group.items[0]!.opportunity.name;
       const marker = this.#put(this.#map.unproject([group.x, group.y], zoom), TOUCH, dot, this.#marks, {
         interactive: true, keyboard: true, zIndexOffset: isChosen ? 1000 : 0,
       });
-      marker.getElement()?.setAttribute('aria-label', count === 1 ? best : `${count} idées, dont ${best}`);
-      marker.on('click', () => this.#listener.onPins(ids));
+      marker.on('click', () => this.#listener.onPins(ids, false));
+      const button = marker.getElement()!;
+      button.setAttribute('aria-label', count === 1 ? best : `${count} idées, dont ${best}`);
+      button.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        this.#listener.onPins(ids, true);
+      });
       dots.push(square(group, size));
       if (count === 1 && zoom >= NAME_ZOOM) labels.push(label(best, 'name', group, size / 2 + 3));
     }

@@ -142,11 +142,14 @@ test('an imported map replaces the previous one, and an unreadable file changes 
   const summary = await answer.json();
   assert.deepEqual({ ...summary, importedAt: '' }, { importedAt: '', tiles: 1, tracks: 1 });
 
-  for (const wrong of [[], { tiles: {} }, { tiles: { '../x': 'AAAA' }, tracks: {} }, { tiles: { '5/1/1': '"' }, tracks: {} }]) {
+  for (const wrong of [[], { tiles: {}, tracks: {} }, { tiles: { '5/1/1': 'AAAA' } }, { tiles: { '../x': 'AAAA' }, tracks: {} }, { tiles: { '5/1/1': '"' }, tracks: {} }]) {
     const refused = await send(wrong);
     assert.equal(refused.status, 400);
     assert.match((await refused.json()).error, /pas une carte/);
   }
+  const big = await app.request('/api/map', { method: 'POST', headers: { ...headers, 'Content-Length': String(1024 ** 3) }, body: '{}' });
+  assert.equal(big.status, 413);
+  assert.match((await big.json()).error, /trop gros/);
   assert.deepEqual(await read('/api/map'), summary);
   assert.deepEqual(await read('/api/map/tiles'), [['5/30/20', 'UklG']]);
   assert.deepEqual(await read('/api/map/tracks'), [{ id: 'example:lake', lines: ['_p~iF~ps|U?'] }]);

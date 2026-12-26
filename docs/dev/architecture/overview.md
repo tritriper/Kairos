@@ -71,6 +71,7 @@ The map is in `page/map/`, on the same `Selection`:
 |----------------------|-----------------------------------------------------------------------------------------|
 | `drawing.ts`         | the only file that knows Leaflet: draws a scene, says what was touched                  |
 | `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
+| `shown.ts`           | what is on the map, and what is too late today or only there because it was asked for   |
 | `map-store.ts`       | what is chosen and where the map looked, to find both again after the page of an item   |
 | `groups.ts`          | points that would overlap become one                                                    |
 | `labels.ts`          | names of towns and of single points, only where there is room                           |

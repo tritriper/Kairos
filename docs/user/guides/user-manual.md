@@ -32,8 +32,8 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 
 Le bouton **Carte**, en bas de la liste, montre les mêmes idées sur le relief du pays. **Liste** revient à la liste.
 
-- **Un rond plein** n'a lieu qu'à certaines dates, un rond vide est toujours là. **Un nombre** réunit plusieurs idées
-  proches : zoome pour les séparer, ou touche-le pour les voir toutes.
+- **Un rond plein** n'a lieu qu'à certaines dates, un rond vide est toujours là, un rond pâle n'est plus possible
+  aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
 - **Les lignes** sont les tracés des randos. Zoome pour les voir ; celui de la rando choisie passe en rose.
 - **Touche un endroit vide**, puis « Chercher autour de ce point », pour regarder ailleurs.
 - **Recentrer** revient sur le lieu et le rayon choisis.

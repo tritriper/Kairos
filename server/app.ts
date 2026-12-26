@@ -38,8 +38,18 @@ const notebookSchema = z.record(
 
 /** The file of the map: see ADR 0016. */
 const mapSchema = z.strictObject({
-  tiles: z.record(z.string().regex(/^\d+\/\d+\/\d+$/), z.base64().min(1)),
+  tiles: z
+    .record(z.string().regex(/^\d+\/\d+\/\d+$/), z.base64().min(1))
+    // An empty map would erase a good one.
+    .refine((tiles) => Object.keys(tiles).length > 0),
   tracks: z.record(z.string().min(1), z.array(z.string().regex(/^[?-~]+$/)).min(1)),
+});
+
+const mapLimit = bodyLimit({
+  maxSize: MAX_MAP_BYTES,
+  onError: () => {
+    throw new HTTPException(413, { message: 'Fichier trop gros (100 Mo au plus).' });
+  },
 });
 
 interface Parts {
@@ -127,7 +137,7 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
   for (const part of ['tiles', 'tracks'] as const) {
     api.get(`/map/${part}`, etag(), (c) => c.body(store.mapJson(part), 200, { 'Content-Type': 'application/json' }));
   }
-  api.post('/map', bodyLimit({ maxSize: MAX_MAP_BYTES }), async (c) => {
+  api.post('/map', mapLimit, async (c) => {
     const { tiles, tracks } = await body(c.req.raw, mapSchema, 'Ce fichier n’est pas une carte Kairos.');
     store.saveMap(
       new Date().toISOString(),
