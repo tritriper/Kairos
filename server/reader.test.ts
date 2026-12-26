@@ -111,6 +111,25 @@ test('a doubtful position is kept near its town only', async () => {
   assert.deepEqual(opportunities.map(({ place }) => [place.lat, place.exact]), [[-38.75, true], [-38.7, false]]);
 });
 
+test('the place names do not wait for the pause of the source', async () => {
+  mock.method(globalThis, 'fetch', async () => new Response('fine'));
+  const source = exampleSource({
+    pauseMs: 60_000,
+    async *read({ fetch }) {
+      await fetch('https://example.org/events');
+      yield exampleDraft('1', { place: { name: 'Taupō', near: 'Taupō' } });
+    },
+  });
+  const places = {
+    finder: async (fetch: ReadContext['fetch']) => {
+      await fetch('https://example.org/places');
+      return new PlaceFinder([]);
+    },
+  };
+  const { read } = await readSource(source, { ...options, places, signal: AbortSignal.timeout(2000) });
+  assert.equal(read, 1);
+});
+
 test('without the place names the whole read fails, instead of losing part of it', async () => {
   const places = {
     finder: async () => {

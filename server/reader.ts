@@ -13,6 +13,7 @@ import type { Places } from './places.ts';
 z.config(fr());
 
 const DAY_MS = 86_400_000;
+const DEFAULT_PAUSE_MS = 1000;
 const REQUEST_TIMEOUT_MS = 60_000;
 const RETRY_STATUS = new Set([429, 502, 503, 504]);
 const MAX_RETRIES = 2;
@@ -44,12 +45,14 @@ export async function readSource(source: Source, options: ReadOptions): Promise<
   const limit = options.limit ?? null;
   const { redact, signal } = options;
   const context: ReadContext = {
-    fetch: politeFetch(source.pauseMs ?? 1000, options),
+    fetch: politeFetch(source.pauseMs ?? DEFAULT_PAUSE_MS, options),
     secrets: options.secrets,
     file: options.file ?? '',
     limit,
     signal,
   };
+  // Another site: the pause of the source does not apply.
+  const fetchPlaces = politeFetch(DEFAULT_PAUSE_MS, options);
   const kept = new Map<string, Opportunity>();
   const rejected = new Map<string, Rejection>();
   const reject = (fullReason: string, item: unknown) => {
@@ -71,7 +74,7 @@ export async function readSource(source: Source, options: ReadOptions): Promise<
     }
     if (draft !== null) {
       // Outside the `try`: without the place names, the whole read is incomplete.
-      const finder = isToFind(draft) ? await options.places?.finder(context.fetch) : undefined;
+      const finder = isToFind(draft) ? await options.places?.finder(fetchPlaces) : undefined;
       const outcome = finder ? locate(draft, finder) : draft;
       const result = typeof outcome === 'string' ? outcome : complete(source, outcome, now);
       if (typeof result === 'string') reject(result, item);

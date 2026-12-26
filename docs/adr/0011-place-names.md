@@ -19,7 +19,7 @@ town. [ADR 0008](../0008-data-and-tokens-outside-git/) keeps fetched data out of
 - A source gives `near`, a town or an address, and `region` when it knows it, instead of a position. The server adds the
   position of the town, with `exact: false`.
 - **Exact names only**, whatever the case, accents or macrons. An address is read from its end: the town or region
-  first, then more precise names near it.
+  first, then a more precise name near it. An unknown town stops the search: what comes before is a venue.
 - **Two possible places count as none.** The item is refused, with the reason on the *Sources* page. A short list in the
   code settles the few towns that share their name with a hamlet.
 - Without any list, the read of the source fails and its previous data stays. An old list is used when a new one cannot
