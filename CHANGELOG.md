@@ -16,6 +16,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
 - New source: the agricultural fairs and horse shows of the Royal Agricultural Society.
+- New source: the farmers' markets of the whole country, with their day, hours and season.
 - New source: concerts, shows, sport, festivals and exhibitions in Auckland, with the hours of each session.
 - Southland events: Invercargill, Gore, Te Anau, the Catlins and Stewart Island, with their hours and prices.
 - Wellington events: concerts, shows, matches, exhibitions and festivals, with the days of each season; a date known only by its month is marked as to be confirmed.
