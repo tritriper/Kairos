@@ -17,7 +17,7 @@ export function Status() {
   const now = useNow();
   const { checkedAt, isSaved, isChecking, failure } = kept.opportunities.use();
   const places = kept.places.use();
-  const [tracks, tiles] = [kept.tracks.use(), kept.tiles.use()];
+  const map = [kept.tracks.use(), kept.model.use(), kept.tiles.use()];
   const isReady = useIsReady();
   const { isPageKept, isProtected, hasNewPage } = phoneStore.use();
   const failing = useFailingSources(!isChecking && !failure);
@@ -36,9 +36,9 @@ export function Status() {
             {places.isChecking ? 'Les noms de lieux arrivent.' : 'Les noms de lieux manquent : sans réseau, tu ne pourras pas chercher une ville.'}
           </p>
         )}
-        {!(tracks.isSaved && tiles.isSaved) && (
+        {!map.every((part) => part.isSaved) && (
           <p className="warn">
-            {tracks.isChecking || tiles.isChecking ? 'La carte arrive.' : 'La carte manque : sans réseau, elle n’aura ni relief ni tracés.'}
+            {map.some((part) => part.isChecking) ? 'La carte arrive.' : 'La carte manque : sans réseau, elle n’aura ni relief ni tracés.'}
           </p>
         )}
         <dl>

@@ -3,7 +3,7 @@ title: Overview
 description: How the system is built. Source of truth for the architecture.
 ---
 
-Built so far: the server, the sources, the *Sources* page, *Explorer*, the map, the page of an opportunity
+Built so far: the server, the sources, the *Sources* page, *Explorer*, the map, the space-time views, the page of an opportunity
 and the offline copy.
 
 ## Context
@@ -87,7 +87,18 @@ The map is in `page/map/`, on the same `Selection`:
 | `labels.ts`          | names of towns and of single points, only where there is room                           |
 | `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |
 
-A new view (space-time) takes the same `Selection` and the same address.
+The space-time views, *Horizon* and *Relief*, are in `page/spacetime/`, on the same `Selection` and the same address. They
+share the sheet of the map, and what is chosen:
+
+| Where in `page/spacetime/` | Does                                                                                 |
+|----------------------------|--------------------------------------------------------------------------------------|
+| `days.ts`                  | which days each thing happens, and another first day for the same range              |
+| `SpaceTime.tsx`            | turns the selection into a scene; `Strip.tsx` is the row of days to slide            |
+| `stage.ts`                 | the two canvases, the fingers (`gestures.ts`) and what they change                   |
+| `horizon.ts`, `depth.ts`   | days side by side, distance towards the back; latitude without a place               |
+| `relief.ts`, `model.ts`    | what goes over the model of the country, and where a position falls on the screen    |
+| `terrain.ts`               | the only file that knows three.js, loaded when *Relief* opens                        |
+| `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
 
 ## Without network
 
@@ -132,4 +143,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Notebook](../../adr/0014-notebook/) ·
 [One event, several sources](../../adr/0015-duplicates/) ·
 [Map](../../adr/0016-map/) ·
-[A code per person](../../adr/0017-code-per-person/)
+[A code per person](../../adr/0017-code-per-person/) ·
+[Space-time views](../../adr/0018-space-time/)

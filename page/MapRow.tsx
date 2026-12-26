@@ -38,12 +38,13 @@ export function MapRow({ onRefused }: { onRefused: () => void }) {
       <div className="row">
         <button className="title" aria-expanded={isOpen} aria-controls={panelId} onClick={() => setIsOpen(!isOpen)}>
           <strong>Carte</strong>
-          <small>Le relief du pays et les tracés des randos, pour la vue Carte.</small>
+          <small>Le relief du pays, sa maquette et les tracés des randos, pour les vues Carte et Relief.</small>
           {map && (
             <small className="facts">
               <span>Une fois</span>
               <span>{map.tiles.toLocaleString('fr')} images</span>
               <span>{map.tracks.toLocaleString('fr')} tracés</span>
+              {map.importedAt && !map.hasModel && <span className="warn">sans maquette : importer un fichier plus récent</span>}
               <span>{map.importedAt ? ago(map.importedAt) : 'jamais importée'}</span>
             </small>
           )}

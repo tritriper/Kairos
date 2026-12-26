@@ -29,11 +29,10 @@ interface Props {
   now: string;
   range: Range;
   onSpot: (spot: Spot) => void;
-  onList: () => void;
 }
 
 /** The same opportunities as the list, on the relief of the country. Touching a point lists what is there. */
-export function MapView({ all, selection, view: { spot, radius }, center, now, range, onSpot, onList }: Props) {
+export function MapView({ all, selection, view: { spot, radius }, center, now, range, onSpot }: Props) {
   const chosen = chosenStore.use();
   const places = kept.places.use().items ?? NO_PLACES;
   const runsSources = useIsMaintainer();
@@ -114,7 +113,6 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
               Relief LINZ, tracés DOC
             </small>
             {isAway && <button className="button" onClick={() => drawing.current!.goHome()}>Recentrer</button>}
-            <button className="button main" onClick={onList}>Liste</button>
           </div>
           <Sheet
             chosen={chosen} shown={shown} center={center} now={now} range={range} places={places} onSpot={onSpot}

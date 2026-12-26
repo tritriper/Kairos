@@ -44,13 +44,29 @@ const personalSchemas = {
   ),
 };
 
-/** The file of the map: see ADR 0016. */
+/** The model of the country: see `Model` in `shared/map.ts`. */
+const modelSchema = z
+  .strictObject({
+    vertices: z.array(z.number()).min(9),
+    faces: z.array(z.int().nonnegative()).min(4),
+    coasts: z.array(z.tuple([z.int().nonnegative(), z.int().nonnegative()])),
+    shelves: z.array(z.array(z.array(z.number()).min(6))),
+  })
+  .refine(({ vertices, faces, coasts }) => {
+    const count = vertices.length / 3;
+    return Number.isInteger(count) && faces.length % 4 === 0
+      && faces.every((value, index) => value < (index % 4 === 3 ? 7 : count))
+      && coasts.every(([from, to]) => from < to && to <= count);
+  });
+
+/** The file of the map: see ADR 0016 and ADR 0018. */
 const mapSchema = z.strictObject({
   tiles: z
     .record(z.string().regex(/^\d+\/\d+\/\d+$/), z.base64().min(1))
     // An empty map would erase a good one.
     .refine((tiles) => Object.keys(tiles).length > 0),
   tracks: z.record(z.string().min(1), z.array(z.string().regex(/^[?-~]+$/)).min(1)),
+  model: modelSchema.optional(),
 });
 
 const mapLimit = bodyLimit({
@@ -145,7 +161,7 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
     return c.json(places);
   });
 
-  for (const part of ['tiles', 'tracks'] as const) {
+  for (const part of ['tiles', 'tracks', 'model'] as const) {
     api.get(`/map/${part}`, etag(), (c) => c.body(store.mapJson(part), 200, { 'Content-Type': 'application/json' }));
   }
 
@@ -170,11 +186,12 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
 
   api.get('/map', (c) => c.json(store.map()));
   api.post('/map', mapLimit, async (c) => {
-    const { tiles, tracks } = await body(c.req.raw, mapSchema, 'Ce fichier n’est pas une carte Kairos.');
+    const { tiles, tracks, model } = await body(c.req.raw, mapSchema, 'Ce fichier n’est pas une carte Kairos.');
     store.saveMap(
       new Date().toISOString(),
       Object.entries(tiles),
       Object.entries(tracks).map(([id, lines]) => ({ id, lines })),
+      model ?? null,
     );
     return c.json(store.map());
   });

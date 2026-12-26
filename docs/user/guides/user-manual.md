@@ -32,9 +32,28 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 - **En orange**, ce qu'il faut vérifier parce que le site ne le dit pas : heure, horaires, durée, date. Rien n'est deviné.
   Aussi le jour où un lieu fermé rouvre.
 
+### Horizon et Relief
+
+En bas de l'écran, **Liste**, **Horizon**, **Relief** et **Carte** montrent les mêmes idées de quatre façons.
+
+**Horizon** met les jours côte à côte et la distance en profondeur : plus c'est haut, plus c'est loin. Sans lieu choisi,
+le haut est le nord du pays.
+
+- **Un signe plein** n'a lieu que ces jours-là ; une barre dit qu'il dure. Un contour vide est toujours là.
+- **La forme et la couleur** disent le type : elles sont à côté des chiffres, en haut. Plus c'est gros, plus ça te ressemble.
+- **Glisse** d'un côté à l'autre pour changer de jour, écarte deux doigts pour regarder plus près.
+- **Touche un signe** pour voir ce que c'est, ou **un jour**, en bas, pour l'ouvrir dans Relief.
+- **Un jour seul** se lit mieux avec les suivants : touche **Voir 7 jours**. Au plus, 31 jours à la fois.
+
+**Relief** pose les mêmes idées sur une maquette du pays. Le chiffre dans un repère est le jour, plein pour le jour choisi ;
+**×3** réunit trois idées proches. Un doigt tourne la maquette, deux doigts zooment, **Recentrer** la remet droite.
+
+Sous les deux vues, **la frise** montre les jours à venir, plus hauts quand il s'y passe plus de choses : glisse-la ou touche un
+jour.
+
 ### La carte
 
-Le bouton **Carte**, en bas de la liste, montre les mêmes idées sur le relief du pays. **Liste** revient à la liste.
+**Carte**, en bas de l'écran, montre les mêmes idées sur le relief du pays.
 
 - **Un rond plein** n'a lieu qu'à certaines dates, un rond vide est toujours là, un rond pâle n'est plus possible
   aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
@@ -82,7 +101,7 @@ Tout ce que tu gardes : tes favoris, les prochaines dates d'abord, puis ce que t
 
 ## Sans réseau
 
-Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : la liste, la carte, les fiches,
+Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : les quatre vues, les fiches,
 la recherche d'une ville, l'araignée, les favoris, le Carnet et la position GPS. Seuls les liens vers les autres sites et la page
 Sources demandent du réseau.
 
@@ -120,7 +139,7 @@ Réservée au mainteneur. Une ligne par site d'où viennent les informations. To
 - **Récupérer maintenant** relance une récupération complète.
 - **Le token** se colle une fois. Il n'est plus jamais affiché : tu peux seulement le remplacer ou le supprimer.
 - **Importer un fichier** remplace ce que le fichier précédent avait apporté.
-- **Carte**, en bas, reçoit le fichier du relief et des tracés. Chaque téléphone le garde ensuite : environ 15 Mo, une seule
+- **Carte**, en bas, reçoit le fichier du relief, de la maquette et des tracés. Chaque téléphone le garde ensuite : environ 15 Mo, une seule
   fois. Préfère le Wi-Fi.
 
 Beaucoup d'agendas ne donnent que la ville : l'événement est alors placé au centre de cette ville. Si la ville est

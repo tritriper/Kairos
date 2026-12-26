@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, redirect, useRevalidator, useRouteError } from 'react-router';
-import type { Tile, Track } from '../shared/map.ts';
+import type { Model, Tile, Track } from '../shared/map.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
 import type { PlaceName } from '../shared/place-name.ts';
 import { ApiError, isRefused } from './api.ts';
@@ -18,6 +18,7 @@ export const kept = {
   opportunities: new Kept<Opportunity>('/opportunities'),
   places: new Kept<PlaceName>('/places'),
   tracks: new Kept<Track>('/map/tracks'),
+  model: new Kept<Model>('/map/model'),
   tiles: new Kept<Tile>('/map/tiles', TILES_TIMEOUT_MS),
 };
 const all = Object.values(kept);
@@ -30,7 +31,7 @@ export const dataRoute = {
     try {
       await kept.opportunities.load();
       // Not awaited: the list does without them, but they must be there before the network goes.
-      for (const one of [kept.places, kept.tracks, kept.tiles]) void one.load().catch(() => undefined);
+      for (const one of [kept.places, kept.tracks, kept.model, kept.tiles]) void one.load().catch(() => undefined);
       return null;
     } catch (error) {
       if (isRefused(error)) throw redirect('/code');

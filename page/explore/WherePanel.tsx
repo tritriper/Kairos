@@ -1,10 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { PlaceName } from '../../shared/place-name.ts';
-import type { Spot } from './address.ts';
+import { RADIUSES, type Spot } from './address.ts';
 import { placeText, type PlaceSearch } from './place-search.ts';
 import { loadPlaces } from './places.ts';
-
-const RADIUSES = [10, 30, 60, 100, 200];
 
 interface Props {
   spot: Spot;
