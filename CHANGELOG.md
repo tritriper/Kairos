@@ -14,6 +14,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
 - *Carnet*: your favourites, what you have done and your notes in one place, copied to the server and back after a reinstallation.
 - What looks like a favourite goes up a little in the list.
+- An event announced by several sites shows once, with all its links; when it is not sure, the two pages point to each other.
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
 - New source: the agricultural fairs and horse shows of the Royal Agricultural Society.

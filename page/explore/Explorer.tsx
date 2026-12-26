@@ -2,7 +2,7 @@ import { useMemo, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { isMaintainer } from '../../shared/person.ts';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
-import { useOpportunities } from '../data.tsx';
+import { useIdeas } from '../data.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
 import { personStore } from '../person.ts';
 import type { Panel, View } from './address.ts';
@@ -12,7 +12,7 @@ import { isOn, toggle } from './interests.ts';
 import { interestsStore } from './interests-store.ts';
 import { InterestsPanel } from './InterestsPanel.tsx';
 import { SHORTCUTS, type Shortcut } from './moment.ts';
-import { likedKeys } from './notebook.ts';
+import { entryOf, likedKeys } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
 import { RadarIcon } from './Radar.tsx';
 import { Row } from './Row.tsx';
@@ -33,7 +33,7 @@ const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jou
 
 /** Home: what there is to do, around a place, during a range. */
 export function Explorer() {
-  const all = useOpportunities();
+  const all = useIdeas();
   const interests = interestsStore.use();
   const notebook = notebookStore.use();
   const runsSources = isMaintainer(personStore.use());
@@ -88,7 +88,7 @@ export function Explorer() {
             <Row
               key={found.opportunity.id}
               found={found}
-              entry={notebook[found.opportunity.id]}
+              entry={entryOf(notebook, found.opportunity)}
               isOneDay={isOneDay}
               firstDay={firstDay}
             />

@@ -1,9 +1,8 @@
 import { Link, useLocation } from 'react-router';
 import type { Entry } from '../../shared/notebook.ts';
-import type { Opportunity } from '../../shared/opportunity.ts';
-import { useOpportunities } from '../data.tsx';
+import { useIdeas } from '../data.tsx';
 import { dayOf, firstMinute } from './days.ts';
-import { pages, write } from './notebook.ts';
+import { pages, write, type Page } from './notebook.ts';
 import { notebookStore, notebookSync } from './notebook-store.ts';
 import { Row } from './Row.tsx';
 import { distance, outlook, type Found, type Point } from './select.ts';
@@ -13,12 +12,12 @@ const TITLES = { favourites: 'Favoris', done: 'Faits', notes: 'Avec une note' } 
 
 /** What the person keeps: next dates first, then what is always there, then what is over. */
 export function Notebook() {
-  const all = useOpportunities();
+  const all = useIdeas();
   const notebook = notebookStore.use();
   const isCopied = notebookSync.state.use() === 'copied';
   const { center, now } = useView();
   const { search } = useLocation();
-  const byPage = pages(notebook);
+  const byPage = pages(notebook, all);
   const isEmpty = Object.values(byPage).every((entries) => entries.length === 0);
   return (
     <>
@@ -31,7 +30,7 @@ export function Notebook() {
         {Object.entries(TITLES).map(([key, title]) => {
           const entries = byPage[key as keyof typeof TITLES];
           if (entries.length === 0) return null;
-          const lines = entries.map(([id, entry]) => toLine(id, entry, all.find((o) => o.id === id), center, now));
+          const lines = entries.map((page) => toLine(page, center, now));
           return (
             <section key={key}>
               <div className="heading"><h2>{title} <span>{entries.length}</span></h2></div>
@@ -62,7 +61,7 @@ interface LineData {
   rank: string;
 }
 
-function toLine(id: string, entry: Entry, o: Opportunity | undefined, center: Point | null, now: string): LineData {
+function toLine({ id, entry, idea: o }: Page, center: Point | null, now: string): LineData {
   if (!o) return { id, entry, found: null, isOver: true, rank: `4${entry.name}` };
   const { when, ...match } = outlook(o, { start: now, end: `${dayOf(now)}T23:59` }, now);
   const found = { opportunity: o, km: center && distance(center, o.place), ...match, axis: null, isLiked: false, points: 0 };

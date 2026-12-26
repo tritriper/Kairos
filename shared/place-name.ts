@@ -17,7 +17,7 @@ export function simplify(name: string): string {
     .normalize('NFD')
     .replace(/[\p{M}'’‘]/gu, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .replace(/^mt /, 'mount ')
     .replace(/^st /, 'saint ');

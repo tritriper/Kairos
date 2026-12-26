@@ -53,6 +53,9 @@ la page d'où vient l'information, avec la date où elle a été lue.
 - **Maps** ouvre Google Maps. Pour une rando, « autre app de carte » propose les apps du téléphone, comme Organic Maps, qui
   guident à pied sans réseau.
 - **Favori, Fait et Ma note** s'enregistrent tout de suite, même sans réseau. La liste les rappelle, et le Carnet les réunit.
+- **Plusieurs sites, une seule fiche** : un événement annoncé par plusieurs sites n'apparaît qu'une fois, avec un lien « Voir
+  sur… » pour chacun. Si l'un donne une autre heure ou d'autres dates, c'est écrit en orange.
+- **Peut-être le même événement** : quand Kairos n'est pas sûr, il garde deux fiches et les relie. Compare-les toi-même.
 - Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.
 
 ### Le Carnet
