@@ -66,6 +66,7 @@ const ALIASES: Record<string, string> = {
 /** Towns that the list calls « Locality », like the few houses elsewhere that share their name. */
 const WELL_KNOWN: Record<string, string> = {
   karamea: 'buller',
+  otorohanga: 'otorohanga',
   oxford: 'waimakariri',
   shannon: 'horowhenua',
   waitangi: 'far north',
@@ -75,7 +76,7 @@ const WELL_KNOWN: Record<string, string> = {
 /** Same name less than this far apart: the same place listed twice. */
 const SAME_PLACE_KM = 10;
 /** « Kumeū, Auckland »: how far the first may be from the second. */
-const NEARBY_KM = 50;
+const NEARBY_KM = 35;
 
 /** Finds a town by its exact name. Two possible answers count as none: a wrong position is worse than a refusal. */
 export class PlaceFinder {
@@ -88,7 +89,7 @@ export class PlaceFinder {
       for (const key of new Set([place.name, ...place.name.split(/[/()]/)].map(simplify))) {
         if (key) this.#byName.set(key, [...(this.#byName.get(key) ?? []), place]);
       }
-      for (const district of place.districts.map(councilName)) {
+      for (const district of councils(place)) {
         if (!this.#areas.has(district)) this.#areas.set(district, new Set([district]));
       }
     }
@@ -103,7 +104,7 @@ export class PlaceFinder {
     if (region !== undefined) {
       const districts = this.#area(simplify(region));
       if (!districts) return `région inconnue : « ${region} »`;
-      zone = { districts, center: null };
+      zone = { districts, center: null, isArea: true };
     }
     let found: PlaceName | null = null;
     let problem = `ville introuvable : « ${address} »`;
@@ -112,18 +113,17 @@ export class PlaceFinder {
       if (!name || COUNTRY.has(name)) continue;
       const area = this.#area(name);
       const outcome = this.#pick(name, area, zone);
-      if (outcome !== null && outcome !== 'several') {
+      if (outcome === 'several') return `plusieurs lieux possibles : « ${part.trim()} »`;
+      if (outcome) {
         found = outcome;
-        zone = { districts: area ?? new Set(outcome.districts.map(councilName)), center: outcome };
-      } else if (outcome === 'several') {
-        if (!found) problem = `plusieurs lieux possibles : « ${part.trim()} »`;
-      } else if (area && !found) {
-        problem = `région, pas ville : « ${part.trim()} »`;
+        zone = { districts: area ?? new Set(councils(outcome)), center: outcome, isArea: !!area };
+      } else if (!found) {
+        // Anything before an unknown town is a venue: its name may be that of a far-away village.
+        if (!area) return `ville introuvable : « ${address} »`;
         const shared = zone && common(area, zone.districts);
-        zone = { districts: shared?.size ? shared : area, center: null };
+        zone = { districts: shared?.size ? shared : area, center: null, isArea: true };
+        problem = `région, pas ville : « ${part.trim()} »`;
       }
-      // Without a known town or region, what comes before is a venue: its name may be that of a far-away village.
-      if (!zone) break;
     }
     return found ?? problem;
   }
@@ -135,28 +135,35 @@ export class PlaceFinder {
   #pick(name: string, area: Set<string> | undefined, zone: Zone | null): PlaceName | 'several' | null {
     const short = name.replace(/ (central|cbd|city centre|city|township|town|village)$/, '');
     const all = [ALIASES[name] ?? name, short].map((key) => this.#byName.get(key)).find(Boolean) ?? [];
-    const inZone = all.filter((place) => {
-      if (zone && !isInside(place, zone)) return false;
-      // « Northland » is also a suburb of Wellington, « Marlborough » one of Auckland: the region is meant.
-      const meansArea = area && (!zone || common(area, zone.districts).size > 0);
-      return !meansArea || short !== name || rank(place) <= TOWN;
-    });
-    const known = inZone.find((place) => place.districts.some((district) => councilName(district) === WELL_KNOWN[name]));
+    const inZone = all.filter((place) => !zone || isInside(place, zone));
+    const known = inZone.find((place) => councils(place).includes(WELL_KNOWN[name] ?? ''));
     if (known) return known;
-    const best = inZone.toSorted((a, b) => rank(a) - rank(b))[0];
-    if (!best) return null;
-    const isClear = inZone.every((other) => isObvious(best, other) || distanceKm(best, other) < SAME_PLACE_KM);
-    return isClear ? best : 'several';
+    // « Northland » is also a suburb of Wellington, « Marlborough » one of Auckland: the region is meant.
+    const meansArea = area && (!zone || common(area, zone.districts).size > 0) && short === name;
+    const possible = inZone.filter((place) => !meansArea || rank(place) <= TOWN);
+    const best = possible.toSorted((a, b) => rank(a) - rank(b))[0];
+    if (best) {
+      const isClear = possible.every((other) => isObvious(best, other) || distanceKm(best, other) < SAME_PLACE_KM);
+      return isClear ? best : 'several';
+    }
+    // « Homebush, Wellington »: a venue in the city, or a village at the other end of the region.
+    const mayBeFar = zone?.center && zone.isArea && !meansArea;
+    return mayBeFar && all.some((place) => !place.isFormer && isCovered(place, zone)) ? 'several' : null;
   }
 }
 
-/** Where the next name must be: in these councils, or near this place. */
+/** Where the next name must be: near the place already found, or in these councils when there is none yet. */
 interface Zone {
   districts: Set<string>;
   center: PlaceName | null;
+  /** The name that made this zone is that of a region or a council, not only of a town. */
+  isArea: boolean;
 }
 
-const COUNTRY = new Set(['new zealand', 'nz', 'aotearoa', 'aotearoa new zealand', 'north island', 'south island']);
+const COUNTRY = new Set([
+  'new zealand', 'nz', 'aotearoa', 'aotearoa new zealand', 'north island', 'south island', 'te ika a maui',
+  'te waipounamu',
+]);
 
 const TOWN = 1;
 const RANKS = new Map([['City', 0], ['Town', TOWN], ['Suburb', 2]]);
@@ -166,11 +173,17 @@ const rank = (place: PlaceName) => (place.isFormer ? undefined : RANKS.get(place
 const isObvious = (best: PlaceName, other: PlaceName) =>
   rank(best) === 0 ? rank(other) > 0 : rank(best) === TOWN && rank(other) === 3;
 
-const isInside = (place: PlaceName, { districts, center }: Zone) =>
-  place.districts.some((district) => districts.has(councilName(district))) ||
-  (center !== null && distanceKm(place, center) < NEARBY_KM);
+/** Around a town, only another town may be far: « Masterton, Wellington ». */
+const isInside = (place: PlaceName, zone: Zone) =>
+  zone.center
+    ? distanceKm(place, zone.center) < NEARBY_KM || (rank(place) <= TOWN && isCovered(place, zone))
+    : isCovered(place, zone);
+
+const isCovered = (place: PlaceName, zone: Zone) => councils(place).some((council) => zone.districts.has(council));
 
 const common = (a: Set<string>, b: Set<string>) => new Set([...a].filter((name) => b.has(name)));
+
+const councils = (place: PlaceName) => place.districts.map(councilName);
 
 const councilName = (name: string) => simplify(name).replace(/ (district|city|territory|region)$/, '');
 

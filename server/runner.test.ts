@@ -166,3 +166,14 @@ test('a test saves nothing', async () => {
   assert.equal(count(store), 0);
   assert.equal(runner.view(source).lastAttemptAt, null);
 });
+
+test('an item that only names a town is placed, in a read as in a test', async () => {
+  const source = exampleSource({ map: (draft) => ({ ...draft, place: { name: 'Salle inventée', near: 'Taupō' } }) });
+  const { store, runner } = setUp(source);
+  store.savePlaceNames(new Date().toISOString(), [
+    { name: 'Taupō', kind: 'Town', isFormer: false, districts: ['Taupo District'], lat: -38.7, lon: 176.1 },
+  ]);
+  assert.equal((await runner.test(source)).kept, 2);
+  await runner.run(source);
+  assert.equal(JSON.parse(store.opportunitiesJson())[0].place.lat, -38.7);
+});

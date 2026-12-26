@@ -29,6 +29,11 @@ const finder = new PlaceFinder([
   place('Franz Josef/Waiau', 'Village', 'Westland District', -43.4, 170.2),
   place('Lake Tekapo', 'Locality', 'Mackenzie District', -44, 170.5),
   place('Blackball', 'Locality', 'Grey District', -42.4, 171.4),
+  place('Hokitika', 'Town', 'Westland District', -42.7, 171),
+  place('Riverside', 'Locality', 'Westland District', -43.4, 170.3),
+  place('Riverside', 'Locality', 'Carterton District', -41, 175.6),
+  place('Ōtorohanga', 'Locality', 'Ōtorohanga District', -38.2, 175.2),
+  place('Te Waipounamu / South Island', 'Island', 'Mackenzie District', -43.5, 171.1),
   place('Avalon', 'Locality', 'Hurunui District', -42.8, 172.8),
   place('Avalon', 'Place', 'Hurunui District', -42.8, 172.8),
 ]);
@@ -64,11 +69,20 @@ test('an address gives its most precise place, near the town that ends it', () =
   ]);
 });
 
+test('a venue named like a far-away village never moves the event there', () => {
+  all([
+    ['Riverside, Hokitika', 'Hokitika (Westland District)'],
+    ['Riverside, Wellington', 'plusieurs lieux possibles : « Riverside »'],
+    ['Hall, Nowhere, Hokitika', 'Hokitika (Westland District)'],
+  ]);
+});
+
 test('a big town wins over a hamlet of the same name', () => {
   all([
     ['Whanganui', 'Whanganui (Whanganui District)'],
     ['Akaroa', 'Akaroa (Christchurch City)'],
     ['Whitianga', 'Whitianga (Thames-Coromandel District)'],
+    ['Otorohanga, Waikato', 'Ōtorohanga (Ōtorohanga District)'],
     ['Avalon', 'Avalon (Hurunui District)'],
   ]);
 });
@@ -87,7 +101,8 @@ test('when several places are possible, only the region can tell', () => {
 test('the name of a region is never taken for a suburb elsewhere', () => {
   all([
     ['Northland', 'région, pas ville : « Northland »'],
-    ['Town Hall, Marlborough', 'région, pas ville : « Marlborough »'],
+    ['Marlborough', 'région, pas ville : « Marlborough »'],
+    ['Town Hall, Marlborough', 'ville introuvable : « Town Hall, Marlborough »'],
   ]);
 });
 
@@ -95,7 +110,11 @@ test('an unknown town is refused, even when the venue has the name of a village'
   all([
     ['Blackball, Nowhere', 'ville introuvable : « Blackball, Nowhere »'],
     ['Nationwide', 'ville introuvable : « Nationwide »'],
+    ['Blackball, Nowhere, West Coast', 'ville introuvable : « Blackball, Nowhere, West Coast »'],
+    ['Blackball, Lincoln', 'plusieurs lieux possibles : « Lincoln »'],
+    ['Nowhere, Te Waipounamu', 'ville introuvable : « Nowhere, Te Waipounamu »'],
   ]);
+  assert.equal(find('Blackball, Nowhere', 'West Coast'), 'ville introuvable : « Blackball, Nowhere »');
   assert.equal(find('Auckland', 'Otago'), 'région, pas ville : « Auckland »');
   assert.equal(find('Lincoln', 'Atlantide'), 'région inconnue : « Atlantide »');
 });
