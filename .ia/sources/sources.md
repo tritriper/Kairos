@@ -10,7 +10,7 @@ Où aller chercher quoi. Relevé le 25/12/2026 ; sections 4 et 7 testées le 26/
 Les conditions ont été lues via un outil qui résume les pages : relire l'original avant de brancher une source.
 
 ## À brancher en premier (proposé)
-1. **Événements locaux** : d'abord les flux (E11, E7, Queenstown et Southland), puis les gros agendas (Auckland, Nelson, Hawke's Bay, E12, E13). Eventfinda (E1) dès que la clé existe : c'est la voie principale pour le Mackenzie et le Marlborough.
+1. **Événements locaux** : d'abord les flux (E11, E7, Queenstown et Southland), puis les gros agendas (aucklandnz.com, Hawke's Bay, E12, E13). Eventfinda (E1) dès que la clé existe : c'est la voie principale pour le Mackenzie et le Marlborough.
 2. **DOC open data (N2)** : licence ouverte, cœur du voyage.
 3. **OpenStreetMap (D1)** : un seul fichier pour auberges, campings, douches, commerces.
 
@@ -106,8 +106,8 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 |---|---|---|---|
 | Northland | wdc.govt.nz/Events/Whats-On (Whangārei), position sur la fiche | Automatique | Adresse de la page 2 à trouver ; conditions : usage personnel et non commercial, lien présenté comme le leur |
 | Northland | northlandnz.com : sitemap.xml, puis fiches `/listing/…` | Automatique | Liste vide sans JavaScript ; garder les fiches qui ont une date. Eventfinda en partie |
-| Auckland | ourauckland.aucklandcouncil.govt.nz/events/?page=N | Automatique | La plus grosse de l'île du Nord ; conditions : usage personnel et non commercial, « make it available to third parties » interdit |
-| Auckland | aucklandnz.com/events | Automatique | Grands événements ; conditions : réutilisation permise avec mention de la source, pas de vente |
+| Auckland | ourauckland.aucklandcouncil.govt.nz/events/?page=N | À débloquer | La plus grosse de l'île du Nord. Contrôle anti-robot Cloudflare (403) sur toutes les pages, même robots.txt : ne pas le contourner (vu en direct le 26/12/2026). Conditions : usage personnel et non commercial, « make it available to third parties » interdit |
+| Auckland | aucklandnz.com, **branché** : JSON `aucklandnz.com/api/events/get?isLiveSite=True&batchSize=500&batchNumber=1`, sans clé, puis la page de chaque événement (position, lieu, heures des séances) | Automatique | 439 événements, vu en direct le 26/12/2026. `Latitude` est toujours vide dans la liste. Séances sans année : le jour de la semaine la donne. 12am = toute la journée. Une page peut rester en erreur 500, une autre donne la position 0, 0. Conditions : réutilisation gratuite avec mention de la source, pas de vente |
 | Coromandel | thecoromandel.com, tcdc.govt.nz | À retester depuis le site | Sinon E1 ou E22 ; conditions de la mairie : pas de reproduction sans accord écrit (paraphrase) |
 | Waikato | waikatonz.com : plan de site, puis fiches | Automatique | Liste vide sans JavaScript ; aucune trace d'Eventfinda vue |
 | Waikato | waikatodistrict.govt.nz/events/upcoming-events | Automatique | Surtout des ateliers de bibliothèque ; conditions : usage personnel et non commercial, source citée |
@@ -131,7 +131,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Wellington | gw.govt.nz/your-region/events-and-meetings/?start=N | Automatique | Écarter les réunions du conseil |
 | Wellington | wellingtonnz.com/visit/events | Automatique, partiel | Bandeau seulement, liste vide sans JavaScript ; conditions : source citée ; restriction sur le stockage ailleurs, portée à relire |
 | Wellington | wellington.govt.nz | À retester depuis le site | Conditions : collecte automatique interdite. Eventfinda |
-| Nelson Tasman | nelsontasman.nz/events ; fiches par nelsontasman.nz/sitemap.xml | Automatique | La plus grosse de l'île du Sud ; appel derrière « Load more » à trouver. Conditions : pas de lien vers le site sans accord écrit. Eventfinda |
+| Nelson Tasman | nelsontasman.nz/explore/events ; fiches par nelsontasman.nz/sitemap.xml | À débloquer | La plus grosse de l'île du Sud. Conditions (nelsontasman.nz/disclaimer, lues en direct le 26/12/2026) : ni copie, ni stockage, ni lien vers le site sans accord écrit. Eventfinda |
 | Marlborough | marlboroughnz.com/whatson | À débloquer (E1) | Vide sans JavaScript. Eventfinda |
 | Marlborough | marlboroughwinenz.com/cellar-door-events | Automatique | Domaines viticoles ; le RSS n'a pas la date de l'événement. Quelques liens Eventfinda |
 | Kaikōura | kaikoura.govt.nz/community/events-calendar | À retester depuis le site | — |

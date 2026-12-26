@@ -5,7 +5,7 @@ import type { OptionalField, Rejection } from '../shared/api.ts';
 import {
   draftSchema, islandAt, lastMoment, placeToFindSchema, type Draft, type Opportunity,
 } from '../shared/opportunity.ts';
-import type { ReadContext, Source } from '../sources/source.ts';
+import { HttpError, type ReadContext, type Source } from '../sources/source.ts';
 import type { PlaceFinder } from './place-finder.ts';
 import type { Places } from './places.ts';
 
@@ -183,7 +183,8 @@ function politeFetch(pauseMs: number, { signal, redact }: ReadOptions): ReadCont
       if (response.ok) return response;
       const body = excerpt(redact(await response.text()));
       if (attempt >= MAX_RETRIES || !RETRY_STATUS.has(response.status)) {
-        throw new Error(`HTTP ${response.status} sur ${new URL(url).host} : ${body || 'réponse vide'}`);
+        const message = `HTTP ${response.status} sur ${new URL(url).host} : ${body || 'réponse vide'}`;
+        throw new HttpError(response.status, message);
       }
       const asked = Number(response.headers.get('retry-after')) || 0;
       await sleep(Math.min(Math.max(asked * 1000, pauseMs * 2 ** (attempt + 1)), 120_000), undefined, { signal });

@@ -3,7 +3,7 @@ import type { Draft } from '../shared/opportunity.ts';
 
 /** What the server hands to a source while it reads. */
 export interface ReadContext {
-  /** `fetch` for sources: one call at a time with a pause, retries when the site is busy, throws on an HTTP error. */
+  /** `fetch` for sources: one call at a time with a pause, retries when the site is busy, throws an `HttpError`. */
   fetch: (url: string | URL, init?: RequestInit) => Promise<Response>;
   /** Values pasted by the maintainer, by field name. */
   secrets: Record<string, string>;
@@ -13,6 +13,16 @@ export interface ReadContext {
   limit: number | null;
   /** Fires when the read must stop. Pass it to anything slow that does not go through `fetch`. */
   signal: AbortSignal;
+}
+
+/** The site answered with an error. */
+export class HttpError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
 }
 
 /** One folder of `sources/`. `T` is an item as the site gives it. */
