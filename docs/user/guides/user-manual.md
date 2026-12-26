@@ -50,6 +50,21 @@ la page d'où vient l'information, avec la date où elle a été lue.
 - **Favori, Fait et Ma note** s'enregistrent tout de suite, sur ce téléphone seulement pour l'instant. La liste les rappelle.
 - Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.
 
+## Sans réseau
+
+Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : la liste, les fiches,
+la recherche d'une ville, l'araignée, les favoris et la position GPS. Seuls les liens vers les autres sites et la page
+Sources demandent du réseau.
+
+- **Hors ligne : données du…**, en haut de la liste, rappelle la date de ce que tu regardes. Avec du réseau, tout se met à
+  jour seul, sans rien toucher.
+- **Prêt hors ligne**, tout en bas de la liste, ouvre la page **État** : ce qui est gardé, le stockage, la date de chaque
+  site, les sources en panne, et un bouton pour mettre à jour. Vérifie-la avant de partir loin du réseau.
+- **Stockage non protégé** : le téléphone peut effacer la copie s'il manque de place.
+  [Installe Kairos](../installation/) pour l'éviter.
+- **Nouvelle version prête** : elle s'affichera à la prochaine ouverture, ou tout de suite depuis la page État.
+- **Code changé ou « Sortir »** : les données sont effacées du téléphone, pas tes favoris ni tes notes.
+
 ## La page Sources
 
 Réservée au mainteneur. Une ligne par site d'où viennent les informations. Touche une ligne pour l'ouvrir.

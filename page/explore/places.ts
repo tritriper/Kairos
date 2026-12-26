@@ -1,13 +1,13 @@
-import { api } from '../api.ts';
+import type { PlaceName } from '../../shared/place-name.ts';
+import { kept } from '../data.tsx';
 import { placeSearch, type PlaceSearch } from './place-search.ts';
 
-let loading: Promise<PlaceSearch> | null = null;
+let ready: { names: PlaceName[]; search: PlaceSearch } | null = null;
 
-/** The official place names, ready to search. Loaded once, when first needed; a failure is tried again. */
-export function loadPlaces(): Promise<PlaceSearch> {
-  loading ??= api.places().then(placeSearch).catch((error: unknown) => {
-    loading = null;
-    throw error;
-  });
-  return loading;
+/** The official place names, ready to search. Prepared when first needed, and again when they change. */
+export async function loadPlaces(): Promise<PlaceSearch> {
+  if (!kept.places.get().items) await kept.places.load();
+  const names = kept.places.get().items!;
+  if (ready?.names !== names) ready = { names, search: placeSearch(names) };
+  return ready.search;
 }

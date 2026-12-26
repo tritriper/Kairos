@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { toNzLocal } from '../../shared/nz-time.ts';
+import { api } from '../api.ts';
+import { checkAll, kept, useOpportunities } from '../data.tsx';
+import { dayText } from '../explore/texts.ts';
+import { useNow } from '../use-now.ts';
+import { phoneStore } from './phone.ts';
+import { useIsReady } from './StatusLink.tsx';
+import { instantText, sites } from './texts.ts';
+
+/** What is on the phone, how old it is, and what is missing to do without network. */
+export function Status() {
+  const all = useOpportunities();
+  const now = useNow();
+  const { checkedAt, isSaved, isChecking, failure } = kept.opportunities.use();
+  const places = kept.places.use();
+  const isReady = useIsReady();
+  const { isPageKept, isProtected, hasNewPage } = phoneStore.use();
+  const failing = useFailingSources(!isChecking && !failure);
+  return (
+    <>
+      <header className="bar">
+        <h1>État</h1>
+        <Link className="link" to="/">Explorer</Link>
+      </header>
+      <main className="status">
+        <h2>{isReady ? 'Prêt hors ligne' : 'Pas encore prêt hors ligne'}</h2>
+        {!isPageKept && <p className="warn">La page n’est pas encore gardée sur ce téléphone. Laisse-la ouverte avec du réseau.</p>}
+        {!isSaved && <p className="warn">Les données n’ont pas pu être gardées : il manque peut-être de la place sur ce téléphone.</p>}
+        {!places.isSaved && (
+          <p className="warn">
+            {places.isChecking ? 'Les noms de lieux arrivent.' : 'Les noms de lieux manquent : sans réseau, tu ne pourras pas chercher une ville.'}
+          </p>
+        )}
+        <dl>
+          <div>
+            <dt>Données</dt>
+            <dd>{checkedAt ? `à jour le ${instantText(checkedAt, now)}` : 'date inconnue'}</dd>
+          </div>
+          <div>
+            <dt>Stockage</dt>
+            <dd>
+              {isProtected
+                ? 'protégé : seule une suppression à la main l’efface'
+                : 'non protégé : le téléphone peut effacer la copie s’il manque de place. Installe Kairos sur l’écran d’accueil, puis rouvre-le.'}
+            </dd>
+          </div>
+        </dl>
+        {failure && <p className="warn" role="status">Dernière mise à jour ratée. {failure.message}</p>}
+        {failing.length > 0 && (
+          <p className="warn">
+            {failing.length === 1 ? 'Source en panne' : 'Sources en panne'} : {failing.join(', ')}. Les dernières données sont gardées.
+          </p>
+        )}
+        <div className="actions">
+          <button className="button" disabled={isChecking} onClick={() => void checkAll()}>
+            {isChecking ? 'Mise à jour…' : 'Mettre à jour'}
+          </button>
+          {hasNewPage && <button className="button main" onClick={() => location.reload()}>Ouvrir la nouvelle version</button>}
+        </div>
+        <section>
+          <h2>{all.length.toLocaleString('fr')} fiches, par site</h2>
+          <ul>
+            {sites(all).map(({ name, count, readAt, isExpired }) => (
+              <li key={name}>
+                <span>{name}</span>
+                <small className={isExpired ? 'warn' : undefined}>
+                  {isExpired ? 'à revérifier, lu ' : 'lu '}{dayText(toNzLocal(readAt), now)}
+                </small>
+                <b>{count.toLocaleString('fr')}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </>
+  );
+}
+
+/** Names of the sources whose last fetch failed, asked again after each check. Without network, the last known ones. */
+function useFailingSources(isReachable: boolean): string[] {
+  const [names, setNames] = useState<string[]>([]);
+  useEffect(() => {
+    if (!isReachable) return;
+    let isGone = false;
+    api.sources().then(
+      (sources) => !isGone && setNames(sources.filter((source) => source.lastError).map((source) => source.name)),
+      () => undefined,
+    );
+    return () => {
+      isGone = true;
+    };
+  }, [isReachable]);
+  return names;
+}
