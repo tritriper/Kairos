@@ -15,7 +15,7 @@ export function Login() {
     setError(null);
     try {
       await api.open(code);
-      await navigate('/sources', { replace: true });
+      await navigate('/', { replace: true });
     } catch (failure) {
       setError((failure as Error).message);
       setIsBusy(false);

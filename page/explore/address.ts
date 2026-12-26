@@ -1,0 +1,68 @@
+import { firstMinute } from './days.ts';
+import { SHORTCUTS, type Moment, type Shortcut } from './moment.ts';
+import type { Point } from './select.ts';
+
+export const DEFAULT_RADIUS = 30;
+
+/** Where to look: around the phone, around a chosen place, or everywhere. */
+export type Spot = 'here' | 'country' | (Point & { name: string });
+
+/** Everything chosen in Explorer, kept in the address so that « back » and a reload work. */
+export interface View {
+  spot: Spot;
+  radius: number;
+  moment: Moment;
+  order: 'interest' | 'day';
+  /** The panel open above the list. */
+  panel: 'interests' | null;
+}
+
+const TIME = /^\d{4}-\d\d-\d\d(T([01]\d|2[0-3]):[0-5]\d)?$/;
+const isTime = (text: string | null): text is string => !!text && TIME.test(text) && !Number.isNaN(Date.parse(text.slice(0, 10)));
+
+/** Reads the address. Anything unreadable falls back to « here, today ». */
+export function readView(params: URLSearchParams): View {
+  const radius = Number(params.get('rayon'));
+  return {
+    spot: readSpot(params),
+    radius: radius > 0 && radius <= 2000 ? radius : DEFAULT_RADIUS,
+    moment: readMoment(params),
+    order: params.get('ordre') === 'jour' ? 'day' : 'interest',
+    panel: params.get('panneau') === 'interets' ? 'interests' : null,
+  };
+}
+
+/** The shortest address for a view: what is usual is left out. */
+export function writeView(view: View): URLSearchParams {
+  const params = new URLSearchParams();
+  if (view.spot === 'country') params.set('lieu', 'nz');
+  else if (view.spot !== 'here') {
+    params.set('lieu', `${view.spot.lat.toFixed(4)},${view.spot.lon.toFixed(4)}`);
+    params.set('nom', view.spot.name);
+  }
+  if (view.radius !== DEFAULT_RADIUS) params.set('rayon', String(view.radius));
+  if (typeof view.moment !== 'string') {
+    params.set('du', view.moment.from);
+    params.set('au', view.moment.to);
+  } else if (view.moment !== 'aujourd-hui') params.set('quand', view.moment);
+  if (view.order === 'day') params.set('ordre', 'jour');
+  if (view.panel) params.set('panneau', 'interets');
+  return params;
+}
+
+function readSpot(params: URLSearchParams): Spot {
+  const place = params.get('lieu');
+  if (place === 'nz') return 'country';
+  const found = /^(-\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(place ?? '');
+  if (!found) return 'here';
+  const [lat, lon] = [Number(found[1]), Number(found[2])];
+  if (lat < -90 || Math.abs(lon) > 180) return 'here';
+  return { lat, lon, name: params.get('nom') || 'Lieu choisi' };
+}
+
+function readMoment(params: URLSearchParams): Moment {
+  const [from, to] = [params.get('du'), params.get('au')];
+  if (isTime(from) && isTime(to) && firstMinute(from) <= (to.length > 10 ? to : `${to}T23:59`)) return { from, to };
+  const shortcut = params.get('quand') ?? '';
+  return Object.hasOwn(SHORTCUTS, shortcut) ? (shortcut as Shortcut) : 'aujourd-hui';
+}
