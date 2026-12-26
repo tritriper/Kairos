@@ -117,12 +117,14 @@ test('a position also given to an event without a venue is that of the town, not
 });
 
 test('amounts win over the « Free » box', async () => {
-  assert.deepEqual(await priced('$55 per person', 'Free'), { kind: 'paid', min: 55, max: 55 });
+  assert.deepEqual(await priced('$43 a seat', 'Free'), { kind: 'paid', min: 43, max: 43 });
   assert.deepEqual(await priced('$1,150-1,300', 'Ticketed Event'), { kind: 'paid', min: 1150, max: 1300 });
   assert.deepEqual(await priced('Koha welcome', 'Free'), { kind: 'free' });
   assert.deepEqual(await priced(undefined, 'Free'), { kind: 'free' });
   assert.deepEqual(await priced('Free entry', 'Registration Required'), { kind: 'free' });
-  assert.deepEqual(await priced('Family $50 - 2 adults, 3 children', 'Ticketed Event'), { kind: 'paid', min: 50, max: 50 });
+  for (const family of ['Family $50 - 2 adults, 3 children', 'Family $50-2 adults']) {
+    assert.deepEqual(await priced(family, 'Ticketed Event'), { kind: 'paid', min: 50, max: 50 }, family);
+  }
   for (const admission of ['Gold coin donation', 'Children under 12 free', 'Not free']) {
     assert.deepEqual(await priced(admission, 'Ticketed Event'), { kind: 'unknown' }, admission);
   }

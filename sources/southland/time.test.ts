@@ -25,7 +25,7 @@ test('hours are read however the organiser wrote them', () => {
     ['From: 11:00 AM to 03:00 PM', 'T11:00', 'T15:00'],
     ['9am - 4:30pm', 'T09:00', 'T16:30'],
     ['5 pm – 6.25 pm nightly', 'T17:00', 'T18:25'],
-    ['Daily 10.00am - 4.00pm', 'T10:00', 'T16:00'],
+    ['Daily 10.45am - 3.15pm', 'T10:45', 'T15:15'],
   ];
   for (const [times, from, to] of cases) {
     assert.deepEqual(slots({ times }), [[`2030-02-02${from}`, to && `2030-02-02${to}`]], times);

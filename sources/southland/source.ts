@@ -210,8 +210,9 @@ function tagsOf(categories: string[], name: string): Tag[] {
  */
 function priceOf(admission: string | null, isMarkedFree: boolean): Draft['price'] {
   const amounts = [...(admission ?? '').matchAll(/\$\s?([\d,]+(?:\.\d+)?)(?:[-–]([\d,]+(?:\.\d+)?))?/g)]
-    .flatMap(([, from, to]) => (to ? [from!, to] : [from!]))
-    .map((amount) => Number(amount.replaceAll(',', '')))
+    .map(([, from, to]) => [from, to].map((amount) => Number(amount?.replaceAll(',', '') ?? 0)))
+    // « $50-2 adults » is no range.
+    .flatMap(([from = 0, to = 0]) => (to > from ? [from, to] : [from]))
     .filter((amount) => amount > 0);
   if (amounts.length > 0) return { kind: 'paid', min: Math.min(...amounts), max: Math.max(...amounts) };
   const isFree = isMarkedFree || /^(free|complimentary)( entry| admission)?$/i.test(admission ?? '');
