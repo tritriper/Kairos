@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { likedKeys, pages, readNotebook, write } from './notebook.ts';
+import { entryOf, likedKeys, pages, readNotebook, write } from './notebook.ts';
 
 const lake = { id: 'example:lake', name: 'Lake walk', type: 'walk', tags: ['day-walk', 'beach'] } as unknown as Opportunity;
 const museum = { id: 'example:museum', name: 'Museum', type: 'museum', tags: [] } as unknown as Opportunity;
@@ -15,7 +15,7 @@ test('a favourite, a mark and a note live side by side', () => {
 
 test('each entry is in one place, one that keeps nothing in none', () => {
   let notebook = write(write({}, lake, { favourite: true }), museum, { note: 'Closed on Mondays' });
-  const shown = () => Object.fromEntries(Object.entries(pages(notebook)).map(([key, all]) => [key, all.map(([id]) => id)]));
+  const shown = () => Object.fromEntries(Object.entries(pages(notebook, [lake])).map(([key, all]) => [key, all.map(({ id }) => id)]));
   assert.deepEqual(shown(), { favourites: [lake.id], done: [], notes: [museum.id] });
   notebook = write(write(notebook, lake, { done: true }), museum, { note: ' ' });
   assert.deepEqual(shown(), { favourites: [], done: [lake.id], notes: [] });
@@ -40,4 +40,21 @@ test('favourites tell what is liked, by first tag or by type', () => {
   const notebook = write(write({}, lake, { favourite: true }), museum, { done: true });
   assert.deepEqual([...likedKeys(notebook, [lake, museum])], ['day-walk']);
   assert.deepEqual([...likedKeys(write(notebook, museum, { favourite: true }), [lake, museum])], ['day-walk', 'museum']);
+});
+
+test('what was kept under another source of the same event is found, changed and shown once', () => {
+  const twin = { ...lake, id: 'other:lake' };
+  const idea = { ...lake, others: [twin] };
+  let notebook = write(write({}, twin, { favourite: true, note: 'By bus' }), museum, { done: true });
+  assert.equal(entryOf(notebook, idea)!.note, 'By bus');
+  assert.deepEqual([...likedKeys(notebook, [idea])], ['day-walk']);
+  notebook = write(notebook, lake, { note: 'Bring water' });
+  assert.equal(entryOf(notebook, idea)!.note, 'Bring water\nBy bus');
+  const { favourites } = pages(notebook, [idea]);
+  assert.deepEqual(favourites.map(({ id }) => id), [lake.id]);
+  // Turned off everywhere, or the other source would bring it back.
+  notebook = write(notebook, idea, { favourite: false, note: '' });
+  assert.equal(entryOf(notebook, idea)!.favourite, false);
+  assert.deepEqual(notebook[lake.id], notebook[twin.id]);
+  assert.deepEqual(write({}, idea, { done: true })[twin.id], undefined);
 });

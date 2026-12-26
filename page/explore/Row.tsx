@@ -30,7 +30,7 @@ export function Row({ found, entry, isOneDay, firstDay, isOver = false, children
     slot && km !== null && `${o.place.exact ? '' : 'env. '}${distanceText(km)}`,
     o.place.name,
     priceText(o.price),
-    o.source.site,
+    ...[o, ...(o.others ?? [])].map((each) => each.source.site),
   ].filter((fact) => typeof fact === 'string');
   const warnings = isOver ? ['terminé'] : warningTexts(found, { firstDay, isOneDay });
   const marks = [entry?.favourite && 'favori', entry?.done && 'fait', entry?.note.trim() && 'note'].filter(Boolean);

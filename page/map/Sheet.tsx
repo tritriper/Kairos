@@ -1,6 +1,7 @@
 import type { PlaceName } from '../../shared/place-name.ts';
 import type { Spot } from '../explore/address.ts';
 import { dayOf, type Range } from '../explore/days.ts';
+import { entryOf } from '../explore/notebook.ts';
 import { notebookStore } from '../explore/notebook-store.ts';
 import { Row } from '../explore/Row.tsx';
 import { distance, type Point } from '../explore/select.ts';
@@ -65,7 +66,7 @@ export function Sheet({ chosen: { ids, point }, shown, center, now, range, place
                 <Row
                   key={one.found.opportunity.id}
                   found={one.found}
-                  entry={notebook[one.found.opportunity.id]}
+                  entry={entryOf(notebook, one.found.opportunity)}
                   isOneDay={isOneDay && when === 'asked'}
                   firstDay={firstDay(one)}
                   isOver={when === 'over'}

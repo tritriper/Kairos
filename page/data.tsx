@@ -4,6 +4,7 @@ import type { Tile, Track } from '../shared/map.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
 import type { PlaceName } from '../shared/place-name.ts';
 import { ApiError, isRefused } from './api.ts';
+import { toIdeas, type Idea } from './explore/ideas.ts';
 import { Kept } from './offline/kept.ts';
 import { lookForNewPage, protectStorage } from './offline/phone.ts';
 
@@ -46,7 +47,18 @@ export const dataRoute = {
 };
 
 const NONE: Opportunity[] = [];
+/** What the phone keeps, source by source. */
 export const useOpportunities = () => kept.opportunities.use().items ?? NONE;
+
+/** The same, with each event once. Worked out again only when the data changes. */
+export const useIdeas = () => ideasOf(useOpportunities());
+
+const known = new WeakMap<Opportunity[], Idea[]>();
+function ideasOf(items: Opportunity[]): Idea[] {
+  const ideas = known.get(items) ?? toIdeas(items);
+  known.set(items, ideas);
+  return ideas;
+}
 
 /** Asks for fresher data and a fresher page when the phone comes back to them, or finds a network. */
 function Data() {

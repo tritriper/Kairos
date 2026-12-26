@@ -62,7 +62,7 @@ export function Sources() {
     <>
       <header className="bar">
         <h1>Sources</h1>
-        <span>
+        <span className="bar-links">
           <Link className="link" to="/">Explorer</Link>
           <button className="link" onClick={leave}>Sortir</button>
         </span>

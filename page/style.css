@@ -41,6 +41,7 @@ main { max-width: 720px; margin: 0 auto; padding-bottom: calc(24px + env(safe-ar
   max-width: 720px; height: 46px; margin: 0 auto; padding: 0 var(--gutter);
   background: var(--bg);
 }
+.bar-links { display: flex; gap: 20px; }
 h1 { font-size: 16px; font-weight: 800; }
 .notice { padding: 8px var(--gutter); }
 

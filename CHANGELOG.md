@@ -16,6 +16,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Carte*: the same ideas on the relief of the country, with the tracks of the walks; touch anywhere to look around that point.
 - The relief and the tracks are imported once in *Sources*, then stay on the phone.
 - What looks like a favourite goes up a little in the list.
+- An event announced by several sites shows once, with all its links; when it is not sure, the two pages point to each other.
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
 - New source: the agricultural fairs and horse shows of the Royal Agricultural Society.
@@ -31,5 +32,9 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - The site can be installed on the home screen.
 - *État* page: ready offline or not, protected storage, date of the data and of each site.
 - The site opens with a personal code.
+
+### Fixed
+
+- *Sources* page: « Explorer » and « Sortir » no longer touch each other.
 
 [Unreleased]: https://github.com/tritriper/Kairos/commits/dev
