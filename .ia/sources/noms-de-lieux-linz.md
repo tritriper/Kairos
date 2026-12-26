@@ -1,7 +1,7 @@
 # Noms de lieux officiels (LINZ, New Zealand Gazetteer)
 
-Lu le 26/12/2026 par un outil qui résume les pages : adresses, nombres et colonnes confirmés par une vraie réponse,
-fichier complet pas encore téléchargé (réseau de la session). À retester depuis le serveur.
+Récupéré en entier le 26/12/2026, en direct : `server/places.ts` s'en charge
+([ADR 0011](../../docs/adr/0011-place-names.md)).
 
 Sert à deux choses : choisir un lieu sans réseau, et donner une position aux événements qui n'ont qu'un nom de ville.
 
@@ -29,12 +29,15 @@ Citer Toitū Te Whenua Land Information New Zealand.
 
 Taille estimée sur le téléphone : environ 60 Ko compressés (d'après les 669 lieux actuels, 7,8 Ko).
 
-Requête : `where=feat_type IN ('City','Town','Suburb','Locality','Place')`, `returnGeometry=false`, `orderByFields=name_id`,
-`resultOffset` par pas de 2 000 (3 appels), `outFields=name_id,name,status,feat_type,crd_latitude,crd_longitude,territorial_authority`.
-La pagination n'a pas été testée.
+Le serveur prend aussi `Village` (24 : Franz Josef, National Park…) et `Island` (1 573 : Waiheke, Stewart…) : 6 821 noms.
+La pagination par `resultOffset` marche, 2 000 lignes à la fois.
 
 ## Pièges
-- **Positions arrondies au degré** sur certains noms, comme Manukau (-36) ou Wanganui (-39) : écarter toute latitude ou longitude entière.
+- **Positions arrondies au degré** dans `crd_latitude` et `crd_longitude` pour 334 noms, comme Manukau ou Wanganui : prendre
+  la géométrie (`outSR=4326`), toujours précise. Dix petites îles n'en ont pas.
+- **Types trompeurs** : Whitianga, Tākaka ou Clyde sont des « Locality », comme trois maisons au bord d'une route ; et
+  l'ancien Oxford du Waikato est une « Town ».
+- **Noms de régions** : Northland est aussi un quartier de Wellington, Marlborough un quartier d'Auckland.
 - **Anciens noms** (`status` « Unofficial Replaced ») : utiles pour chercher, à ne pas afficher comme nom actuel.
 - **Homonymes** : 17 noms en double rien que dans nos 669 lieux (Avondale, Belmont, Lincoln…), et Taupiri est aussi
   le nom de plusieurs collines. Trancher avec `territorial_authority` ou la région de la source ; sinon, ne pas placer.

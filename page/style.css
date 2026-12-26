@@ -64,6 +64,8 @@ h1 { font-size: 16px; font-weight: 800; }
 .switch input:checked { background: var(--ink); border-color: var(--ink); }
 .switch input:checked::after { background: var(--bg); translate: 15px; }
 
+.credit { padding: 14px var(--gutter); color: var(--mut); font-size: 13px; }
+
 .panel { display: grid; gap: 14px; padding: 2px var(--gutter) 16px; }
 .panel section { display: grid; gap: 6px; }
 .panel ol { padding-left: 18px; }

@@ -66,6 +66,14 @@ export function Sources() {
                 <SourceRow key={source.id} source={source} onChange={update} />
               ))}
             </ul>
+            <p className="credit">
+              Position des villes :{' '}
+              <a href="https://data.linz.govt.nz/layer/51681-nz-place-names-nzgb/" target="_blank" rel="noreferrer">
+                Toitū Te Whenua LINZ
+              </a>
+              , licence{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY 4.0</a>
+            </p>
           </>
         )}
       </main>

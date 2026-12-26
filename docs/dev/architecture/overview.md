@@ -37,6 +37,7 @@ flowchart LR
 | Where              | Does                                                                              |
 |--------------------|-----------------------------------------------------------------------------------|
 | `server/reader.ts` | gives a source its polite `fetch`, checks each item, adds site, dates and island  |
+| `server/places.ts` | official place names, for items that only name a town; rules in `place-finder.ts`  |
 | `server/runner.ts` | runs one source at a time, when due or on demand; keeps the old data on a failure |
 | `server/vault.ts`  | encrypts the tokens and masks them in every error, example and stored item        |
 | `server/store.ts`  | SQLite; the only file that knows the tables                                       |
@@ -57,4 +58,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 ## Decisions
 
 [Stack](../../adr/0007-stack/) · [Data and tokens outside Git](../../adr/0008-data-and-tokens-outside-git/) ·
-[Common shape](../../adr/0009-common-shape/) · [Server](../../adr/0010-server/)
+[Common shape](../../adr/0009-common-shape/) · [Server](../../adr/0010-server/) ·
+[Place names](../../adr/0011-place-names/)
