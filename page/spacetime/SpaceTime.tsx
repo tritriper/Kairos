@@ -115,9 +115,9 @@ export function SpaceTime({ kind, all, selection, view, center, now, range, inte
   return (
     <>
       <p className="hint legend">
+        {asked.length > MAX_SHOWN && `Les ${MAX_SHOWN} premiers jours. `}
         {isHorizon ? `${area ? 'Plus haut : plus loin' : 'Plus haut : plus au nord'}. Contour vide : toujours là.`
           : `Le chiffre est le jour, plein pour ${dayText(first)}`}
-        {asked.length > MAX_SHOWN && ` Les ${MAX_SHOWN} premiers jours.`}
         {isHorizon && asked.length === 1 && (
           <button className="link" onClick={() => onChange({ moment: weekFrom(range, now) })}>Voir 7 jours</button>
         )}

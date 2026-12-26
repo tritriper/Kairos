@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { daysBetween, weekdayOf } from '../explore/days.ts';
 import { dayParts, dayText } from '../explore/texts.ts';
 
@@ -25,6 +25,7 @@ export function Strip({ days, counts, first, shown, onDay }: Props) {
   const most = Math.max(4, ...counts);
   useEffect(() => {
     box.current!.scrollLeft = index * DAY;
+    if (box.current!.contains(document.activeElement)) (box.current!.children[index] as HTMLElement).focus({ preventScroll: true });
   }, [index]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -32,10 +33,19 @@ export function Strip({ days, counts, first, shown, onDay }: Props) {
     const day = days[Math.round(box.current!.scrollLeft / DAY)];
     if (day && day !== first) onDay(day);
   }
+  /** One stop for the Tab key, then the arrows: moving the focus over the days would slide them. */
+  function onKey(event: KeyboardEvent) {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const day = days[index + step];
+    if (day) onDay(day);
+  }
   return (
     <nav className="strip" aria-label="Premier jour">
       <div
         ref={box}
+        onKeyDown={onKey}
         onScroll={() => {
           clearTimeout(timer.current);
           timer.current = setTimeout(settle, STOPPED_MS);
@@ -45,7 +55,7 @@ export function Strip({ days, counts, first, shown, onDay }: Props) {
           const { weekday, number, month } = dayParts(day);
           const names = [weekdayOf(day) >= 5 && 'weekend', at > index && at < index + shown && 'shown'].filter(Boolean).join(' ');
           return (
-            <button key={day} className={names} aria-pressed={at === index} aria-label={dayText(day)} onClick={() => onDay(day)}>
+            <button key={day} tabIndex={at === index ? 0 : -1} className={names} aria-pressed={at === index} aria-label={dayText(day)} onClick={() => onDay(day)}>
               <i style={{ height: counts[at] ? 3 + (counts[at] / most) * 15 : 0 }} />
               {number === '1' || at === 0 ? month : weekday}
               <b>{number}</b>

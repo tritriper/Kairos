@@ -40,7 +40,8 @@ export class Stage {
   #brush: Brush | null = null;
   #terrain: Terrain | null = null;
   #heightAt: (x: number, y: number) => number = () => 0;
-  #isLoading = false;
+  /** The one loaded, or being loaded. */
+  #model: Scene['model'] = null;
   #isGone = false;
   #frame = 0;
   /** Days the finger moved on Horizon, before the page follows. */
@@ -66,6 +67,9 @@ export class Stage {
     };
     this.#isDark.addEventListener('change', repaint);
     this.#stop.push(() => this.#isDark.removeEventListener('change', repaint));
+    // A phone may take the model back while the page is hidden.
+    below.addEventListener('webglcontextrestored', repaint);
+    this.#stop.push(() => below.removeEventListener('webglcontextrestored', repaint));
     this.#resize = new ResizeObserver(() => this.#draw());
     this.#resize.observe(above);
     // Names are measured: they must be again once the font is there.
@@ -89,7 +93,7 @@ export class Stage {
       if (last.area !== area) this.#look({ ...HOME });
       last.area = area;
       this.#listener.onAway(isAway(last.camera));
-      if (scene.model && !this.#terrain) void this.#load(scene.model);
+      if (scene.model && scene.model !== this.#model) void this.#load(scene.model);
     }
     this.#draw();
   }
@@ -99,11 +103,11 @@ export class Stage {
   }
 
   async #load(model: NonNullable<Scene['model']>): Promise<void> {
-    if (this.#isLoading) return;
-    this.#isLoading = true;
+    this.#model = model;
     try {
       const { Terrain: Loaded } = await import('./terrain.ts');
-      if (this.#isGone) return;
+      if (this.#isGone || this.#model !== model) return;
+      this.#terrain?.remove();
       this.#terrain = new Loaded(this.#below, model);
       this.#terrain.paint(this.#isDark.matches);
       this.#heightAt = heightFinder(model);

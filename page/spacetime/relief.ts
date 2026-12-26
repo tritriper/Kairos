@@ -62,10 +62,9 @@ export function drawRelief(brush: Brush, scene: Scene, projection: Projection, h
     brush.line([{ x, y }, from], colors.ink, 1.5);
     dot(brush, from, 2);
   }
+  // Under the marks: many things are placed at the centre of their town.
+  if (area) dot(brush, toScreen(target), 5);
   for (const badge of badges.toReversed()) drawBadge(brush, badge, today);
-  if (area) {
-    dot(brush, toScreen(target), 5);
-  }
   brush.writeNames(area ? 12 : 9);
 }
 

@@ -39,6 +39,12 @@ test('a night belongs to the evening it starts', () => {
   assert.deepEqual(spans(happenings([one], [one], WEEK, WIDE)), [['2030-02-14', '2030-02-14']]);
 });
 
+test('a night still going on after midnight is on the first day', () => {
+  const one = event(['2030-02-13T21:00', '2030-02-14T03:00']);
+  const night = { start: '2030-02-14T00:30', end: '2030-02-14T23:59' };
+  assert.deepEqual(spans(happenings([one], [one], night, daysAround(night, '2030-02-14'))), [['2030-02-14', '2030-02-14']]);
+});
+
 test('inside the range, only what the list has: its hours count', () => {
   const morning = event(['2030-02-14T08:00', '2030-02-14T09:00'], ['2030-02-25T08:00', '2030-02-25T09:00']);
   const afternoon = { start: '2030-02-14T14:00', end: '2030-02-14T18:00' };

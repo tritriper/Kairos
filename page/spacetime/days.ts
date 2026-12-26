@@ -18,8 +18,8 @@ export interface Happening {
 /** The days one can slide to: from today, and always more than the range. */
 export function daysAround(range: Range, today: string): Range {
   const [first, last] = [dayOf(range.start), dayOf(range.end)];
-  const far = [addDays(today, AHEAD), addDays(last, MAX_SHOWN)].reduce((a, b) => (a > b ? a : b));
-  return { start: `${first < today ? first : today}T00:00`, end: `${far}T23:59` };
+  const far = later(addDays(today, AHEAD), addDays(last, MAX_SHOWN));
+  return { start: `${earlier(first, today)}T00:00`, end: `${far}T23:59` };
 }
 
 /** When each thing happens. Inside the range, only what the list has: its hours count. Around it, any time of the day. */
@@ -32,7 +32,9 @@ export function happenings(inRange: Found[], around: Found[], range: Range, wide
     for (const slot of sessionsOf(found.opportunity, asked)) {
       const first = dayOf(slot.start);
       const last = isNight(slot) ? first : dayOf(lastMinuteOf(slot));
-      const [from, to] = [first > wide.start ? first : dayOf(wide.start), last < wide.end ? last : dayOf(wide.end)];
+      const from = later(first, dayOf(asked.start));
+      // A night that is still going on belongs to the first day asked for.
+      const to = earlier(later(last, from), dayOf(asked.end));
       for (const day of daysOf({ start: from, end: to })) {
         if (isWanted(day) && !(closedUntil && day < closedUntil)) known.days.add(day);
       }
@@ -43,6 +45,9 @@ export function happenings(inRange: Found[], around: Found[], range: Range, wide
   for (const found of around) add(found, wide, (day) => day < first || day > last);
   return [...days.values()].flatMap(({ found, days: known }) => runs([...known].toSorted()).map(([from, to]) => ({ found, from, to })));
 }
+
+const later = (a: string, b: string) => (a > b ? a : b);
+const earlier = (a: string, b: string) => (a < b ? a : b);
 
 /** Groups days that follow each other. */
 function runs(days: string[]): [from: string, to: string][] {
@@ -58,7 +63,7 @@ function runs(days: string[]): [from: string, to: string][] {
 /** The same length and hours, from another day. Never before today. */
 export function movedTo(day: string, moment: Moment, now: string): Moment {
   const today = dayOf(now);
-  const start = day < today ? today : day;
+  const start = later(day, today);
   const { from, to } = datesOf(moment, now);
   const length = daysBetween(dayOf(from), dayOf(to));
   // The Friday evening of « week-end » means nothing on another day.
