@@ -11,6 +11,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
 - New source: the agricultural fairs and horse shows of the Royal Agricultural Society.
+- Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.
 - The site opens with a personal code.
 
 [Unreleased]: https://github.com/tritriper/Kairos/commits/dev

@@ -2,13 +2,18 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 import { fr } from 'zod/locales';
 import type { OptionalField, Rejection } from '../shared/api.ts';
-import { draftSchema, islandAt, lastMoment, type Draft, type Opportunity } from '../shared/opportunity.ts';
+import {
+  draftSchema, islandAt, lastMoment, placeToFindSchema, type Draft, type Opportunity,
+} from '../shared/opportunity.ts';
 import type { ReadContext, Source } from '../sources/source.ts';
+import type { PlaceFinder } from './place-finder.ts';
+import type { Places } from './places.ts';
 
 // Reasons for a refusal are shown to the maintainer.
 z.config(fr());
 
 const DAY_MS = 86_400_000;
+const DEFAULT_PAUSE_MS = 1000;
 const REQUEST_TIMEOUT_MS = 60_000;
 const RETRY_STATUS = new Set([429, 502, 503, 504]);
 const MAX_RETRIES = 2;
@@ -25,6 +30,8 @@ export interface ReadOptions {
   secrets: Record<string, string>;
   /** Masks the tokens. Applied before any text is cut: half a token would no longer be recognised. */
   redact: <T>(value: T) => T;
+  /** Finds the position of items that only name a town. Only the tests of the other sources go without. */
+  places?: Pick<Places, 'finder'>;
   file?: string;
   limit?: number;
   signal: AbortSignal;
@@ -36,12 +43,14 @@ export async function readSource(source: Source, options: ReadOptions): Promise<
   const limit = options.limit ?? null;
   const { redact, signal } = options;
   const context: ReadContext = {
-    fetch: politeFetch(source.pauseMs ?? 1000, options),
+    fetch: politeFetch(source.pauseMs ?? DEFAULT_PAUSE_MS, options),
     secrets: options.secrets,
     file: options.file ?? '',
     limit,
     signal,
   };
+  // Another site: the pause of the source does not apply.
+  const fetchPlaces = politeFetch(DEFAULT_PAUSE_MS, options);
   const kept = new Map<string, Opportunity>();
   const rejected = new Map<string, Rejection>();
   const reject = (fullReason: string, item: unknown) => {
@@ -55,16 +64,20 @@ export async function readSource(source: Source, options: ReadOptions): Promise<
   let read = 0;
   for await (const item of interruptible(source.read(context), signal)) {
     read += 1;
+    let draft: Draft | null = null;
     try {
-      const draft = source.map(item);
-      if (draft !== null) {
-        const outcome = complete(source, draft, now);
-        if (typeof outcome === 'string') reject(outcome, item);
-        else if (kept.has(outcome.id)) reject('identifiant en double', item);
-        else kept.set(outcome.id, outcome);
-      }
+      draft = source.map(item);
     } catch (error) {
       reject(`lecture impossible : ${messageOf(error)}`, item);
+    }
+    if (draft !== null) {
+      // Outside the `try`: without the place names, the whole read is incomplete.
+      const finder = isToFind(draft) ? await options.places?.finder(fetchPlaces) : undefined;
+      const outcome = finder ? locate(draft, finder) : draft;
+      const result = typeof outcome === 'string' ? outcome : complete(source, outcome, now);
+      if (typeof result === 'string') reject(result, item);
+      else if (kept.has(result.id)) reject('identifiant en double', item);
+      else kept.set(result.id, result);
     }
     if (limit !== null && read >= limit) break;
   }
@@ -93,13 +106,28 @@ async function* interruptible<T>(items: AsyncIterable<T>, signal: AbortSignal): 
   }
 }
 
+// An imported file may hold anything.
+const isToFind = (draft: Draft) => typeof draft.place === 'object' && draft.place !== null && 'near' in draft.place;
+
+/** Gives a draft the position of its town, or says in one line why it cannot. */
+function locate(draft: Draft, finder: PlaceFinder): Draft | string {
+  const checked = placeToFindSchema.safeParse(draft.place);
+  if (!checked.success) return firstIssue(checked.error, 'place');
+  const { name, near, region } = checked.data;
+  const found = finder.find(near, region);
+  if (typeof found === 'string') return found;
+  return { ...draft, place: { name, lat: found.lat, lon: found.lon, exact: false } };
+}
+
+function firstIssue(error: z.ZodError, ...within: string[]): string {
+  const issue = error.issues[0];
+  return `${[...within, ...(issue?.path ?? [])].join('.') || 'fiche'} : ${issue?.message}`;
+}
+
 /** Makes an opportunity from a draft, or says in one line why it cannot. */
 function complete(source: Source, draft: Draft, now: Date): Opportunity | string {
   const checked = draftSchema.safeParse(draft);
-  if (!checked.success) {
-    const issue = checked.error.issues[0];
-    return `${issue?.path.join('.') || 'fiche'} : ${issue?.message}`;
-  }
+  if (!checked.success) return firstIssue(checked.error);
   const { key, place, url, site, readAt, expiresAt, ...rest } = checked.data;
   const readDate = readAt ? new Date(readAt) : now;
   // Dated items stay useful until they end; one more day covers any time zone.

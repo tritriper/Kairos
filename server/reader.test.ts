@@ -3,6 +3,7 @@ import { afterEach, mock, test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { exampleDraft, exampleSource, exampleUnlock } from '../sources/example.ts';
 import type { ReadContext } from '../sources/source.ts';
+import { PlaceFinder } from './place-finder.ts';
 import { countFields, readSource } from './reader.ts';
 import { noRedaction, redactor } from './vault.ts';
 
@@ -75,6 +76,59 @@ test('fields are counted only when they are known', async () => {
   const filled = Object.fromEntries(countFields(opportunities).map((f) => [f.name, f.filled]));
   assert.equal(filled.position, 2);
   assert.equal(filled.price, 0);
+});
+
+test('an item that names a town gets its position, said to be inexact', async () => {
+  const taupo = { name: 'Taupō', kind: 'Town', isFormer: false, districts: ['Taupo District'], lat: -38.7, lon: 176.1 };
+  const places = { finder: async () => new PlaceFinder([taupo]) };
+  const source = exampleSource({
+    async *read() {
+      yield exampleDraft('1', { place: { name: 'Salle inventée', near: 'Salle inventée, Taupo' } });
+      yield exampleDraft('2', { place: { name: 'Ailleurs', near: 'Ville inventée' } });
+      yield exampleDraft('3', { place: { name: 'Sans ville', near: ' ' } });
+    },
+  });
+  const { opportunities, rejected } = await readSource(source, { ...options, places });
+  assert.deepEqual(opportunities.map((o) => o.place), [
+    { name: 'Salle inventée', lat: -38.7, lon: 176.1, exact: false, island: 'north' },
+  ]);
+  assert.deepEqual(rejected.map((r) => r.count), [1, 1]);
+  assert.match(rejected[0]!.reason, /ville introuvable : « Ville inventée »/);
+  assert.match(rejected[1]!.reason, /^place\.near : /);
+});
+
+test('the place names do not wait for the pause of the source', async () => {
+  mock.method(globalThis, 'fetch', async () => new Response('fine'));
+  const source = exampleSource({
+    pauseMs: 60_000,
+    async *read({ fetch }) {
+      await fetch('https://example.org/events');
+      yield exampleDraft('1', { place: { name: 'Taupō', near: 'Taupō' } });
+    },
+  });
+  const places = {
+    finder: async (fetch: ReadContext['fetch']) => {
+      await fetch('https://example.org/places');
+      return new PlaceFinder([]);
+    },
+  };
+  const { read } = await readSource(source, { ...options, places, signal: AbortSignal.timeout(2000) });
+  assert.equal(read, 1);
+});
+
+test('without the place names the whole read fails, instead of losing part of it', async () => {
+  const places = {
+    finder: async () => {
+      throw new Error('Liste des lieux indisponible');
+    },
+  };
+  const source = exampleSource({
+    async *read() {
+      yield exampleDraft('1');
+      yield exampleDraft('2', { place: { name: 'Taupō', near: 'Taupō' } });
+    },
+  });
+  await assert.rejects(readSource(source, { ...options, places }), /indisponible/);
 });
 
 test('calls made together still leave one by one, with the pause', async () => {
