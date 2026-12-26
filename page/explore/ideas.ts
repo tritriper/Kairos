@@ -1,6 +1,6 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { hasHour } from './days.ts';
-import { compare, haveOtherHours, linkOf, trace, type Trace } from './duplicates.ts';
+import { compare, linkOf, timeConflict, trace, type Trace } from './duplicates.ts';
 
 /** What the screens show: an opportunity, once, whatever the number of sites that announce it. */
 export type Idea = Opportunity & {
@@ -22,7 +22,7 @@ export function linksOf(idea: Idea) {
     seen.add(linkOf(officialUrl));
     return [officialUrl];
   });
-  return { sources: sources.map((o) => ({ ...o.source, hasOtherHours: haveOtherHours(idea, o) })), official };
+  return { sources: sources.map((o) => ({ ...o.source, conflict: timeConflict(idea, o) })), official };
 }
 
 /** Ideas by the identifier of any of their sources: the one that speaks may change from one fetch to the next. */

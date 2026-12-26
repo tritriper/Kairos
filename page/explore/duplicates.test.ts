@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { compare, haveOtherHours, trace } from './duplicates.ts';
+import { compare, timeConflict, trace } from './duplicates.ts';
 import { opportunity } from './example.ts';
 
 type Changes = Partial<Opportunity>;
@@ -13,6 +13,9 @@ const weekly = (hours: string): Opportunity['time'] => ({ kind: 'recurring', hou
 const at = (name: string, lat: number, exact = true): Opportunity['place'] =>
   ({ name, lat, lon: 170.97, exact, island: 'south' });
 const oamaru = at('Oamaru', -45.1, false);
+
+/** In or near Oamaru. By default, only the position of the town is known. */
+const here = (name: string, lat = -45.1, exact = false) => at(name, lat, exact);
 
 /** The verdict, checked in both directions. By default two events of one day in one town, on two sites. */
 function verdict(a: Changes, b: Changes, isOwnLink?: (link: string) => boolean) {
@@ -83,6 +86,20 @@ test('the same name in two towns or two venues is a doubt', () => {
   assert.equal(verdict({ name, place: at(church, -45.1) }, { name }), 'same');
 });
 
+test('what every town has the same evening is not one event', () => {
+  for (const name of ['Quiz Night', 'Live Music', 'Christmas Carols', 'Anzac Day Dawn Service']) {
+    const pair = (a: Opportunity['place'], b: Opportunity['place']) => verdict({ name, place: a }, { name, place: b });
+    assert.equal(pair(here('The Tui Bar, Oamaru', -45.1, true), here('Kererū Tavern, Oamaru', -45.101, true)), 'maybe', name);
+    assert.equal(pair(here("St Tui's Church, Oamaru"), here("St Pukeko's Church, Oamaru")), 'maybe', name);
+    assert.equal(pair(here('Oamaru Recreation Centre'), here("St Pukeko's Church, Oamaru")), 'maybe', name);
+    assert.equal(pair(here('Oamaru'), here('Weston', -45.08)), 'maybe', name);
+    assert.equal(pair(here('Community Hall, Oamaru'), here('Community Hall, Weston', -45.06)), 'maybe', name);
+    assert.equal(pair(here('The Tui Bar, Oamaru', -45.1, true), here('Tui Bar, Oamaru', -45.1, true)), 'same', name);
+  }
+  assert.equal(names("New Year's Eve", "New Year's Eve Live Music"), 'maybe');
+  assert.equal(names('Matariki', 'Matariki Concert'), 'maybe');
+});
+
 test('names in other alphabets, or without any letter, are read too', () => {
   assert.equal(names('春节晚会', '中秋节'), 'different');
   assert.equal(names('春节晚会', '春节晚会 2030'), 'same');
@@ -120,6 +137,9 @@ test('the same page is the same event, unless it is the page of a venue', () => 
   const b = { name: 'Tui Cycles Pukeko Run', officialUrl: 'https://pukeko.example/run' };
   assert.equal(verdict(a, b), 'same');
   assert.equal(verdict(a, b, () => false), 'maybe');
+  assert.equal(verdict({ ...a, place: at('Tui Hall, Oamaru', -45.1, false) }, { ...b, place: at('Kererū Church, Oamaru', -45.1, false) }), 'maybe');
+  assert.equal(verdict({ ...a, name: 'Pukeko Marathon' }, { ...b, name: 'Pukeko Half Marathon' }), 'maybe');
+  assert.equal(verdict(a, { ...b, name: "Women's Pukeko Run" }), 'maybe');
   assert.equal(verdict(a, { ...b, name: 'Kererū Ball' }), 'maybe');
   assert.equal(verdict(a, { ...b, name: 'Pukeko Run Party' }), 'maybe');
   assert.equal(verdict(a, { ...b, name: 'Pukeko Run Masquerade' }), 'maybe');
@@ -140,11 +160,12 @@ test('two events of one source are never compared', () => {
   assert.equal(compare(trace(o)!, trace({ ...o, id: 'one:2' })!), 'different');
 });
 
-test('another hour for the same day is noticed', () => {
+test('another hour or other days are noticed', () => {
   const [seven, eight] = ['19:00', '20:00'].map((hour) => opportunity('one:1', { time: dated([`2030-02-09T${hour}`, null]) }));
-  assert.equal(haveOtherHours(seven!, eight!), true);
-  assert.equal(haveOtherHours(seven!, seven!), false);
+  assert.equal(timeConflict(seven!, eight!), 'hours');
+  assert.equal(timeConflict(seven!, seven!), null);
   const [both, moved] = ['14:00', '20:00'].map((hour) => opportunity('one:1', { time: dated(['2030-02-09T19:00', null], [`2030-02-10T${hour}`, null]) }));
-  assert.equal(haveOtherHours(both!, moved!), true);
-  assert.equal(haveOtherHours(seven!, opportunity('two:1', { time: dated(['2030-02-09']) })), false);
+  assert.equal(timeConflict(both!, moved!), 'hours');
+  assert.equal(timeConflict(seven!, opportunity('two:1', { time: dated(['2030-02-09']) })), null);
+  assert.equal(timeConflict(seven!, opportunity('two:1', { time: dated(['2030-02-09', '2030-02-10']) })), 'days');
 });

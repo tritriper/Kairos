@@ -99,5 +99,5 @@ test('another hour on another site is told', () => {
     event('one:1', 'Pukeko', { time: on('2030-02-09T19:00', null) }),
     event('two:1', 'Pukeko', { time: on('2030-02-09T19:30', null) }),
   ]);
-  assert.deepEqual(linksOf(idea!).sources.map(({ hasOtherHours }) => hasOtherHours), [false, true]);
+  assert.deepEqual(linksOf(idea!).sources.map(({ conflict }) => conflict), [null, 'hours']);
 });

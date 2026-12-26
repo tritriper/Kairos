@@ -14,7 +14,8 @@ const OPTIONAL = new Set('festival fest music live tour concert evening annual e
 /** Shared by many events: alone, they prove nothing. When only one name has them, it may be another event. */
 const COMMON = new Set(
   `market markets farmers day night summer show race races run walk trail party open food wine beer park beach community club
-   library kids junior mini after family class session workshop arts art exhibition film quiz bingo dance jazz comedy opening society association`
+   half women womens men mens christmas xmas carols santa parade easter anzac dawn service waitangi matariki halloween
+   year years eve fireworks library kids junior mini after family class session workshop arts art exhibition film quiz bingo dance jazz comedy opening society association`
     .split(/\s+/),
 );
 /** Says where, not what. */
@@ -128,10 +129,14 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   if (!days) return 'different';
   if (days.share < ENOUGH_DAYS || days.hourGap > MAX_HOUR_GAP) return names.areClose && days.hourGap <= MAX_HOUR_GAP ? 'maybe' : 'different';
 
-  if (hasSameLink && names.hasSponsor) return 'same';
   if (names.areShows && km <= SAME_TOWN_KM) return 'same';
-  const isSamePlace = areExact ? km <= SAME_PLACE_KM : a.venue !== null && a.venue === b.venue;
-  if (areExact ? !isSamePlace : km > SAME_TOWN_KM || haveOtherVenues(a, b)) return 'maybe';
+  const isNear = areExact || (km <= SAME_TOWN_KM && !haveOtherVenues(a, b));
+  if (!isNear) return 'maybe';
+  if (hasSameLink && names.hasSponsor) return 'same';
+  // Two bars may be neighbours, and two villages have a « Community Hall ».
+  const isSamePlace = (areExact ? km <= SAME_PLACE_KM : a.venue === b.venue && a.venue !== null && km <= FAR_KM)
+    && (names.distinctive > 0 || !haveOtherVenues(a, b));
+  if (areExact && !isSamePlace) return 'maybe';
   if (names.isNested && (names.distinctive > 0 || (names.areIdentical && (names.isLocal || isSamePlace)))) return 'same';
   if (isSamePlace && days.share === 1 && (a.head === b.words.join(' ') || b.head === a.words.join(' '))) return 'same';
   return hasSameLink || names.distinctive > 0 || days.share === 1 ? 'maybe' : 'different';
@@ -184,10 +189,12 @@ function isEndOf(a: string[], b: string[], isLeftOut: (word: string) => boolean)
 /** The same word, or its plural. */
 const isSameWord = (a: string, b: string) => a === b || `${a}s` === b || `${b}s` === a;
 
-/** Whether two sheets of one event give another hour for the same day. */
-export function haveOtherHours(one: Opportunity, other: Opportunity): boolean {
+/** What two sheets of one event say differently about the time. */
+export function timeConflict(one: Opportunity, other: Opportunity): 'days' | 'hours' | null {
   const [a, b] = [trace(one), trace(other)];
-  return a !== null && b !== null && (compareDays(a, b)?.hasOtherHours ?? false);
+  const days = a && b && compareDays(a, b);
+  if (!days) return null;
+  return days.share < 1 ? 'days' : days.hasOtherHours ? 'hours' : null;
 }
 
 /** Share of the days they have in common, and the smallest gap in minutes between two starts of one day. */

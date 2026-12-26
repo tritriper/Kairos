@@ -117,11 +117,11 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
       </label>
 
       <ul className="links">
-        {links.sources.map(({ id, site, url, readAt, hasOtherHours }) => (
+        {links.sources.map(({ id, site, url, readAt, conflict }) => (
           <li key={id}>
             <a href={url} target="_blank" rel="noreferrer">Voir sur {site}</a>
             <small>relevé le {dayText(toNzLocal(readAt), now)}</small>
-            {hasOtherHours && <small className="warn">donne une autre heure</small>}
+            {conflict && <small className="warn">{conflict === 'days' ? 'donne d’autres dates' : 'donne une autre heure'}</small>}
           </li>
         ))}
         {links.official.map((url, index) => (
