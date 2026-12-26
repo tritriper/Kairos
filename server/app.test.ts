@@ -49,6 +49,7 @@ test('nothing can be read or changed without a personal code', async () => {
   const { app } = setUp({});
   const calls: [string, string][] = [
     ['GET', '/api/opportunities'],
+    ['GET', '/api/places'],
     ['GET', '/api/sources'],
     ['PUT', '/api/sources/example/enabled'],
     ['POST', '/api/sources/example/test'],
@@ -104,6 +105,23 @@ test('an imported file fills the site, and is deleted', async () => {
   assert.deepEqual(await readdir(importDir), []);
   const list = await (await app.request('/api/opportunities', { headers: cookie })).json();
   assert.equal(list[0].source.site, 'Autre site');
+});
+
+test('the place names are given, or the reason why not', async () => {
+  const { app, store } = setUp();
+  const cookie = await logIn(app);
+  const fetch = mock.method(globalThis, 'fetch', async () => Response.json({ error: { message: 'en panne' } }));
+  const failed = await app.request('/api/places', { headers: cookie });
+  fetch.mock.restore();
+  assert.equal(failed.status, 503);
+  assert.match((await failed.json()).error, /Liste des lieux indisponible : en panne/);
+
+  const places = [{ name: 'Taupō', kind: 'Town', isFormer: false, districts: ['Taupo District'], lat: -38.7, lon: 176.1 }];
+  store.savePlaceNames(new Date().toISOString(), places);
+  const answer = await app.request('/api/places', { headers: cookie });
+  assert.deepEqual(await answer.json(), places);
+  const again = await app.request('/api/places', { headers: { ...cookie, 'If-None-Match': answer.headers.get('etag')! } });
+  assert.equal(again.status, 304);
 });
 
 test('a new version of the page is seen at once', async () => {

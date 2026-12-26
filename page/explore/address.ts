@@ -1,5 +1,4 @@
-import { firstMinute } from './days.ts';
-import { SHORTCUTS, type Moment, type Shortcut } from './moment.ts';
+import { isPossible, SHORTCUTS, type Moment, type Shortcut } from './moment.ts';
 import type { Point } from './select.ts';
 
 export const DEFAULT_RADIUS = 30;
@@ -14,8 +13,12 @@ export interface View {
   moment: Moment;
   order: 'interest' | 'day';
   /** The panel open above the list. */
-  panel: 'interests' | null;
+  panel: Panel | null;
 }
+
+const PANELS = { interests: 'interets', where: 'lieu', when: 'dates' } as const;
+export type Panel = keyof typeof PANELS;
+
 
 const TIME = /^\d{4}-\d\d-\d\d(T([01]\d|2[0-3]):[0-5]\d)?$/;
 const isTime = (text: string | null): text is string => !!text && TIME.test(text) && !Number.isNaN(Date.parse(text.slice(0, 10)));
@@ -28,7 +31,7 @@ export function readView(params: URLSearchParams): View {
     radius: radius > 0 && radius <= 2000 ? radius : DEFAULT_RADIUS,
     moment: readMoment(params),
     order: params.get('ordre') === 'jour' ? 'day' : 'interest',
-    panel: params.get('panneau') === 'interets' ? 'interests' : null,
+    panel: (Object.keys(PANELS) as Panel[]).find((key) => PANELS[key] === params.get('panneau')) ?? null,
   };
 }
 
@@ -46,7 +49,7 @@ export function writeView(view: View): URLSearchParams {
     params.set('au', view.moment.to);
   } else if (view.moment !== 'aujourd-hui') params.set('quand', view.moment);
   if (view.order === 'day') params.set('ordre', 'jour');
-  if (view.panel) params.set('panneau', 'interets');
+  if (view.panel) params.set('panneau', PANELS[view.panel]);
   return params;
 }
 
@@ -62,7 +65,7 @@ function readSpot(params: URLSearchParams): Spot {
 
 function readMoment(params: URLSearchParams): Moment {
   const [from, to] = [params.get('du'), params.get('au')];
-  if (isTime(from) && isTime(to) && firstMinute(from) <= (to.length > 10 ? to : `${to}T23:59`)) return { from, to };
+  if (isTime(from) && isTime(to) && isPossible({ from, to })) return { from, to };
   const shortcut = params.get('quand') ?? '';
   return Object.hasOwn(SHORTCUTS, shortcut) ? (shortcut as Shortcut) : 'aujourd-hui';
 }

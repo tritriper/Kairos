@@ -38,7 +38,7 @@ flowchart LR
 | Where              | Does                                                                              |
 |--------------------|-----------------------------------------------------------------------------------|
 | `server/reader.ts` | gives a source its polite `fetch`, checks each item, adds site, dates and island  |
-| `server/places.ts` | official place names, for items that only name a town; rules in `place-finder.ts`  |
+| `server/places.ts` | official place names, for items that only name a town and for `/api/places`        |
 | `server/runner.ts` | runs one source at a time, when due or on demand; keeps the old data on a failure |
 | `server/vault.ts`  | encrypts the tokens and masks them in every error, example and stored item        |
 | `server/store.ts`  | SQLite; the only file that knows the tables                                       |
@@ -57,6 +57,7 @@ only draw.
 | `../data.tsx`      | loads the opportunities once; the only place to change for the offline copy             |
 | `address.ts`       | the place, the range, the order and the open panel live in the address of the page      |
 | `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
+| `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
 | `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |

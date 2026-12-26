@@ -13,7 +13,7 @@ import type { Places } from './places.ts';
 z.config(fr());
 
 const DAY_MS = 86_400_000;
-const DEFAULT_PAUSE_MS = 1000;
+export const DEFAULT_PAUSE_MS = 1000;
 const REQUEST_TIMEOUT_MS = 60_000;
 const RETRY_STATUS = new Set([429, 502, 503, 504]);
 const MAX_RETRIES = 2;
@@ -171,7 +171,7 @@ export function countFields(opportunities: Opportunity[]): { name: OptionalField
 }
 
 /** One call at a time, a pause between two, and a second chance when the site is busy. */
-function politeFetch(pauseMs: number, { signal, redact }: ReadOptions): ReadContext['fetch'] {
+export function politeFetch(pauseMs: number, { signal, redact }: Pick<ReadOptions, 'signal' | 'redact'>): ReadContext['fetch'] {
   let previous = 0;
   let queue: Promise<unknown> = Promise.resolve();
   const call: ReadContext['fetch'] = async (url, init = {}) => {
