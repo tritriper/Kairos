@@ -210,7 +210,8 @@ Aller à fond, le plus loin possible, sans se restreindre. L'agent ne juge pas l
 - **Automatique** : GeoNet, DOC open data.
 - **Une fois** : OpenStreetMap (extrait NZ de Geofabrik), marées LINZ 2027, et la section 8.
 - **À débloquer** : Eventfinda, API du DOC et Ticketmaster (clé), Tourism New Zealand (accès sur demande).
-- **À tester vraiment, rien n'a encore été essayé** : pages publiques d'Eventfinda, agendas des 21 régions, CamperMate, Rankers, Humanitix, Under the Radar, NZTA, LAWA, BBH et YHA, calendriers de courses.
+- **Testés, à confirmer depuis le serveur** : agendas régionaux, billetteries, Humanitix, Under the Radar (sections 4 et 7 de `sources.md`). Pages publiques d'Eventfinda : à retester depuis le serveur.
+- **À tester vraiment, rien n'a encore été essayé** : CamperMate, Rankers, NZTA, LAWA, BBH et YHA, calendriers de courses.
 
 ## 10. Hors ligne : ce qui est exigé
 - La page, la carte et toutes les données s'ouvrent en mode avion, après un redémarrage.
