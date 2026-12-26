@@ -107,11 +107,11 @@ function combine(group: Opportunity[]): Idea {
   };
 }
 
-/** The official site first, then sure dates, then known hours, then the exact place, then the longest text. */
+/** A weekly rhythm first, or its other weeks would be lost; then the official site, sure dates, known hours, the exact place. */
 function trust(o: Opportunity, group: Opportunity[]): number {
-  const isOfficial = group.some((other) => other !== o && other.officialUrl === o.source.url);
+  const isOfficial = group.some((other) => other !== o && other.officialUrl !== null && linkOf(other.officialUrl) === linkOf(o.source.url));
   const { time } = o;
   const hasHours = time.kind === 'dated' ? time.slots.every((slot) => hasHour(slot.start)) : true;
-  const flags = [isOfficial, o.confirmed, hasHours, o.place.exact, o.summary !== null];
+  const flags = [time.kind === 'recurring', isOfficial, o.confirmed, hasHours, o.place.exact, o.summary !== null];
   return flags.reduce((sum, flag) => sum * 2 + Number(flag), 0);
 }

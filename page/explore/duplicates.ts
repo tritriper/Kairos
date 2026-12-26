@@ -14,7 +14,7 @@ const OPTIONAL = new Set('festival fest music live tour concert evening annual e
 /** Shared by many events: alone, they prove nothing. When only one name has them, it may be another event. */
 const COMMON = new Set(
   `market markets farmers day night summer show race races run walk trail party open food wine beer park beach community club
-   library kids family class session workshop arts art exhibition film quiz bingo dance jazz comedy opening society association`
+   library kids junior mini after family class session workshop arts art exhibition film quiz bingo dance jazz comedy opening society association`
     .split(/\s+/),
 );
 /** Says where, not what. */
@@ -25,13 +25,19 @@ const REGIONS = new Set(
 );
 const SHOW = 'agricultural-show';
 const SHOW_NAMES = /\ba( and)? p\b|\bagricultural( and)?( pastoral)?( and)?( horticultural| industrial)?\b/;
+/** What may follow in the name of the show itself. Anything else is held there, or beside it. */
+const SHOW_ENDS = new Set('show association society inc annual'.split(' '));
+/** Kinds of venues: they do not tell one from another. */
+const VENUES = new Set('hall park street road church house centre center theatre club library school stadium grounds showgrounds reserve'.split(' '));
 
 /** Positions of one same place differ by this much from one site to another. */
 const SAME_PLACE_KM = 0.3;
 const FAR_KM = 2;
 /** When one of the positions is only that of the town. */
 const FAR_FROM_TOWN_KM = 25;
-const SAME_SHOW_KM = 10;
+const SAME_TOWN_KM = 10;
+/** No two places farther than that in latitude are within 25 km. */
+const FAR_LATITUDE = 0.23;
 const MAX_HOUR_GAP = 90;
 const ENOUGH_DAYS = 0.6;
 const ENOUGH_WORDS = 0.6;
@@ -47,6 +53,10 @@ export interface Trace {
   placeWords: Set<string>;
   /** Name of the venue, when the place says more than the town. */
   venue: string | null;
+  /** What tells this venue from another one. */
+  venueWords: string[];
+  /** The name is that of an agricultural show, not of something held at one. */
+  isShow: boolean;
   links: string[];
   /** First and last day. Null for a rhythm without dates. */
   span: Range | null;
@@ -59,12 +69,18 @@ export function trace(o: Opportunity): Trace | null {
   const time = readTime(o.time);
   if (!time) return null;
   const [venue, ...town] = o.place.name.split(',');
+  const words = wordsOf(o.name);
+  const placeWords = new Set(simplify(o.place.name).split(' '));
+  const show = words.indexOf(SHOW);
   return {
     opportunity: o,
-    words: wordsOf(o.name),
+    words,
     head: wordsOf(o.name.split(/:|\||\s[-–—]\s/)[0]!).join(' '),
-    placeWords: new Set(simplify(o.place.name).split(' ')),
+    placeWords,
     venue: town.length > 0 ? simplify(venue!) : null,
+    venueWords: town.length > 0 ? tellingWords(venue!, simplify(town.join(' ')).split(' ')) : [],
+    isShow: show >= 0 && !/\b(at|during)\b/i.test(o.name) && !words.slice(0, show).some((word) => COMMON.has(word))
+      && words.slice(show + 1).every((word) => SHOW_ENDS.has(word) || placeWords.has(word)),
     links: [o.source.url, o.officialUrl].flatMap((url) => (url ? [linkOf(url)] : [])),
     ...time,
   };
@@ -81,17 +97,21 @@ function readTime(time: Opportunity['time']): Pick<Trace, 'span' | 'sessions'> |
   return hours ? { span: null, sessions: (range) => daysOf(range).flatMap(hours) } : null;
 }
 
+const tellingWords = (venue: string, townWords: string[]) =>
+  simplify(venue).split(' ').filter((word) => !EMPTY.has(word) && !VENUES.has(word) && !townWords.includes(word));
+
 function wordsOf(name: string): string[] {
   const simple = simplify(name).replace(SHOW_NAMES, SHOW);
-  const words = simple.split(' ').filter((word) => !EMPTY.has(word) && !/^20\d\d$/.test(word));
-  return [...new Set(words.length > 0 ? words : simple.split(' '))];
+  const words = simple.split(' ').filter((word) => word && !EMPTY.has(word) && !/^20\d\d$/.test(word));
+  // « 2030 », « The » or « ★★ »: all there is to go by.
+  return [...new Set(words.length > 0 ? words : [name.trim().toLowerCase()])];
 }
 
 /** The same page, whatever the site adds to its address. */
 export function linkOf(url: string): string {
-  const { host, pathname, searchParams } = new URL(url);
+  const { host, pathname, searchParams, hash } = new URL(url);
   const kept = [...searchParams].filter(([name]) => !name.startsWith('utm_')).map((pair) => pair.join('='));
-  return `${host.replace(/^www\./, '')}${pathname.replace(/\/$/, '')}?${kept.toSorted().join('&')}`.toLowerCase();
+  return `${host.replace(/^www\./, '')}${pathname.replace(/\/$/, '')}?${kept.toSorted().join('&')}${hash}`.toLowerCase();
 }
 
 /** Whether two opportunities of different sources are one event. `isOwnLink` says whether a link is of one event only. */
@@ -108,63 +128,70 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   if (!days) return 'different';
   if (days.share < ENOUGH_DAYS || days.hourGap > MAX_HOUR_GAP) return names.areClose && days.hourGap <= MAX_HOUR_GAP ? 'maybe' : 'different';
 
+  if (hasSameLink && names.hasSponsor) return 'same';
+  if (names.areShows && km <= SAME_TOWN_KM) return 'same';
   const isSamePlace = areExact ? km <= SAME_PLACE_KM : a.venue !== null && a.venue === b.venue;
-  if (hasSameLink) return names.shared > 0 ? 'same' : 'maybe';
-  if (names.areShows && km <= SAME_SHOW_KM) return 'same';
-  if (areExact && !isSamePlace) return 'maybe';
+  if (areExact ? !isSamePlace : km > SAME_TOWN_KM || haveOtherVenues(a, b)) return 'maybe';
   if (names.isNested && (names.distinctive > 0 || (names.areIdentical && (names.isLocal || isSamePlace)))) return 'same';
   if (isSamePlace && days.share === 1 && (a.head === b.words.join(' ') || b.head === a.words.join(' '))) return 'same';
-  return names.distinctive > 0 || days.share === 1 ? 'maybe' : 'different';
+  return hasSameLink || names.distinctive > 0 || days.share === 1 ? 'maybe' : 'different';
 }
 
 /** Cheap: most pairs stop here. */
-const mayMeet = ({ span: a }: Trace, { span: b }: Trace) => !a || !b || (a.start <= b.end && b.start <= a.end);
+const mayMeet = (a: Trace, b: Trace) =>
+  Math.abs(a.opportunity.place.lat - b.opportunity.place.lat) < FAR_LATITUDE
+  && (!a.span || !b.span || (a.span.start <= b.span.end && b.span.start <= a.span.end));
+
+/** Two venues are named, and they are not the same one. */
+function haveOtherVenues(a: Trace, b: Trace): boolean {
+  if (a.venue === null || b.venue === null || a.venue === b.venue) return false;
+  // « Band Rotunda, Queens Park, Oamaru » is in « Queens Park, Oamaru ».
+  return !a.venueWords.some((word) => b.placeWords.has(word)) && !b.venueWords.some((word) => a.placeWords.has(word));
+}
 
 function compareNames(a: Trace, b: Trace) {
   const isLocal = (word: string) => a.placeWords.has(word) && b.placeWords.has(word);
   const shared = a.words.filter((word) => b.words.some((other) => isSameWord(word, other)));
-  const left = [
-    ...a.words.filter((word) => !shared.includes(word)),
-    ...b.words.filter((word) => !a.words.some((other) => isSameWord(word, other))),
-  ];
+  const leftA = a.words.filter((word) => !shared.includes(word) && !isLocal(word));
+  const leftB = b.words.filter((word) => !isLocal(word) && !a.words.some((other) => isSameWord(word, other)));
+  const left = [...leftA, ...leftB];
   const isDistinctive = (word: string) => ![OPTIONAL, COMMON, REGIONS].some((words) => words.has(word)) && !isLocal(word) && !/^\d+$/.test(word);
   const weigh = (words: string[]) => words.reduce((sum, word) => sum + (isDistinctive(word) ? 1 : 0.3), 0);
-  // « Northburn 100 » is also written « Northburn100 ».
-  const areIdentical = left.length === 0 || a.words.join('') === b.words.join('');
+  // « Pukeko 100 » is also written « Pukeko100 ».
+  const areIdentical = a.words.length === b.words.length && shared.length === a.words.length || a.words.join('') === b.words.join('');
   /** A town has one such show a year, named after the town, the district or the society. */
-  const areShows = a.words.includes(SHOW) && b.words.includes(SHOW);
+  const areShows = a.isShow && b.isShow;
   const distinctive = areIdentical ? a.words : shared;
   return {
-    shared: distinctive.length,
     distinctive: distinctive.filter(isDistinctive).length,
     isLocal: distinctive.some((word) => isLocal(word) || REGIONS.has(word)),
     areIdentical,
-    /** Nothing in one name points to something else than the other. */
-    isNested: areIdentical || left.every((word) => OPTIONAL.has(word) || isLocal(word)),
+    /** One name says a little more than the other, and nothing that points to something else. */
+    isNested: areIdentical || ((leftA.length === 0 || leftB.length === 0) && left.every((word) => OPTIONAL.has(word))),
+    /** One name is the other with something in front, such as a sponsor. What comes after may be another event. */
+    hasSponsor: distinctive.some(isDistinctive) && !left.some((word) => COMMON.has(word) || /^\d+$/.test(word)) && isEndOf(a.words, b.words, (word) => OPTIONAL.has(word) || isLocal(word)),
     areShows,
     areClose: areIdentical || areShows || weigh(shared) / Math.min(weigh(a.words), weigh(b.words)) >= ENOUGH_WORDS,
   };
 }
 
-/** Plurals, and one letter of difference in a long word. */
-function isSameWord(a: string, b: string): boolean {
-  if (a === b || `${a}s` === b || `${b}s` === a) return true;
-  if (Math.min(a.length, b.length) < 6 || Math.abs(a.length - b.length) > 1) return false;
-  let start = 0;
-  while (start < a.length && a[start] === b[start]) start += 1;
-  let end = 0;
-  while (end < Math.min(a.length, b.length) - start && a.at(-1 - end) === b.at(-1 - end)) end += 1;
-  return Math.max(a.length, b.length) - start - end <= 1;
+/** Whether one name ends with the whole of the other. */
+function isEndOf(a: string[], b: string[], isLeftOut: (word: string) => boolean): boolean {
+  const [short, long] = [a, b].map((words) => words.filter((word) => !isLeftOut(word))).toSorted((x, y) => x.length - y.length);
+  return short!.every((word, index) => isSameWord(word, long![long!.length - short!.length + index]!));
 }
+
+/** The same word, or its plural. */
+const isSameWord = (a: string, b: string) => a === b || `${a}s` === b || `${b}s` === a;
 
 /** Whether two sheets of one event give another hour for the same day. */
 export function haveOtherHours(one: Opportunity, other: Opportunity): boolean {
   const [a, b] = [trace(one), trace(other)];
-  return a !== null && b !== null && (compareDays(a, b)?.hourGap ?? 0) > 0;
+  return a !== null && b !== null && (compareDays(a, b)?.hasOtherHours ?? false);
 }
 
 /** Share of the days they have in common, and the smallest gap in minutes between two starts of one day. */
-function compareDays(a: Trace, b: Trace): { share: number; hourGap: number } | null {
+function compareDays(a: Trace, b: Trace): { share: number; hourGap: number; hasOtherHours: boolean } | null {
   // A rhythm is compared over the dates of the other one.
   const range = a.span && b.span ? null : (a.span ?? b.span ?? SOME_WEEKS);
   const [sessionsA, sessionsB] = [a.sessions(range ?? a.span!), b.sessions(range ?? b.span!)];
@@ -174,10 +201,13 @@ function compareDays(a: Trace, b: Trace): { share: number; hourGap: number } | n
   // Only the month is known: any day in it agrees.
   const isWithin = (vague: Trace, sure: Trace, size: number) => !vague.opportunity.confirmed && sure.opportunity.confirmed && size === common.length;
   const share = isWithin(a, b, daysB.size) || isWithin(b, a, daysA.size) ? 1 : common.length / Math.max(daysA.size, daysB.size);
-  const gaps = startsIn(sessionsA).flatMap(({ day, minute }) =>
-    startsIn(sessionsB).filter((other) => other.day === day).map((other) => Math.abs(other.minute - minute)),
-  );
-  return { share, hourGap: gaps.length > 0 ? Math.min(...gaps) : 0 };
+  const startsB = Map.groupBy(startsIn(sessionsB), ({ day }) => day);
+  // For each start, the closest one of the same day on the other side.
+  const gaps = startsIn(sessionsA).flatMap(({ day, minute }) => {
+    const others = startsB.get(day);
+    return others ? [Math.min(...others.map((other) => Math.abs(other.minute - minute)))] : [];
+  });
+  return { share, hourGap: gaps.length > 0 ? Math.min(...gaps) : 0, hasOtherHours: gaps.some((gap) => gap > 0) };
 }
 
 /** The small hours belong to the evening before. */

@@ -35,6 +35,8 @@ test('the same event under two spellings is one', () => {
 
 test('a word that may mean another event is a doubt', () => {
   assert.equal(names('Pukeko Avenue', 'Pukeko Avenue Party'), 'maybe');
+  assert.equal(names('Pukeko Festival', 'Pukeko Concert'), 'maybe');
+  assert.equal(names('Pukeko Walking Group', 'Pukeko Talking Group'), 'maybe');
   assert.equal(names('Pukeko Trail Run 21 km', 'Pukeko Trail Run 10 km'), 'maybe');
   assert.equal(names('Pukeko Festival', 'Pukeko Festival: Comedy Gala'), 'maybe');
   assert.equal(names('Kererū Kings v Tūī Town', 'Kererū Queens v Tūī Town'), 'maybe');
@@ -52,6 +54,9 @@ test('an agricultural show is one a year in its town, whatever its name', () => 
   assert.equal(names('Oamaru A&P Show', 'Upper Pukeko Agricultural & Pastoral Association'), 'same');
   assert.equal(names('Oamaru A & P Show', 'Pukeko Agricultural, Pastoral and Industrial Society'), 'same');
   assert.equal(names('Oamaru Farmers Market', 'Pukeko A&P Show'), 'different');
+  for (const held of ['Oamaru A&P Show After Party', 'Dog Trials, A&P Showgrounds', 'Antique Fair at the A & P Hall', 'Dog Trials at the Oamaru A&P Show']) {
+    assert.notEqual(names('Oamaru A&P Show', held), 'same', held);
+  }
   const [north, south] = [at('Oamaru', -45, false), at('Oamaru', -45.15, false)];
   assert.notEqual(verdict({ name: 'Tui A&P Show', place: north }, { name: 'Pukeko A&P Show', place: south }), 'same');
 });
@@ -65,6 +70,23 @@ test('another day, hour or place is another event', () => {
   assert.equal(verdict({ name, place: at('Oamaru', -45.1) }, { name, place: at('Oamaru', -45.2) }), 'different');
   assert.equal(verdict({ name, place: at('Oamaru', -45.1) }, { name, place: at('Oamaru', -45.11) }), 'maybe');
   assert.equal(verdict({ name, place: oamaru }, { name, place: at('Dunedin', -45.87, false) }), 'different');
+});
+
+test('the same name in two towns or two venues is a doubt', () => {
+  const name = 'Pukeko Parade';
+  const [north, south] = [at('Oamaru', -45, false), at('Waitaki', -45.17, false)];
+  assert.equal(verdict({ name, place: north }, { name, place: south }), 'maybe');
+  const [church, opera] = ["Saint Tui's Church, Oamaru", 'Oamaru Opera House, Oamaru'];
+  assert.equal(verdict({ name, place: at(church, -45.1, false) }, { name, place: at(opera, -45.1, false) }), 'maybe');
+  assert.equal(verdict({ name, place: at(church, -45.1) }, { name, place: at(opera, -45.1, false) }), 'maybe');
+  assert.equal(verdict({ name, place: at('Queens Park, Oamaru', -45.1, false) }, { name, place: at('Rotunda, Queens Park, Oamaru', -45.1) }), 'same');
+  assert.equal(verdict({ name, place: at(church, -45.1) }, { name }), 'same');
+});
+
+test('names in other alphabets, or without any letter, are read too', () => {
+  assert.equal(names('春节晚会', '中秋节'), 'different');
+  assert.equal(names('春节晚会', '春节晚会 2030'), 'same');
+  assert.equal(names('★★', '♥'), 'different');
 });
 
 test('one evening of a season is a doubt, most of its days are enough', () => {
@@ -99,6 +121,11 @@ test('the same page is the same event, unless it is the page of a venue', () => 
   assert.equal(verdict(a, b), 'same');
   assert.equal(verdict(a, b, () => false), 'maybe');
   assert.equal(verdict(a, { ...b, name: 'Kererū Ball' }), 'maybe');
+  assert.equal(verdict(a, { ...b, name: 'Pukeko Run Party' }), 'maybe');
+  assert.equal(verdict(a, { ...b, name: 'Pukeko Run Masquerade' }), 'maybe');
+  assert.equal(verdict({ ...a, name: 'Quiz Night' }, { ...b, name: 'Jazz Night' }), 'maybe');
+  const [one, two] = ['one', 'two'].map((page) => ({ name: 'Pukeko Run', officialUrl: `https://tickets.example/#/${page}` }));
+  assert.equal(verdict(one!, { ...two!, name: 'Tui Pukeko Run' }), 'maybe');
   assert.equal(verdict(a, { ...b, time: dated(['2030-02-10']) }), 'different');
 });
 
@@ -117,5 +144,7 @@ test('another hour for the same day is noticed', () => {
   const [seven, eight] = ['19:00', '20:00'].map((hour) => opportunity('one:1', { time: dated([`2030-02-09T${hour}`, null]) }));
   assert.equal(haveOtherHours(seven!, eight!), true);
   assert.equal(haveOtherHours(seven!, seven!), false);
+  const [both, moved] = ['14:00', '20:00'].map((hour) => opportunity('one:1', { time: dated(['2030-02-09T19:00', null], [`2030-02-10T${hour}`, null]) }));
+  assert.equal(haveOtherHours(both!, moved!), true);
   assert.equal(haveOtherHours(seven!, opportunity('two:1', { time: dated(['2030-02-09']) })), false);
 });

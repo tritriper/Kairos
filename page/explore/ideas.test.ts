@@ -40,7 +40,17 @@ test('the official site wins, then a confirmed date', () => {
   const official = event('one:1', 'Pukeko', { confirmed: false });
   const agenda = event('two:1', 'Pukeko', { time: on('2030-02-09T10:00') });
   assert.equal(toIdeas([official, agenda])[0]!.id, 'two:1');
-  assert.equal(toIdeas([official, { ...agenda, officialUrl: official.source.url }])[0]!.id, 'one:1');
+  // Not written exactly the same way.
+  const officialUrl = `${official.source.url.replace('https://', 'http://www.')}/`;
+  assert.equal(toIdeas([official, { ...agenda, officialUrl }])[0]!.id, 'one:1');
+});
+
+test('a weekly market keeps its other weeks', () => {
+  const weekly = event('one:1', 'Pukeko Farmers Market', { time: { kind: 'recurring', hours: 'Su 09:00-13:00' }, confirmed: false });
+  const once = event('two:1', 'Pukeko Farmers Market', { time: on('2030-02-10T09:00'), summary: 'This Sunday.' });
+  const ideas = toIdeas([once, weekly]);
+  assert.deepEqual(ids(ideas), [['one:1', 'two:1']]);
+  assert.deepEqual(ideas[0]!.time, weekly.time);
 });
 
 test('two events of one source stay two, even when a third sheet looks like both', () => {
