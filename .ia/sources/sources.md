@@ -109,7 +109,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Auckland | ourauckland.aucklandcouncil.govt.nz/events/?page=N | Automatique | La plus grosse de l'île du Nord ; conditions : usage personnel et non commercial, « make it available to third parties » interdit |
 | Auckland | aucklandnz.com/events | Automatique | Grands événements ; conditions : réutilisation permise avec mention de la source, pas de vente |
 | Coromandel | thecoromandel.com, tcdc.govt.nz | À retester depuis le site | Sinon E1 ou E22 ; conditions de la mairie : pas de reproduction sans accord écrit (paraphrase) |
-| Waikato | waikatonz.com : plan de site, puis fiches (aussi en Markdown, adresse + `.md`) | À débloquer (E1) | Lu en direct le 26/12/2026 : 169 fiches sur 171 viennent d'Eventfinda. Les conditions du site permettent de copier et stocker en citant la source, mais ne couvrent sans doute pas ce contenu |
+| Waikato | waikatonz.com : plan de site, puis fiches (aussi en Markdown, adresse + `.md`) | À débloquer (E1) | Lu en direct le 26/12/2026 : 169 fiches sur 171 viennent d'Eventfinda. Les conditions du site permettent de copier et stocker des extraits (« selected portions ») en citant la source, mais ne couvrent sans doute pas ce contenu |
 | Waikato | waikatodistrict.govt.nz/events/upcoming-events | Automatique | Surtout des ateliers de bibliothèque ; conditions : usage personnel et non commercial, source citée |
 | Bay of Plenty | whatsontauranga.co.nz/summer-events | Automatique | « FREE » affiché partout : prix sur la fiche seulement |
 | Bay of Plenty | whakatane.com/events/EventGuide | Automatique | — |
@@ -119,7 +119,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Ruapehu | visitruapehu.com/events | Automatique | Très pauvre ; tester /event-finder depuis le site |
 | Gisborne | gizzylocal.com/local-events | Automatique | Pas de lien par événement |
 | Gisborne | tairawhitigisborne.co.nz/events | Automatique | Petit |
-| Hawke's Bay | hawkesbaynz.com/events/whats-on | À débloquer (E1) | Relu en direct le 26/12/2026 : répond, aucune condition publiée, mais les 210 fiches ont leur image chez Eventfinda et leurs billets y mènent. Prendre la clé Eventfinda plutôt que cette reprise. L'année dans l'adresse n'est pas celle de l'événement |
+| Hawke's Bay | hawkesbaynz.com/events/whats-on | À débloquer (E1) | Relu en direct le 26/12/2026 : répond, aucune condition publiée, mais les 210 fiches ont leur image chez Eventfinda et les billets vus y mènent. Prendre la clé Eventfinda plutôt que cette reprise. L'année dans l'adresse n'est pas celle de l'événement |
 | Taranaki | npeventvenues.nz/whats-on?page=N ; pukeariki.com/whats-on/ | Automatique | Salles (billets souvent chez Eventfinda), musée, bibliothèques |
 | Taranaki | taranaki.co.nz/visit/whats-on | À retester depuis le site | — |
 | Whanganui | discoverwhanganui.nz, whanganui.govt.nz | À retester depuis le site | Sinon E1 ou E22 |
@@ -129,7 +129,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Wairarapa | wairarapanz.com/about-wairarapa/wairarapa-events | Automatique | Dates dans la page, pas dans son JSON ; prix 0.00 = inconnu. Eventfinda |
 | Wellington | events.huttcity.govt.nz, iCal par événement (`/ics?id=<n>`) | Automatique | Lower Hutt |
 | Wellington | gw.govt.nz/your-region/events-and-meetings/?start=N | Automatique | Écarter les réunions du conseil |
-| Wellington | **Branché** : admin.wellingtonnz.com/sitemap.xml, puis une page par événement (JSON-LD et textes sous le titre) | Automatique | 82 fiches le 26/12/2026, écrites par l'office. Ni heures, ni prix, ni position : la ville seulement. Pièges : quand seul le mois est annoncé, le JSON-LD donne un faux jour, le texte affiché fait foi ; ville et code postal parfois inversés ; saison sportive donnée comme une seule période. Conditions : copie et stockage permis en citant la page, sauf logos et images ; consulter le site vaut accord |
+| Wellington | **Branché** : admin.wellingtonnz.com/sitemap.xml, puis une page par événement (JSON-LD, textes sous le titre, liste des séances sous le texte) | Automatique | 82 fiches le 26/12/2026, écrites par l'office. Pas d'heures ni de position : la ville seulement. Le seul prix indiqué est la pastille « free event ». Pièges : quand seul le mois est annoncé, le JSON-LD donne un faux jour, le texte affiché fait foi ; ville et code postal parfois inversés ; les jours d'une saison ou d'une série ne sont que dans les blocs `entry`, sans la ville du stade. Conditions : copie et stockage permis en citant la page, sauf logos et images ; consulter le site vaut accord |
 | Wellington | wellington.govt.nz | À retester depuis le site | Conditions : collecte automatique interdite. Eventfinda |
 | Nelson Tasman | nelsontasman.nz/events ; fiches par nelsontasman.nz/sitemap.xml | Automatique | La plus grosse de l'île du Sud ; appel derrière « Load more » à trouver. Conditions : pas de lien vers le site sans accord écrit. Eventfinda |
 | Marlborough | marlboroughnz.com/whatson | À débloquer (E1) | Vide sans JavaScript. Eventfinda |
