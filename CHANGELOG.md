@@ -18,6 +18,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - New source: concerts, shows, sport, festivals and exhibitions in Auckland, with the hours of each session.
 - Southland events: Invercargill, Gore, Te Anau, the Catlins and Stewart Island, with their hours and prices.
 - Wellington events: concerts, shows, matches, exhibitions and festivals, with the days of each season; a date known only by its month is marked as to be confirmed.
+- Central Otago events: markets, shows, races, concerts and exhibitions around Cromwell and Alexandra, with every date of a series.
 - Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.
 - The site opens with a personal code.
 
