@@ -3,6 +3,7 @@ import type { OpportunityType } from '../../shared/vocabulary.ts';
 import {
   addDays, dayOf, daysBetween, daysOf, firstMinute, isNight, lastMinuteOf, minuteOf, overlaps, type Range, type Slot,
 } from './days.ts';
+import type { Idea } from './ideas.ts';
 import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type InterestKey, type Interests } from './interests.ts';
 import { mainKey } from './notebook.ts';
 import { readHours } from './opening-hours.ts';
@@ -31,7 +32,7 @@ export type Area = (Point & { radius: number }) | null;
 
 /** An opportunity that can be done in the chosen place and range, with what ranked it. */
 export interface Found {
-  opportunity: Opportunity;
+  opportunity: Idea;
   km: number | null;
   /** The first session in the range, for what happens at given times. */
   slot: Slot | null;
@@ -65,7 +66,7 @@ export interface Selection {
 
 /** Keeps what is close enough, possible and wanted. Nothing else is left out. */
 export function select(
-  all: Opportunity[],
+  all: Idea[],
   { area, range, interests, liked, isToday }: {
     area: Area; range: Range; interests: Interests; liked: Set<InterestKey>; isToday: boolean;
   },
