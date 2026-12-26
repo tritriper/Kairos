@@ -70,7 +70,7 @@ Météo (C1 à C3) : pas dans la première version.
 | E14 | NZMCA | Fêtes, food, concerts, foires | Pages `nzmca.org.nz/events/<thème>` ; fiche avec position | Automatique | Certaines pages gardent l'année passée ; écarter « Rallies » (club) ; conditions : « personal or in-house use » |
 | E15 | Ravers | Festivals électro | Page `ravers.co.nz/event-country/new-zealand/` | Automatique | 00:00 = heure inconnue ; conditions : copie interdite |
 | E16 | Techno Airlines | Festivals et soirées électro | Pages `technoairlines.com/techno-festivals?country=New+Zealand`, `/events/north-island`, `/events/south-island` | Automatique | Doublons avec E15 et E18 |
-| E17 | The Big Idea | Arts, expos | Page `thebigidea.co.nz/events` | Automatique | 12 par écran ; thebigidea.nz est périmé |
+| E17 | The Big Idea | Arts, expos | Page `thebigidea.co.nz/events` | Automatique | 12 par écran ; thebigidea.nz est périmé. Conditions (thebigidea.co.nz/terms-and-conditions, lues en direct le 26/12/2026) : ni copie, ni stockage sans accord écrit |
 | E18 | Resident Advisor | Soirées électro | Fiches `ra.co/events/<id>` ; listes tronquées sans JavaScript | Automatique, partiel | Conditions : collecte automatique interdite |
 | E19 | Eventbrite | Tous types | Pages `eventbrite.co.nz/d/new-zealand/events/?page=N` | Automatique | Recherche par API fermée depuis 2019 ; écarter les formations |
 | E20 | Songkick | Concerts | Pages par ville `songkick.com/metro-areas/<id>` | Automatique | API refusée aux particuliers ; conditions : robots interdits |
@@ -111,10 +111,10 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Coromandel | thecoromandel.com, tcdc.govt.nz | À retester depuis le site | Sinon E1 ou E22 ; conditions de la mairie : pas de reproduction sans accord écrit (paraphrase) |
 | Waikato | waikatonz.com : plan de site, puis fiches (aussi en Markdown, adresse + `.md`) | À débloquer (E1) | Lu en direct le 26/12/2026 : 169 fiches sur 171 viennent d'Eventfinda. Les conditions du site permettent de copier et stocker des extraits (« selected portions ») en citant la source, mais ne couvrent sans doute pas ce contenu |
 | Waikato | waikatodistrict.govt.nz/events/upcoming-events | Automatique | Surtout des ateliers de bibliothèque ; conditions : usage personnel et non commercial, source citée |
-| Bay of Plenty | whatsontauranga.co.nz/summer-events | Automatique | « FREE » affiché partout : prix sur la fiche seulement |
+| Bay of Plenty | whatsontauranga.co.nz/summer-events | Automatique | « FREE » affiché partout : prix sur la fiche seulement. Conditions de la mairie, propriétaire du site (tauranga.govt.nz/terms-of-use, lues en direct le 26/12/2026) : pas de diffusion du contenu à d'autres |
 | Bay of Plenty | whakatane.com/events/EventGuide | Automatique | — |
 | Bay of Plenty | bayofplentynz.com/events | À retester depuis le site | Eventfinda probable |
-| Rotorua | rotoruanz.com/whats-on?page=N | Automatique | Conditions : « only for your legal personal use » |
+| Rotorua | rotoruanz.com/sitemap.xml, puis une page par événement (`/visit/events/…`, 49 adresses) | Automatique | Bonne candidate suivante : répond en direct, robots.txt ouvert (26/12/2026). Conditions : « only for your legal personal use », pas d'usage commercial. Origine des fiches à vérifier |
 | Taupō | lovetaupo.com/en/see-do/events | Automatique | Eventfinda ; « Free » parfois faux |
 | Ruapehu | visitruapehu.com/events | Automatique | Très pauvre ; tester /event-finder depuis le site |
 | Gisborne | gizzylocal.com/local-events | Automatique | Pas de lien par événement |
@@ -137,13 +137,13 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Kaikōura | kaikoura.govt.nz/community/events-calendar | À retester depuis le site | — |
 | Hurunui | visithurunui.co.nz/events | Automatique | Conditions : accord écrit pour l'extraction (paraphrase, à relire) |
 | West Coast | westcoast.co.nz/events ; hokitika.org/events | Automatique | hokitika.org : iCal refusé par robots.txt, lire la page |
-| Christchurch | christchurchnz.com/visit/whats-on | Automatique, partiel | Sélection seulement ; conditions : pas de reproduction sans accord écrit |
-| Christchurch | ccc.govt.nz/news-and-events/whats-on | À retester depuis le site | Pages vides ici, anti-robot possible |
-| Christchurch | RSS christchurch.bibliocommons.com/events/rss/all, avec position | Automatique | Bibliothèques, à filtrer ; lire `is_cancelled` ; conditions : collecte interdite, sauf par RSS ; les liens des fiches mènent à une adresse « sandbox », à vérifier |
+| Christchurch | christchurchnz.com/visit/whats-on | À débloquer | Répond en direct, robots.txt ouvert, mais ses conditions (christchurchnz.com/terms-of-use, lues en direct le 26/12/2026) interdisent, sans accord écrit, de reproduire le contenu (« you will not reproduce, publish, transmit or distribute in any way any content ») et de faire un lien vers le site. Sélection seulement |
+| Christchurch | ccc.govt.nz/news-and-events/whats-on | Automatique, **de côté** | Anti-robot Imperva (403) sur toutes les pages, même robots.txt : ne pas contourner (vu en direct le 26/12/2026) |
+| Christchurch | RSS christchurch.bibliocommons.com/events/rss/all, avec position | Automatique | Bibliothèques, à filtrer : 2 000 séances lues en direct le 26/12/2026, surtout tricot, contes et permanences, peu pour un voyageur ; lire `is_cancelled` ; conditions : collecte interdite, sauf par RSS ; les liens des fiches mènent à une adresse « sandbox », à vérifier |
 | Mackenzie | mackenzienz.com renvoie vers Eventfinda | À débloquer (E1) | southcanterbury.org.nz couvre aussi la zone : à retester depuis le site |
 | Timaru | visittimaru.nz/events/events-calendar ; guide d'été du même site | Automatique | L'agenda vient d'Eventfinda, pas le guide |
 | Waitaki, Oamaru | waitaki.govt.nz/events, position sur la fiche | Automatique | Une expo ouverte s'affiche à la date du jour ; conditions : usage personnel et non commercial, source citée (paraphrase) |
-| Wānaka | wanaka.co.nz/events | Automatique | — |
+| Wānaka | **Branché** : wanaka.co.nz/sitemap.xml, puis une page par événement (données de React Router, `streamController.enqueue`) | Automatique | 23 fiches lues en direct le 26/12/2026 ; une seule mène à Eventfinda, pour ses billets. Même outil que Southland (Simpleview), autre site. `dates` donne chaque jour déjà calculé, à la dernière seconde du jour. robots.txt demande 10 s entre deux appels : 4 minutes en tout, 3 fiches pour « Tester ». Pièges : un événement saisi deux fois (la fiche la plus récente est gardée) ; « 12:00pm - 12:00pm » = non rempli ; une position sur deux absente. La page « Terms & Conditions » (/terms) ne contient aucune condition |
 | Queenstown | RSS queenstownnz.co.nz/event/rss/ | Automatique, **de côté** | Relu en direct le 26/12/2026 : répond, 30 éléments, sans position ; même outil que Southland, dont le lecteur resservirait. Conditions (queenstownnz.co.nz/legal), à accepter pour utiliser le site : « you may not in any form or by any means: use, copy, […] store, distribute » sans accord écrit. Le mainteneur décide |
 | Central Otago | **Branché** : GraphQL sans clé dottie.centralotagonz.com/graphql, `paginatedListings(listingType: "Event", limit, offset)` | Automatique | 40 fiches le 26/12/2026, aucune reprise d'Eventfinda (`source` et `externalID` vides partout). Une seule requête. Pièges : une erreur répond quand même 200 ; prix à 0 = non rempli, lire `priceInfo` ; 4 fiches sans ville et 1 position dans la mauvaise ville ; dates en double ; sur plusieurs jours, les heures sont celles d'ouverture. Le site répond 403 à l'agent par défaut de curl, pas à celui de Kairos ; pas de robots.txt. Conditions (centralotagonz.com/terms-and-conditions, lues en direct) : reproduction, stockage et usage permis à titre personnel, informatif et non commercial, en citant la source et ses droits |
 | Central Otago | The Central App, centralapp.nz/Menu/internal-link/5ba97a6c6e9e5e002a48139c | Automatique | Heures parfois décalées ; conditions : robots interdits |
@@ -153,7 +153,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Southland | RSS whatsoninvers.nz/feed/ | Automatique | Concerts en texte libre |
 | Stewart Island | rakiuracalendar.com | À retester depuis le site | iCal et API refusés par robots.txt |
 
-Accès direct refusé le 26/12/2026 (403, ne pas contourner) : wdc.govt.nz, pncc.govt.nz, dunedinnz.com, waitaki.govt.nz, nzmca.org.nz.
+Accès direct refusé le 26/12/2026 (403, ne pas contourner) : ccc.govt.nz, wdc.govt.nz, pncc.govt.nz, dunedinnz.com, waitaki.govt.nz, nzmca.org.nz.
 
 Petits compléments lisibles : bay-of-islands.co.nz, hamiltonlibraries.co.nz. À retester depuis le site : mairies du Far North, de New Plymouth, South Taranaki, Hastings, Napier et Upper Hutt.
 
