@@ -61,7 +61,8 @@ only draw.
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
 | `interests.ts`     | the levels of the radar and what is turned off, kept on the phone                       |
-| `notebook.ts`      | favourites, done and notes, kept on the phone; not on the server yet                    |
+| `notebook.ts`      | favourites, done and notes, kept on the phone                                           |
+| `notebook-sync.ts` | exchanges them with the server; the phone never waits for it                            |
 
 A new view (map, space-time) takes the same `Selection` and the same address.
 
@@ -104,4 +105,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Common shape](../../adr/0009-common-shape/) · [Server](../../adr/0010-server/) ·
 [Place names](../../adr/0011-place-names/) ·
 [Doubtful positions](../../adr/0012-doubtful-positions/) ·
-[Offline copy](../../adr/0013-offline-copy/)
+[Offline copy](../../adr/0013-offline-copy/) ·
+[Notebook](../../adr/0014-notebook/)

@@ -1,4 +1,5 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
+import type { Notebook } from '../shared/notebook.ts';
 
 /** The server refused, with a sentence to show. Status 0: it could not be reached. */
 export class ApiError extends Error {
@@ -15,9 +16,9 @@ const UNREACHABLE = 'Serveur injoignable. Vérifie le réseau.';
 /** The personal code is missing, or no longer the right one. */
 export const isRefused = (failure: unknown) => failure instanceof ApiError && failure.status === 401;
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function call<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const isFile = body instanceof Blob;
-  const init: RequestInit = { method };
+  const init: RequestInit = { method, ...(signal && { signal }) };
   if (body !== undefined) {
     init.headers = { 'Content-Type': isFile ? 'application/octet-stream' : 'application/json' };
     init.body = isFile ? body : JSON.stringify(body);
@@ -58,6 +59,8 @@ const source = (id: string) => `/sources/${encodeURIComponent(id)}`;
 export const api = {
   open: (code: string) => call<void>('POST', '/session', { code }),
   close: () => call<void>('DELETE', '/session'),
+  /** Sends what this phone keeps, and gives back that and what the server knew, put together. */
+  notebook: (mine: Notebook) => call<unknown>('POST', '/notebook', mine, AbortSignal.timeout(30_000)),
   sources: () => call<SourceView[]>('GET', '/sources'),
   enable: (id: string, enabled: boolean) => call<SourceView>('PUT', `${source(id)}/enabled`, { enabled }),
   test: (id: string) => call<TestReport>('POST', `${source(id)}/test`),

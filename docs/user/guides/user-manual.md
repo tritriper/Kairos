@@ -47,13 +47,22 @@ la page d'où vient l'information, avec la date où elle a été lue.
 
 - **Maps** ouvre Google Maps. Pour une rando, « autre app de carte » propose les apps du téléphone, comme Organic Maps, qui
   guident à pied sans réseau.
-- **Favori, Fait et Ma note** s'enregistrent tout de suite, sur ce téléphone seulement pour l'instant. La liste les rappelle.
+- **Favori, Fait et Ma note** s'enregistrent tout de suite, même sans réseau. La liste les rappelle, et le Carnet les réunit.
 - Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.
+
+### Le Carnet
+
+Tout ce que tu gardes : tes favoris, les prochaines dates d'abord, puis ce que tu as fait, puis ce qui n'a qu'une note.
+
+- Il est copié sur le serveur dès que le réseau le permet : tu le retrouves après une réinstallation ou sur un autre
+  téléphone, avec le même code. Le bas de la page dit si c'est fait.
+- Si tu changes la même fiche sur deux téléphones, le dernier changement l'emporte.
+- Un favori que son site ne publie plus reste dans le Carnet, avec ta note, jusqu'à ce que tu touches **Retirer**.
 
 ## Sans réseau
 
 Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : la liste, les fiches,
-la recherche d'une ville, l'araignée, les favoris et la position GPS. Seuls les liens vers les autres sites et la page
+la recherche d'une ville, l'araignée, les favoris, le Carnet et la position GPS. Seuls les liens vers les autres sites et la page
 Sources demandent du réseau.
 
 - **Hors ligne : données du…**, en haut de la liste, rappelle la date de ce que tu regardes. Avec du réseau, tout se met à

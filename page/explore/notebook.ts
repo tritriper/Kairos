@@ -1,18 +1,6 @@
+import type { Entry, Notebook } from '../../shared/notebook.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import type { InterestKey } from './interests.ts';
-
-/** What a person keeps about one opportunity. */
-export interface Entry {
-  /** Kept here too, in case the site stops publishing it. */
-  name: string;
-  favourite: boolean;
-  done: boolean;
-  note: string;
-  changedAt: string;
-}
-
-/** By identifier of the opportunity. */
-export type Notebook = Record<string, Entry>;
 
 /** Reads what was saved, and leaves out what is damaged. */
 export function readNotebook(saved: unknown): Notebook {
@@ -24,22 +12,32 @@ export function readNotebook(saved: unknown): Notebook {
           favourite: entry.favourite === true,
           done: entry.done === true,
           note: typeof entry.note === 'string' ? entry.note : '',
-          changedAt: typeof entry.changedAt === 'string' ? entry.changedAt : new Date(0).toISOString(),
+          changedAt: new Date(Date.parse(entry.changedAt ?? '') || 0).toISOString(),
         }] as const]
       : [],
   );
   return Object.fromEntries(entries);
 }
 
-/** Changes an entry. One that keeps nothing any more is removed. */
+/** Changes an entry. The new one is later than the old one, even when the clock went back. */
 export function write(
   notebook: Notebook,
-  o: Pick<Opportunity, 'id' | 'name'>,
+  { id, name }: Pick<Opportunity, 'id' | 'name'>,
   part: Partial<Pick<Entry, 'favourite' | 'done' | 'note'>>,
 ): Notebook {
-  const { [o.id]: old, ...others } = notebook;
-  const entry = { favourite: false, done: false, note: '', ...old, ...part, name: o.name, changedAt: new Date().toISOString() };
-  return entry.favourite || entry.done || entry.note.trim() ? { ...others, [o.id]: entry } : others;
+  const old = notebook[id];
+  const changedAt = new Date(Math.max(Date.now(), old ? Date.parse(old.changedAt) + 1 : 0)).toISOString();
+  return { ...notebook, [id]: { favourite: false, done: false, note: '', ...old, ...part, name, changedAt } };
+}
+
+/** What the « Carnet » shows, each entry once: done, or else favourite, or else with a note only. */
+export function pages(notebook: Notebook): Record<'favourites' | 'done' | 'notes', [id: string, entry: Entry][]> {
+  const all = Object.entries(notebook);
+  return {
+    favourites: all.filter(([, entry]) => entry.favourite && !entry.done),
+    done: all.filter(([, entry]) => entry.done),
+    notes: all.filter(([, entry]) => !entry.favourite && !entry.done && entry.note.trim()),
+  };
 }
 
 /** What an opportunity is, in one word: its first tag, or its type. */

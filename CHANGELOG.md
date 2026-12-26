@@ -12,6 +12,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - Another place and another time: search a town by its name, even misspelled, set how far to look, pick dates and hours.
 - *Intérêts*: a radar to set with a finger, from 1 to 5; the list follows at once. Each type turns on or off with one touch.
 - A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
+- *Carnet*: your favourites, what you have done and your notes in one place, copied to the server and back after a reinstallation.
 - What looks like a favourite goes up a little in the list.
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.

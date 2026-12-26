@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
@@ -34,6 +34,7 @@ export function Detail() {
     <>
       <header className="bar">
         <button className="link" onClick={() => void leave()}>Retour</button>
+        <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
       </header>
       <main className="detail">
         {o ? <Sheet key={o.id} opportunity={o} all={all} /> : <p className="notice">Cette fiche n’existe plus. Sa source ne la donne peut-être plus.</p>}
@@ -107,7 +108,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
 
       <label className="field">
         Ma note
-        <textarea rows={2} defaultValue={entry?.note} onChange={(event) => keep({ note: event.target.value })} />
+        <textarea rows={2} value={entry?.note ?? ''} onChange={(event) => keep({ note: event.target.value })} />
       </label>
 
       <ul className="links">
