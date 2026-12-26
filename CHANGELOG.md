@@ -14,6 +14,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
 - New source: the agricultural fairs and horse shows of the Royal Agricultural Society.
 - Southland events: Invercargill, Gore, Te Anau, the Catlins and Stewart Island, with their hours and prices.
+- Wellington events: concerts, shows, matches, exhibitions and festivals; a date known only by its month is marked as to be confirmed.
 - Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.
 - The site opens with a personal code.
 

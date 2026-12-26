@@ -3,6 +3,7 @@ import opportunityFile from './opportunity-file/source.ts';
 import rasShows from './ras-shows/source.ts';
 import type { Source } from './source.ts';
 import southland from './southland/source.ts';
+import wellingtonEvents from './wellington-events/source.ts';
 
 /** Every source, in the order of the *Sources* page. */
-export const sources: Source[] = [docCampsites, rasShows, southland, opportunityFile];
+export const sources: Source[] = [docCampsites, rasShows, southland, wellingtonEvents, opportunityFile];

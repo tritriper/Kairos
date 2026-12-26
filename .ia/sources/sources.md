@@ -10,7 +10,7 @@ Où aller chercher quoi. Relevé le 25/12/2026 ; sections 4 et 7 testées le 26/
 Les conditions ont été lues via un outil qui résume les pages : relire l'original avant de brancher une source.
 
 ## À brancher en premier (proposé)
-1. **Événements locaux** : d'abord les flux (E11, E7), puis les gros agendas (Auckland, Nelson, Hawke's Bay, E12, E13). Eventfinda (E1) dès que la clé existe : c'est la voie principale pour le Mackenzie et le Marlborough.
+1. **Événements locaux** : d'abord les flux (E11, E7), puis les gros agendas (Auckland, Nelson, Central Otago). Eventfinda (E1) dès que la clé existe : c'est la voie principale pour le Mackenzie, le Marlborough, Hawke's Bay et le Waikato, dont les agendas sont des reprises d'Eventfinda.
 2. **DOC open data (N2)** : licence ouverte, cœur du voyage.
 3. **OpenStreetMap (D1)** : un seul fichier pour auberges, campings, douches, commerces.
 
@@ -65,8 +65,8 @@ Météo (C1 à C3) : pas dans la première version.
 | E8 | Humanitix | Petits événements associatifs | Pages `humanitix.com/nz/search/nz--<région>` ; fiche `events.humanitix.com/<slug>` avec position | Automatique | 32 par liste. L'API ne montre que son propre compte. Conditions : collecte automatique interdite sans accord écrit |
 | E10 | Farmers Markets NZ | Marchés fermiers, jours et heures | Page `farmersmarkets.org.nz/find-a-market/` | Automatique | Règle récurrente ; position absente |
 | E11 | Royal Agricultural Society. **Branché** | Foires A&P, concours équestres | JSON `ras.org.nz/wp-json/tribe/events/v1/events?start_date=…&end_date=…&per_page=50&page=N`, sans clé, plus complet que l'iCalendar | Automatique | Pas de position, ville seulement. 8 h à 17 h = valeur par défaut. Édition de série (`id` ≥ 10 000 000) dont le slug porte une année passée : date calculée par le site, à confirmer. Le slug change quand une édition est corrigée. Annulation écrite dans le titre. Ne pas garder `organizer` (données personnelles). Aucune condition d'utilisation publiée ; robots.txt n'interdit que `/wp-admin/` (vu en direct le 26/12/2026) |
-| E12 | Moshtix | Concerts, festivals | Pages `moshtix.co.nz/v2/search?Page=N` | Automatique | Position absente ; écarter navettes et « Touring Nationally » ; conditions : usage personnel, « shall not duplicate, download, publish » |
-| E13 | Ticketek | Spectacles, sport | Pages `premier.ticketek.co.nz/shows/myshows.aspx?page=N` | Automatique | Tournées « Nationwide » : dates sur la fiche ; écarter parkings et dons ; anti-robot possible ; conditions : usage personnel, robots non autorisés interdits (paraphrase) |
+| E12 | Moshtix | Concerts, festivals | Pages `moshtix.co.nz/v2/search?Page=N` | Automatique, **de côté** | Accès direct refusé le 26/12/2026 (403, même robots.txt) : ne pas contourner. Position absente ; écarter navettes et « Touring Nationally » ; conditions : usage personnel, « shall not duplicate, download, publish » |
+| E13 | Ticketek | Spectacles, sport | Pages `premier.ticketek.co.nz/shows/myshows.aspx?page=N` | Automatique, **de côté** | Accès direct refusé le 26/12/2026 (403, même robots.txt) : ne pas contourner. Tournées « Nationwide » : dates sur la fiche ; écarter parkings et dons ; conditions : usage personnel, robots non autorisés interdits (paraphrase) |
 | E14 | NZMCA | Fêtes, food, concerts, foires | Pages `nzmca.org.nz/events/<thème>` ; fiche avec position | Automatique | Certaines pages gardent l'année passée ; écarter « Rallies » (club) ; conditions : « personal or in-house use » |
 | E15 | Ravers | Festivals électro | Page `ravers.co.nz/event-country/new-zealand/` | Automatique | 00:00 = heure inconnue ; conditions : copie interdite |
 | E16 | Techno Airlines | Festivals et soirées électro | Pages `technoairlines.com/techno-festivals?country=New+Zealand`, `/events/north-island`, `/events/south-island` | Automatique | Doublons avec E15 et E18 |
@@ -109,7 +109,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Auckland | ourauckland.aucklandcouncil.govt.nz/events/?page=N | Automatique | La plus grosse de l'île du Nord ; conditions : usage personnel et non commercial, « make it available to third parties » interdit |
 | Auckland | aucklandnz.com/events | Automatique | Grands événements ; conditions : réutilisation permise avec mention de la source, pas de vente |
 | Coromandel | thecoromandel.com, tcdc.govt.nz | À retester depuis le site | Sinon E1 ou E22 ; conditions de la mairie : pas de reproduction sans accord écrit (paraphrase) |
-| Waikato | waikatonz.com : plan de site, puis fiches | Automatique | Liste vide sans JavaScript ; aucune trace d'Eventfinda vue |
+| Waikato | waikatonz.com : plan de site, puis fiches (aussi en Markdown, adresse + `.md`) | À débloquer (E1) | Lu en direct le 26/12/2026 : 169 fiches sur 171 viennent d'Eventfinda. Les conditions du site permettent de copier et stocker en citant la source, mais ne couvrent sans doute pas ce contenu |
 | Waikato | waikatodistrict.govt.nz/events/upcoming-events | Automatique | Surtout des ateliers de bibliothèque ; conditions : usage personnel et non commercial, source citée |
 | Bay of Plenty | whatsontauranga.co.nz/summer-events | Automatique | « FREE » affiché partout : prix sur la fiche seulement |
 | Bay of Plenty | whakatane.com/events/EventGuide | Automatique | — |
@@ -119,7 +119,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Ruapehu | visitruapehu.com/events | Automatique | Très pauvre ; tester /event-finder depuis le site |
 | Gisborne | gizzylocal.com/local-events | Automatique | Pas de lien par événement |
 | Gisborne | tairawhitigisborne.co.nz/events | Automatique | Petit |
-| Hawke's Bay | hawkesbaynz.com/events/whats-on | Automatique | Une seule page ; l'année dans l'adresse n'est pas celle de l'événement. Eventfinda probable |
+| Hawke's Bay | hawkesbaynz.com/events/whats-on | À débloquer (E1) | Relu en direct le 26/12/2026 : répond, aucune condition publiée, mais les 210 fiches ont leur image chez Eventfinda et leurs billets y mènent. Prendre la clé Eventfinda plutôt que cette reprise. L'année dans l'adresse n'est pas celle de l'événement |
 | Taranaki | npeventvenues.nz/whats-on?page=N ; pukeariki.com/whats-on/ | Automatique | Salles (billets souvent chez Eventfinda), musée, bibliothèques |
 | Taranaki | taranaki.co.nz/visit/whats-on | À retester depuis le site | — |
 | Whanganui | discoverwhanganui.nz, whanganui.govt.nz | À retester depuis le site | Sinon E1 ou E22 |
@@ -129,7 +129,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Wairarapa | wairarapanz.com/about-wairarapa/wairarapa-events | Automatique | Dates dans la page, pas dans son JSON ; prix 0.00 = inconnu. Eventfinda |
 | Wellington | events.huttcity.govt.nz, iCal par événement (`/ics?id=<n>`) | Automatique | Lower Hutt |
 | Wellington | gw.govt.nz/your-region/events-and-meetings/?start=N | Automatique | Écarter les réunions du conseil |
-| Wellington | wellingtonnz.com/visit/events | Automatique, partiel | Bandeau seulement, liste vide sans JavaScript ; conditions : source citée ; restriction sur le stockage ailleurs, portée à relire |
+| Wellington | **Branché** : admin.wellingtonnz.com/sitemap.xml, puis une page par événement (JSON-LD et textes sous le titre) | Automatique | 82 fiches le 26/12/2026, écrites par l'office. Ni heures, ni prix, ni position : la ville seulement. Pièges : quand seul le mois est annoncé, le JSON-LD donne un faux jour, le texte affiché fait foi ; ville et code postal parfois inversés ; saison sportive donnée comme une seule période. Conditions : copie et stockage permis en citant la page, sauf logos et images ; consulter le site vaut accord |
 | Wellington | wellington.govt.nz | À retester depuis le site | Conditions : collecte automatique interdite. Eventfinda |
 | Nelson Tasman | nelsontasman.nz/events ; fiches par nelsontasman.nz/sitemap.xml | Automatique | La plus grosse de l'île du Sud ; appel derrière « Load more » à trouver. Conditions : pas de lien vers le site sans accord écrit. Eventfinda |
 | Marlborough | marlboroughnz.com/whatson | À débloquer (E1) | Vide sans JavaScript. Eventfinda |
@@ -152,6 +152,8 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Southland | **Branché** : southlandnz.com/sitemap.xml, puis une page par événement (objet `var data` et JSON-LD) | Automatique | 178 pages le 26/12/2026, contre 30 dans le RSS ; robots.txt demande 2 s entre deux appels. Pièges : position souvent fausse, gardée seulement près de la ville ; fin affichée au lendemain pour un événement d'un soir ; « Free » coché pour des payants ; formations professionnelles écartées. Pas de conditions générales trouvées, seulement celles des organisateurs, qui acceptent le partage avec des sites tiers |
 | Southland | RSS whatsoninvers.nz/feed/ | Automatique | Concerts en texte libre |
 | Stewart Island | rakiuracalendar.com | À retester depuis le site | iCal et API refusés par robots.txt |
+
+Accès direct refusé le 26/12/2026 (403, ne pas contourner) : wdc.govt.nz, pncc.govt.nz, dunedinnz.com, waitaki.govt.nz, nzmca.org.nz.
 
 Petits compléments lisibles : bay-of-islands.co.nz, hamiltonlibraries.co.nz. À retester depuis le site : mairies du Far North, de New Plymouth, South Taranaki, Hastings, Napier et Upper Hutt.
 
