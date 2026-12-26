@@ -20,7 +20,8 @@ kubectl -n kairos create secret generic kairos \
   --from-literal=KAIROS_MAINTAINER_CODE='your own code, 12 characters or more'
 ```
 
-`KAIROS_SECRET_KEY` encrypts the tokens. If it is lost, they must be pasted again. Changing the code closes every session.
+`KAIROS_SECRET_KEY` encrypts the tokens. If it is lost, they must be pasted again and everyone types their code
+again. Changing the code closes the maintainer's sessions only. The other people get their codes on the *Personnes* page.
 Restart the pod after a change: `kubectl -n kairos rollout restart deployment kairos`.
 
 ## The manifest
@@ -107,4 +108,5 @@ Then open the site, enter the code, and touch « Tester » on a source.
 
 ## Back up
 
-Everything is in the volume, in `kairos.db`. Fetched data comes back by itself; tokens, imported files and the notebook (favourites, notes) do not.
+Everything is in the volume, in `kairos.db`. Fetched data comes back by itself; tokens, imported
+files, people, and what they keep (favourites, notes, radar) do not.

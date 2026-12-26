@@ -4,6 +4,7 @@ import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useIdeas } from '../data.tsx';
 import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
+import { useIsMaintainer } from '../person.ts';
 import type { Panel, View } from './address.ts';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
@@ -35,6 +36,7 @@ export function Explorer() {
   const all = useIdeas();
   const interests = interestsStore.use();
   const notebook = notebookStore.use();
+  const runsSources = useIsMaintainer();
   const { view, change, here, center, now, range } = useView();
   const { spot, radius, moment } = view;
   const { search } = useLocation();
@@ -172,7 +174,7 @@ export function Explorer() {
             )}
             {total === 0 && (
               <p className="notice">
-                {all.length === 0 ? 'Aucune donnée pour l’instant : active une source ou importe un fichier.'
+                {all.length === 0 ? `Aucune donnée pour l’instant${runsSources ? ' : active une source ou importe un fichier' : ''}.`
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
               </p>
@@ -199,7 +201,7 @@ export function Explorer() {
           <>
             <footer>
               <StatusLink now={now} />
-              {all.length.toLocaleString('fr')} fiches dans tout le pays <Link to="/sources">Sources</Link>
+              {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
             </footer>
             {!isSearching && <button className="button main to-map" onClick={() => show('map')}>Carte</button>}
           </>

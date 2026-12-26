@@ -11,6 +11,7 @@ import type { Spot, View } from '../explore/address.ts';
 import type { Range } from '../explore/days.ts';
 import type { Point, Selection } from '../explore/select.ts';
 import { instantText } from '../offline/texts.ts';
+import { useIsMaintainer } from '../person.ts';
 import { Drawing, type Scene } from './drawing.ts';
 import { choose, chosenStore, lastView, NOTHING } from './map-store.ts';
 import { Sheet } from './Sheet.tsx';
@@ -35,6 +36,7 @@ interface Props {
 export function MapView({ all, selection, view: { spot, radius }, center, now, range, onSpot, onList }: Props) {
   const chosen = chosenStore.use();
   const places = kept.places.use().items ?? NO_PLACES;
+  const runsSources = useIsMaintainer();
   const tiles = kept.tiles.use();
   const { checkedAt } = kept.opportunities.use();
   const tracks = kept.tracks.use().items ?? NO_TRACKS;
@@ -101,7 +103,7 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
     <>
       {tiles.items === null && <p className="notice">{tiles.failure ? 'Le relief n’est pas arrivé jusqu’ici.' : 'Le relief arrive…'}</p>}
       {tiles.items?.length === 0 && (
-        <p className="notice">Pas encore de relief. <Link className="link" to="/sources">Importer la carte</Link></p>
+        <p className="notice">Pas encore de relief. {runsSources && <Link className="link" to="/sources">Importer la carte</Link>}</p>
       )}
       <section className="map" aria-label="Carte">
         <div className="canvas" ref={box} />

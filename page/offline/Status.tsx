@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toNzLocal } from '../../shared/nz-time.ts';
-import { api } from '../api.ts';
-import { checkAll, kept, useOpportunities } from '../data.tsx';
+import { isMaintainer } from '../../shared/person.ts';
+import { api, isRefused } from '../api.ts';
+import { checkAll, forgetAll, kept, useOpportunities } from '../data.tsx';
 import { dayText } from '../explore/texts.ts';
+import { personStore } from '../person.ts';
 import { useNow } from '../use-now.ts';
 import { phoneStore } from './phone.ts';
 import { useIsReady } from './StatusLink.tsx';
@@ -65,6 +67,7 @@ export function Status() {
           </button>
           {hasNewPage && <button className="button main" onClick={() => location.reload()}>Ouvrir la nouvelle version</button>}
         </div>
+        <Access />
         <section>
           <h2>{all.length.toLocaleString('fr')} fiches, par site</h2>
           <ul>
@@ -84,16 +87,42 @@ export function Status() {
   );
 }
 
+/** Whose code this phone has, and how to leave. */
+function Access() {
+  const navigate = useNavigate();
+  const person = personStore.use();
+  const [error, setError] = useState<string | null>(null);
+
+  async function leave() {
+    try {
+      // Without the server, the copy could not come back: stay in.
+      await api.close();
+    } catch (failure) {
+      if (!isRefused(failure)) {
+        setError((failure as Error).message);
+        return;
+      }
+    }
+    await forgetAll();
+    await navigate('/code', { replace: true });
+  }
+
+  return (
+    <section className="access">
+      <p>{isMaintainer(person) ? 'Entré avec le code du mainteneur' : `Entré avec le code de ${person.name}`}</p>
+      <button className="link" onClick={leave}>Sortir</button>
+      {error && <p className="warn" role="alert">{error}</p>}
+    </section>
+  );
+}
+
 /** Names of the sources whose last fetch failed, asked again after each check. Without network, the last known ones. */
 function useFailingSources(isReachable: boolean): string[] {
   const [names, setNames] = useState<string[]>([]);
   useEffect(() => {
     if (!isReachable) return;
     let isGone = false;
-    api.sources().then(
-      (sources) => !isGone && setNames(sources.filter((source) => source.lastError).map((source) => source.name)),
-      () => undefined,
-    );
+    api.failingSources().then((failing) => !isGone && setNames(failing), () => undefined);
     return () => {
       isGone = true;
     };
