@@ -1,8 +1,10 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
+import { isMaintainer } from '../../shared/person.ts';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
+import { personStore } from '../person.ts';
 import type { Panel, View } from './address.ts';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
@@ -34,6 +36,7 @@ export function Explorer() {
   const all = useOpportunities();
   const interests = interestsStore.use();
   const notebook = notebookStore.use();
+  const runsSources = isMaintainer(personStore.use());
   const { view, change, here, center, now, range } = useView();
   const { spot, radius, moment } = view;
   const { search } = useLocation();
@@ -171,7 +174,7 @@ export function Explorer() {
             {list('Trop tard aujourd’hui, pour demain', selection.tomorrow)}
             {total === 0 && (
               <p className="notice">
-                {all.length === 0 ? 'Aucune donnée pour l’instant : active une source ou importe un fichier.'
+                {all.length === 0 ? `Aucune donnée pour l’instant${runsSources ? ' : active une source ou importe un fichier' : ''}.`
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
               </p>
@@ -180,7 +183,7 @@ export function Explorer() {
         )}
         <footer>
           <StatusLink now={now} />
-          {all.length.toLocaleString('fr')} fiches dans tout le pays <Link to="/sources">Sources</Link>
+          {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
         </footer>
       </main>
     </>

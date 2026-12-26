@@ -1,5 +1,5 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
-import type { Notebook } from '../shared/notebook.ts';
+import type { NewCode, Person, PersonView } from '../shared/person.ts';
 
 /** The server refused, with a sentence to show. Status 0: it could not be reached. */
 export class ApiError extends Error {
@@ -53,14 +53,22 @@ export async function readIfNewer(path: string, etag: string | null, signal: Abo
   return { text, etag: response.headers.get('ETag') };
 }
 
+const person = (id: string) => `/people/${encodeURIComponent(id)}`;
 const source = (id: string) => `/sources/${encodeURIComponent(id)}`;
 
 /** Every call the page makes to the server. */
 export const api = {
-  open: (code: string) => call<void>('POST', '/session', { code }),
+  open: (code: string) => call<Person>('POST', '/session', { code }),
+  session: () => call<Person>('GET', '/session', undefined, AbortSignal.timeout(30_000)),
   close: () => call<void>('DELETE', '/session'),
   /** Sends what this phone keeps, and gives back that and what the server knew, put together. */
-  notebook: (mine: Notebook) => call<unknown>('POST', '/notebook', mine, AbortSignal.timeout(30_000)),
+  exchange: (path: string, mine: unknown) => call<unknown>('POST', path, mine, AbortSignal.timeout(30_000)),
+  failingSources: () => call<string[]>('GET', '/failing-sources'),
+  people: () => call<PersonView[]>('GET', '/people'),
+  addPerson: (name: string) => call<NewCode>('POST', '/people', { name }),
+  renewCode: (id: string) => call<NewCode>('POST', `${person(id)}/code`),
+  takeCodeBack: (id: string) => call<PersonView>('DELETE', `${person(id)}/code`),
+  deletePerson: (id: string) => call<void>('DELETE', person(id)),
   sources: () => call<SourceView[]>('GET', '/sources'),
   enable: (id: string, enabled: boolean) => call<SourceView>('PUT', `${source(id)}/enabled`, { enabled }),
   test: (id: string) => call<TestReport>('POST', `${source(id)}/test`),

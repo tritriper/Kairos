@@ -7,7 +7,11 @@ sidebar:
 
 ## Entrer
 
-Ouvre le site et saisis ton code personnel. Il n'est demandé qu'une fois par téléphone.
+Ouvre le site et saisis ton code personnel. Il n'est demandé qu'une fois par téléphone. Les majuscules et les tirets d'un
+code reçu ne comptent pas.
+
+Chacun a son code, donc ses favoris, ses notes et son araignée. Pour prêter un téléphone : page **État**, **Sortir**, puis
+l'autre code. Rien ne se mélange, et chacun retrouve ses affaires avec le sien.
 
 ## Explorer
 
@@ -38,7 +42,8 @@ Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
 - **Choisir** : les intérêts à mettre sur l'araignée, de 3 à 10.
 
 L'ordre additionne le niveau de l'intérêt, la rareté, la proximité et la note quand il y en a une. Ce qui ressemble à un
-favori gagne un demi-point. Tes réglages restent sur ce téléphone.
+favori gagne un demi-point. Tes réglages sont copiés sur le serveur,
+comme le Carnet : le dernier changement l'emporte.
 
 ### La fiche
 
@@ -72,7 +77,16 @@ Sources demandent du réseau.
 - **Stockage non protégé** : le téléphone peut effacer la copie s'il manque de place.
   [Installe Kairos](../installation/) pour l'éviter.
 - **Nouvelle version prête** : elle s'affichera à la prochaine ouverture, ou tout de suite depuis la page État.
-- **Code changé ou « Sortir »** : les données sont effacées du téléphone, pas tes favoris ni tes notes.
+- **Code retiré ou « Sortir »** : les données sont effacées du téléphone, pas tes favoris ni tes notes.
+
+## La page Personnes
+
+Réservée au mainteneur, depuis la page Sources.
+
+- **Ajouter** crée une personne et montre son code, une seule fois. Copie-le et envoie-le avec l'adresse du site.
+- **Nouveau code** remplace l'ancien, par exemple s'il est perdu. Il est demandé sur tous les téléphones de la personne.
+- **Retirer le code** ferme l'accès dès que son téléphone retrouve du réseau. Ses favoris et ses réglages attendent un nouveau code.
+- **Effacer**, une fois le code retiré, supprime la personne et tout ce qu'elle gardait sur le serveur.
 
 ## La page Sources
 

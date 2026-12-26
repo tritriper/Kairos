@@ -29,6 +29,9 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - The site can be installed on the home screen.
 - *État* page: ready offline or not, protected storage, date of the data and of each site.
 - The site opens with a personal code.
+- One code per person: the maintainer gives it or takes it back on the *Personnes* page, and each has their own favourites, notes and radar.
+- *Intérêts* are copied to the server too, and come back after a reinstallation.
+- *État* page: whose code this phone has, and « Sortir », moved there from *Sources*.
 
 ### Fixed
 

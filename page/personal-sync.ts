@@ -1,7 +1,8 @@
-import { merge, type Notebook } from '../../shared/notebook.ts';
-import { ApiError } from '../api.ts';
-import { createStore, type Store } from '../store.ts';
-import { readNotebook } from './notebook.ts';
+import { merge, type Dated } from '../shared/personal.ts';
+import { ApiError } from './api.ts';
+import { createStore, type Store } from './store.ts';
+
+type Entries<T> = Record<string, T>;
 
 /** `waiting`: something here is not on the server yet. */
 export type CopyState = 'copied' | 'waiting';
@@ -10,23 +11,30 @@ export type CopyState = 'copied' | 'waiting';
 const REST_MS = 1500;
 const RETRY_MS = 60_000;
 
-/** Keeps the notebook of this phone and the one of the server alike. The phone never waits for it. */
-export class NotebookSync {
+/** Keeps what a person has on this phone and on the server alike. The phone never waits for it. */
+export class PersonalSync<T extends Dated> {
   readonly state: Store<CopyState>;
-  readonly #phone: Store<Notebook>;
-  readonly #server: Store<Notebook>;
-  readonly #exchange: (mine: Notebook) => Promise<unknown>;
+  readonly #phone: Store<Entries<T>>;
+  readonly #server: Store<Entries<T>>;
+  readonly #read: (answer: unknown) => Entries<T>;
+  readonly #exchange: (mine: Entries<T>) => Promise<unknown>;
   #last: Promise<void> = Promise.resolve();
   #next: Promise<void> | null = null;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
   /**
-   * `server` is what the server had at the last exchange. `exchange` sends a notebook to it, and gives back the two put
-   * together.
+   * `server` is what the server had at the last exchange. `exchange` sends what the phone has, and gives back the two put
+   * together, for `read` to make sense of.
    */
-  constructor(phone: Store<Notebook>, server: Store<Notebook>, exchange: (mine: Notebook) => Promise<unknown>) {
+  constructor(
+    phone: Store<Entries<T>>,
+    server: Store<Entries<T>>,
+    read: (answer: unknown) => Entries<T>,
+    exchange: (mine: Entries<T>) => Promise<unknown>,
+  ) {
     this.#phone = phone;
     this.#server = server;
+    this.#read = read;
     this.#exchange = exchange;
     this.state = createStore(this.#compare());
     server.subscribe(() => this.state.set(this.#compare()));
@@ -53,7 +61,7 @@ export class NotebookSync {
     try {
       const answer = await this.#exchange(this.#phone.get());
       if (answer === null) throw new ApiError(0, 'Réponse illisible.');
-      this.#server.set(readNotebook(answer));
+      this.#server.set(this.#read(answer));
       // The phone may have changed while the server was answering.
       const both = merge(this.#phone.get(), this.#server.get());
       if (both !== this.#phone.get()) this.#phone.set(both);

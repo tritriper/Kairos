@@ -18,7 +18,7 @@ const runner = new Runner(store, sources, config.secretKey);
 const app = createApp({
   store,
   runner,
-  sessions: new Sessions(config.secretKey, config.maintainerCode),
+  sessions: new Sessions(config.secretKey, config.maintainerCode, store),
   importDir,
   pageDir: config.pageDir,
 });

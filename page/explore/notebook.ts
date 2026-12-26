@@ -1,5 +1,6 @@
 import type { Entry, Notebook } from '../../shared/notebook.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
+import { changeAfter, readChangedAt } from '../../shared/personal.ts';
 import type { InterestKey } from './interests.ts';
 
 /** Reads what was saved, and leaves out what is damaged. */
@@ -12,22 +13,21 @@ export function readNotebook(saved: unknown): Notebook {
           favourite: entry.favourite === true,
           done: entry.done === true,
           note: typeof entry.note === 'string' ? entry.note : '',
-          changedAt: new Date(Date.parse(entry.changedAt ?? '') || 0).toISOString(),
+          changedAt: readChangedAt(entry.changedAt),
         }] as const]
       : [],
   );
   return Object.fromEntries(entries);
 }
 
-/** Changes an entry. The new one is later than the old one, even when the clock went back. */
+/** Changes an entry. */
 export function write(
   notebook: Notebook,
   { id, name }: Pick<Opportunity, 'id' | 'name'>,
   part: Partial<Pick<Entry, 'favourite' | 'done' | 'note'>>,
 ): Notebook {
   const old = notebook[id];
-  const changedAt = new Date(Math.max(Date.now(), old ? Date.parse(old.changedAt) + 1 : 0)).toISOString();
-  return { ...notebook, [id]: { favourite: false, done: false, note: '', ...old, ...part, name, changedAt } };
+  return { ...notebook, [id]: { favourite: false, done: false, note: '', ...old, ...part, name, changedAt: changeAfter(old) } };
 }
 
 /** What the « Carnet » shows, each entry once: done, or else favourite, or else with a note only. */

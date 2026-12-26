@@ -2,8 +2,9 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Rejection } from '../shared/api.ts';
-import type { Entry, Notebook } from '../shared/notebook.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
+import type { Person, PersonView } from '../shared/person.ts';
+import type { Dated } from '../shared/personal.ts';
 import type { PlaceName } from '../shared/place-name.ts';
 
 /** Each entry upgrades the database by one version. Append only: never edit one that was released. */
@@ -38,7 +39,26 @@ const MIGRATIONS = [
      changed_at TEXT NOT NULL,
      content TEXT NOT NULL
    ) STRICT;`,
+  // What was kept before belongs to the maintainer, who had the only code.
+  `CREATE TABLE person (
+     id TEXT PRIMARY KEY,
+     name TEXT NOT NULL,
+     code_hash TEXT UNIQUE
+   ) STRICT;
+   CREATE TABLE personal (
+     person_id TEXT NOT NULL,
+     kind TEXT NOT NULL,
+     id TEXT NOT NULL,
+     changed_at TEXT NOT NULL,
+     content TEXT NOT NULL,
+     PRIMARY KEY (person_id, kind, id)
+   ) STRICT;
+   INSERT INTO personal SELECT 'maintainer', 'notebook', opportunity_id, changed_at, content FROM notebook;
+   DROP TABLE notebook;`,
 ];
+
+/** What a person keeps: favourites and notes, or the levels of the radar. */
+export type PersonalKind = 'notebook' | 'interests';
 
 export interface SourceState {
   enabled: boolean;
@@ -49,7 +69,7 @@ export interface SourceState {
   count: number;
 }
 
-/** The SQLite database: fetched data, place names, sealed tokens, the state of each source and the notebook. */
+/** The SQLite database: fetched data, place names, sealed tokens, the state of each source, people and what they keep. */
 export class Store {
   readonly #db: DatabaseSync;
 
@@ -151,20 +171,60 @@ export class Store {
       .run(readAt, JSON.stringify(places));
   }
 
-  notebook(): Notebook {
-    const rows = this.#db.prepare('SELECT opportunity_id, content FROM notebook').all();
-    return Object.fromEntries(rows.map((row) => [row.opportunity_id as string, JSON.parse(row.content as string) as Entry]));
+  /** Everyone but the maintainer, by name. */
+  people(): PersonView[] {
+    const rows = this.#db.prepare('SELECT id, name, code_hash FROM person').all();
+    return rows
+      .map((row) => ({ ...toPerson(row), hasCode: row.code_hash !== null }))
+      .toSorted((a, b) => a.name.localeCompare(b.name, 'fr'));
+  }
+
+  person(id: string): Person | null {
+    const row = this.#db.prepare('SELECT id, name FROM person WHERE id = ?').get(id);
+    return row ? toPerson(row) : null;
+  }
+
+  personByCode(codeHash: string): Person | null {
+    const row = this.#db.prepare('SELECT id, name FROM person WHERE code_hash = ?').get(codeHash);
+    return row ? toPerson(row) : null;
+  }
+
+  codeHash(id: string): string | null {
+    const row = this.#db.prepare('SELECT code_hash FROM person WHERE id = ?').get(id);
+    return (row?.code_hash as string | null | undefined) ?? null;
+  }
+
+  addPerson({ id, name }: Person): void {
+    this.#db.prepare('INSERT INTO person (id, name) VALUES (?, ?)').run(id, name);
+  }
+
+  /** Replaces the code of a person, or takes it back with null. */
+  setCodeHash(id: string, codeHash: string | null): void {
+    this.#db.prepare('UPDATE person SET code_hash = ? WHERE id = ?').run(codeHash, id);
+  }
+
+  /** Erases a person and everything they kept. */
+  deletePerson(id: string): void {
+    this.#transaction(() => {
+      this.#db.prepare('DELETE FROM personal WHERE person_id = ?').run(id);
+      this.#db.prepare('DELETE FROM person WHERE id = ?').run(id);
+    });
+  }
+
+  personal(personId: string, kind: PersonalKind): Record<string, Dated> {
+    const rows = this.#db.prepare('SELECT id, content FROM personal WHERE person_id = ? AND kind = ?').all(personId, kind);
+    return Object.fromEntries(rows.map((row) => [row.id as string, JSON.parse(row.content as string) as Dated]));
   }
 
   /** Takes each entry that changed later than the one already here. */
-  mergeNotebook(notebook: Notebook): void {
+  mergePersonal(personId: string, kind: PersonalKind, entries: Record<string, Dated>): void {
     const save = this.#db.prepare(
-      `INSERT INTO notebook VALUES (?, ?, ?)
+      `INSERT INTO personal VALUES (?, ?, ?, ?, ?)
        ON CONFLICT DO UPDATE SET changed_at = excluded.changed_at, content = excluded.content
        WHERE excluded.changed_at > changed_at`,
     );
     this.#transaction(() => {
-      for (const [id, entry] of Object.entries(notebook)) save.run(id, entry.changedAt, JSON.stringify(entry));
+      for (const [id, entry] of Object.entries(entries)) save.run(personId, kind, id, entry.changedAt, JSON.stringify(entry));
     });
   }
 
@@ -179,3 +239,5 @@ export class Store {
     }
   }
 }
+
+const toPerson = (row: Record<string, unknown>): Person => ({ id: row.id as string, name: row.name as string });

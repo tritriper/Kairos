@@ -42,6 +42,7 @@ flowchart LR
 | `server/vault.ts`  | encrypts the tokens and masks them in every error, example and stored item        |
 | `server/store.ts`  | SQLite; the only file that knows the tables                                       |
 | `server/app.ts`    | the API; everything under `/api` needs a session, except opening one              |
+| `server/session.ts`| the personal codes, and the cookie that says who is asking                        |
 
 A read counts as failed when it throws, gives nothing usable, or refuses more items than it keeps. A failed source is
 tried again after 6 hours at most.
@@ -60,9 +61,17 @@ only draw.
 | `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
-| `interests.ts`     | the levels of the radar and what is turned off, kept on the phone                       |
-| `notebook.ts`      | favourites, done and notes, kept on the phone                                           |
-| `notebook-sync.ts` | exchanges them with the server; the phone never waits for it                            |
+| `interests.ts`     | the levels of the radar and what is turned off                                          |
+| `notebook.ts`      | favourites, done and notes                                                              |
+
+What a person keeps (notebook, radar) is read and written on the phone, under a key of their own:
+
+| Where in `page/`   | Does                                                                                    |
+|--------------------|-----------------------------------------------------------------------------------------|
+| `person.ts`        | who entered their code; someone else on the same phone gets a page opened again         |
+| `personal-sync.ts` | exchanges one kind of thing with the server; the phone never waits for it               |
+| `personal.ts`      | when to do it: opening, return to the page, network back                                |
+| `People.tsx`       | *Personnes* page, where the maintainer gives and takes back the codes                   |
 
 A new view (map, space-time) takes the same `Selection` and the same address.
 
@@ -97,7 +106,7 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 
 - A failing source blocks nothing: the last good answer and its date are kept.
 - A partial update never replaces the copy in place.
-- Nothing is readable without a personal code.
+- Nothing is readable without a personal code. Only the maintainer's opens *Sources* and *Personnes*.
 
 ## Decisions
 
@@ -106,4 +115,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Place names](../../adr/0011-place-names/) ·
 [Doubtful positions](../../adr/0012-doubtful-positions/) ·
 [Offline copy](../../adr/0013-offline-copy/) ·
-[Notebook](../../adr/0014-notebook/)
+[Notebook](../../adr/0014-notebook/) ·
+[A code per person](../../adr/0017-code-per-person/)

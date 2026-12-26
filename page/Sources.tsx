@@ -42,19 +42,6 @@ export function Sources() {
   const update = (changed: SourceView) =>
     setSources((all) => all?.map((source) => (source.id === changed.id ? changed : source)) ?? null);
 
-  async function leave() {
-    try {
-      // Without the server, the copy could not come back: stay in.
-      await api.close();
-    } catch (failure) {
-      if (!isRefused(failure)) {
-        setError((failure as Error).message);
-        return;
-      }
-    }
-    await askCode();
-  }
-
   const total = sources?.reduce((sum, source) => sum + source.count, 0) ?? 0;
   const failing = sources?.filter((source) => source.lastError).length ?? 0;
   return (
@@ -63,7 +50,7 @@ export function Sources() {
         <h1>Sources</h1>
         <span className="bar-links">
           <Link className="link" to="/">Explorer</Link>
-          <button className="link" onClick={leave}>Sortir</button>
+          <Link className="link" to="/personnes">Personnes</Link>
         </span>
       </header>
       <main>

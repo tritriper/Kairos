@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from './api.ts';
-import { notebookSync } from './explore/notebook-store.ts';
+import { recognise } from './person.ts';
+import { copyPersonal } from './personal.ts';
 
 /** Asks for the personal code, once per phone. */
 export function Login() {
@@ -15,8 +16,8 @@ export function Login() {
     setIsBusy(true);
     setError(null);
     try {
-      await api.open(code);
-      void notebookSync.now();
+      if (!recognise(await api.open(code), '/')) return;
+      void copyPersonal();
       await navigate('/', { replace: true });
     } catch (failure) {
       setError((failure as Error).message);

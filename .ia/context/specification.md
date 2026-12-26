@@ -131,7 +131,8 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 | Mes intérêts (panneau) | L'araignée : tags, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes | Fiche |
 | État | Prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Explorer |
-| Sources (mainteneur) | Section 2 | — |
+| Sources (mainteneur) | Section 2 | Personnes |
+| Personnes (mainteneur) | Donner un code à chacun, le retirer | Sources |
 
 - Changer de vue garde le lieu, le moment, les filtres et la sélection.
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.
