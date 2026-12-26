@@ -14,6 +14,10 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
 - *Carnet*: your favourites, what you have done and your notes in one place, copied to the server and back after a reinstallation.
 - *Carte*: the same ideas on the relief of the country, with the tracks of the walks; touch anywhere to look around that point.
+- *Horizon*: the days side by side and the distance towards the back, to see at once what happens when and how far.
+- *Relief*: the same ideas on a model of the country to turn with a finger, with their day; touch a day in *Horizon* to open it.
+- A strip of the days to come, higher when more happens, to slide from one day to another.
+- *Liste*, *Horizon*, *Relief* and *Carte* are always at the bottom of the screen.
 - The relief and the tracks are imported once in *Sources*, then stay on the phone.
 - What looks like a favourite goes up a little in the list.
 - An event announced by several sites shows once, with all its links; when it is not sure, the two pages point to each other.

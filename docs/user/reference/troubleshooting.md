@@ -16,9 +16,9 @@ Les tokens sont chiffrés avec la clé du serveur. Si elle change, colle-les de 
 Laisse la page ouverte un moment avec du réseau. Si ça dure, la page État dit ce qui manque : souvent de la place sur le
 téléphone. En navigation privée, rien n'est gardé.
 
-## « Pas encore de relief »
+## « Pas encore de relief », « Pas encore de maquette »
 
-Le fichier de la carte n'est pas encore importé. Il s'importe dans la page Sources, sur la ligne **Carte**. Les points
+Le fichier de la carte n'est pas encore importé, ou date d'avant la maquette. Il s'importe dans la page Sources, sur la ligne **Carte**. Les points
 s'affichent même sans lui.
 
 ## « Stockage non protégé »

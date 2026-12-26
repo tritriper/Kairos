@@ -77,6 +77,7 @@ test('nothing can be read or changed without a personal code', async () => {
     ['GET', '/api/places'],
     ['GET', '/api/map/tiles'],
     ['GET', '/api/map/tracks'],
+    ['GET', '/api/map/model'],
     ['GET', '/api/session'],
     ['POST', '/api/personal/maintainer/notebook'],
     ['POST', '/api/personal/maintainer/interests'],
@@ -92,7 +93,7 @@ test('nothing can be read or changed without a personal code', async () => {
 test('everyone reads the opportunities, only the maintainer opens Sources and Personnes', async () => {
   const { app, store } = setUp({});
   const guest = await addPerson(app, await logIn(app), 'Kiri');
-  for (const url of ['/api/opportunities', '/api/map/tiles', '/api/map/tracks', '/api/failing-sources']) {
+  for (const url of ['/api/opportunities', '/api/map/tiles', '/api/map/tracks', '/api/map/model', '/api/failing-sources']) {
     assert.equal((await app.request(url, { headers: guest.headers })).status, 200, url);
   }
   for (const [method, url] of FOR_THE_MAINTAINER) {
@@ -165,14 +166,14 @@ test('an imported map replaces the previous one, and an unreadable file changes 
   const { app } = setUp();
   const headers = await logIn(app);
   const read = async (url: string) => (await app.request(url, { headers })).json();
-  assert.deepEqual(await read('/api/map'), { importedAt: null, tiles: 0, tracks: 0 });
+  assert.deepEqual(await read('/api/map'), { importedAt: null, tiles: 0, tracks: 0, hasModel: false });
   assert.deepEqual(await read('/api/map/tiles'), []);
 
   const send = (body: unknown) => app.request('/api/map', json('POST', body, headers));
   await send({ tiles: { '5/31/19': 'AAAA', '5/31/20': 'AAAA' }, tracks: {} });
   const answer = await send({ tiles: { '5/30/20': 'UklG' }, tracks: { 'example:lake': ['_p~iF~ps|U?'] } });
   const summary = await answer.json();
-  assert.deepEqual({ ...summary, importedAt: '' }, { importedAt: '', tiles: 1, tracks: 1 });
+  assert.deepEqual({ ...summary, importedAt: '' }, { importedAt: '', tiles: 1, tracks: 1, hasModel: false });
 
   for (const wrong of [[], { tiles: {}, tracks: {} }, { tiles: { '5/1/1': 'AAAA' } }, { tiles: { '../x': 'AAAA' }, tracks: {} }, { tiles: { '5/1/1': '"' }, tracks: {} }]) {
     const refused = await send(wrong);
@@ -185,6 +186,19 @@ test('an imported map replaces the previous one, and an unreadable file changes 
   assert.deepEqual(await read('/api/map'), summary);
   assert.deepEqual(await read('/api/map/tiles'), [['5/30/20', 'UklG']]);
   assert.deepEqual(await read('/api/map/tracks'), [{ id: 'example:lake', lines: ['_p~iF~ps|U?'] }]);
+});
+
+test('a map may bring the model of the country, and one that refers to what is not there is refused', async () => {
+  const { app } = setUp();
+  const headers = await logIn(app);
+  const model = { vertices: [0, 0, 0, 1, 0, 0, 0, 1, 1], faces: [0, 1, 2, 3], coasts: [[0, 3]], shelves: [[[0, 0, 1, 0, 0, 1]]] };
+  const send = (part: object) =>
+    app.request('/api/map', json('POST', { tiles: { '5/30/20': 'UklG' }, tracks: {}, model: { ...model, ...part } }, headers));
+  assert.equal((await (await send({})).json()).hasModel, true);
+  for (const wrong of [{ faces: [0, 1, 3, 3] }, { faces: [0, 1, 2, 7] }, { faces: [0, 1, 2] }, { coasts: [[0, 4]] }, { vertices: [0, 0, 0, 1, 0, 0, 0, 1, 1, 2] }]) {
+    assert.equal((await send(wrong)).status, 400, JSON.stringify(wrong));
+  }
+  assert.deepEqual(await (await app.request('/api/map/model', { headers })).json(), [model]);
 });
 
 const entry = (note: string, second: number) => ({

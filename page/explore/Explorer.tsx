@@ -5,7 +5,9 @@ import { useIdeas } from '../data.tsx';
 import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
 import { useIsMaintainer } from '../person.ts';
-import type { Panel, View } from './address.ts';
+import { SpaceTime } from '../spacetime/SpaceTime.tsx';
+import { TypeIcon } from '../spacetime/TypeIcon.tsx';
+import type { Display, Panel, View } from './address.ts';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
 import { isOn, toggle } from './interests.ts';
@@ -29,6 +31,7 @@ const NO_POSITION: Record<Extract<Here, string>, string> = {
   outside: 'Tu n’es pas en Nouvelle-Zélande : voici tout le pays.',
 };
 
+const DISPLAYS: Record<Display, string> = { list: 'Liste', horizon: 'Horizon', relief: 'Relief', map: 'Carte' };
 const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jour' };
 
 /** Home: what there is to do, around a place, during a range. */
@@ -70,9 +73,10 @@ export function Explorer() {
     onClick: () => change({ panel: view.panel === panel ? null : panel }),
   });
 
-  const isMap = view.display === 'map';
-  const show = (display: View['display']) => {
-    change({ display });
+  const { display } = view;
+  const isList = display === 'list';
+  const show = (chosen: Display) => {
+    change({ display: chosen });
     window.scrollTo(0, 0);
   };
 
@@ -123,7 +127,7 @@ export function Explorer() {
         )}
         <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
       </header>
-      <main className={`explorer ${isMap ? 'on-map' : 'on-list'}`}>
+      <main className="explorer">
         {view.panel === 'where' && (
           <WherePanel
             spot={spot}
@@ -156,7 +160,7 @@ export function Explorer() {
                   const count = selection.counts.get(type)!;
                   return (
                     <button key={type} aria-pressed={isOn(interests, type)} onClick={() => interestsStore.set(toggle(interests, type))}>
-                      <b>{count}</b> {typeText(type, count)}
+                      <b>{count}{(display === 'horizon' || display === 'relief') && <TypeIcon type={type} />}</b> {typeText(type, count)}
                     </button>
                   );
                 })}
@@ -179,13 +183,19 @@ export function Explorer() {
                   : 'Rien de connu ici pour ce moment.'}
               </p>
             )}
-            {isMap ? (
+            {display === 'map' && (
               <MapView
                 all={all} selection={selection} view={view} center={center} now={now} range={range}
                 onSpot={(chosen) => change({ spot: chosen, panel: null })}
-                onList={() => show('list')}
               />
-            ) : (
+            )}
+            {(display === 'horizon' || display === 'relief') && (
+              <SpaceTime
+                kind={display} all={all} selection={selection} view={view} center={center} now={now} range={range}
+                interests={interests} liked={liked} onChange={change}
+              />
+            )}
+            {isList && (
               <>
                 {dated.length > 0 ? list(rangeText(range, now), dated, !isOneDay && orders) : (
                   <div className="heading"><h2>{rangeText(range, now)} <span>rien de daté</span></h2></div>
@@ -197,15 +207,17 @@ export function Explorer() {
             )}
           </>
         )}
-        {!isMap && (
-          <>
-            <footer>
-              <StatusLink now={now} />
-              {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
-            </footer>
-            {!isSearching && <button className="button main to-map" onClick={() => show('map')}>Carte</button>}
-          </>
+        {isList && (
+          <footer>
+            <StatusLink now={now} />
+            {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
+          </footer>
         )}
+        <nav className="tabs displays" aria-label="Vue">
+          {(Object.keys(DISPLAYS) as Display[]).map((key) => (
+            <button key={key} aria-pressed={display === key} onClick={() => show(key)}>{DISPLAYS[key]}</button>
+          ))}
+        </nav>
       </main>
     </>
   );

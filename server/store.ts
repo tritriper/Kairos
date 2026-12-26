@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Rejection } from '../shared/api.ts';
-import type { MapSummary, Tile, Track } from '../shared/map.ts';
+import type { MapSummary, Model, Tile, Track } from '../shared/map.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
 import type { Person, PersonView } from '../shared/person.ts';
 import type { Dated } from '../shared/personal.ts';
@@ -64,6 +64,8 @@ const MIGRATIONS = [
    ) STRICT;
    INSERT INTO personal SELECT 'maintainer', 'notebook', opportunity_id, changed_at, content FROM notebook;
    DROP TABLE notebook;`,
+  // A map imported before has no model: the phone gets an empty list.
+  `ALTER TABLE map ADD COLUMN model TEXT NOT NULL DEFAULT '[]';`,
 ];
 
 /** What a person keeps: favourites and notes, or the levels of the radar. */
@@ -181,21 +183,26 @@ export class Store {
   }
 
   map(): MapSummary {
-    const row = this.#db.prepare('SELECT imported_at, tile_count, track_count FROM map').get();
-    if (!row) return { importedAt: null, tiles: 0, tracks: 0 };
-    return { importedAt: row.imported_at as string, tiles: row.tile_count as number, tracks: row.track_count as number };
+    const row = this.#db.prepare("SELECT imported_at, tile_count, track_count, model <> '[]' AS has_model FROM map").get();
+    if (!row) return { importedAt: null, tiles: 0, tracks: 0, hasModel: false };
+    return {
+      importedAt: row.imported_at as string,
+      tiles: row.tile_count as number,
+      tracks: row.track_count as number,
+      hasModel: row.has_model === 1,
+    };
   }
 
-  /** The images or the tracks, as a JSON array. */
-  mapJson(part: 'tiles' | 'tracks'): string {
+  /** The images, the tracks or the only model, as a JSON array. */
+  mapJson(part: 'tiles' | 'tracks' | 'model'): string {
     return (this.#db.prepare(`SELECT ${part} AS content FROM map`).get()?.content as string | undefined) ?? '[]';
   }
 
   /** Replaces the whole map. */
-  saveMap(importedAt: string, tiles: Tile[], tracks: Track[]): void {
+  saveMap(importedAt: string, tiles: Tile[], tracks: Track[], model: Model | null): void {
     this.#db
-      .prepare('INSERT OR REPLACE INTO map VALUES (1, ?, ?, ?, ?, ?)')
-      .run(importedAt, tiles.length, tracks.length, JSON.stringify(tiles), JSON.stringify(tracks));
+      .prepare('INSERT OR REPLACE INTO map (id, imported_at, tile_count, track_count, tiles, tracks, model) VALUES (1, ?, ?, ?, ?, ?, ?)')
+      .run(importedAt, tiles.length, tracks.length, JSON.stringify(tiles), JSON.stringify(tracks), JSON.stringify(model ? [model] : []));
   }
 
   /** Everyone but the maintainer, by name. */

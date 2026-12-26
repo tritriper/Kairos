@@ -6,7 +6,7 @@ import { instantText, isOld, statusText } from './texts.ts';
 /** Whether the page, the opportunities, the place names and the map are all on the phone. */
 export function useIsReady(): boolean {
   const { isPageKept } = phoneStore.use();
-  const copies = [kept.opportunities.use(), kept.places.use(), kept.tracks.use(), kept.tiles.use()];
+  const copies = [kept.opportunities.use(), kept.places.use(), kept.tracks.use(), kept.model.use(), kept.tiles.use()];
   return isPageKept && copies.every((copy) => copy.isSaved);
 }
 
