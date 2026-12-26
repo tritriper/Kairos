@@ -25,6 +25,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - Central Otago events: markets, shows, races, concerts and exhibitions around Cromwell and Alexandra, with every date of a series.
 - Wānaka events: races, concerts, markets, exhibitions and nature volunteering around the lake, with every date of a series.
 - Rotorua events: concerts, shows, races, mountain biking, stock cars and the night market, with every date of a series.
+- Marlborough winery events: concerts among the vines, tastings and outdoor cinema around Blenheim, with the dates of a series when the site gives them.
 - Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.
 - Everything opens without network once the site was opened with it: list, pages of opportunities, search for a town, radar, favourites.
 - The site can be installed on the home screen.
