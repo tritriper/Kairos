@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
@@ -53,6 +53,13 @@ export function Explorer() {
   const place = center ? (spot === 'here' ? 'Autour de moi' : (spot as { name: string }).name) : 'Nouvelle-Zélande';
   const isElsewhere = spot !== 'here' || !isToday;
 
+  const titleButton = useRef<HTMLButtonElement>(null);
+  // The title stays in sight while the list scrolls: its panel and the new list start at the top.
+  const changeFromTitle = (part: Partial<View>, options?: { replace: boolean }) => {
+    change(part, options);
+    titleButton.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  };
   const toggler = (panel: Panel) => ({
     'aria-expanded': view.panel === panel,
     onClick: () => change({ panel: view.panel === panel ? null : panel }),
@@ -88,9 +95,18 @@ export function Explorer() {
   return (
     <>
       <header className="bar">
-        <h1><button className="opens" {...toggler('where')}><span>{place}</span>{center && <small>{radius} km</small>}</button></h1>
+        <h1>
+          <button
+            ref={titleButton}
+            className="opens"
+            aria-expanded={view.panel === 'where'}
+            onClick={() => changeFromTitle({ panel: view.panel === 'where' ? null : 'where' })}
+          >
+            <span>{place}</span>{center && <small>{radius} km</small>}
+          </button>
+        </h1>
         {isElsewhere && (
-          <button className="link" onClick={() => change({ spot: 'here', moment: 'aujourd-hui', panel: null })}>Ici, aujourd’hui</button>
+          <button className="link" onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}>Ici, aujourd’hui</button>
         )}
       </header>
       <main className="explorer">
@@ -98,7 +114,7 @@ export function Explorer() {
           <WherePanel
             spot={spot}
             radius={radius}
-            onSpot={(chosen) => change({ spot: chosen, panel: null }, { replace: true })}
+            onSpot={(chosen) => changeFromTitle({ spot: chosen, panel: null }, { replace: true })}
             onRadius={(km) => change({ radius: km }, { replace: true })}
           />
         )}

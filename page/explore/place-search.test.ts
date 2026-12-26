@@ -26,6 +26,7 @@ test('accents, a missing letter or an unfinished word do not matter', () => {
   for (const text of ['Wānaka', 'wanaka', 'wanka', 'wan']) assert.deepEqual(names(text), ['Wānaka'], text);
   assert.deepEqual(names('mt cook'), ['Aoraki/Mount Cook']);
   assert.deepEqual(names('teanau'), ['Te Anau']);
+  assert.deepEqual(names('dunedni'), ['Dunedin']);
 });
 
 test('towns come first, former names last', () => {

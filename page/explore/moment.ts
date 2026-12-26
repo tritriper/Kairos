@@ -55,8 +55,17 @@ export function datesOf(moment: Moment, now: string): Dates {
   return { from: start === now || start.endsWith('T00:00') ? dayOf(start) : start, to: dayOf(end) };
 }
 
-/** Another first day keeps the length and the hours. */
-export function moveTo(day: string, { from, to }: Dates): Dates {
-  const lastDay = addDays(day, daysBetween(dayOf(from), dayOf(to)));
-  return { from: day + from.slice(10), to: lastDay + to.slice(10) };
+/** Another first day keeps the length and the hours of the dates in use. A past one is only a date being typed. */
+export function withStart(start: string, shown: Dates, inUse: Dates, today: string): Dates {
+  const day = dayOf(start);
+  if (day === dayOf(shown.from) || day < today) return { from: start, to: shown.to };
+  const lastDay = addDays(day, daysBetween(dayOf(inUse.from), dayOf(inUse.to)));
+  return { from: start, to: lastDay + inUse.to.slice(10) };
+}
+
+/** Why these dates cannot replace those in use, or null. A period already begun can still change. */
+export function problemOf(asked: Dates, inUse: Dates, today: string): string | null {
+  if (dayOf(asked.from) < today && dayOf(asked.from) !== dayOf(inUse.from)) return 'Ce début est déjà passé.';
+  if (firstMinute(asked.from) > lastMinute(asked.to)) return 'La fin doit venir après le début.';
+  return isPossible(asked) ? null : 'Un an au plus entre le début et la fin.';
 }

@@ -50,18 +50,17 @@ export class Places {
     return (await this.#load(fetch, now)).finder;
   }
 
-  /** The whole list, for the page. */
+  /** The whole list, for the page: nobody waits for a new one when there is an old one. */
   async list(fetch: ReadContext['fetch'], now?: number): Promise<PlaceName[]> {
-    return (await this.#load(fetch, now)).places;
+    const old = this.#kept();
+    const loading = this.#load(fetch, now);
+    return (old ?? (await loading)).places;
   }
 
   /** An old list is better than none; without any, throws. */
   async #load(fetch: ReadContext['fetch'], now = Date.now()): Promise<Current> {
-    if (!this.#current) {
-      const saved = this.#store.placeNames();
-      if (saved) this.#use(saved.places, Date.parse(saved.readAt) + REFRESH_DAYS * DAY_MS);
-    }
-    if (this.#current && now < this.#current.refreshAt) return this.#current;
+    const kept = this.#kept();
+    if (kept && now < kept.refreshAt) return kept;
     try {
       const places = await download(fetch);
       this.#store.savePlaceNames(new Date(now).toISOString(), places);
@@ -72,6 +71,11 @@ export class Places {
       this.#current.refreshAt = now + RETRY_DAYS * DAY_MS;
       return this.#current;
     }
+  }
+
+  #kept(): Current | null {
+    const saved = this.#current ? null : this.#store.placeNames();
+    return saved ? this.#use(saved.places, Date.parse(saved.readAt) + REFRESH_DAYS * DAY_MS) : this.#current;
   }
 
   #use(places: PlaceName[], refreshAt: number): Current {

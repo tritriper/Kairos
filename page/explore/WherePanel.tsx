@@ -65,7 +65,7 @@ export function WherePanel({ spot, radius, onSpot, onRadius }: Props) {
         </div>
       )}
       {!isAsked && spot !== 'country' && (
-        <div className="tabs" role="group" aria-label="Rayon">
+        <div className="tabs radius" role="group" aria-label="Rayon">
           <span>Rayon</span>
           {RADIUSES.map((km) => (
             <button key={km} aria-pressed={km === radius} aria-label={`${km} km`} onClick={() => onRadius(km)}>{km}</button>

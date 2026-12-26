@@ -10,14 +10,16 @@
 .chooser { display: grid; gap: 6px; padding: 4px 0 6px; border-top: 1px solid var(--line); }
 .chooser .field, .chooser .warn { margin: 0 var(--gutter); }
 .chooser .tabs span { align-self: center; padding-top: 3px; color: var(--mut); font-size: 13px; }
+.chooser .radius { gap: 2px; }
+.radius button { min-width: var(--tap); }
 .places { list-style: none; }
 .places li { border-top: 1px solid var(--line); }
 .places button { width: 100%; min-height: var(--tap); padding: 3px var(--gutter) 0; text-align: left; }
 .places b { font-size: 15.5px; font-weight: 800; }
 .places small { margin-left: 6px; color: var(--mut); font-size: 13px; }
-.when { display: grid; grid-template-columns: 24px minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 8px; padding: 0 var(--gutter); font-weight: 600; }
+.when { display: grid; grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 8px; padding: 0 var(--gutter); font-weight: 600; }
 .when input {
-  min-width: 0; min-height: var(--tap); padding: 3px 10px 0; border: 1px solid var(--mut); border-radius: 7px;
+  min-width: 0; min-height: var(--tap); padding: 3px 8px 0; border: 1px solid var(--mut); border-radius: 7px;
   background: var(--bg); font-size: 16px; font-weight: 400;
 }
 
@@ -25,7 +27,10 @@
 .tabs { display: flex; gap: clamp(12px, 4.5vw, 24px); padding: 0 var(--gutter); }
 .tabs button { min-height: var(--tap); padding-top: 3px; color: var(--mut); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tabs [aria-pressed='true'] { color: var(--ink); font-weight: 800; box-shadow: inset 0 -2px var(--acc); }
-.explorer nav.tabs { gap: clamp(12px, 3.6vw, 24px); overflow-x: auto; scrollbar-width: none; }
+/* Five of them, down to 320 px wide. */
+.explorer nav.tabs { gap: clamp(6px, 11.5vw - 31px, 24px); overflow-x: auto; scrollbar-width: none; }
+.explorer nav.tabs button { font-size: clamp(13px, 3.9vw, 14px); }
+.explorer nav .opens::after { margin-left: 5px; }
 .heading .tabs, .interests .tabs { gap: 14px; }
 
 /* The summary is also the row of switches: one number per type. */

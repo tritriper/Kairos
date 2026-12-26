@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 import { Places } from './places.ts';
 import { Store } from './store.ts';
 
@@ -60,4 +61,13 @@ test('after a month the list is read again; the old one stays when that fails', 
   const fresh = await places.finder(layer([feature('Nouveau')]), NOW + 33 * DAY_MS);
   assert.equal(typeof fresh.find('Nouveau'), 'object');
   assert.equal(typeof fresh.find('Ancien'), 'string');
+});
+
+test('the page gets the old list at once, and the new one next time', async () => {
+  const places = new Places(new Store(null));
+  const names = async (fetch: Parameters<Places['list']>[0], now: number) => (await places.list(fetch, now)).map(({ name }) => name);
+  assert.deepEqual(await names(layer([feature('Ancien')]), NOW), ['Ancien']);
+  assert.deepEqual(await names(layer([feature('Nouveau')]), NOW + 31 * DAY_MS), ['Ancien']);
+  await setImmediate();
+  assert.deepEqual(await names(broken, NOW + 32 * DAY_MS), ['Nouveau']);
 });

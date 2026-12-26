@@ -32,7 +32,9 @@ export function placeSearch(places: PlaceName[]): PlaceSearch {
     const kept: PlaceName[] = [];
     // « Dunedin City » is not a name: every word if possible, or else the best of them.
     const all = index.search(wanted, { combineWith: 'AND' });
-    for (const { id } of all.length > 0 ? all : index.search(wanted)) {
+    const some = all.length > 0 ? all : index.search(wanted);
+    // Two swapped letters count as two mistakes: only when nothing is closer.
+    for (const { id } of some.length > 0 ? some : index.search(wanted, { fuzzy: 0.4 })) {
       const place = places[id as number]!;
       const isKnown = kept.some((other) => simplify(other.name) === simplify(place.name) && distance(other, place) < SAME_PLACE_KM);
       if (!isKnown) kept.push(place);
