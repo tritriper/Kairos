@@ -30,4 +30,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: ready offline or not, protected storage, date of the data and of each site.
 - The site opens with a personal code.
 
+### Fixed
+
+- *Sources* page: « Explorer » and « Sortir » no longer touch each other.
+
 [Unreleased]: https://github.com/tritriper/Kairos/commits/dev
