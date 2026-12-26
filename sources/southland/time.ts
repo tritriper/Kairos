@@ -1,5 +1,5 @@
 import type { Draft } from '../../shared/opportunity.ts';
-import { hoursInText, type Hours } from '../hours.ts';
+import { hoursInText, slotOn } from '../hours.ts';
 
 /** What the site says about when an event happens. Days are `YYYY-MM-DD`. */
 export interface Listing {
@@ -59,13 +59,6 @@ export function readTime(listing: Listing): Pick<Draft, 'time' | 'confirmed' | '
   if (frequency === null && isNextDay) return dated([start, end]);
   // Some days of this period, but which ones is only written in the text.
   return { time: { kind: 'dated', slots: [{ start, end }] }, confirmed: rhythm?.osm === EVERY_DAY };
-}
-
-function slotOn(day: string, hours: Hours | null) {
-  if (!hours) return { start: day, end: day };
-  const { from, to } = hours;
-  const lastDay = to !== null && to < from ? nextDay(day) : day;
-  return { start: `${day}T${from}`, end: to && `${lastDay}T${to}` };
 }
 
 const EVERY_DAY = 'Mo-Su';
