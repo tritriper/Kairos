@@ -4,6 +4,8 @@ import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
 import { useIdeas } from '../data.tsx';
+import { openOn } from '../map/map-store.ts';
+import { writeView } from './address.ts';
 import { dayOf, lastMinuteOf, type Slot } from './days.ts';
 import { byAnyId, linksOf, type Idea } from './ideas.ts';
 import { hasWantedTag, isOn, mainAxis } from './interests.ts';
@@ -46,7 +48,7 @@ export function Detail() {
 }
 
 function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
-  const { center, now, range } = useView();
+  const { view, center, now, range } = useView();
   const interests = interestsStore.use();
   const notebook = notebookStore.use();
   const entry = entryOf(notebook, o);
@@ -117,6 +119,11 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
       </label>
 
       <ul className="links">
+        <li>
+          <Link to={{ pathname: '/', search: writeView({ ...view, display: 'map', panel: null }).toString() }} onClick={() => openOn(o.id)}>
+            Voir sur la carte
+          </Link>
+        </li>
         {links.sources.map(({ id, site, url, readAt, conflict }) => (
           <li key={id}>
             <a href={url} target="_blank" rel="noreferrer">Voir sur {site}</a>

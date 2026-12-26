@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DEFAULT_RADIUS, readView, writeView, type View } from './address.ts';
 
 const read = (text: string) => readView(new URLSearchParams(text));
-const USUAL: View = { spot: 'here', radius: DEFAULT_RADIUS, moment: 'aujourd-hui', order: 'interest', panel: null };
+const USUAL: View = { spot: 'here', radius: DEFAULT_RADIUS, moment: 'aujourd-hui', order: 'interest', display: 'list', panel: null };
 
 test('an empty address means here, today', () => {
   assert.deepEqual(read(''), USUAL);
@@ -13,7 +13,7 @@ test('an empty address means here, today', () => {
 test('everything chosen comes back from the address', () => {
   const views: View[] = [
     { ...USUAL, spot: 'country', moment: 'week-end', order: 'day' },
-    { spot: { lat: -41.2865, lon: 174.7762, name: 'Wellington & co' }, radius: 60, moment: 'semaine', order: 'day', panel: 'interests' },
+    { spot: { lat: -41.2865, lon: 174.7762, name: 'Wellington & co' }, radius: 60, moment: 'semaine', order: 'day', display: 'map', panel: 'interests' },
     { ...USUAL, spot: { lat: -43.95, lon: -176.55, name: 'Waitangi' }, moment: { from: '2030-02-13T14:00', to: '2030-02-13T18:00' } },
     { ...USUAL, moment: { from: '2030-02-08', to: '2030-02-14' }, panel: 'when' },
     { ...USUAL, panel: 'where' },

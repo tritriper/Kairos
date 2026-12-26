@@ -50,6 +50,10 @@ test('nothing can be read or changed without a personal code', async () => {
   const calls: [string, string][] = [
     ['GET', '/api/opportunities'],
     ['GET', '/api/places'],
+    ['GET', '/api/map'],
+    ['GET', '/api/map/tiles'],
+    ['GET', '/api/map/tracks'],
+    ['POST', '/api/map'],
     ['POST', '/api/notebook'],
     ['GET', '/api/sources'],
     ['PUT', '/api/sources/example/enabled'],
@@ -123,6 +127,32 @@ test('the place names are given, or the reason why not', async () => {
   assert.deepEqual(await answer.json(), places);
   const again = await app.request('/api/places', { headers: { ...cookie, 'If-None-Match': answer.headers.get('etag')! } });
   assert.equal(again.status, 304);
+});
+
+test('an imported map replaces the previous one, and an unreadable file changes nothing', async () => {
+  const { app } = setUp();
+  const headers = await logIn(app);
+  const read = async (url: string) => (await app.request(url, { headers })).json();
+  assert.deepEqual(await read('/api/map'), { importedAt: null, tiles: 0, tracks: 0 });
+  assert.deepEqual(await read('/api/map/tiles'), []);
+
+  const send = (body: unknown) => app.request('/api/map', json('POST', body, headers));
+  await send({ tiles: { '5/31/19': 'AAAA', '5/31/20': 'AAAA' }, tracks: {} });
+  const answer = await send({ tiles: { '5/30/20': 'UklG' }, tracks: { 'example:lake': ['_p~iF~ps|U?'] } });
+  const summary = await answer.json();
+  assert.deepEqual({ ...summary, importedAt: '' }, { importedAt: '', tiles: 1, tracks: 1 });
+
+  for (const wrong of [[], { tiles: {}, tracks: {} }, { tiles: { '5/1/1': 'AAAA' } }, { tiles: { '../x': 'AAAA' }, tracks: {} }, { tiles: { '5/1/1': '"' }, tracks: {} }]) {
+    const refused = await send(wrong);
+    assert.equal(refused.status, 400);
+    assert.match((await refused.json()).error, /pas une carte/);
+  }
+  const big = await app.request('/api/map', { method: 'POST', headers: { ...headers, 'Content-Length': String(1024 ** 3) }, body: '{}' });
+  assert.equal(big.status, 413);
+  assert.match((await big.json()).error, /trop gros/);
+  assert.deepEqual(await read('/api/map'), summary);
+  assert.deepEqual(await read('/api/map/tiles'), [['5/30/20', 'UklG']]);
+  assert.deepEqual(await read('/api/map/tracks'), [{ id: 'example:lake', lines: ['_p~iF~ps|U?'] }]);
 });
 
 const entry = (note: string, second: number) => ({

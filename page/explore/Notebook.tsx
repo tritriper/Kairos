@@ -5,7 +5,7 @@ import { dayOf, firstMinute } from './days.ts';
 import { pages, write, type Page } from './notebook.ts';
 import { notebookStore, notebookSync } from './notebook-store.ts';
 import { Row } from './Row.tsx';
-import { distance, outlook, type Found, type Point } from './select.ts';
+import { lookUp, type Found, type Point } from './select.ts';
 import { useView } from './use-view.ts';
 
 const TITLES = { favourites: 'Favoris', done: 'Faits', notes: 'Avec une note' } as const;
@@ -63,9 +63,8 @@ interface LineData {
 
 function toLine({ id, entry, idea: o }: Page, center: Point | null, now: string): LineData {
   if (!o) return { id, entry, found: null, isOver: true, rank: `4${entry.name}` };
-  const { when, ...match } = outlook(o, { start: now, end: `${dayOf(now)}T23:59` }, now);
-  const found = { opportunity: o, km: center && distance(center, o.place), ...match, axis: null, isLiked: false, points: 0 };
-  const start = match.slot && firstMinute(match.slot.start);
+  const { when, ...found } = lookUp(o, center, { start: now, end: `${dayOf(now)}T23:59` }, now);
+  const start = found.slot && firstMinute(found.slot.start);
   const rank = when === 'over' ? `3${start}` : start ? `1${start < now ? now : start}` : `2${o.name}`;
   return { id, entry, found, isOver: when === 'over', rank };
 }

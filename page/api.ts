@@ -1,4 +1,5 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
+import type { MapSummary } from '../shared/map.ts';
 import type { Notebook } from '../shared/notebook.ts';
 
 /** The server refused, with a sentence to show. Status 0: it could not be reached. */
@@ -61,6 +62,8 @@ export const api = {
   close: () => call<void>('DELETE', '/session'),
   /** Sends what this phone keeps, and gives back that and what the server knew, put together. */
   notebook: (mine: Notebook) => call<unknown>('POST', '/notebook', mine, AbortSignal.timeout(30_000)),
+  map: () => call<MapSummary>('GET', '/map'),
+  importMap: (file: File) => call<MapSummary>('POST', '/map', file),
   sources: () => call<SourceView[]>('GET', '/sources'),
   enable: (id: string, enabled: boolean) => call<SourceView>('PUT', `${source(id)}/enabled`, { enabled }),
   test: (id: string) => call<TestReport>('POST', `${source(id)}/test`),
