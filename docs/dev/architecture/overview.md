@@ -59,4 +59,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 
 [Stack](../../adr/0007-stack/) · [Data and tokens outside Git](../../adr/0008-data-and-tokens-outside-git/) ·
 [Common shape](../../adr/0009-common-shape/) · [Server](../../adr/0010-server/) ·
-[Place names](../../adr/0011-place-names/)
+[Place names](../../adr/0011-place-names/) ·
+[Doubtful positions](../../adr/0012-doubtful-positions/)

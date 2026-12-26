@@ -28,7 +28,7 @@ interface Rhythm {
 
 const DAY_MS = 86_400_000;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-/** More than that says no more than the whole period. */
+/** Next days kept for something that repeats. The following ones come with the next reads. */
 const MAX_SLOTS = 100;
 
 /** The time rule of an event, never more precise than what the site says. */
@@ -56,8 +56,8 @@ export function readTime(listing: Listing): Pick<Draft, 'time' | 'confirmed' | '
     return hours ? dated([start]) : { time: { kind: 'dated', slots: [{ start, end: null }] } };
   }
   if (rhythm && (hours || rhythm.osm !== EVERY_DAY)) {
-    const days = daysBetween(start, end).filter((day) => rhythm.includes(new Date(day)));
-    if (days.length > 0 && days.length <= MAX_SLOTS) return dated(days);
+    const days = daysBetween(next > start ? next : start, end).filter((day) => rhythm.includes(new Date(day)));
+    if (days.length > 0) return dated(days.slice(0, MAX_SLOTS));
   }
   // The first and the last day are always real ones.
   if (frequency === null && isNextDay) return dated([start, end]);

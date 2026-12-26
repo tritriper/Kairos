@@ -108,12 +108,24 @@ test('a position far from the town, or without a real venue, gives way to the to
   assert.deepEqual([elsewhere.place.name, elsewhere.place.lat, elsewhere.place.exact], ['Aparima', -46.36, false]);
 });
 
+test('a position also given to an event without a venue is that of the town, not of the venue', async () => {
+  site(page(), page({ recid: '8', location: 'Gore', latitude: -46.10000001 }), page({ recid: '9', longitude: 168.95 }));
+  const { opportunities } = await read();
+  assert.deepEqual(opportunities.map((o) => [o.place.name, o.place.exact]), [
+    ['Invented Hall, Gore', false], ['Gore', false], ['Invented Hall, Gore', true],
+  ]);
+});
+
 test('amounts win over the « Free » box', async () => {
   assert.deepEqual(await priced('$55 per person', 'Free'), { kind: 'paid', min: 55, max: 55 });
   assert.deepEqual(await priced('$1,150-1,300', 'Ticketed Event'), { kind: 'paid', min: 1150, max: 1300 });
   assert.deepEqual(await priced('Koha welcome', 'Free'), { kind: 'free' });
   assert.deepEqual(await priced(undefined, 'Free'), { kind: 'free' });
-  assert.deepEqual(await priced('Gold coin donation', 'Donation'), { kind: 'unknown' });
+  assert.deepEqual(await priced('Free entry', 'Registration Required'), { kind: 'free' });
+  assert.deepEqual(await priced('Family $50 - 2 adults, 3 children', 'Ticketed Event'), { kind: 'paid', min: 50, max: 50 });
+  for (const admission of ['Gold coin donation', 'Children under 12 free', 'Not free']) {
+    assert.deepEqual(await priced(admission, 'Ticketed Event'), { kind: 'unknown' }, admission);
+  }
 });
 
 test('markets have their type; business training and past events are left out', async () => {

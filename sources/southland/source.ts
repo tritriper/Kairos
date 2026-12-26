@@ -7,6 +7,8 @@ import { readTime } from './time.ts';
 export interface EventPage {
   url: string;
   html: string;
+  /** The same position is given to an event without a venue: it is a default of the site. */
+  isDefaultPosition: boolean;
 }
 
 /** What we use of the event embedded in its page. The rest holds names, e-mails and phones: leave it there. */
@@ -77,6 +79,7 @@ export default defineSource<EventPage>({
     const siteMap = await (await fetch(`${SITE}/sitemap.xml`)).text();
     const urls = [...siteMap.matchAll(/<loc>([^<]+\/event\/[^<]+\/\d+\/)<\/loc>/g)].map((m) => plainText(m[1])!);
     if (urls.length === 0) throw new Error('Plan du site sans événements.');
+    const pages: { url: string; html: string }[] = [];
     for (const url of limit === null ? urls : urls.slice(0, Math.min(limit, TEST_PAGES))) {
       const html = await fetch(url).then(
         (response) => response.text(),
@@ -86,11 +89,13 @@ export default defineSource<EventPage>({
           throw error;
         },
       );
-      if (html !== null) yield { url, html };
+      if (html !== null) pages.push({ url, html });
     }
+    const defaults = new Set(pages.map(({ html }) => positionWithoutVenue(html)));
+    for (const page of pages) yield { ...page, isDefaultPosition: defaults.has(positionOf(page.html)) };
   },
 
-  map({ url, html }) {
+  map({ url, html, isDefaultPosition }) {
     const event = embeddedEvent(html);
     const categories = event.categories.map((c) => c.catName);
     const isTraining = categories.length > 0 && categories.every((name) => name === TRAINING);
@@ -118,7 +123,7 @@ export default defineSource<EventPage>({
       tags: tagsOf(categories, name),
       name,
       summary: plainText(event.description),
-      place: placeOf(event),
+      place: placeOf(event, isDefaultPosition),
       ...readTime({ ...datesOf(html), times, frequency, isSingle: event.recurType === 0 }),
       price: priceOf(admission, custom('Ticketing') === 'Free'),
       details,
@@ -149,21 +154,45 @@ function datesOf(html: string) {
   };
 }
 
-/**
- * The position is often wrong: middle of the country, or address of another event. It is kept only with a real venue,
- * and the server checks that it is near the town.
- */
-function placeOf({ location, city, latitude, longitude }: EventData): Draft['place'] {
-  // « Aparima/Riverton »: either name will do.
-  const town = plainText(city)?.split('/')[0]?.trim() ?? '';
+/** The venue, or null when the organiser did not choose one. */
+function venueOf({ location, city }: EventData): string | null {
   const venue = plainText(location);
-  const near = { near: town, region: 'Southland' };
   // Often « Invercargill » for an event elsewhere: the address of the organiser.
-  if (!venue || [town, 'Invercargill'].some((name) => withoutMacrons(name) === withoutMacrons(venue))) {
-    return { name: town, ...near };
+  const isTown = [townOf(city), 'Invercargill'].some((name) => withoutMacrons(name) === withoutMacrons(venue ?? ''));
+  return isTown ? null : venue;
+}
+
+// « Aparima/Riverton »: either name will do.
+const townOf = (city: string | undefined) => plainText(city)?.split('/')[0]?.trim() ?? '';
+
+/** Null for a page that `map` will refuse. */
+function positionOf(html: string): string | null {
+  const [, lat, lon] = /"latitude":(-?[\d.]+),"longitude":(-?[\d.]+)/.exec(html) ?? [];
+  // To 10 m: the site rounds the same position in several ways.
+  return lat && lon ? `${Number(lat).toFixed(4)} ${Number(lon).toFixed(4)}` : null;
+}
+
+function positionWithoutVenue(html: string): string | null {
+  try {
+    return venueOf(embeddedEvent(html)) ? null : positionOf(html);
+  } catch {
+    return null;
   }
+}
+
+/**
+ * The position is often wrong: centre of the country or of the town, address of another event. It is kept only with a
+ * real venue, and the server checks that it is near the town.
+ */
+function placeOf(event: EventData, isDefaultPosition: boolean): Draft['place'] {
+  const { city, latitude, longitude } = event;
+  const town = townOf(city);
+  const venue = venueOf(event);
+  const near = { near: town, region: 'Southland' };
+  if (!venue) return { name: town, ...near };
   const name = venue.includes(town) ? venue : `${venue}, ${town}`;
-  return latitude && longitude ? { name, ...near, lat: latitude, lon: longitude } : { name, ...near };
+  const isKept = latitude && longitude && !isDefaultPosition;
+  return isKept ? { name, ...near, lat: latitude, lon: longitude } : { name, ...near };
 }
 
 const withoutMacrons = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '');
@@ -175,14 +204,18 @@ function tagsOf(categories: string[], name: string): Tag[] {
   return tags;
 }
 
-/** The amounts win over the « Free » box, which some organisers tick for a paid event. */
+/**
+ * The amounts win over the « Free » box, which some organisers tick for a paid event. In a sentence, « free » may be
+ * for children only: it counts when it is alone.
+ */
 function priceOf(admission: string | null, isMarkedFree: boolean): Draft['price'] {
-  const amounts = [...(admission ?? '').matchAll(/\$\s?([\d,]+(?:\.\d+)?)(?:\s?[-–]\s?([\d,]+(?:\.\d+)?))?/g)]
+  const amounts = [...(admission ?? '').matchAll(/\$\s?([\d,]+(?:\.\d+)?)(?:[-–]([\d,]+(?:\.\d+)?))?/g)]
     .flatMap(([, from, to]) => (to ? [from!, to] : [from!]))
     .map((amount) => Number(amount.replaceAll(',', '')))
     .filter((amount) => amount > 0);
   if (amounts.length > 0) return { kind: 'paid', min: Math.min(...amounts), max: Math.max(...amounts) };
-  return isMarkedFree || /\b(free|complimentary)\b/i.test(admission ?? '') ? { kind: 'free' } : { kind: 'unknown' };
+  const isFree = isMarkedFree || /^(free|complimentary)( entry| admission)?$/i.test(admission ?? '');
+  return { kind: isFree ? 'free' : 'unknown' };
 }
 
 function webAddress(link: string | undefined): string | null {

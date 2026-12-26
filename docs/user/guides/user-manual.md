@@ -28,5 +28,6 @@ Réservée au mainteneur. Une ligne par site d'où viennent les informations. To
 
 Beaucoup d'agendas ne donnent que la ville : l'événement est alors placé au centre de cette ville. Si la ville est
 introuvable, si plusieurs portent le même nom ou si seule la région est donnée, il est refusé et la raison s'affiche.
+Quand un agenda donne une position douteuse, elle n'est gardée qu'à moins de 15 km de la ville.
 
 Une source en panne garde ses dernières données et affiche l'erreur en orange. Les autres continuent.

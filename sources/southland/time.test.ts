@@ -24,7 +24,7 @@ test('hours are read however the organiser wrote them', () => {
     ['Starting: 9:00 AM', 'T09:00', null],
     ['From: 11:00 AM to 03:00 PM', 'T11:00', 'T15:00'],
     ['9am - 4:30pm', 'T09:00', 'T16:30'],
-    ['6 pm – 7.55 pm nightly', 'T18:00', 'T19:55'],
+    ['5 pm – 6.25 pm nightly', 'T17:00', 'T18:25'],
     ['Daily 10.00am - 4.00pm', 'T10:00', 'T16:00'],
   ];
   for (const [times, from, to] of cases) {
@@ -33,13 +33,13 @@ test('hours are read however the organiser wrote them', () => {
 });
 
 test('a text that says more than hours leaves the whole day', () => {
-  for (const times of ['During opening hours', '2:00-3:00pm & later', 'Sunday, 11.00am - 3.00pm', 'Start from 7am']) {
+  for (const times of ['During opening hours', '2:00-3:00pm & later', 'Sunday, 10.15am - 2.45pm', 'Start from 7am']) {
     assert.deepEqual(slots({ times }), [['2030-02-02', '2030-02-02']], times);
   }
 });
 
 test('an evening that goes past midnight ends the next day', () => {
-  assert.deepEqual(slots({ times: 'From: 8:30 PM to 1:00 AM' }), [['2030-02-02T20:30', '2030-02-03T01:00']]);
+  assert.deepEqual(slots({ times: 'From: 9:15 PM to 2:30 AM' }), [['2030-02-02T21:15', '2030-02-03T02:30']]);
 });
 
 test('a single event listed until the next day is on its first day only', () => {
@@ -76,9 +76,9 @@ test('a rhythm with an end gives its real days', () => {
 });
 
 test('a rhythm without an end is recurring, closed until its first day', () => {
-  const open = { end: null, start: '2029-01-06', times: '7.50am' };
+  const open = { end: null, start: '2029-01-06', times: '8.20am' };
   assert.deepEqual(readTime(listing({ ...open, frequency: 'Recurring weekly on Saturday' })), {
-    time: { kind: 'recurring', hours: 'Sa 07:50+' }, closedUntil: null,
+    time: { kind: 'recurring', hours: 'Sa 08:20+' }, closedUntil: null,
   });
   const first = { end: null, times: '12pm - 1pm', frequency: 'Recurring monthly on the last Tuesday' };
   assert.deepEqual(readTime(listing({ ...first, start: '2030-02-26', next: '2030-02-26' })), {
@@ -93,4 +93,11 @@ test('a yearly event, or a rhythm we cannot read, gives its next day', () => {
   for (const frequency of ['Recurring on the last Saturday of November', 'Recurring weekly on Someday', null]) {
     assert.deepEqual(slots({ end: null, start: '2029-02-03', frequency }), [['2030-02-02', '2030-02-02']]);
   }
+});
+
+test('a long repetition keeps its next days only, never a period that looks open every day', () => {
+  const weekly = { start: '2028-01-01', end: '2030-04-27', frequency: 'Recurring weekly on Saturday', times: '9am' };
+  const found = slots(weekly);
+  assert.deepEqual([found.length, found[0]![0]], [13, '2030-02-02T09:00']);
+  assert.equal(slots({ end: '2031-02-02', frequency: 'Recurring daily', times: '9am' }).length, 100);
 });
