@@ -87,7 +87,7 @@ test('the same name in two towns or two venues is a doubt', () => {
 });
 
 test('what every town has the same evening is not one event', () => {
-  for (const name of ['Quiz Night', 'Live Music', 'Christmas Carols', 'Anzac Day Dawn Service']) {
+  for (const name of ['Quiz Night', 'Live Music', 'Christmas Carols', 'Anzac Day Dawn Service', 'Karaoke', 'Pub Trivia']) {
     const pair = (a: Opportunity['place'], b: Opportunity['place']) => verdict({ name, place: a }, { name, place: b });
     assert.equal(pair(here('The Tui Bar, Oamaru', -45.1, true), here('Kererū Tavern, Oamaru', -45.101, true)), 'maybe', name);
     assert.equal(pair(here("St Tui's Church, Oamaru"), here("St Pukeko's Church, Oamaru")), 'maybe', name);
@@ -96,6 +96,9 @@ test('what every town has the same evening is not one event', () => {
     assert.equal(pair(here('Community Hall, Oamaru'), here('Community Hall, Weston', -45.06)), 'maybe', name);
     assert.equal(pair(here('The Tui Bar, Oamaru', -45.1, true), here('Tui Bar, Oamaru', -45.1, true)), 'same', name);
   }
+  // Even a name with a word of its own is held in one bar at a time.
+  const [bar, tavern] = [here('The Tui Bar, Oamaru', -45.1, true), here('Kererū Tavern, Oamaru', -45.101, true)];
+  assert.equal(verdict({ name: 'Bogan Bingo', place: bar }, { name: 'Bogan Bingo', place: tavern }), 'maybe');
   assert.equal(names("New Year's Eve", "New Year's Eve Live Music"), 'maybe');
   assert.equal(names('Matariki', 'Matariki Concert'), 'maybe');
 });

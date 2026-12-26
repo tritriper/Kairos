@@ -15,7 +15,8 @@ const OPTIONAL = new Set('festival fest music live tour concert evening annual e
 const COMMON = new Set(
   `market markets farmers day night summer show race races run walk trail party open food wine beer park beach community club
    half women womens men mens christmas xmas carols santa parade easter anzac dawn service waitangi matariki halloween
-   year years eve fireworks library kids junior mini after family class session workshop arts art exhibition film quiz bingo dance jazz comedy opening society association`
+   year years eve fireworks candlelight egg hunt civic celebration celebrations pub trivia karaoke mic
+   library kids junior mini after family class session workshop arts art exhibition film quiz bingo dance jazz comedy opening society association`
     .split(/\s+/),
 );
 /** Says where, not what. */
@@ -135,7 +136,7 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   if (hasSameLink && names.hasSponsor) return 'same';
   // Two bars may be neighbours, and two villages have a « Community Hall ».
   const isSamePlace = (areExact ? km <= SAME_PLACE_KM : a.venue === b.venue && a.venue !== null && km <= FAR_KM)
-    && (names.distinctive > 0 || !haveOtherVenues(a, b));
+    && !haveOtherVenues(a, b);
   if (areExact && !isSamePlace) return 'maybe';
   if (names.isNested && (names.distinctive > 0 || (names.areIdentical && (names.isLocal || isSamePlace)))) return 'same';
   if (isSamePlace && days.share === 1 && (a.head === b.words.join(' ') || b.head === a.words.join(' '))) return 'same';
