@@ -1,10 +1,36 @@
+.bar h1 { min-width: 0; }
+.bar h1 button { display: flex; align-items: center; max-width: 100%; min-height: var(--tap); padding-right: 12px; font-weight: 800; white-space: nowrap; }
+.bar h1 span { overflow: hidden; text-overflow: ellipsis; }
 .bar h1 small { margin-left: 8px; color: var(--mut); font-size: 13px; font-weight: 600; }
-.bar h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* A small arrow: there is more to choose. */
+.opens::after { content: ''; flex: none; display: inline-block; width: 6px; height: 6px; margin: 0 2px 4px 8px; border: solid; border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
+.opens[aria-expanded='true']::after { margin-bottom: -2px; rotate: 225deg; }
+
+/* Choosing the place or the dates. */
+.chooser { display: grid; gap: 6px; padding: 4px 0 6px; border-top: 1px solid var(--line); }
+.chooser .field, .chooser .warn { margin: 0 var(--gutter); }
+.chooser .tabs span { align-self: center; padding-top: 3px; color: var(--mut); font-size: 13px; }
+.chooser .radius { gap: 2px; }
+.radius button { min-width: var(--tap); }
+.places { list-style: none; }
+.places li { border-top: 1px solid var(--line); }
+.places button { width: 100%; min-height: var(--tap); padding: 3px var(--gutter) 0; text-align: left; }
+.places b { font-size: 15.5px; font-weight: 800; }
+.places small { margin-left: 6px; color: var(--mut); font-size: 13px; }
+.when { display: grid; grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 8px; padding: 0 var(--gutter); font-weight: 600; }
+.when input {
+  min-width: 0; min-height: var(--tap); padding: 3px 8px 0; border: 1px solid var(--mut); border-radius: 7px;
+  background: var(--bg); font-size: 16px; font-weight: 400;
+}
 
 /* Tabs: the magenta line says « here ». */
 .tabs { display: flex; gap: clamp(12px, 4.5vw, 24px); padding: 0 var(--gutter); }
 .tabs button { min-height: var(--tap); padding-top: 3px; color: var(--mut); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tabs [aria-pressed='true'] { color: var(--ink); font-weight: 800; box-shadow: inset 0 -2px var(--acc); }
+/* Five of them, down to 320 px wide. */
+.explorer nav.tabs { gap: clamp(6px, 11.5vw - 31px, 24px); overflow-x: auto; scrollbar-width: none; }
+.explorer nav.tabs button { font-size: clamp(13px, 3.9vw, 14px); }
+.explorer nav .opens::after { margin-left: 5px; }
 .heading .tabs, .interests .tabs { gap: 14px; }
 
 /* The summary is also the row of switches: one number per type. */

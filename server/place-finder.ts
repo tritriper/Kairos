@@ -1,15 +1,4 @@
-/** A town, suburb, locality or island of the official list. */
-export interface PlaceName {
-  name: string;
-  /** LINZ feature type: City, Town, Suburb… */
-  kind: string;
-  /** No longer in use. Good for a search, never to win over a current name. */
-  isFormer: boolean;
-  /** Councils it belongs to, such as « Tasman District ». */
-  districts: string[];
-  lat: number;
-  lon: number;
-}
+import { simplify, type PlaceName } from '../shared/place-name.ts';
 
 /** Areas used by event sites, with the councils they cover. A council's own name works without being here. */
 const AREAS: Record<string, string[]> = {
@@ -189,18 +178,6 @@ const common = (a: Set<string>, b: Set<string>) => new Set([...a].filter((name) 
 const councils = (place: PlaceName) => place.districts.map(councilName);
 
 const councilName = (name: string) => simplify(name).replace(/ (district|city|territory|region)$/, '');
-
-/** Without case, accents, macrons or punctuation; « Mt » and « St » in full. */
-function simplify(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[\p{M}'’‘]/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .replace(/^mt /, 'mount ')
-    .replace(/^st /, 'saint ');
-}
 
 type Position = Pick<PlaceName, 'lat' | 'lon'>;
 

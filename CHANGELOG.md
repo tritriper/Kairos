@@ -9,6 +9,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Added
 
 - *Explorer*, the new home page: what there is to do around you today, tomorrow, this weekend or in the next 7 days, best first.
+- Another place and another time: search a town by its name, even misspelled, set how far to look, pick dates and hours.
 - *Intérêts*: a radar to set with a finger, from 1 to 5; the list follows at once. Each type turns on or off with one touch.
 - A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
 - What looks like a favourite goes up a little in the list.

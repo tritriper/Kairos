@@ -27,7 +27,7 @@ Citer Toitū Te Whenua Land Information New Zealand.
 | Place | 346 |
 | **Total** | **5 224** |
 
-Taille estimée sur le téléphone : environ 60 Ko compressés (d'après les 669 lieux actuels, 7,8 Ko).
+Taille mesurée vers le téléphone (`/api/places`, 6 811 noms) : 156 Ko compressés.
 
 Le serveur prend aussi `Village` (24 : Franz Josef, National Park…) et `Island` (1 573 : Waiheke, Stewart…) : 6 821 noms.
 La pagination par `resultOffset` marche, 2 000 lignes à la fois.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PlaceFinder, type PlaceName } from './place-finder.ts';
+import type { PlaceName } from '../shared/place-name.ts';
+import { PlaceFinder } from './place-finder.ts';
 
 // Written by hand, positions rounded: enough to tell places apart.
 const place = (name: string, kind: string, district: string, lat: number, lon: number, isFormer = false): PlaceName => ({
