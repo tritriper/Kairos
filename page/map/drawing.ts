@@ -278,7 +278,8 @@ export class Drawing {
       if (count > 1) dot.textContent = String(count);
       const best = group.items[0]!.opportunity.name;
       const marker = this.#put(this.#map.unproject([group.x, group.y], zoom), TOUCH, dot, this.#marks, {
-        interactive: true, keyboard: true, zIndexOffset: isChosen ? 1000 : 0,
+        // Moving the map draws the points again: the one with the focus would lose it.
+        interactive: true, keyboard: true, autoPanOnFocus: false, zIndexOffset: isChosen ? 1000 : 0,
       });
       marker.on('click', () => this.#listener.onPins(ids, false));
       const button = marker.getElement()!;

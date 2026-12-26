@@ -42,8 +42,6 @@ main { max-width: 720px; margin: 0 auto; padding-bottom: calc(24px + env(safe-ar
   background: var(--bg);
 }
 h1 { font-size: 16px; font-weight: 800; }
-/* Several links at the end of the bar. */
-.bar > span { display: flex; gap: 14px; }
 .notice { padding: 8px var(--gutter); }
 
 .summary { display: flex; align-items: center; gap: 8px; padding: 4px var(--gutter) 10px; color: var(--mut); font-weight: 600; font-size: 12.5px; line-height: 1.2; }

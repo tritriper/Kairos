@@ -92,12 +92,14 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
     isPlaced.current = true;
   }, [area]);
   useEffect(() => {
+    // The effect above may just have dropped it.
+    if (chosen !== chosenStore.get()) return;
     if (chosen.ids.length > 0 || chosen.point) drawing.current!.reveal(over.current!.offsetHeight);
   }, [chosen]);
 
   return (
     <>
-      {tiles.items === null && <p className="notice">{tiles.isChecking ? 'Le relief arrive…' : 'Le relief n’est pas arrivé jusqu’ici.'}</p>}
+      {tiles.items === null && <p className="notice">{tiles.failure ? 'Le relief n’est pas arrivé jusqu’ici.' : 'Le relief arrive…'}</p>}
       {tiles.items?.length === 0 && (
         <p className="notice">Pas encore de relief. <Link className="link" to="/sources">Importer la carte</Link></p>
       )}
