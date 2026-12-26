@@ -1,15 +1,21 @@
-import { redirect, useRevalidator, useRouteError, useRouteLoaderData } from 'react-router';
+import { useEffect } from 'react';
+import { Navigate, Outlet, redirect, useRevalidator, useRouteError } from 'react-router';
 import type { Opportunity } from '../shared/opportunity.ts';
-import { api, ApiError } from './api.ts';
+import { ApiError } from './api.ts';
+import { Kept } from './offline/kept.ts';
+import { lookForNewPage, protectStorage } from './offline/phone.ts';
 
-const ROUTE = 'data';
+/** Coming back to the page asks the server again after this long. */
+const FRESH_MS = 5 * 60_000;
+
+export const kept = new Kept<Opportunity>('/opportunities');
 
 /** Loads the opportunities once for all the screens that explore them. */
 export const dataRoute = {
-  id: ROUTE,
   loader: async () => {
     try {
-      return await api.opportunities();
+      await kept.load();
+      return null;
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) throw redirect('/code');
       throw error;
@@ -19,11 +25,38 @@ export const dataRoute = {
   shouldRevalidate: ({ defaultShouldRevalidate, currentUrl, nextUrl }: {
     defaultShouldRevalidate: boolean; currentUrl: URL; nextUrl: URL;
   }) => defaultShouldRevalidate && currentUrl.href === nextUrl.href,
+  Component: Data,
   HydrateFallback: () => <p className="notice">Chargement…</p>,
   ErrorBoundary: DataError,
 };
 
-export const useOpportunities = () => useRouteLoaderData(ROUTE) as Opportunity[];
+const NONE: Opportunity[] = [];
+export const useOpportunities = () => kept.use().items ?? NONE;
+
+/** Asks for fresher data and a fresher page when the phone comes back to them, or finds a network. */
+function Data() {
+  const { items } = kept.use();
+  useEffect(() => {
+    void protectStorage();
+    const check = () => {
+      void kept.check();
+      lookForNewPage();
+    };
+    const comeBack = () => {
+      const { checkedAt } = kept.get();
+      const isOld = checkedAt === null || Date.now() - Date.parse(checkedAt) > FRESH_MS;
+      if (document.visibilityState === 'visible' && isOld) check();
+    };
+    window.addEventListener('online', check);
+    document.addEventListener('visibilitychange', comeBack);
+    return () => {
+      window.removeEventListener('online', check);
+      document.removeEventListener('visibilitychange', comeBack);
+    };
+  }, []);
+  // The code was refused while the page was open: the copy is gone.
+  return items ? <Outlet /> : <Navigate to="/code" replace />;
+}
 
 function DataError() {
   const error = useRouteError();

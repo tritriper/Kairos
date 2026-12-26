@@ -18,6 +18,9 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - New source: concerts, shows, sport, festivals and exhibitions in Auckland, with the hours of each session.
 - Southland events: Invercargill, Gore, Te Anau, the Catlins and Stewart Island, with their hours and prices.
 - Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.
+- Everything opens without network once the site was opened with it: list, pages of opportunities, radar, favourites.
+- The site can be installed on the home screen.
+- *État* page: ready offline or not, protected storage, date of the data and of each site.
 - The site opens with a personal code.
 
 [Unreleased]: https://github.com/tritriper/Kairos/commits/dev

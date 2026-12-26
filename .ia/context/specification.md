@@ -68,7 +68,7 @@ Les tokens sont chiffrés dans la base du serveur. La clé de chiffrement est un
 2. **La page** : installée sur le téléphone, elle garde une copie de tout et lit toujours cette copie. Avec du réseau, elle demande seulement s'il y a plus récent.
 
 Langages ✔ : **TypeScript partout, avec React Router**, un seul dépôt. Détails proposés :
-- Page : React Router 8 en application monopage, Vite et vite-plugin-pwa pour le hors ligne.
+- Page : React Router 8 en application monopage, Vite, et un petit service worker maison pour le hors ligne ([ADR 0013](../../docs/adr/0013-offline-copy.md)).
 - Serveur : petit service TypeScript sur Node, stockage SQLite sur un volume.
 - Une source = un dossier dans le dépôt : sa description (où, quoi, comment, fréquence, conditions) et le code qui transforme sa réponse en fiches.
 

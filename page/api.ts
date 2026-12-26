@@ -1,7 +1,6 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
-import type { Opportunity } from '../shared/opportunity.ts';
 
-/** The server refused, with a sentence to show. */
+/** The server refused, with a sentence to show. Status 0: it could not be reached. */
 export class ApiError extends Error {
   readonly status: number;
 
@@ -11,6 +10,8 @@ export class ApiError extends Error {
   }
 }
 
+const UNREACHABLE = 'Serveur injoignable. Vérifie le réseau.';
+
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   const isFile = body instanceof Blob;
   const init: RequestInit = { method };
@@ -18,13 +19,34 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
     init.headers = { 'Content-Type': isFile ? 'application/octet-stream' : 'application/json' };
     init.body = isFile ? body : JSON.stringify(body);
   }
-  const response = await fetch(`/api${path}`, init).catch(() => {
-    throw new ApiError(0, 'Serveur injoignable. Vérifie le réseau.');
-  });
+  const response = await send(path, init);
   if (response.status === 204) return undefined as T;
+  return response.json().catch(() => null);
+}
+
+/** Resolves for a success or « not changed », throws an `ApiError` for anything else. */
+async function send(path: string, init: RequestInit): Promise<Response> {
+  const response = await fetch(`/api${path}`, init).catch(() => {
+    throw new ApiError(0, UNREACHABLE);
+  });
+  if (response.ok || response.status === 304) return response;
   const answer = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(response.status, answer?.error ?? `Erreur ${response.status} du serveur.`);
-  return answer;
+  throw new ApiError(response.status, answer?.error ?? `Erreur ${response.status} du serveur.`);
+}
+
+export interface Text {
+  text: string;
+  etag: string | null;
+}
+
+/** The whole answer of an address, or null when it has not changed since `etag`. */
+export async function readIfNewer(path: string, etag: string | null): Promise<Text | null> {
+  const response = await send(path, etag === null ? {} : { headers: { 'If-None-Match': etag } });
+  if (response.status === 304) return null;
+  const text = await response.text().catch(() => {
+    throw new ApiError(0, UNREACHABLE);
+  });
+  return { text, etag: response.headers.get('ETag') };
 }
 
 const source = (id: string) => `/sources/${encodeURIComponent(id)}`;
@@ -33,7 +55,6 @@ const source = (id: string) => `/sources/${encodeURIComponent(id)}`;
 export const api = {
   open: (code: string) => call<void>('POST', '/session', { code }),
   close: () => call<void>('DELETE', '/session'),
-  opportunities: () => call<Opportunity[]>('GET', '/opportunities'),
   sources: () => call<SourceView[]>('GET', '/sources'),
   enable: (id: string, enabled: boolean) => call<SourceView>('PUT', `${source(id)}/enabled`, { enabled }),
   test: (id: string) => call<TestReport>('POST', `${source(id)}/test`),

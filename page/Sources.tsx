@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { SourceView } from '../shared/api.ts';
 import { api, ApiError } from './api.ts';
+import { kept } from './data.tsx';
 import { SourceRow } from './SourceRow.tsx';
 
 const POLL_MS = 1500;
@@ -37,7 +38,14 @@ export function Sources() {
     setSources((all) => all?.map((source) => (source.id === changed.id ? changed : source)) ?? null);
 
   async function leave() {
-    await api.close().catch(() => undefined);
+    try {
+      // Without the server, the copy could not come back: stay in.
+      await api.close();
+    } catch (failure) {
+      setError((failure as Error).message);
+      return;
+    }
+    await kept.forget();
     await navigate('/code', { replace: true });
   }
 

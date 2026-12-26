@@ -6,6 +6,7 @@
 !vite.config.ts
 !page
 !public
+!scripts/build-worker.ts
 !server
 !shared
 !sources

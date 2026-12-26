@@ -64,6 +64,7 @@ The CI calls the same targets as you. Run them before opening a PR.
 | `sources/`           | one folder per source, and the contract they all follow     |
 | `server/`            | the Node server: fetch, store, API                          |
 | `page/`              | the React page                                              |
+| `scripts/`           | what the build and the CI run besides the usual tools       |
 | `docs/user/`         | user docs → published from `main` at `/`                    |
 | `docs/dev/`          | developer docs → published from `dev` at `/dev/`            |
 | `docs/adr/`          | architecture decision records → published with the dev docs |

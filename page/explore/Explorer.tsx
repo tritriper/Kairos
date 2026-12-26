@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useOpportunities } from '../data.tsx';
+import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
 import type { View } from './address.ts';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
@@ -92,6 +93,7 @@ export function Explorer() {
             <button key={key} aria-pressed={moment === key} onClick={() => change({ moment: key as Shortcut })}>{label}</button>
           ))}
         </nav>
+        <OldDataNotice now={now} />
         {spot === 'here' && typeof here === 'string' && (
           <p className="notice" role="status">
             {NO_POSITION[here]}
@@ -137,6 +139,7 @@ export function Explorer() {
           </>
         )}
         <footer>
+          <StatusLink now={now} />
           {all.length.toLocaleString('fr')} fiches dans tout le pays <Link to="/sources">Sources</Link>
         </footer>
       </main>
