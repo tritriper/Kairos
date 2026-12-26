@@ -11,7 +11,7 @@ const NEXT_MONTH = day(30);
 
 /** An invented show, in the format of the real answer. */
 const show = (changes: Partial<SiteEvent> = {}) => ({
-  id: 10000001,
+  id: 1,
   slug: 'invented-agricultural-pastoral-association',
   title: 'Invented Agricultural &#038; Pastoral Association 2020',
   description: '<p>NAIT National No: 000000</p>\n<h4>SHOW SCHEDULES</h4>\n<ul>\n<li>TBC</li>\n</ul>',
@@ -35,6 +35,8 @@ const readOne = async (changes?: Partial<SiteEvent>) => {
   answer(page([show(changes)]));
   return (await read()).opportunities[0]!;
 };
+
+const on = (offset: number) => ({ start_date: `${day(offset)} 08:00:00`, end_date: `${day(offset)} 17:00:00` });
 
 afterEach(() => mock.restoreAll());
 
@@ -66,17 +68,38 @@ test('the default hours of the site are not shown as opening hours', async () =>
   assert.deepEqual(overnight.time, { kind: 'dated', slots: [{ start: NEXT_MONTH, end: day(31) }] });
 });
 
-test('only the next edition is kept, to be confirmed when the site repeated it by itself', async () => {
-  const on = (offset: number) => ({ start_date: `${day(offset)} 08:00:00`, end_date: `${day(offset)} 17:00:00` });
-  const pages = [page([show(on(-364)), show({ slug: 'over', ...on(-20) })], 2), page([show(on(0)), show(on(364))], 2)];
+test('only the next edition is kept, whatever the page, with the same key every year', async () => {
+  // The coming edition was edited by hand: it left its series, which keeps the old slug.
+  const edited = show({ slug: 'fair-2020-2', ...on(0) });
+  const series = show({ id: 10_000_001, slug: 'fair-2020', ...on(364) });
+  const pages = [page([series, show({ slug: 'over', ...on(-2) })], 2), page([edited], 2)];
   const calls = mock.method(globalThis, 'fetch', async () => Response.json(pages.shift()));
   const { opportunities } = await read();
   assert.equal(calls.mock.callCount(), 2);
   assert.match(String(calls.mock.calls[1]?.arguments[0]), /[?&]page=2/);
-  assert.equal(opportunities.length, 1);
+  assert.deepEqual(opportunities.map((o) => o.id), ['ras-shows:fair']);
   assert.deepEqual(opportunities[0]!.time, { kind: 'dated', slots: [{ start: day(0), end: day(0) }] });
-  assert.equal(opportunities[0]!.confirmed, false);
-  assert.ok('Date' in opportunities[0]!.details);
+
+  assert.equal((await readOne({ id: 10_000_001, slug: 'fair-2020', ...on(364) })).id, 'ras-shows:fair');
+});
+
+test('a society can hold a fair and an equestrian show in the same year', async () => {
+  const equestrian = { title: 'Invented Pastoral Association &#8211; EQUESTRIAN ONLY', slug: 'fair-2021', ...on(200) };
+  answer(page([show({ slug: 'fair-2020' }), show(equestrian)]));
+  const { opportunities } = await read();
+  assert.deepEqual(opportunities.map((o) => o.id), ['ras-shows:fair', 'ras-shows:fair-equestrian']);
+  assert.deepEqual(opportunities[1]!.tags, ['spectator-sport']);
+});
+
+test('a date the site worked out from an earlier year is to be confirmed', async () => {
+  const year = NEXT_MONTH.slice(0, 4);
+  const inSeries = 10_000_001;
+  const repeated = await readOne({ id: inSeries, slug: 'fair-2020' });
+  assert.equal(repeated.confirmed, false);
+  assert.ok('Date' in repeated.details);
+  assert.equal((await readOne({ id: inSeries, slug: 'fair' })).confirmed, false);
+  assert.equal((await readOne({ id: inSeries, slug: `fair-${year}` })).confirmed, true);
+  assert.equal((await readOne({ slug: 'fair-2020-2' })).confirmed, true);
 });
 
 test('a show called off in its title is left out', async () => {
@@ -92,8 +115,6 @@ test('a horse show is a sport to watch, and real sentences make the summary', as
     website: 'www.example.org',
   });
   assert.deepEqual(o.tags, ['spectator-sport']);
-  const onlyHorses = await readOne({ title: 'Invented Agricultural Association &#8211; EQUESTRIAN ONLY' });
-  assert.deepEqual(onlyHorses.tags, ['spectator-sport']);
   assert.equal(o.summary, 'A day of invented jumping.');
   assert.equal(o.officialUrl, 'https://www.example.org');
 });

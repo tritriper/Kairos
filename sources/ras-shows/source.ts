@@ -3,6 +3,7 @@ import { defineSource, plainText } from '../source.ts';
 
 /** An event as the site gives it: only what we use. The full answer also names private people. */
 export interface SiteEvent {
+  id: number;
   slug: string;
   title: string;
   description: string;
@@ -15,25 +16,22 @@ export interface SiteEvent {
   venue: { venue?: string; address?: string; city?: string } | [];
 }
 
-export interface Show {
-  event: SiteEvent;
-  /** The site repeated last year's entry by a rule: nobody has entered this date yet. */
-  isRepeated: boolean;
-}
-
 const EVENTS = 'https://www.ras.org.nz/wp-json/tribe/events/v1/events';
 const PAGE_SIZE = 50;
 const DAY_MS = 86_400_000;
-/** Enough to see last year's edition of any show still to come. */
-const DAYS_BACK = 380;
-const DAYS_AHEAD = 365;
+/** A show under way started before today. */
+const DAYS_BACK = 10;
+/** A little over a year: « third Saturday of January » can move by a week. */
+const DAYS_AHEAD = 380;
+/** The site numbers the dates of a yearly series from here; an entry of its own has a small number. */
+const FIRST_SERIES_ID = 10_000_000;
 
 /** Towns of the calendar that have namesakes, and where their show is. */
 const REGIONS = new Map([['Mayfield', 'Canterbury'], ['Richmond', 'Nelson'], ['Waverley', 'Taranaki']]);
 
 const dayFromNow = (days: number) => toNzLocal(Date.now() + days * DAY_MS).slice(0, 10);
 
-export default defineSource<Show>({
+export default defineSource<SiteEvent>({
   id: 'ras-shows',
   name: 'Royal Agricultural Society',
   site: 'https://www.ras.org.nz',
@@ -45,7 +43,7 @@ export default defineSource<Show>({
   validDays: 30,
 
   async *read({ fetch }) {
-    const editions = new Map<string, SiteEvent[]>();
+    const events: SiteEvent[] = [];
     for (let page = 1, pages = 1; page <= pages; page += 1) {
       const query = new URLSearchParams({
         start_date: dayFromNow(-DAYS_BACK),
@@ -58,33 +56,35 @@ export default defineSource<Show>({
         throw new Error('Réponse sans événements.');
       }
       pages = answer.total_pages;
-      for (const { slug, title, description, url, website, start_date, end_date, venue } of answer.events) {
-        const event = { slug, title, description, url, website, start_date, end_date, venue };
-        editions.set(slug, [...(editions.get(slug) ?? []), event]);
+      for (const { id, slug, title, description, url, website, start_date, end_date, venue } of answer.events) {
+        events.push({ id, slug, title, description, url, website, start_date, end_date, venue });
       }
     }
-    // One item per show: its next edition. The following one is a year away and only a rule of the calendar.
+    // One item per show: its next edition. The following one may be there too, a year later.
     const today = dayFromNow(0);
-    for (const events of editions.values()) {
-      events.sort((a, b) => a.start_date.localeCompare(b.start_date));
-      const next = events.findIndex((event) => event.end_date.slice(0, 10) >= today);
-      if (next >= 0) yield { event: events[next]!, isRepeated: next > 0 };
+    const seen = new Set<string>();
+    for (const event of events.toSorted((a, b) => a.start_date.localeCompare(b.start_date))) {
+      const key = keyOf(event);
+      if (event.end_date.slice(0, 10) < today || seen.has(key)) continue;
+      seen.add(key);
+      yield event;
     }
   },
 
-  map({ event, isRepeated }) {
+  map(event) {
     const title = plainText(event.title) ?? '';
     // The site announces it in the title: « NO SHOW IN 2027 ».
     if (/\bno show\b|cancel|postponed|abandoned/i.test(title)) return null;
 
-    const isFair = /agricultur|pastoral|A&P/i.test(title) && !/equestrian/i.test(title);
+    const isFair = /agricultur|pastoral|A&P/i.test(title) && !isEquestrian(event);
+    const isRepeated = isMadeByRule(event);
     const { venue, address, city } = Array.isArray(event.venue) ? {} : event.venue;
     const town = plainText(city);
     const region = REGIONS.get(town ?? '');
     const where = [plainText(venue), plainText(address)].filter((part) => part && part !== town);
     const { slot, hasHours } = datesOf(event);
     return {
-      key: event.slug,
+      key: keyOf(event),
       type: 'event',
       tags: isFair ? ['community', 'family'] : ['spectator-sport'],
       // Entries are copied from year to year with the old year left in their title.
@@ -97,13 +97,29 @@ export default defineSource<Show>({
         Genre: isFair ? 'Foire agricole (A&P show)' : 'Concours équestre',
         ...(where.length > 0 && { Adresse: where.join(', ') }),
         ...(!hasHours && { Horaires: 'À vérifier : le site n’en donne pas de fiables' }),
-        ...(isRepeated && { Date: 'À vérifier : reportée automatiquement de l’an dernier par le site' }),
+        ...(isRepeated && { Date: 'À vérifier : calculée par le site d’après une année passée' }),
       },
       url: event.url,
       officialUrl: event.website ? event.website.replace(/^(?!https?:)/i, 'https://') : null,
     };
   },
 });
+
+const isEquestrian = ({ title }: SiteEvent) => /equestrian/i.test(title);
+
+/**
+ * The slug without the year and the copy number, which change when the staff edit one edition.
+ * A society can hold its fair and a separate equestrian show in the same year.
+ */
+function keyOf(event: SiteEvent): string {
+  return event.slug.replace(/(-20\d\d)?(-\d)*$/, '') + (isEquestrian(event) ? '-equestrian' : '');
+}
+
+/** True when nobody entered this date: it comes from a series whose slug names an earlier year, or none. */
+function isMadeByRule({ id, slug, start_date }: SiteEvent): boolean {
+  const year = slug.match(/-(20\d\d)(-\d)*$/)?.[1] ?? '';
+  return id >= FIRST_SERIES_ID && year < start_date.slice(0, 4);
+}
 
 /** 8:00 to 17:00 is the site's default. Over several days or a night, they are not opening hours either. */
 function datesOf({ start_date, end_date }: SiteEvent) {
