@@ -50,6 +50,7 @@ test('nothing can be read or changed without a personal code', async () => {
   const calls: [string, string][] = [
     ['GET', '/api/opportunities'],
     ['GET', '/api/places'],
+    ['POST', '/api/notebook'],
     ['GET', '/api/sources'],
     ['PUT', '/api/sources/example/enabled'],
     ['POST', '/api/sources/example/test'],
@@ -122,6 +123,21 @@ test('the place names are given, or the reason why not', async () => {
   assert.deepEqual(await answer.json(), places);
   const again = await app.request('/api/places', { headers: { ...cookie, 'If-None-Match': answer.headers.get('etag')! } });
   assert.equal(again.status, 304);
+});
+
+const entry = (note: string, second: number) => ({
+  name: 'Lake walk', favourite: false, done: false, note, changedAt: `2030-01-01T00:00:0${second}.000Z`,
+});
+
+test('the notebook keeps the latest change of each entry, whatever the order they come in', async () => {
+  const { app } = setUp();
+  const headers = await logIn(app);
+  const send = (body: unknown) => app.request('/api/notebook', json('POST', body, headers));
+  await send({ 'example:lake': entry('new', 2) });
+  const answer = await send({ 'example:lake': entry('old', 1), 'example:beach': entry('other', 1) });
+  assert.deepEqual(await answer.json(), { 'example:lake': entry('new', 2), 'example:beach': entry('other', 1) });
+  assert.equal((await send({ 'example:lake': { ...entry('?', 3), changedAt: 'tomorrow' } })).status, 400);
+  assert.equal(Object.keys(await (await send({})).json()).length, 2);
 });
 
 test('a new version of the page is seen at once', async () => {

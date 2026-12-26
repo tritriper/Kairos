@@ -1,4 +1,5 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
+import type { Notebook } from '../shared/notebook.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
 import type { PlaceName } from '../shared/place-name.ts';
 
@@ -36,6 +37,8 @@ export const api = {
   close: () => call<void>('DELETE', '/session'),
   opportunities: () => call<Opportunity[]>('GET', '/opportunities'),
   places: () => call<PlaceName[]>('GET', '/places'),
+  /** Sends what this phone keeps, and gives back that and what the server knew, put together. */
+  notebook: (mine: Notebook) => call<unknown>('POST', '/notebook', mine),
   sources: () => call<SourceView[]>('GET', '/sources'),
   enable: (id: string, enabled: boolean) => call<SourceView>('PUT', `${source(id)}/enabled`, { enabled }),
   test: (id: string) => call<TestReport>('POST', `${source(id)}/test`),

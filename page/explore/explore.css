@@ -1,7 +1,10 @@
-.bar h1 { min-width: 0; }
+.bar { gap: 14px; }
+.bar h1 { flex: 1; min-width: 0; }
 .bar h1 button { display: flex; align-items: center; max-width: 100%; min-height: var(--tap); padding-right: 12px; font-weight: 800; white-space: nowrap; }
 .bar h1 span { overflow: hidden; text-overflow: ellipsis; }
 .bar h1 small { margin-left: 8px; color: var(--mut); font-size: 13px; font-weight: 600; }
+/* On two lines, to leave room for the name of the place. */
+.bar .reset { width: min-content; overflow-wrap: normal; font-size: 12.5px; line-height: 1.1; text-align: right; white-space: normal; }
 /* A small arrow: there is more to choose. */
 .opens::after { content: ''; flex: none; display: inline-block; width: 6px; height: 6px; margin: 0 2px 4px 8px; border: solid; border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
 .opens[aria-expanded='true']::after { margin-bottom: -2px; rotate: 225deg; }
@@ -96,6 +99,14 @@
 .choice [aria-pressed='true']::before { background: var(--ink); border-color: var(--ink); }
 
 .facts .mark { color: var(--ink); font-weight: 800; }
+
+/* What the person keeps. */
+.note { margin: -4px var(--gutter) 10px; padding: 2px 0 0 10px; border-left: 2px solid var(--line); white-space: pre-line; }
+.list li > .note { margin-left: calc(var(--gutter) + 80px); }
+.gone { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px var(--gutter); }
+.gone strong { display: block; font-size: 17px; font-weight: 800; line-height: 1.18; }
+.gone small { color: var(--mut); font-size: 13.5px; }
+.gone .note { margin: 4px 0 0; }
 
 /* One opportunity. */
 .detail { padding: 0 var(--gutter) calc(24px + env(safe-area-inset-bottom)); }

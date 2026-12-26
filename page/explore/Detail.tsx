@@ -107,7 +107,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
 
       <label className="field">
         Ma note
-        <textarea rows={2} defaultValue={entry?.note} onChange={(event) => keep({ note: event.target.value })} />
+        <textarea rows={2} value={entry?.note ?? ''} onChange={(event) => keep({ note: event.target.value })} />
       </label>
 
       <ul className="links">

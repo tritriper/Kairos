@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react';
 export interface Store<T> {
   get: () => T;
   set: (value: T) => void;
+  /** Calls back at each change, until the returned function is called. */
+  subscribe: (listener: () => void) => () => void;
   use: () => T;
 }
 
@@ -17,6 +19,7 @@ export function createStore<T>(initial: T): Store<T> {
   };
   return {
     get,
+    subscribe,
     set(value) {
       current = value;
       for (const listener of listeners) listener();

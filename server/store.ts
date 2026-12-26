@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Rejection } from '../shared/api.ts';
+import type { Entry, Notebook } from '../shared/notebook.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
 import type { PlaceName } from '../shared/place-name.ts';
 
@@ -32,6 +33,11 @@ const MIGRATIONS = [
      read_at TEXT NOT NULL,
      content TEXT NOT NULL
    ) STRICT;`,
+  `CREATE TABLE notebook (
+     opportunity_id TEXT PRIMARY KEY,
+     changed_at TEXT NOT NULL,
+     content TEXT NOT NULL
+   ) STRICT;`,
 ];
 
 export interface SourceState {
@@ -43,7 +49,7 @@ export interface SourceState {
   count: number;
 }
 
-/** The SQLite database: fetched data, place names, sealed tokens and the state of each source. */
+/** The SQLite database: fetched data, place names, sealed tokens, the state of each source and the notebook. */
 export class Store {
   readonly #db: DatabaseSync;
 
@@ -143,6 +149,23 @@ export class Store {
          ON CONFLICT DO UPDATE SET read_at = excluded.read_at, content = excluded.content`,
       )
       .run(readAt, JSON.stringify(places));
+  }
+
+  notebook(): Notebook {
+    const rows = this.#db.prepare('SELECT opportunity_id, content FROM notebook').all();
+    return Object.fromEntries(rows.map((row) => [row.opportunity_id as string, JSON.parse(row.content as string) as Entry]));
+  }
+
+  /** Takes each entry that changed later than the one already here. */
+  mergeNotebook(notebook: Notebook): void {
+    const save = this.#db.prepare(
+      `INSERT INTO notebook VALUES (?, ?, ?)
+       ON CONFLICT DO UPDATE SET changed_at = excluded.changed_at, content = excluded.content
+       WHERE excluded.changed_at > changed_at`,
+    );
+    this.#transaction(() => {
+      for (const [id, entry] of Object.entries(notebook)) save.run(id, entry.changedAt, JSON.stringify(entry));
+    });
   }
 
   #transaction(work: () => void): void {
