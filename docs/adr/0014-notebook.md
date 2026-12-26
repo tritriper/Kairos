@@ -17,7 +17,7 @@ the same person may use two phones.
 - The phone is where they are read and written. It never waits for the server.
 - **One exchange**, `POST /api/notebook`: the phone sends its whole notebook, the server puts the two together and gives the
   result back, and the phone does the same with what changed meanwhile. It happens at the opening, when the page or the
-  network comes back, and shortly after a change.
+  network comes back, shortly after a change, and every minute after a failure.
 - **The latest change of an entry wins**, one entry per opportunity. A change is always dated after the one it replaces, even
   when the clock of the phone goes back.
 - An emptied entry stays as a trace, or the other phone would bring it back.
