@@ -1,4 +1,5 @@
 import type { Draft } from '../../shared/opportunity.ts';
+import { hoursInText, type Hours } from '../hours.ts';
 
 /** What the site says about when an event happens. Days are `YYYY-MM-DD`. */
 export interface Listing {
@@ -12,11 +13,6 @@ export interface Listing {
   /** « Recurring weekly on Saturday ». Null for a single event, or for days that the site does not list. */
   frequency: string | null;
   isSingle: boolean;
-}
-
-interface Hours {
-  from: string;
-  to: string | null;
 }
 
 /** Days when something repeats. */
@@ -34,7 +30,7 @@ const MAX_SLOTS = 100;
 /** The time rule of an event, never more precise than what the site says. */
 export function readTime(listing: Listing): Pick<Draft, 'time' | 'confirmed' | 'closedUntil'> {
   const { start, end, next, frequency } = listing;
-  const hours = parseHours(listing.times);
+  const hours = hoursInText(listing.times);
   const rhythm = parseRhythm(frequency);
   const dated = (days: string[]) => ({
     time: { kind: 'dated' as const, slots: days.map((day) => slotOn(day, hours)) },
@@ -70,26 +66,6 @@ function slotOn(day: string, hours: Hours | null) {
   const { from, to } = hours;
   const lastDay = to !== null && to < from ? nextDay(day) : day;
   return { start: `${day}T${from}`, end: to && `${lastDay}T${to}` };
-}
-
-const HOUR = String.raw`(\d{1,2})(?:[.:](\d\d))?\s?([ap]m)`;
-const HOURS = new RegExp(
-  String.raw`^(?:from:?|starting:?|daily)?\s*${HOUR}(?:\s*(?:-|–|to)\s*${HOUR})?(?:\s+(?:daily|nightly|each \w+day))?$`,
-  'i',
-);
-
-/** Reads a text that gives hours and nothing else; null for any other, which might say more. */
-function parseHours(text: string | null): Hours | null {
-  const found = HOURS.exec(text ?? '');
-  if (!found) return null;
-  const from = clock(found[1]!, found[2], found[3]!);
-  const to = found[4] ? clock(found[4], found[5], found[6]!) : null;
-  return { from, to };
-}
-
-function clock(hour: string, minute = '00', half: string): string {
-  const hours = (Number(hour) % 12) + (half.toLowerCase() === 'pm' ? 12 : 0);
-  return `${String(hours).padStart(2, '0')}:${minute}`;
 }
 
 const EVERY_DAY = 'Mo-Su';

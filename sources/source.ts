@@ -61,3 +61,9 @@ export function plainText(html: string | null | undefined): string | null {
     .trim();
   return text || null;
 }
+
+/** The link when it is a web address, or null: organisers type anything. */
+export function webAddress(link: string | null | undefined): string | null {
+  const url = URL.parse(link?.trim() ?? '');
+  return url && /^https?:$/.test(url.protocol) ? url.href : null;
+}

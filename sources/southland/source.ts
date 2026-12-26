@@ -1,7 +1,7 @@
 import type { Draft } from '../../shared/opportunity.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
 import { priceInText } from '../price.ts';
-import { defineSource, plainText } from '../source.ts';
+import { defineSource, plainText, webAddress } from '../source.ts';
 import { readTime } from './time.ts';
 
 /** The page of one event, as the site gives it. */
@@ -203,9 +203,4 @@ function tagsOf(categories: string[], name: string): Tag[] {
   if (/\bfestival\b/i.test(name)) tags.push('festival');
   else if (categories.includes('Music, Festivals & Gigs')) tags.push('concert');
   return tags;
-}
-
-function webAddress(link: string | undefined): string | null {
-  const url = URL.parse(link ?? '');
-  return url && /^https?:$/.test(url.protocol) ? url.href : null;
 }

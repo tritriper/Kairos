@@ -78,7 +78,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
       {when === 'over' && <p className="warn">Terminé</p>}
       {when === 'later' && <p className="warn">Pas au moment choisi : {rangeText(range, now).toLowerCase()}</p>}
       {o.source.expiresAt.slice(0, 10) < dayOf(now) && <p className="warn">Information ancienne, à revérifier sur le site</p>}
-      {!o.place.exact && <p className="quiet">Position de la ville, pas du lieu exact.</p>}
+      {!o.place.exact && <p className="quiet">Position approximative, pas celle du lieu exact.</p>}
 
       <div className="marks">
         <button className="button" aria-pressed={entry?.favourite ?? false} onClick={() => keep({ favourite: !entry?.favourite })}>Favori</button>
