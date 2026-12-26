@@ -3,7 +3,8 @@ title: Overview
 description: How the system is built. Source of truth for the architecture.
 ---
 
-Built so far: the server, the sources and the *Sources* page. The offline copy and the screens to explore are not.
+Built so far: the server, the sources, the *Sources* page and *Explorer*. The offline copy is not: the page asks the
+server for the data each time it opens.
 
 ## Context
 
@@ -45,6 +46,23 @@ flowchart LR
 
 A read counts as failed when it throws, gives nothing usable, or refuses more items than it keeps. A failed source is
 tried again after 6 hours at most.
+
+## In the page
+
+Everything that decides what to show is plain TypeScript in `page/explore/`, tested without a browser. The components
+only draw.
+
+| Where              | Does                                                                                    |
+|--------------------|-----------------------------------------------------------------------------------------|
+| `../data.tsx`      | loads the opportunities once; the only place to change for the offline copy             |
+| `address.ts`       | the place, the range, the order and the open panel live in the address of the page      |
+| `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
+| `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
+| `sun.ts`           | sunrise and sunset, for the walks                                                       |
+| `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
+| `interests.ts`     | the levels of the radar and what is turned off, kept on the phone                       |
+
+A new view (map, space-time) takes the same `Selection` and the same address.
 
 ## Data
 

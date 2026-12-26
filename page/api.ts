@@ -1,4 +1,5 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
+import type { Opportunity } from '../shared/opportunity.ts';
 
 /** The server refused, with a sentence to show. */
 export class ApiError extends Error {
@@ -32,6 +33,7 @@ const source = (id: string) => `/sources/${encodeURIComponent(id)}`;
 export const api = {
   open: (code: string) => call<void>('POST', '/session', { code }),
   close: () => call<void>('DELETE', '/session'),
+  opportunities: () => call<Opportunity[]>('GET', '/opportunities'),
   sources: () => call<SourceView[]>('GET', '/sources'),
   enable: (id: string, enabled: boolean) => call<SourceView>('PUT', `${source(id)}/enabled`, { enabled }),
   test: (id: string) => call<TestReport>('POST', `${source(id)}/test`),
