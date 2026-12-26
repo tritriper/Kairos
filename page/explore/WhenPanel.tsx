@@ -22,9 +22,9 @@ export function WhenPanel({ moment, now, onChange }: Props) {
   const line = (label: string, value: string, min: string, set: (value: string) => void) => (
     <div className="when">
       <span>{label}</span>
-      <input
-        type="date" required aria-label={`${label}, jour`} min={min} max={addDays(today, 2 * MAX_DAYS)}
-        value={dayOf(value)} onChange={({ target }) => target.value && set(target.value + value.slice(10))}
+      <DayInput
+        label={`${label}, jour`} min={min} max={addDays(today, 2 * MAX_DAYS)}
+        value={dayOf(value)} onChange={(day) => set(day + value.slice(10))}
       />
       <input
         type="time" aria-label={`${label}, heure`}
@@ -38,5 +38,28 @@ export function WhenPanel({ moment, now, onChange }: Props) {
       {line('Au', to, dayOf(from), (value) => change({ from, to: value }))}
       <p className={problem ? 'warn' : 'hint'} role="status">{problem ?? 'Sans heure, la journée entière.'}</p>
     </section>
+  );
+}
+
+interface DayInputProps {
+  label: string;
+  min: string;
+  max: string;
+  value: string;
+  onChange: (day: string) => void;
+}
+
+function DayInput({ label, value, onChange, ...limits }: DayInputProps) {
+  // Typing « 0 » empties the field for a moment: writing the old day back would lose that digit.
+  const [isEmpty, setIsEmpty] = useState(false);
+  return (
+    <input
+      type="date" required aria-label={label} {...limits} value={isEmpty ? '' : value}
+      onBlur={() => setIsEmpty(false)}
+      onChange={({ target }) => {
+        setIsEmpty(!target.value);
+        if (target.value) onChange(target.value);
+      }}
+    />
   );
 }

@@ -47,6 +47,8 @@ test('finer dates start from the shortcut in use', () => {
 test('another first day keeps the length and the hours', () => {
   const dates = { from: '2030-02-15T14:00', to: '2030-02-17' };
   assert.deepEqual(withStart('2030-02-27T14:00', dates, dates, TODAY), { from: '2030-02-27T14:00', to: '2030-03-01' });
+  const refused = { from: '2030-02-16', to: '2030-02-15T18:00' };
+  assert.deepEqual(withStart('2030-02-27', refused, dates, TODAY), { from: '2030-02-27', to: '2030-03-01T18:00' });
   assert.deepEqual(withStart('2030-02-15T16:00', dates, dates, TODAY), { from: '2030-02-15T16:00', to: '2030-02-17' });
 });
 
