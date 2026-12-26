@@ -21,37 +21,45 @@ export function WhenPanel({ moment, now, onChange }: Props) {
     setDates(next);
     if (!problemOf(next, inUse, today)) onChange(next);
   };
-  const line = (label: string, value: string, min: string, set: (value: string) => void) => (
-    <div className="when" onFocus={() => void (before.current = dates)}>
-      <span>{label}</span>
-      <DayInput
-        label={`${label}, jour`} min={min} max={addDays(today, 2 * MAX_DAYS)}
-        value={dayOf(value)} onChange={(day) => set(day + value.slice(10))}
-      />
-      <input
-        type="time" aria-label={`${label}, heure`}
-        value={value.slice(11)} onChange={({ target }) => set(dayOf(value) + (target.value && `T${target.value}`))}
-      />
-    </div>
-  );
+  const max = addDays(today, 2 * MAX_DAYS);
+  const remember = () => {
+    before.current = dates;
+  };
   return (
     <section className="chooser" aria-label="Quand">
-      {line('Du', from, today, (value) => change(withStart(value, before.current)))}
-      {line('Au', to, dayOf(from), (value) => change({ from, to: value }))}
+      <Line
+        label="Du" value={from} min={today} max={max} onFocus={remember}
+        onChange={(start) => change(withStart(start, before.current))}
+      />
+      <Line label="Au" value={to} min={dayOf(from)} max={max} onFocus={remember} onChange={(end) => change({ from, to: end })} />
       <p className={problem ? 'warn' : 'hint'} role="status">{problem ?? 'Sans heure, la journée entière.'}</p>
     </section>
   );
 }
 
-interface DayInputProps {
+interface InputProps {
   label: string;
   min: string;
   max: string;
   value: string;
-  onChange: (day: string) => void;
+  onChange: (value: string) => void;
 }
 
-function DayInput({ label, value, onChange, ...limits }: DayInputProps) {
+/** A day, and an hour that may stay empty. */
+function Line({ label, value, onFocus, onChange, ...limits }: InputProps & { onFocus: () => void }) {
+  return (
+    <div className="when" onFocus={onFocus}>
+      <span>{label}</span>
+      <DayInput label={`${label}, jour`} {...limits} value={dayOf(value)} onChange={(day) => onChange(day + value.slice(10))} />
+      <input
+        type="time" aria-label={`${label}, heure`} value={value.slice(11)}
+        onChange={({ target }) => onChange(dayOf(value) + (target.value && `T${target.value}`))}
+      />
+    </div>
+  );
+}
+
+function DayInput({ label, value, onChange, ...limits }: InputProps) {
   // Typing « 0 » empties the field for a moment: writing the old day back would lose that digit.
   const [isEmpty, setIsEmpty] = useState(false);
   return (
