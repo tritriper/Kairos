@@ -16,7 +16,6 @@ const listed = (changes: Record<string, unknown> = {}) => ({
   Description: 'An evening of invented songs &amp; stories.',
   Category: { NodeAlias: 'Music', CategoryName: 'Music' },
   SubCategories: [{ NodeAlias: 'Live-concert', SubCategoryName: 'Live concert' }],
-  Region: { NodeAlias: 'North-Shore', RegionName: 'North Shore' },
   Latitude: null,
   Longitude: null,
   Date: { Type: 'date-range', Value: ['12/03/2027', '13/03/2027'], StartDate: null, EndDate: null },
@@ -67,7 +66,7 @@ test('an event becomes an opportunity, with the hours and the position of its pa
   assert.equal(o.name, 'Invented Night');
   assert.equal(o.summary, 'An evening of invented songs & stories.');
   assert.deepEqual(o.tags, ['concert']);
-  assert.deepEqual(o.place, { name: 'Invented Hall, North Shore', lat: -36.8, lon: 174.75, exact: true, island: 'north' });
+  assert.deepEqual(o.place, { name: 'Invented Hall, Auckland', lat: -36.8, lon: 174.75, exact: true, island: 'north' });
   assert.deepEqual(o.time, {
     kind: 'dated',
     slots: [
@@ -81,20 +80,31 @@ test('an event becomes an opportunity, with the hours and the position of its pa
   assert.equal(o.officialUrl, 'https://example.org/night?a=1&b=2');
 });
 
+const box = (value: string) => `<li><p class="item__label"><span class="label__english">Location</span>
+  <span class="label__tereo">Te wāhi</span></p> ${value}</li>`;
+const nameOf = async (venue: string) => (await readOne({}, html({ venue }))).place.name;
+
 test('the layout of the major festivals gives the venue too', async () => {
-  const venue = `<h6 class="label"><span class="page-content__map__detail__label__english">Location</span>
-    <span>Te wāhi</span></h6> <a href="/explore/hall" class="link"> Invented Hall | H&#x14D;ro </a>`;
-  assert.equal((await readOne({}, html({ venue }))).place.name, 'Invented Hall | Hōro, North Shore');
-  assert.equal((await readOne({}, html({ venue: '' }))).place.name, 'North Shore');
+  const linked = '<a href="/explore/hall" class="generic-info__item__value icon-left"> Invented Hall | H&#x14D;ro </a>';
+  assert.equal(await nameOf(box(linked)), 'Invented Hall | Hōro, Auckland');
+  assert.equal(await nameOf(box('<h6 class="generic-info__item__value">Invented Tent</h6>')), 'Invented Tent, Auckland');
+  // The next box is not the venue.
+  assert.equal(await nameOf(`${box('')}<li><a class="generic-info__item__value">Visit website</a></li>`), 'Auckland');
+  assert.equal(await nameOf(''), 'Auckland');
+});
+
+test('several venues have only one position, which is not exact', async () => {
+  const venue = '<span class="event-details__location">Invented Theatre &amp; Other Centre</span>';
+  assert.equal((await readOne({}, html({ venue }))).place.exact, false);
 });
 
 test('sessions past midnight, all day, or entered twice', async () => {
-  assert.deepEqual(await slotsOf('Thu 31 Dec 9pm - Fri 01 Jan 3am'), [['2026-12-31T21:00', '2027-01-01T03:00']]);
+  assert.deepEqual(await slotsOf('Thu 31 Dec 11:45pm - Fri 01 Jan 12:15am'), [['2026-12-31T23:45', '2027-01-01T00:15']]);
   assert.deepEqual(await slotsOf('Fri 12 Mar 9pm - 2am'), [['2027-03-12T21:00', '2027-03-13T02:00']]);
   assert.deepEqual(await slotsOf('Fri 12 Mar 7pm - 12am'), [['2027-03-12T19:00', '2027-03-13T00:00']]);
   assert.deepEqual(await slotsOf('Fri 12 Mar 12pm - 12:30pm'), [['2027-03-12T12:00', '2027-03-12T12:30']]);
-  assert.deepEqual(await slotsOf('Mon 04 Jan 12am - Sat 16 Jan 12am'), [['2027-01-04', '2027-01-16']]);
-  assert.deepEqual(await slotsOf('Sat 15 Aug 10am - Wed 01 Mar 5pm'), [['2026-08-15', '2028-03-01']]);
+  assert.deepEqual(await slotsOf('Mon 08 Mar 12am - Fri 12 Mar 12am'), [['2027-03-08', '2027-03-12']]);
+  assert.deepEqual(await slotsOf('Tue 03 Nov 8am - Sat 05 Feb 6pm'), [['2026-11-03', '2028-02-05']]);
   assert.deepEqual(await slotsOf('Fri 12 Mar 12am - 11:59pm', 'Sat 13 Mar'), [
     ['2027-03-12', '2027-03-12'],
     ['2027-03-13', '2027-03-13'],
@@ -131,16 +141,18 @@ test('without sessions, the days of the list are kept and the hours are to be ch
 
 const weekly = (Value: string[], EndDate: string) => readOne({ Date: { Type: 'schedule', Value, EndDate } });
 
-test('a weekly event becomes its next days, one year ahead at most', async () => {
+test('a weekly event becomes its next days, one year ahead at most unless it is every day', async () => {
   assert.deepEqual((await weekly(['Saturday', 'Sunday'], '16/01/2027')).time, {
     kind: 'dated',
     slots: ['2027-01-09', '2027-01-10', '2027-01-16'].map((day) => ({ start: day, end: day })),
   });
   const everyDay = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  assert.deepEqual((await weekly(everyDay, '20/06/2030')).time, {
+  assert.deepEqual((await weekly(everyDay, '17/05/2030')).time, {
     kind: 'dated',
-    slots: [{ start: '2027-01-09', end: '2028-01-24' }],
+    slots: [{ start: '2027-01-09', end: '2030-05-17' }],
   });
+  const saturdays = (await weekly(['Saturday'], '18/05/2030')).time;
+  assert.equal(saturdays.kind === 'dated' && saturdays.slots.at(-1)?.start, '2028-01-22');
 });
 
 const priceOf = async (Price: string) => {
@@ -154,7 +166,7 @@ test('prices: free, from, unknown, and the words that say more', async () => {
   assert.deepEqual(await priceOf('Tickets from $25'), [{ kind: 'paid', min: 25, max: null }, undefined]);
   assert.deepEqual(await priceOf('From 25'), [{ kind: 'paid', min: 25, max: null }, undefined]);
   assert.deepEqual(await priceOf('$25 - NZ$30 + BF'), [{ kind: 'paid', min: 25, max: 30 }, '$25 - NZ$30 + frais de réservation']);
-  assert.deepEqual(await priceOf('$149 pp'), [{ kind: 'paid', min: 149, max: 149 }, '$149 par personne']);
+  assert.deepEqual(await priceOf('$11 pp'), [{ kind: 'paid', min: 11, max: 11 }, '$11 par personne']);
   assert.deepEqual(await priceOf(''), [{ kind: 'unknown' }, undefined]);
   assert.deepEqual(await priceOf('TBC'), [{ kind: 'unknown' }, undefined]);
   assert.deepEqual(await priceOf('FREE with museum entry'), [{ kind: 'unknown' }, 'FREE with museum entry']);

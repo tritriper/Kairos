@@ -1,7 +1,7 @@
 import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Draft } from '../../shared/opportunity.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
-import { defineSource, HttpError, plainText, type ReadContext } from '../source.ts';
+import { defineSource, plainText, type ReadContext } from '../source.ts';
 
 /** An event of the list, only what we use, with what its own page adds. */
 export interface AucklandEvent {
@@ -11,7 +11,6 @@ export interface AucklandEvent {
   Description: string;
   Category: { CategoryName: string } | null;
   SubCategories: { SubCategoryName: string }[] | null;
-  Region: { RegionName: string } | null;
   /**
    * Days are `DD/MM/YYYY`: each day for `dates`, first and last for `date-range`.
    * For `schedule`, English weekdays until `EndDate`.
@@ -41,6 +40,8 @@ const MAX_BROKEN_PAGES = 5;
 const DAY_MS = 86_400_000;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** « Invented Theatre & Other Centre »: the page has the position of one, and does not say which session is where. */
+const SEVERAL_VENUES = /(Centre|Theatre|Hall)\b.*&.*(Centre|Theatre|Hall)\b/;
 /** Some weekly events are announced until 2030. */
 const WEEKLY_DAYS_AHEAD = 380;
 
@@ -94,13 +95,13 @@ export default defineSource<AucklandEvent>({
       const events = await (await fetch(`${SITE}/api/events/get?${query}`)).json();
       if (!Array.isArray(events)) throw new Error('Réponse sans événements.');
       for (const event of events) {
-        const page = await fetchPage(event, fetch).catch((error: unknown) => {
-          const isBroken = error instanceof HttpError && [404, 410, 500].includes(error.status);
+        const page = await fetchPage(event, fetch).catch((error: Error) => {
+          const isBroken = [404, 410, 500].includes(error.cause as number);
           if (!isBroken || (broken += 1) > MAX_BROKEN_PAGES) throw error;
           return null;
         });
-        const { NodeGUID, URL, Title, Description, Category, SubCategories, Region, Date, Price, StickerText } = event;
-        yield { NodeGUID, URL, Title, Description, Category, SubCategories, Region, Date, Price, StickerText, page };
+        const { NodeGUID, URL, Title, Description, Category, SubCategories, Date, Price, StickerText } = event;
+        yield { NodeGUID, URL, Title, Description, Category, SubCategories, Date, Price, StickerText, page };
       }
       seen += events.length;
       const total = events[0]?.TotalCount ?? seen;
@@ -125,7 +126,6 @@ export default defineSource<AucklandEvent>({
     const slots = sessions.length > 0 ? sessions : wholeDays(event.Date);
     const hasHours = slots.every((slot) => slot.start.length > 10);
     const { price, isPlain } = priceOf(event.Price);
-    const region = event.Region?.RegionName ?? 'Auckland';
     return {
       key: event.NodeGUID,
       type: /\bmarket$/i.test(title) ? 'market' : 'event',
@@ -134,8 +134,8 @@ export default defineSource<AucklandEvent>({
       summary: plainText(event.Description),
       // Without a position, the empty `near` has the server refuse the item: a region is too wide to stand for it.
       place: position
-        ? { name: [venue, region].filter(Boolean).join(', '), ...position, exact: true }
-        : { name: venue ?? region, near: '' },
+        ? { name: placeName(venue), ...position, exact: !SEVERAL_VENUES.test(venue ?? '') }
+        : { name: placeName(venue), near: '' },
       time: { kind: 'dated', slots },
       price,
       details: {
@@ -149,6 +149,9 @@ export default defineSource<AucklandEvent>({
     };
   },
 });
+
+/** The area given by the site is often wrong: « Central Auckland » for places 30 km away. */
+const placeName = (venue: string | null) => (venue && !/auckland/i.test(venue) ? `${venue}, Auckland` : (venue ?? 'Auckland'));
 
 /** Addresses hold spaces, quotes and even « ♠ »: `URL` encodes them. */
 const pageUrl = (event: Pick<AucklandEvent, 'URL'>) => new URL(event.URL, SITE).href;
@@ -168,7 +171,8 @@ function readPage(html: string): EventPage {
     position: position && { lat: Number(position[1]), lon: Number(position[2]) },
     venue: plainText(
       first(/event-details__location"[^>]*>(.*?)<\/(?:a|span)>/s) ??
-        first(/__english[^"]*">Location<\/span>.*?<\/(?:p|h6)>\s*<(?:a|p)[^>]*>(.*?)<\/(?:a|p)>/s),
+        // Never past the end of its box: a venue without a link has another tag.
+        first(/>Location<\/span>(?:(?!<\/li>).)*?__item__value[^>]*>(.*?)<\/(?:a|p|h6)>/s),
     ),
     website: website && /^https?:/i.test(website) && URL.canParse(website) ? website : null,
     sessions: [...html.matchAll(/event-date-time__item">(.*?)<\/li>/gs)].flatMap(([, item]) => plainText(item) ?? []),
@@ -181,7 +185,7 @@ function slotsOf(sessions: string[]): Slot[] {
   return [...new Map(slots.map((slot) => [`${slot.start} ${slot.end}`, slot])).values()];
 }
 
-/** « Sat 13 Mar 7pm - 8:30pm », « Thu 31 Dec 9pm - Fri 01 Jan 3am », « Sat 13 Mar 7pm ». */
+/** « Sat 13 Mar 7pm - 8:30pm », « Fri 12 Mar 10pm - Sat 13 Mar 2am », « Sat 13 Mar 7pm ». */
 function slotOf(session: string): Slot {
   const DAY = String.raw`(\w{3} \d{1,2} \w{3})`;
   const TIME = String.raw`(\d{1,2}(?::\d\d)?[ap]m)`;
@@ -230,9 +234,10 @@ function wholeDays({ Type, Value, EndDate }: AucklandEvent['Date']): Slot[] {
   if (Type !== 'schedule') throw new Error(`dates inconnues : ${Type}`);
 
   const today = toNzLocal(Date.now()).slice(0, 10);
+  const lastDay = EndDate ? isoDay(EndDate) : null;
+  if (Value.length === 7) return [{ start: today, end: lastDay }];
   const horizon = addDays(today, WEEKLY_DAYS_AHEAD);
-  const last = EndDate && isoDay(EndDate) < horizon ? isoDay(EndDate) : horizon;
-  if (Value.length === 7) return [{ start: today, end: last }];
+  const last = lastDay && lastDay < horizon ? lastDay : horizon;
   const slots: Slot[] = [];
   for (let day = today; day <= last; day = addDays(day, 1)) {
     if (Value.includes(WEEKDAYS[new Date(day).getUTCDay()]!)) slots.push({ start: day, end: day });

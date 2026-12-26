@@ -202,8 +202,10 @@ function simplify(name: string): string {
     .replace(/^st /, 'saint ');
 }
 
+type Position = Pick<PlaceName, 'lat' | 'lon'>;
+
 /** Good enough at the scale of a country. */
-function distanceKm(a: PlaceName, b: PlaceName): number {
+export function distanceKm(a: Position, b: Position): number {
   const degree = 111.2;
   const east = (((a.lon - b.lon + 540) % 360) - 180) * Math.cos((a.lat * Math.PI) / 180);
   return Math.hypot(a.lat - b.lat, east) * degree;

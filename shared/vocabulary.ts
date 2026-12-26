@@ -20,6 +20,7 @@ export const TAGS = {
   exhibition: 'Expo',
   film: 'Cinéma',
   community: 'Vie locale',
+  heritage: 'Patrimoine',
   workshop: 'Atelier',
   family: 'Famille',
   'food-drink': 'Manger et boire',
