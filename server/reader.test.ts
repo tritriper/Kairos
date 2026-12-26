@@ -16,6 +16,8 @@ const fetching = (call: (fetch: ReadContext['fetch']) => Promise<unknown>) =>
     },
   });
 
+const taupo = { name: 'Taupō', kind: 'Town', isFormer: false, districts: ['Taupo District'], lat: -38.7, lon: 176.1 };
+
 afterEach(() => mock.restoreAll());
 
 test('each opportunity carries its site, its page and its dates', async () => {
@@ -79,7 +81,6 @@ test('fields are counted only when they are known', async () => {
 });
 
 test('an item that names a town gets its position, said to be inexact', async () => {
-  const taupo = { name: 'Taupō', kind: 'Town', isFormer: false, districts: ['Taupo District'], lat: -38.7, lon: 176.1 };
   const places = { finder: async () => new PlaceFinder([taupo]) };
   const source = exampleSource({
     async *read() {
@@ -95,6 +96,19 @@ test('an item that names a town gets its position, said to be inexact', async ()
   assert.deepEqual(rejected.map((r) => r.count), [1, 1]);
   assert.match(rejected[0]!.reason, /ville introuvable : « Ville inventée »/);
   assert.match(rejected[1]!.reason, /^place\.near : /);
+});
+
+test('a doubtful position is kept near its town only', async () => {
+  const places = { finder: async () => new PlaceFinder([taupo]) };
+  const near = { name: 'Salle inventée', near: 'Taupo' };
+  const source = exampleSource({
+    async *read() {
+      yield exampleDraft('1', { place: { ...near, lat: -38.75, lon: 176.1 } });
+      yield exampleDraft('2', { place: { ...near, lat: -40.9, lon: 174.9 } });
+    },
+  });
+  const { opportunities } = await readSource(source, { ...options, places });
+  assert.deepEqual(opportunities.map(({ place }) => [place.lat, place.exact]), [[-38.75, true], [-38.7, false]]);
 });
 
 test('without the place names the whole read fails, instead of losing part of it', async () => {

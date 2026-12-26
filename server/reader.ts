@@ -6,7 +6,7 @@ import {
   draftSchema, islandAt, lastMoment, placeToFindSchema, type Draft, type Opportunity,
 } from '../shared/opportunity.ts';
 import type { ReadContext, Source } from '../sources/source.ts';
-import type { PlaceFinder } from './place-finder.ts';
+import { distanceKm, type PlaceFinder } from './place-finder.ts';
 import type { Places } from './places.ts';
 
 // Reasons for a refusal are shown to the maintainer.
@@ -17,6 +17,8 @@ const REQUEST_TIMEOUT_MS = 60_000;
 const RETRY_STATUS = new Set([429, 502, 503, 504]);
 const MAX_RETRIES = 2;
 const MAX_REASONS = 20;
+/** A venue farther than this from its town is a mistake of the site. */
+const IN_TOWN_KM = 15;
 const USER_AGENT = 'Mozilla/5.0 (compatible; Kairos/1.0; personal use)';
 
 export interface ReadResult {
@@ -110,9 +112,12 @@ const isToFind = (draft: Draft) => typeof draft.place === 'object' && draft.plac
 function locate(draft: Draft, finder: PlaceFinder): Draft | string {
   const checked = placeToFindSchema.safeParse(draft.place);
   if (!checked.success) return firstIssue(checked.error, 'place');
-  const { name, near, region } = checked.data;
+  const { name, near, region, lat, lon } = checked.data;
   const found = finder.find(near, region);
   if (typeof found === 'string') return found;
+  if (lat !== undefined && lon !== undefined && distanceKm(found, { lat, lon }) <= IN_TOWN_KM) {
+    return { ...draft, place: { name, lat, lon, exact: true } };
+  }
   return { ...draft, place: { name, lat: found.lat, lon: found.lon, exact: false } };
 }
 
@@ -180,7 +185,8 @@ function politeFetch(pauseMs: number, { signal, redact }: ReadOptions): ReadCont
       if (response.ok) return response;
       const body = excerpt(redact(await response.text()));
       if (attempt >= MAX_RETRIES || !RETRY_STATUS.has(response.status)) {
-        throw new Error(`HTTP ${response.status} sur ${new URL(url).host} : ${body || 'réponse vide'}`);
+        const message = `HTTP ${response.status} sur ${new URL(url).host} : ${body || 'réponse vide'}`;
+        throw new Error(message, { cause: response.status });
       }
       const asked = Number(response.headers.get('retry-after')) || 0;
       await sleep(Math.min(Math.max(asked * 1000, pauseMs * 2 ** (attempt + 1)), 120_000), undefined, { signal });

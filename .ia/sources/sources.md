@@ -1,6 +1,6 @@
 # Sources de données
 
-Où aller chercher quoi. Relevé le 25/12/2026 ; sections 4 et 7 testées le 26/12/2026. Une seule source est branchée (N2, campings), et les avis sur les droits ne sont pas des décisions.
+Où aller chercher quoi. Relevé le 25/12/2026 ; sections 4 et 7 testées le 26/12/2026. Branchées : N2 (campings) et l'agenda du Southland (section 7), et les avis sur les droits ne sont pas des décisions.
 
 ## Comment lire
 **Accès** : API (interrogeable) · Fichier (à télécharger) · Site (à relever à la main ou à demander) · Lien (l'app ouvre juste la page).
@@ -10,7 +10,7 @@ Où aller chercher quoi. Relevé le 25/12/2026 ; sections 4 et 7 testées le 26/
 Les conditions ont été lues via un outil qui résume les pages : relire l'original avant de brancher une source.
 
 ## À brancher en premier (proposé)
-1. **Événements locaux** : d'abord les flux (E11, E7, Queenstown et Southland), puis les gros agendas (Auckland, Nelson, Hawke's Bay, E12, E13). Eventfinda (E1) dès que la clé existe : c'est la voie principale pour le Mackenzie et le Marlborough.
+1. **Événements locaux** : d'abord les flux (E11, E7), puis les gros agendas (Auckland, Nelson, Hawke's Bay, E12, E13). Eventfinda (E1) dès que la clé existe : c'est la voie principale pour le Mackenzie et le Marlborough.
 2. **DOC open data (N2)** : licence ouverte, cœur du voyage.
 3. **OpenStreetMap (D1)** : un seul fichier pour auberges, campings, douches, commerces.
 
@@ -144,12 +144,12 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Timaru | visittimaru.nz/events/events-calendar ; guide d'été du même site | Automatique | L'agenda vient d'Eventfinda, pas le guide |
 | Waitaki, Oamaru | waitaki.govt.nz/events, position sur la fiche | Automatique | Une expo ouverte s'affiche à la date du jour ; conditions : usage personnel et non commercial, source citée (paraphrase) |
 | Wānaka | wanaka.co.nz/events | Automatique | — |
-| Queenstown | RSS queenstownnz.co.nz/event/rss/ | Automatique | 30 éléments, quelques jours ; même format que Southland. Conditions : pas de reproduction sans accord écrit |
+| Queenstown | RSS queenstownnz.co.nz/event/rss/ | Automatique, **de côté** | Relu en direct le 26/12/2026 : répond, 30 éléments, sans position ; même outil que Southland, dont le lecteur resservirait. Conditions (queenstownnz.co.nz/legal), à accepter pour utiliser le site : « you may not in any form or by any means: use, copy, […] store, distribute » sans accord écrit. Le mainteneur décide |
 | Central Otago | GraphQL sans clé dottie.centralotagonz.com/graphql, avec position : `{upcomingEvents{name urlSlug street cityName latitude longitude priceInfo website ...on Event{startDate endDate}}}` (champs lus en deux requêtes) | Automatique | `minPrice` à 0 n'est pas « gratuit » : lire `priceInfo` ; **3 événements par défaut** : `limit`, `startDate`, `endDate` et `offset` (dans `paginatedListings`) sont à tester depuis le serveur, ils ont échoué ici. Conditions : usage personnel et non commercial, source citée (paraphrase) |
 | Central Otago | The Central App, centralapp.nz/Menu/internal-link/5ba97a6c6e9e5e002a48139c | Automatique | Heures parfois décalées ; conditions : robots interdits |
 | Dunedin | dunedinnz.com/visit/dunedin-events/upcoming-events | Automatique | Dates sans année |
 | Dunedin | cityofliterature.co.nz/whats-on/show/AAAAMMJJ/AAAAMMJJ | Automatique | Lectures, théâtre, expos |
-| Southland | RSS southlandnz.com/event/rss/ | Automatique | 30 éléments |
+| Southland | **Branché** : southlandnz.com/sitemap.xml, puis une page par événement (objet `var data` et JSON-LD) | Automatique | 178 pages le 26/12/2026, contre 30 dans le RSS ; robots.txt demande 2 s entre deux appels. Pièges : position souvent fausse, gardée seulement près de la ville ; fin affichée au lendemain pour un événement d'un soir ; « Free » coché pour des payants ; formations professionnelles écartées. Pas de conditions générales trouvées, seulement celles des organisateurs, qui acceptent le partage avec des sites tiers |
 | Southland | RSS whatsoninvers.nz/feed/ | Automatique | Concerts en texte libre |
 | Stewart Island | rakiuracalendar.com | À retester depuis le site | iCal et API refusés par robots.txt |
 
