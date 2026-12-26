@@ -8,7 +8,7 @@ export async function copyPersonal(): Promise<void> {
   try {
     if (!recognise(await api.session())) return;
   } catch (error) {
-    // Out of reach, or no code: the exchanges know what to do.
+    // Out of reach, unreadable, or no code: the exchanges know what to do.
     if (!(error instanceof ApiError)) throw error;
   }
   await Promise.all([notebookSync.now(), interestsSync.now()]);

@@ -128,3 +128,19 @@ test('a note is sent once, when the finger rests', async (t) => {
   await sync.now();
   assert.equal(exchange.mock.calls[0]!.arguments[0][lake.id]!.note, 'By bus');
 });
+
+test('a phone installed again keeps asking until the server has answered once', async (t) => {
+  kept = write({}, lake, { favourite: true });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { store, sync, exchange } = phone();
+  isReachable = false;
+  await sync.now();
+  assert.equal(sync.state.get(), 'copied');
+  isReachable = true;
+  t.mock.timers.tick(60_000);
+  assert.equal(exchange.mock.callCount(), 1);
+  t.mock.timers.reset();
+  await new Promise(setImmediate);
+  assert.equal(exchange.mock.callCount(), 2);
+  assert.equal(store.get()[lake.id]!.favourite, true);
+});

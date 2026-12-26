@@ -20,6 +20,8 @@ export class PersonalSync<T extends Dated> {
   readonly #exchange: (mine: Entries<T>) => Promise<unknown>;
   #last: Promise<void> = Promise.resolve();
   #next: Promise<void> | null = null;
+  /** Until then, the server may have something that this phone does not know. */
+  #hasAnswered = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
   /**
@@ -61,6 +63,7 @@ export class PersonalSync<T extends Dated> {
     try {
       const answer = await this.#exchange(this.#phone.get());
       if (answer === null) throw new ApiError(0, 'Réponse illisible.');
+      this.#hasAnswered = true;
       this.#server.set(this.#read(answer));
       // The phone may have changed while the server was answering.
       const both = merge(this.#phone.get(), this.#server.get());
@@ -74,7 +77,7 @@ export class PersonalSync<T extends Dated> {
 
   #plan(delay: number): void {
     clearTimeout(this.#timer);
-    if (this.state.get() === 'waiting') this.#timer = setTimeout(() => void this.now(), delay);
+    if (this.state.get() === 'waiting' || !this.#hasAnswered) this.#timer = setTimeout(() => void this.now(), delay);
   }
 
   #compare(): CopyState {

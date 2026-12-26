@@ -1,5 +1,5 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
-import type { NewCode, Person, PersonView } from '../shared/person.ts';
+import type { NewCode, PersonView } from '../shared/person.ts';
 
 /** The server refused, with a sentence to show. Status 0: it could not be reached. */
 export class ApiError extends Error {
@@ -58,8 +58,8 @@ const source = (id: string) => `/sources/${encodeURIComponent(id)}`;
 
 /** Every call the page makes to the server. */
 export const api = {
-  open: (code: string) => call<Person>('POST', '/session', { code }),
-  session: () => call<Person>('GET', '/session', undefined, AbortSignal.timeout(30_000)),
+  open: (code: string) => call<unknown>('POST', '/session', { code }),
+  session: () => call<unknown>('GET', '/session', undefined, AbortSignal.timeout(30_000)),
   close: () => call<void>('DELETE', '/session'),
   /** Sends what this phone keeps, and gives back that and what the server knew, put together. */
   exchange: (path: string, mine: unknown) => call<unknown>('POST', path, mine, AbortSignal.timeout(30_000)),
