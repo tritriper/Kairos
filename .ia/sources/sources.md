@@ -57,7 +57,7 @@ Météo (C1 à C3) : pas dans la première version.
 ## 4. Événements
 | ID | Source | Donne | Où et comment | Case | À savoir |
 |---|---|---|---|---|---|
-| E1 | Eventfinda | Tout le pays, tous types | API `api.eventfinda.co.nz/v2/events.json`, HTTP Basic, `point` + `radius`, `start_date`, `end_date` ; clé : eventfinda.co.nz/api/v2/index | À débloquer | 1 requête/s, 20 par page ; conditions de l'API (/api/terms) pas lues ; conditions du service : pas de reproduction sans accord écrit |
+| E1 | Eventfinda | Tout le pays, tous types | API `api.eventfinda.co.nz/v2/events.json`, HTTP Basic, `point` + `radius`, `start_date`, `end_date` ; clé : eventfinda.co.nz/api/v2/index | À débloquer | 1 requête/s, 20 par page ; conditions de l'API (/api/terms) pas lues ; conditions du service : pas de reproduction sans accord écrit. Sans clé : pages `eventfinda.co.nz/whatson/events/new-zealand` à retester depuis le site (copie ancienne lue, autres pages en erreur) |
 | E2 | Ticketmaster Discovery | Gros concerts et spectacles | API `app.ticketmaster.com/discovery/v2/events.json?countryCode=NZ`, clé : developer.ticketmaster.com | À débloquer | 5 000 appels/jour, 5/s, 1 000 résultats au plus par recherche : découper par mois ; stockage « for reasonable periods » |
 | E3 | Tourism New Zealand (Tourism Business Database) | Activités, hébergement ; événements pas cités | API sur dossier : register@newzealand.com | À débloquer | Usage non lucratif |
 | E4 | newzealand.com, pages « top events » | Grands festivals | Articles food, arts, musique | Une fois | Petite sélection |
@@ -65,8 +65,8 @@ Météo (C1 à C3) : pas dans la première version.
 | E8 | Humanitix | Petits événements associatifs | Pages `humanitix.com/nz/search/nz--<région>` ; fiche `events.humanitix.com/<slug>` avec position | Automatique | 32 par liste. L'API ne montre que son propre compte. Conditions : collecte automatique interdite sans accord écrit |
 | E10 | Farmers Markets NZ | Marchés fermiers, jours et heures | Page `farmersmarkets.org.nz/find-a-market/` | Automatique | Règle récurrente ; position absente |
 | E11 | Royal Agricultural Society | Foires A&P | iCalendar `ras.org.nz/events/list/?ical=1&tribe-bar-date=AAAA-MM-JJ` | Automatique | 30 par appel : repartir de la dernière date, dédoublonner par UID. Horaires souvent par défaut. Ne pas garder ORGANIZER (données personnelles) |
-| E12 | Moshtix | Concerts, festivals | Pages `moshtix.co.nz/v2/search?Page=N` | Automatique | Position absente ; écarter navettes et « Touring Nationally » ; conditions : usage personnel |
-| E13 | Ticketek | Spectacles, sport | Pages `premier.ticketek.co.nz/shows/myshows.aspx?page=N` | Automatique | Tournées « Nationwide » : dates sur la fiche ; écarter parkings et dons ; conditions : usage personnel |
+| E12 | Moshtix | Concerts, festivals | Pages `moshtix.co.nz/v2/search?Page=N` | Automatique | Position absente ; écarter navettes et « Touring Nationally » ; conditions : usage personnel, « shall not duplicate, download, publish » |
+| E13 | Ticketek | Spectacles, sport | Pages `premier.ticketek.co.nz/shows/myshows.aspx?page=N` | Automatique | Tournées « Nationwide » : dates sur la fiche ; écarter parkings et dons ; anti-robot possible ; conditions : usage personnel, robots non autorisés interdits (paraphrase) |
 | E14 | NZMCA | Fêtes, food, concerts, foires | Pages `nzmca.org.nz/events/<thème>` ; fiche avec position | Automatique | Certaines pages gardent l'année passée ; écarter « Rallies » (club) ; conditions : « personal or in-house use » |
 | E15 | Ravers | Festivals électro | Page `ravers.co.nz/event-country/new-zealand/` | Automatique | 00:00 = heure inconnue ; conditions : copie interdite |
 | E16 | Techno Airlines | Festivals et soirées électro | Pages `technoairlines.com/techno-festivals?country=New+Zealand`, `/events/north-island`, `/events/south-island` | Automatique | Doublons avec E15 et E18 |
@@ -80,7 +80,7 @@ Météo (C1 à C3) : pas dans la première version.
 | E24 | iTICKET, TryBooking, Live Nation | Billetteries | Fiches lisibles, listes en erreur ou vides | À retester depuis le site | — |
 
 Conditions pas citées dans une ligne : pas trouvées ou pas lues, ce qui ne veut pas dire « permis ».
-Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/national-events), guides Rova / George FM (rova.nz). Faible intérêt : Theatreview, The Ticket Fairy. Pas réussi : Flicket, Bandsintown, data.govt.nz, AudienceView. À débloquer, sans intérêt pour l'instant : Meetup. À ne pas utiliser pour dater : NZ Pocket Guide, WineTourism.com (dates « Expected » fausses). Pas testés : NZ Herald (seul un ancien guide trouvé), We Love Local, NZ Wine Directory.
+Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/national-events), guides Rova / George FM (rova.nz). Faible intérêt : Theatreview, The Ticket Fairy. Pas réussi : Flicket, Bandsintown, data.govt.nz, AudienceView. À débloquer, sans intérêt pour l'instant : Meetup. À ne pas utiliser pour dater : NZ Pocket Guide, WineTourism.com (dates « Expected » fausses). NZ Herald : pas de guide 2027 trouvé. Pas testés : We Love Local, NZ Wine Directory.
 
 ## 5. Sport, culture, transport
 | ID | Source | Donne | Accès | Hors ligne | Rythme | État |
@@ -120,20 +120,20 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | Gisborne | gizzylocal.com/local-events | Automatique | Pas de lien par événement |
 | Gisborne | tairawhitigisborne.co.nz/events | Automatique | Petit |
 | Hawke's Bay | hawkesbaynz.com/events/whats-on | Automatique | Une seule page ; l'année dans l'adresse n'est pas celle de l'événement. Eventfinda probable |
-| Taranaki | npeventvenues.nz/whats-on?page=N ; pukeariki.com/whats-on/ | Automatique | Salles, musée, bibliothèques |
+| Taranaki | npeventvenues.nz/whats-on?page=N ; pukeariki.com/whats-on/ | Automatique | Salles (billets souvent chez Eventfinda), musée, bibliothèques |
 | Taranaki | taranaki.co.nz/visit/whats-on | À retester depuis le site | — |
 | Whanganui | discoverwhanganui.nz, whanganui.govt.nz | À retester depuis le site | Sinon E1 ou E22 |
 | Manawatū | pncc.govt.nz/News-Events/Events, position sur la fiche | Automatique | Palmerston North ; conditions : copie et adaptation permises |
 | Manawatū | manawatunz.co.nz/explore/events | À retester depuis le site | — |
 | Kāpiti | kapiticoast.govt.nz/explore-kapiti/things-to-do-in-kapiti/whats-on/events-in-kapiti/?page=N | Automatique | Liens des fiches à confirmer. Eventfinda ; conditions : pas de republication d'une part importante sans accord écrit, liens clairement présentés comme les leurs |
 | Wairarapa | wairarapanz.com/about-wairarapa/wairarapa-events | Automatique | Dates dans la page, pas dans son JSON ; prix 0.00 = inconnu. Eventfinda |
-| Wellington | events.huttcity.govt.nz, iCal par événement | Automatique | Lower Hutt |
+| Wellington | events.huttcity.govt.nz, iCal par événement (`/ics?id=<n>`) | Automatique | Lower Hutt |
 | Wellington | gw.govt.nz/your-region/events-and-meetings/?start=N | Automatique | Écarter les réunions du conseil |
 | Wellington | wellingtonnz.com/visit/events | Automatique, partiel | Bandeau seulement, liste vide sans JavaScript ; conditions : source citée ; restriction sur le stockage ailleurs, portée à relire |
 | Wellington | wellington.govt.nz | À retester depuis le site | Conditions : collecte automatique interdite. Eventfinda |
-| Nelson Tasman | nelsontasman.nz/events | Automatique | La plus grosse de l'île du Sud ; appel derrière « Load more » à trouver. Conditions : pas de lien vers le site sans accord écrit. Eventfinda |
+| Nelson Tasman | nelsontasman.nz/events ; fiches par nelsontasman.nz/sitemap.xml | Automatique | La plus grosse de l'île du Sud ; appel derrière « Load more » à trouver. Conditions : pas de lien vers le site sans accord écrit. Eventfinda |
 | Marlborough | marlboroughnz.com/whatson | À débloquer (E1) | Vide sans JavaScript. Eventfinda |
-| Marlborough | marlboroughwinenz.com/cellar-door-events | Automatique | Domaines viticoles ; le RSS n'a pas la date de l'événement |
+| Marlborough | marlboroughwinenz.com/cellar-door-events | Automatique | Domaines viticoles ; le RSS n'a pas la date de l'événement. Quelques liens Eventfinda |
 | Kaikōura | kaikoura.govt.nz/community/events-calendar | À retester depuis le site | — |
 | Hurunui | visithurunui.co.nz/events | Automatique | Conditions : accord écrit pour l'extraction (paraphrase, à relire) |
 | West Coast | westcoast.co.nz/events ; hokitika.org/events | Automatique | hokitika.org : iCal refusé par robots.txt, lire la page |
