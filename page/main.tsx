@@ -8,11 +8,12 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoratio
 import { dataRoute } from './data.tsx';
 import { Detail } from './explore/Detail.tsx';
 import { Explorer } from './explore/Explorer.tsx';
-import { copyNotebook } from './explore/notebook-store.ts';
 import { Notebook } from './explore/Notebook.tsx';
 import { Login } from './Login.tsx';
 import { keepPage } from './offline/phone.ts';
 import { Status } from './offline/Status.tsx';
+import { People } from './People.tsx';
+import { keepPersonalCopied } from './personal.ts';
 import { Sources } from './Sources.tsx';
 
 const router = createBrowserRouter([
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/code', Component: Login },
       { path: '/sources', Component: Sources },
+      { path: '/personnes', Component: People },
       { ...dataRoute, children: [
         { path: '/', Component: Explorer },
         { path: '/fiche/:id', Component: Detail },
@@ -33,7 +35,7 @@ const router = createBrowserRouter([
 ]);
 
 keepPage();
-copyNotebook();
+keepPersonalCopied();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <RouterProvider router={router} />

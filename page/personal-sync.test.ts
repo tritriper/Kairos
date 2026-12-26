@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
-import { merge, type Notebook } from '../../shared/notebook.ts';
-import { ApiError } from '../api.ts';
-import { createStore } from '../store.ts';
-import { NotebookSync } from './notebook-sync.ts';
-import { write } from './notebook.ts';
+import type { Notebook } from '../shared/notebook.ts';
+import { merge } from '../shared/personal.ts';
+import { ApiError } from './api.ts';
+import { readNotebook, write } from './explore/notebook.ts';
+import { PersonalSync } from './personal-sync.ts';
+import { createStore } from './store.ts';
 
 const lake = { id: 'example:lake', name: 'Lake walk' };
 const museum = { id: 'example:museum', name: 'Museum' };
@@ -24,7 +25,7 @@ function phone() {
     kept = merge(kept, mine);
     return structuredClone(kept);
   });
-  const sync = new NotebookSync(store, createStore<Notebook>({}), exchange);
+  const sync = new PersonalSync(store, createStore<Notebook>({}), readNotebook, exchange);
   const change = (o: typeof lake, part: Parameters<typeof write>[2]) => store.set(write(store.get(), o, part));
   return { store, sync, exchange, change };
 }
@@ -126,4 +127,20 @@ test('a note is sent once, when the finger rests', async (t) => {
   t.mock.timers.reset();
   await sync.now();
   assert.equal(exchange.mock.calls[0]!.arguments[0][lake.id]!.note, 'By bus');
+});
+
+test('a phone installed again keeps asking until the server has answered once', async (t) => {
+  kept = write({}, lake, { favourite: true });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { store, sync, exchange } = phone();
+  isReachable = false;
+  await sync.now();
+  assert.equal(sync.state.get(), 'copied');
+  isReachable = true;
+  t.mock.timers.tick(60_000);
+  assert.equal(exchange.mock.callCount(), 1);
+  t.mock.timers.reset();
+  await new Promise(setImmediate);
+  assert.equal(exchange.mock.callCount(), 2);
+  assert.equal(store.get()[lake.id]!.favourite, true);
 });

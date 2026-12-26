@@ -16,6 +16,11 @@ Les tokens sont chiffrés avec la clé du serveur. Si elle change, colle-les de 
 Laisse la page ouverte un moment avec du réseau. Si ça dure, la page État dit ce qui manque : souvent de la place sur le
 téléphone. En navigation privée, rien n'est gardé.
 
+## « Pas encore de relief »
+
+Le fichier de la carte n'est pas encore importé. Il s'importe dans la page Sources, sur la ligne **Carte**. Les points
+s'affichent même sans lui.
+
 ## « Stockage non protégé »
 
 Le navigateur décide seul. Installe Kairos sur l'écran d'accueil, puis ouvre-le depuis son icône.

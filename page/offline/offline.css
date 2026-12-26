@@ -7,6 +7,7 @@
 .status dl div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
 .status dt { color: var(--mut); }
 .status .actions { padding: 10px 0 18px; }
+.status .access { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-bottom: 18px; border: solid var(--line); border-width: 1px 0; }
 .status section h2 { padding-bottom: 6px; font-size: 15px; }
 .status li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(34px, auto); align-items: baseline; gap: 0 10px; padding: 7px 0 6px; border-top: 1px solid var(--line); }
 .status li b { text-align: right; white-space: nowrap; }

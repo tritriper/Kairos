@@ -12,7 +12,8 @@ export interface View {
   radius: number;
   moment: Moment;
   order: 'interest' | 'day';
-  /** The panel open above the list. */
+  display: 'list' | 'map';
+  /** The panel open above the list or the map. */
   panel: Panel | null;
 }
 
@@ -31,6 +32,7 @@ export function readView(params: URLSearchParams): View {
     radius: radius > 0 && radius <= 2000 ? radius : DEFAULT_RADIUS,
     moment: readMoment(params),
     order: params.get('ordre') === 'jour' ? 'day' : 'interest',
+    display: params.get('vue') === 'carte' ? 'map' : 'list',
     panel: (Object.keys(PANELS) as Panel[]).find((key) => PANELS[key] === params.get('panneau')) ?? null,
   };
 }
@@ -49,6 +51,7 @@ export function writeView(view: View): URLSearchParams {
     params.set('au', view.moment.to);
   } else if (view.moment !== 'aujourd-hui') params.set('quand', view.moment);
   if (view.order === 'day') params.set('ordre', 'jour');
+  if (view.display === 'map') params.set('vue', 'carte');
   if (view.panel) params.set('panneau', PANELS[view.panel]);
   return params;
 }

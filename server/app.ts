@@ -13,27 +13,52 @@ import { etag } from 'hono/etag';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
+import { isMaintainer, type NewCode, type Person, type PersonView } from '../shared/person.ts';
 import { messageOf } from './reader.ts';
 import type { Runner } from './runner.ts';
-import type { Sessions } from './session.ts';
+import { hashCode, newCode, type Sessions } from './session.ts';
 import type { Store } from './store.ts';
 
 const COOKIE = 'kairos';
 const COOKIE_DAYS = 365;
-const MAX_NOTEBOOK_BYTES = 5 * 1024 ** 2;
+const MAX_PERSONAL_BYTES = 5 * 1024 ** 2;
+const MAX_MAP_BYTES = 100 * 1024 ** 2;
 const MAX_IMPORT_BYTES = 1024 ** 3;
 
-const notebookSchema = z.record(
-  z.string().min(1),
-  z.strictObject({
-    name: z.string(),
-    favourite: z.boolean(),
-    done: z.boolean(),
-    note: z.string(),
-    // Always the same length: the instants are compared as text.
-    changedAt: z.iso.datetime({ precision: 3 }),
-  }),
-);
+// Always the same length: the instants are compared as text.
+const changedAt = z.iso.datetime({ precision: 3 });
+
+/** What a phone sends of each kind. */
+const personalSchemas = {
+  notebook: z.record(
+    z.string().min(1),
+    z.strictObject({ name: z.string(), favourite: z.boolean(), done: z.boolean(), note: z.string(), changedAt }),
+  ),
+  interests: z.record(
+    z.string().min(1),
+    z.strictObject({
+      axes: z.array(z.strictObject({ key: z.string(), level: z.int().min(1).max(5) })),
+      off: z.array(z.string()),
+      changedAt,
+    }),
+  ),
+};
+
+/** The file of the map: see ADR 0016. */
+const mapSchema = z.strictObject({
+  tiles: z
+    .record(z.string().regex(/^\d+\/\d+\/\d+$/), z.base64().min(1))
+    // An empty map would erase a good one.
+    .refine((tiles) => Object.keys(tiles).length > 0),
+  tracks: z.record(z.string().min(1), z.array(z.string().regex(/^[?-~]+$/)).min(1)),
+});
+
+const mapLimit = bodyLimit({
+  maxSize: MAX_MAP_BYTES,
+  onError: () => {
+    throw new HTTPException(413, { message: 'Fichier trop gros (100 Mo au plus).' });
+  },
+});
 
 interface Parts {
   store: Store;
@@ -66,7 +91,7 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
   app.get('/healthz', (c) => c.text('ok'));
   app.get('/robots.txt', (c) => c.text('User-agent: *\nDisallow: /\n'));
 
-  const api = new Hono();
+  const api = new Hono<{ Variables: { person: Person } }>();
   // `SameSite=Strict` lets sibling subdomains through; this does not. Works behind a proxy that ends HTTPS.
   api.use(async (c, next) => {
     const from = c.req.header('Sec-Fetch-Site');
@@ -83,24 +108,28 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
 
   api.post('/session', bodyLimit({ maxSize: 1024 }), async (c) => {
     const { code } = await body(c.req.raw, z.object({ code: z.string() }));
-    const cookie = sessions.open(code);
-    if (cookie === 'locked') throw new HTTPException(429, { message: 'Trop d’essais. Réessaie dans 15 minutes.' });
-    if (cookie === null) throw new HTTPException(401, { message: 'Ce code n’est pas le bon.' });
-    setCookie(c, COOKIE, cookie, {
+    const session = sessions.open(code);
+    if (session === 'locked') throw new HTTPException(429, { message: 'Trop d’essais. Réessaie dans 15 minutes.' });
+    if (session === null) throw new HTTPException(401, { message: 'Ce code n’est pas le bon.' });
+    setCookie(c, COOKIE, session.cookie, {
       httpOnly: true,
       secure: true,
       sameSite: 'Strict',
       path: '/',
       maxAge: COOKIE_DAYS * 86_400,
     });
-    return c.body(null, 204);
+    return c.json(session.person);
   });
 
   // Everything below needs a personal code.
   api.use(async (c, next) => {
-    if (!sessions.isOpen(getCookie(c, COOKIE))) throw new HTTPException(401, { message: 'Code personnel demandé.' });
+    const person = sessions.who(getCookie(c, COOKIE));
+    if (!person) throw new HTTPException(401, { message: 'Code personnel demandé.' });
+    c.set('person', person);
     await next();
   });
+
+  api.get('/session', (c) => c.json(c.get('person')));
 
   api.delete('/session', (c) => {
     deleteCookie(c, COOKIE, { path: '/', secure: true });
@@ -116,10 +145,73 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
     return c.json(places);
   });
 
-  // One exchange in both directions: the phone sends all it keeps, and gets everything back.
-  api.post('/notebook', bodyLimit({ maxSize: MAX_NOTEBOOK_BYTES }), async (c) => {
-    store.mergeNotebook(await body(c.req.raw, notebookSchema));
-    return c.json(store.notebook());
+  for (const part of ['tiles', 'tracks'] as const) {
+    api.get(`/map/${part}`, etag(), (c) => c.body(store.mapJson(part), 200, { 'Content-Type': 'application/json' }));
+  }
+
+  for (const kind of ['notebook', 'interests'] as const) {
+    // One exchange in both directions: the phone sends all it keeps, and gets everything back.
+    api.post(`/personal/:person/${kind}`, bodyLimit({ maxSize: MAX_PERSONAL_BYTES }), async (c) => {
+      const { id } = c.get('person');
+      // Another code was entered since this page opened: do not mix what two people keep.
+      if (c.req.param('person') !== id) throw refuse('Un autre code a été saisi sur ce téléphone.');
+      store.mergePersonal(id, kind, await body(c.req.raw, personalSchemas[kind]));
+      return c.json(store.personal(id, kind));
+    });
+  }
+
+  api.get('/failing-sources', (c) => c.json(runner.views().filter((source) => source.lastError).map((source) => source.name)));
+
+  // Everything below is for the maintainer only.
+  api.use(async (c, next) => {
+    if (!isMaintainer(c.get('person'))) throw new HTTPException(403, { message: 'Réservé au mainteneur.' });
+    await next();
+  });
+
+  api.get('/map', (c) => c.json(store.map()));
+  api.post('/map', mapLimit, async (c) => {
+    const { tiles, tracks } = await body(c.req.raw, mapSchema, 'Ce fichier n’est pas une carte Kairos.');
+    store.saveMap(
+      new Date().toISOString(),
+      Object.entries(tiles),
+      Object.entries(tracks).map(([id, lines]) => ({ id, lines })),
+    );
+    return c.json(store.map());
+  });
+
+  const findPerson = (id: string): PersonView => {
+    const person = store.people().find((one) => one.id === id);
+    if (!person) throw new HTTPException(404, { message: 'Personne inconnue.' });
+    return person;
+  };
+  const giveCode = (id: string): NewCode => {
+    const code = newCode();
+    store.setCodeHash(id, hashCode(code));
+    return { person: findPerson(id), code };
+  };
+
+  api.get('/people', (c) => c.json(store.people()));
+
+  api.post('/people', bodyLimit({ maxSize: 1024 }), async (c) => {
+    const { name } = await body(c.req.raw, z.object({ name: z.string().trim().min(1).max(40) }));
+    const id = randomUUID();
+    store.addPerson({ id, name });
+    return c.json(giveCode(id), 201);
+  });
+
+  api.post('/people/:id/code', (c) => c.json(giveCode(findPerson(c.req.param('id')).id)));
+
+  api.delete('/people/:id/code', (c) => {
+    const { id } = findPerson(c.req.param('id'));
+    store.setCodeHash(id, null);
+    return c.json(findPerson(id));
+  });
+
+  api.delete('/people/:id', (c) => {
+    const { id, hasCode } = findPerson(c.req.param('id'));
+    if (hasCode) throw refuse('Retire d’abord son code.');
+    store.deletePerson(id);
+    return c.body(null, 204);
   });
 
   api.get('/sources', (c) => c.json(runner.views()));
@@ -206,10 +298,10 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
 
 const refuse = (message: string) => new HTTPException(409, { message });
 
-async function body<T extends z.ZodType>(request: Request, schema: T): Promise<z.output<T>> {
+async function body<T extends z.ZodType>(request: Request, schema: T, message = 'Demande mal remplie.'): Promise<z.output<T>> {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   // The details could quote a token: say nothing more.
-  if (!parsed.success) throw new HTTPException(400, { message: 'Demande mal remplie.' });
+  if (!parsed.success) throw new HTTPException(400, { message });
   return parsed.data;
 }
 

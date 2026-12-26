@@ -1,5 +1,6 @@
 import type { Entry, Notebook } from '../../shared/notebook.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
+import { changeAfter, readChangedAt } from '../../shared/personal.ts';
 import { byAnyId, idsOf, type Idea } from './ideas.ts';
 import type { InterestKey } from './interests.ts';
 
@@ -13,7 +14,7 @@ export function readNotebook(saved: unknown): Notebook {
           favourite: entry.favourite === true,
           done: entry.done === true,
           note: typeof entry.note === 'string' ? entry.note : '',
-          changedAt: new Date(Date.parse(entry.changedAt ?? '') || 0).toISOString(),
+          changedAt: readChangedAt(entry.changedAt),
         }] as const]
       : [],
   );
@@ -38,11 +39,10 @@ export function entryOf(notebook: Notebook, idea: Kept): Entry | undefined {
   };
 }
 
-/** Changes an entry, everywhere it is kept. The new one is later than the old one, even when the clock went back. */
+/** Changes an entry, everywhere it is kept. */
 export function write(notebook: Notebook, idea: Kept, part: Partial<Pick<Entry, 'favourite' | 'done' | 'note'>>): Notebook {
   const old = entryOf(notebook, idea);
-  const changedAt = new Date(Math.max(Date.now(), old ? Date.parse(old.changedAt) + 1 : 0)).toISOString();
-  const entry = { favourite: false, done: false, note: '', ...old, ...part, name: idea.name, changedAt };
+  const entry = { favourite: false, done: false, note: '', ...old, ...part, name: idea.name, changedAt: changeAfter(old) };
   const ids = old ? keptIds(notebook, idea) : [idea.id];
   return { ...notebook, ...Object.fromEntries(ids.map((id) => [id, entry])) };
 }

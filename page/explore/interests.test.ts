@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_INTERESTS, MAX_AXES, MIN_AXES, readInterests, setLevel, toggle, toggleAxis } from './interests.ts';
+import { DEFAULT_INTERESTS, MAX_AXES, MIN_AXES, readInterests, readSavedInterests, setLevel, toggle, toggleAxis } from './interests.ts';
 
 const levelOf = (interests: typeof DEFAULT_INTERESTS, key: string) => interests.axes.find((axis) => axis.key === key)?.level;
 
@@ -43,4 +43,17 @@ test('settings saved by another version are repaired or replaced', () => {
     axes: [{ key: 'film', level: 5 }, { key: 'walk', level: 2 }, { key: 'beach', level: 1 }],
     off: ['beach'],
   });
+});
+
+test('a radar set before it had a date is kept, and gives way to a dated one', () => {
+  const { axes, off } = setLevel(DEFAULT_INTERESTS, 'walk', 5);
+  const old = readSavedInterests({ axes, off });
+  assert.deepEqual(old, { radar: { axes, off, changedAt: '1970-01-01T00:00:00.000Z' } });
+  assert.deepEqual(readSavedInterests(structuredClone(old)), old);
+});
+
+test('a radar never set is not kept, so that it cannot replace a real one', () => {
+  for (const saved of [null, {}, { radar: null }, { radar: { axes: 'damaged', off: [] } }]) {
+    assert.deepEqual(readSavedInterests(saved), {});
+  }
 });

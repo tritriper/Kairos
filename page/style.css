@@ -78,7 +78,7 @@ h1 { font-size: 16px; font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 3px 14px 0;
-  border: 1px solid var(--mut); border-radius: 7px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--mut); border-radius: 7px; font-weight: 600; overflow-wrap: normal; cursor: pointer;
 }
 .button.main { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .button input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -107,5 +107,14 @@ h1 { font-size: 16px; font-weight: 800; }
 .login { display: grid; align-content: center; gap: 18px; min-height: 100dvh; max-width: 320px; padding: 0 var(--gutter); }
 .login h1 { font-size: 31px; letter-spacing: -0.02em; }
 .login form { display: grid; gap: 12px; }
+
+.people { display: grid; gap: 14px; padding: 8px var(--gutter) calc(24px + env(safe-area-inset-bottom)); }
+.people li { padding-top: 10px; border-top: 1px solid var(--line); }
+.people li strong { margin-right: 10px; font-size: 17px; font-weight: 800; line-height: 1.2; }
+.people li .actions { gap: 0 20px; }
+.people form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.given { display: grid; justify-items: start; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.given h2 { font-size: 15px; font-weight: 800; }
+.given output { font-size: 24px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; user-select: all; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

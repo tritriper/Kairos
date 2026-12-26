@@ -1,4 +1,5 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
+import { readChangedAt, type Dated } from '../../shared/personal.ts';
 import { TAGS, TYPES, type OpportunityType, type Tag } from '../../shared/vocabulary.ts';
 
 /** Something the radar can weigh: a fine tag, or a whole type. */
@@ -44,6 +45,17 @@ export function readInterests(saved: unknown): Interests {
     .map(({ key, level }) => ({ key, level: clamp(level) }));
   if (kept.length < MIN_AXES || kept.length > MAX_AXES) return DEFAULT_INTERESTS;
   return { axes: kept, off: off.filter(isKey) };
+}
+
+/** The radar as it is kept. Missing until the person sets something: the default one never replaces a real one. */
+export type SavedInterests = Record<string, Interests & Dated>;
+
+/** Reads what this phone or the server kept. Older versions kept the radar alone, without a date. */
+export function readSavedInterests(saved: unknown): SavedInterests {
+  const { radar = saved } = (saved ?? {}) as { radar?: unknown };
+  const interests = readInterests(radar);
+  if (interests === DEFAULT_INTERESTS) return {};
+  return { radar: { ...interests, changedAt: readChangedAt((radar as Partial<Dated>).changedAt) } };
 }
 
 export const isOn = (interests: Interests, key: InterestKey) => !interests.off.includes(key);

@@ -3,7 +3,8 @@ title: Overview
 description: How the system is built. Source of truth for the architecture.
 ---
 
-Built so far: the server, the sources, the *Sources* page, *Explorer*, the page of an opportunity and the offline copy.
+Built so far: the server, the sources, the *Sources* page, *Explorer*, the map, the page of an opportunity
+and the offline copy.
 
 ## Context
 
@@ -42,6 +43,7 @@ flowchart LR
 | `server/vault.ts`  | encrypts the tokens and masks them in every error, example and stored item        |
 | `server/store.ts`  | SQLite; the only file that knows the tables                                       |
 | `server/app.ts`    | the API; everything under `/api` needs a session, except opening one              |
+| `server/session.ts`| the personal codes, and the cookie that says who is asking                        |
 
 A read counts as failed when it throws, gives nothing usable, or refuses more items than it keeps. A failed source is
 tried again after 6 hours at most.
@@ -53,19 +55,39 @@ only draw.
 
 | Where              | Does                                                                                    |
 |--------------------|-----------------------------------------------------------------------------------------|
-| `../data.tsx`      | what the screens need: opportunities, place names; from the phone, then the server      |
-| `address.ts`       | the place, the range, the order and the open panel live in the address of the page      |
+| `../data.tsx`      | what the screens need: opportunities, place names, map; from the phone, then the server |
+| `address.ts`       | the place, the range, the order, the view and the open panel, in the address of the page |
 | `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
 | `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
 | `ideas.ts`         | puts together the sheets of one event; `duplicates.ts` says which ones are the same     |
 | `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
-| `interests.ts`     | the levels of the radar and what is turned off, kept on the phone                       |
-| `notebook.ts`      | favourites, done and notes, kept on the phone                                           |
-| `notebook-sync.ts` | exchanges them with the server; the phone never waits for it                            |
+| `interests.ts`     | the levels of the radar and what is turned off                                          |
+| `notebook.ts`      | favourites, done and notes                                                              |
 
-A new view (map, space-time) takes the same `Selection` and the same address.
+What a person keeps (notebook, radar) is read and written on the phone, under a key of their own:
+
+| Where in `page/`   | Does                                                                                    |
+|--------------------|-----------------------------------------------------------------------------------------|
+| `person.ts`        | who entered their code; someone else on the same phone gets a page opened again         |
+| `personal-sync.ts` | exchanges one kind of thing with the server; the phone never waits for it               |
+| `personal.ts`      | when to do it: opening, return to the page, network back                                |
+| `People.tsx`       | *Personnes* page, where the maintainer gives and takes back the codes                   |
+
+The map is in `page/map/`, on the same `Selection`:
+
+| Where in `page/map/` | Does                                                                                    |
+|----------------------|-----------------------------------------------------------------------------------------|
+| `drawing.ts`         | the only file that knows Leaflet: draws a scene, says what was touched                  |
+| `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
+| `shown.ts`           | what is on the map, and what is too late today or only there because it was asked for   |
+| `map-store.ts`       | what is chosen and where the map looked, to find both again after the page of an item   |
+| `groups.ts`          | points that would overlap become one                                                    |
+| `labels.ts`          | names of towns and of single points, only where there is room                           |
+| `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |
+
+A new view (space-time) takes the same `Selection` and the same address.
 
 ## Without network
 
@@ -87,7 +109,7 @@ flowchart LR
 | `Status.tsx`, `StatusLink.tsx`| *État* page, and the lines of *Explorer* that say how old the data is      |
 
 The server is asked at each opening, when the network comes back, and on return to the page after 5 minutes. An answer
-that takes more than 2 minutes is given up.
+that takes more than 2 minutes is given up, 20 for the images of the map.
 
 To try it: `npm run build`, `npm start`, open the page once, stop the server, reload. `npm run dev:page` has no worker.
 
@@ -98,7 +120,7 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 
 - A failing source blocks nothing: the last good answer and its date are kept.
 - A partial update never replaces the copy in place.
-- Nothing is readable without a personal code.
+- Nothing is readable without a personal code. Only the maintainer's opens *Sources* and *Personnes*.
 
 ## Decisions
 
@@ -108,4 +130,6 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Doubtful positions](../../adr/0012-doubtful-positions/) ·
 [Offline copy](../../adr/0013-offline-copy/) ·
 [Notebook](../../adr/0014-notebook/) ·
-[One event, several sources](../../adr/0015-duplicates/)
+[One event, several sources](../../adr/0015-duplicates/) ·
+[Map](../../adr/0016-map/) ·
+[A code per person](../../adr/0017-code-per-person/)

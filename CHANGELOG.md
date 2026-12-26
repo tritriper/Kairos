@@ -13,6 +13,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Intérêts*: a radar to set with a finger, from 1 to 5; the list follows at once. Each type turns on or off with one touch.
 - A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
 - *Carnet*: your favourites, what you have done and your notes in one place, copied to the server and back after a reinstallation.
+- *Carte*: the same ideas on the relief of the country, with the tracks of the walks; touch anywhere to look around that point.
+- The relief and the tracks are imported once in *Sources*, then stay on the phone.
 - What looks like a favourite goes up a little in the list.
 - An event announced by several sites shows once, with all its links; when it is not sure, the two pages point to each other.
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
@@ -31,6 +33,9 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - The site can be installed on the home screen.
 - *État* page: ready offline or not, protected storage, date of the data and of each site.
 - The site opens with a personal code.
+- One code per person: the maintainer gives it or takes it back on the *Personnes* page, and each has their own favourites, notes and radar.
+- *Intérêts* are copied to the server too, and come back after a reinstallation.
+- *État* page: whose code this phone has, and « Sortir », moved there from *Sources*.
 
 ### Fixed
 
