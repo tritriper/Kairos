@@ -45,6 +45,15 @@ test('a word that may mean another event is a doubt', () => {
   assert.equal(names('Kererū Kings v Tūī Town', 'Kererū Queens v Tūī Town'), 'maybe');
 });
 
+test('a race is the same with or without its distance', () => {
+  const race = { type: 'race' } as const;
+  assert.equal(names('Pukeko', 'Pukeko Trail Run, Walk & Half Marathon', race), 'same');
+  assert.equal(names('Pukeko Trail Run', 'Pukeko Half Marathon', race), 'maybe');
+  for (const length of ['Half', 'Ultra']) assert.equal(names('Pukeko Marathon', `Pukeko ${length} Marathon`, race), 'maybe');
+  assert.equal(names('Oamaru Half Marathon', 'Oamaru Trail Run', race), 'different');
+  assert.equal(names('Pukeko', 'Pukeko Half Marathon'), 'maybe');
+});
+
 test('common words prove nothing', () => {
   assert.equal(names('Summer Market', 'Night Market'), 'different');
   assert.equal(names('Live Music', 'Live Music'), 'maybe');

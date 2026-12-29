@@ -9,6 +9,7 @@ import opportunityFile from './opportunity-file/source.ts';
 import osmMuseums from './osm-museums/source.ts';
 import rasShows from './ras-shows/source.ts';
 import rotorua from './rotorua/source.ts';
+import runningLife from './running-life/source.ts';
 import type { Source } from './source.ts';
 import southland from './southland/source.ts';
 import wanaka from './wanaka/source.ts';
@@ -16,6 +17,6 @@ import wellingtonEvents from './wellington-events/source.ts';
 
 /** Every source, in the order of the *Sources* page. */
 export const sources: Source[] = [
-  docCampsites, docWalks, osmMuseums, eventfinda, rasShows, farmersMarkets, southland, wanaka, centralOtago,
+  docCampsites, docWalks, osmMuseums, runningLife, eventfinda, rasShows, farmersMarkets, southland, wanaka, centralOtago,
   marlboroughWine, aucklandEvents, rotorua, wellingtonEvents, opportunityFile,
 ];

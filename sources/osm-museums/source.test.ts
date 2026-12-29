@@ -27,12 +27,12 @@ afterEach(() => mock.restoreAll());
 test('an object of the map becomes a museum', async () => {
   const { opportunities: [o] } = await read({ features: [object(1, {
     name: 'Invented Museum', museum: 'local;art;tea', fee: 'yes', wheelchair: 'limited', 'addr:city': 'Tokaanu',
-    opening_hours: 'Mo-Su 10:00-16:00; Dec 25 off', website: 'https://invented.example/; https://other.example/',
+    opening_hours: 'Mo-Su 09:15-15:45; Dec 25 off', website: 'https://invented.example/; https://other.example/',
   })] });
   assert.equal(o!.id, 'osm-museums:way-1');
   assert.equal(o!.source.url, 'https://www.openstreetmap.org/way/1');
   assert.equal(o!.officialUrl, 'https://invented.example/');
-  assert.deepEqual(o!.time, { kind: 'recurring', hours: 'Mo-Su 10:00-16:00; Dec 25 off' });
+  assert.deepEqual(o!.time, { kind: 'recurring', hours: 'Mo-Su 09:15-15:45; Dec 25 off' });
   assert.deepEqual(o!.price, { kind: 'paid', min: null, max: null });
   assert.deepEqual([o!.place.name, o!.place.exact], ['Tokaanu', true]);
   assert.deepEqual(o!.details, { Genre: 'Histoire locale, Art', 'Fauteuil roulant': 'En partie accessible' });

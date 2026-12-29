@@ -13,6 +13,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Effacer ses données*, on the *Sources* page: a source turned off can take away what it gave, on the server and on the phones.
 - *Petite balade*, a new tag for the radar: walks under 5 km and about an hour and a half.
 - New source: about 340 museums and art galleries from OpenStreetMap, read every week, a good third of them with their opening hours.
+- New source: the races of the whole country from Running.life, about 280, read every three days: road, trail, orienteering, triathlon.
 - Opening hours that change with the season, or close on a date such as 25 December, are now understood.
 
 ### Changed

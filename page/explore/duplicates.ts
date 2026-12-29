@@ -11,6 +11,8 @@ export type Verdict = 'same' | 'maybe' | 'different';
 export const EMPTY = new Set('the a an and of in at on by with for to from nz new zealand aotearoa presents presented'.split(' '));
 /** One site adds them, another does not. */
 const OPTIONAL = new Set('festival fest music live tour concert evening annual event events uk'.split(' '));
+/** Between two races of one day: the same one, with or without its longest distance. */
+const RACE_WORDS = new Set('half marathon ultramarathon ultra trail run running walk race obstacle'.split(' '));
 /** Shared by many events: alone, they prove nothing. When only one name has them, it may be another event. */
 const COMMON = new Set(
   `market markets farmers day night summer show race races run walk trail party open food wine beer park beach community club
@@ -161,6 +163,10 @@ function compareNames(a: Trace, b: Trace) {
   const leftA = a.words.filter((word) => !shared.includes(word) && !isLocal(word));
   const leftB = b.words.filter((word) => !isLocal(word) && !a.words.some((other) => isSameWord(word, other)));
   const left = [...leftA, ...leftB];
+  const areRaces = [a, b].every(({ opportunity }) => opportunity.type === 'race');
+  const isOptional = (word: string) => OPTIONAL.has(word) || (areRaces && RACE_WORDS.has(word)
+    // « Pukeko Marathon » is neither « Pukeko Half Marathon » nor « Pukeko Ultra Marathon ».
+    && !(['half', 'ultra'].includes(word) && shared.includes('marathon')));
   const isDistinctive = (word: string) => ![OPTIONAL, COMMON, REGIONS].some((words) => words.has(word)) && !isLocal(word) && !/^\d+$/.test(word);
   const weigh = (words: string[]) => words.reduce((sum, word) => sum + (isDistinctive(word) ? 1 : 0.3), 0);
   // « Pukeko 100 » is also written « Pukeko100 ».
@@ -173,7 +179,7 @@ function compareNames(a: Trace, b: Trace) {
     isLocal: distinctive.some((word) => isLocal(word) || REGIONS.has(word)),
     areIdentical,
     /** One name says a little more than the other, and nothing that points to something else. */
-    isNested: areIdentical || ((leftA.length === 0 || leftB.length === 0) && left.every((word) => OPTIONAL.has(word))),
+    isNested: areIdentical || ((leftA.length === 0 || leftB.length === 0) && left.every(isOptional)),
     /** One name is the other with something in front, such as a sponsor. What comes after may be another event. */
     hasSponsor: distinctive.some(isDistinctive) && !left.some((word) => COMMON.has(word) || /^\d+$/.test(word)) && isEndOf(a.words, b.words, (word) => OPTIONAL.has(word) || isLocal(word)),
     areShows,
