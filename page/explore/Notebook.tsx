@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router';
 import type { Entry } from '../../shared/notebook.ts';
 import { useIdeas } from '../data.tsx';
+import { Credit } from './Credit.tsx';
 import { dayOf, firstMinute } from './days.ts';
 import type { Idea } from './ideas.ts';
 import { pages, write, type Page } from './notebook.ts';
@@ -19,6 +20,7 @@ export function Notebook() {
   const { center, now } = useView();
   const { search } = useLocation();
   const byPage = pages(notebook, all);
+  const shown = Object.values(byPage).flat().flatMap(({ idea }) => idea ?? []);
   const isEmpty = Object.values(byPage).every((entries) => entries.length === 0);
   return (
     <>
@@ -48,6 +50,7 @@ export function Notebook() {
               : 'Gardé sur ce téléphone, pas encore copié sur le serveur. Ce sera fait tout seul dès qu’il répond.'}
           </footer>
         )}
+        <Credit ideas={shown} />
       </main>
     </>
   );
