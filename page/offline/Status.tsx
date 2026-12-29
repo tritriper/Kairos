@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { version } from '../../package.json';
 import { toNzLocal } from '../../shared/nz-time.ts';
 import { isMaintainer } from '../../shared/person.ts';
 import { api, isRefused } from '../api.ts';
@@ -53,6 +54,10 @@ export function Status() {
                 ? 'protégé : seule une suppression à la main l’efface'
                 : 'non protégé : le téléphone peut effacer la copie s’il manque de place. Installe Kairos sur l’écran d’accueil, puis rouvre-le.'}
             </dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd>{version}</dd>
           </div>
         </dl>
         {failure && <p className="warn" role="status">Dernière mise à jour ratée. {failure.message}</p>}

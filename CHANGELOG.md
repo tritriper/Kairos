@@ -40,6 +40,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - One code per person: the maintainer gives it or takes it back on the *Personnes* page, and each has their own favourites, notes and radar.
 - *Intérêts* are copied to the server too, and come back after a reinstallation.
 - *État* page: whose code this phone has, and « Sortir », moved there from *Sources*.
+- *État* page: the version of Kairos this phone has.
 
 ### Fixed
 
