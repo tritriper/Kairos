@@ -10,7 +10,8 @@ export interface Walk {
   guid: string;
   /** Middle of the track. */
   position: { lat: number; lon: number } | null;
-  page: WalkPage;
+  /** Null when it could not be read. */
+  page: WalkPage | null;
 }
 
 interface WalkPage {
@@ -78,20 +79,30 @@ export default defineSource<Walk>({
       features.push(feature);
       if (features.length === context.limit) break;
     }
+    const failed: Feature[] = [];
     let missing = 0;
-    for (const { geometry, properties } of features) {
-      const guid = properties.EPISERVERGUID.replaceAll('-', '').toLowerCase();
-      const page = await fetchPage(guid, context.fetch).catch((error: Error) => {
-        if (context.signal.aborted || !isPassing(error) || (missing += 1) > MAX_MISSING_PAGES) throw error;
-        return null;
-      });
-      if (!page) continue;
-      const [lon, lat] = geometry?.coordinates ?? [];
-      yield { guid, position: lat !== undefined && lon !== undefined ? { lat, lon } : null, page };
+    // A page that fails has a second chance once the others are read.
+    for (const queue of [features, failed]) {
+      for (const feature of queue) {
+        const guid = feature.properties.EPISERVERGUID.replaceAll('-', '').toLowerCase();
+        const page = await fetchPage(guid, context.fetch).catch((error: Error) => {
+          if (context.signal.aborted || !isPassing(error)) throw error;
+          if (queue === features && (missing += 1) > MAX_MISSING_PAGES) throw error;
+          return null;
+        });
+        if (!page && queue === features) {
+          failed.push(feature);
+          continue;
+        }
+        const [lon, lat] = feature.geometry?.coordinates ?? [];
+        yield { guid, position: lat !== undefined && lon !== undefined ? { lat, lon } : null, page };
+      }
     }
   },
 
   map({ guid, position, page }) {
+    // Counted as refused, so that *Sources* shows it.
+    if (!page) throw new Error('la page ne répond pas');
     // A few tracks of the layer are for bikes or kayaks only.
     if (!page.isForWalking) return null;
     if (!page.name) throw new Error('la page ne donne pas le nom');
@@ -141,8 +152,7 @@ const gradeInFrench = (text: string) =>
 function tagsOf(km: number | null, minutes: Opportunity['minutes'], announced: string | null): Tag[] {
   if (!minutes && /\bdays\b/i.test(announced ?? '')) return ['multi-day-walk'];
   const length = walkLength(km, minutes);
-  // A time that cannot be read may be long.
-  return length === null || (length === 'short-walk' && announced && !minutes) ? [] : [length];
+  return length === null ? [] : [length];
 }
 
 /** Whether the other pages may still answer: this one is gone or broken, or the network failed. A refusal is for all of them. */

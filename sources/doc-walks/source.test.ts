@@ -80,14 +80,26 @@ test('a few hard kilometres are no stroll', async () => {
   assert.deepEqual(opportunities.map(({ tags }) => tags), [['day-walk'], ['short-walk']]);
 });
 
+test('a failing page is asked again at the end', async () => {
+  let calls = 0;
+  mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url.includes('FeatureServer')) return Response.json({ features: [feature(0), feature(1)] });
+    if ((calls += 1) === 1) throw new TypeError('fetch failed');
+    return new Response(page(walking('1 hr')));
+  });
+  const { opportunities, rejected } = await readSource({ ...source, pauseMs: 0 }, { secrets: {}, redact: noRedaction, signal });
+  assert.deepEqual([opportunities.length, rejected.length], [2, 0]);
+});
+
 test('a length that cannot be told has no tag', async () => {
   const { opportunities } = await read(
     page(distance('4 km') + walking('2 hr up, 3 hr down')),
+    page(distance('4 km') + walking('')),
     page(distance('88 km') + walking('')),
     page(distance('18 km one way', '', '') + walking('1 day')),
   );
-  assert.deepEqual(opportunities.map(({ tags }) => tags), [[], [], ['day-walk']]);
-  assert.equal(opportunities[2]!.details['Distance annoncée'], '18 km one way');
+  assert.deepEqual(opportunities.map(({ tags }) => tags), [[], [], [], ['day-walk']]);
+  assert.equal(opportunities[3]!.details['Distance annoncée'], '18 km one way');
 });
 
 test('several days on foot are told apart, even when the time is unclear', async () => {
@@ -111,7 +123,8 @@ test('a track for bikes only is left out', async () => {
 
 test('a page taken down does not stop the others; an unknown page does', async () => {
   const good = page(walking('1 hr'));
-  assert.equal((await read(404, 500, new TypeError('fetch failed'), good)).opportunities.length, 1);
+  const { opportunities, rejected } = await read(404, 500, new TypeError('fetch failed'), good);
+  assert.deepEqual([opportunities.length, rejected.map(({ count }) => count)], [1, [3]]);
   await assert.rejects(read(good, '<html>New site</html>'), /Page sans description/);
   await assert.rejects(read(403, good), /HTTP 403/);
 });

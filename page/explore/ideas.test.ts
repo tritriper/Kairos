@@ -130,6 +130,12 @@ test('a walk gathered by hand joins the one its page gives, and keeps what a per
   assert.deepEqual(linksOf(idea).sources.map(({ readAt }) => readAt), ['2030-02-01T00:00:00Z']);
 });
 
+test('a walk with a hut on the way keeps saying so', () => {
+  const byHand = walk('file:hut', '2030-01-01T00:00:00Z', { tags: ['day-walk', 'multi-day-walk'], interest: { level: 5, basis: 'rated' }, minutes: { min: 840, max: 840 } });
+  const fetched = walk('site:hut', '2030-02-01T00:00:00Z', { tags: ['day-walk'], minutes: { min: 420, max: 840 } });
+  assert.deepEqual(toIdeas([byHand, fetched])[0]!.tags, ['day-walk', 'multi-day-walk']);
+});
+
 test('without a rating by hand, the last one read speaks', () => {
   const old = walk('file:lake', '2030-01-01T00:00:00Z', { summary: 'Old.', interest: { level: 3, basis: 'estimated' }, minutes: { min: 300, max: 300 } });
   const fetched = walk('site:1', '2030-02-01T00:00:00Z', { summary: 'New.', minutes: { min: 60, max: 90 } });

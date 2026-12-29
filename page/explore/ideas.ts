@@ -137,13 +137,13 @@ function combine(group: Opportunity[]): Idea {
 
 const pick = (labels: string[], o: Opportunity) => Object.fromEntries(labels.map((label) => [label, o.details[label]]));
 
-/** One tag for the length of a walk, that of the duration shown. */
+/** The length of a walk goes with the duration shown. */
 function lengthOf(timed: Opportunity, measured: Opportunity, all: Opportunity[]): Tag[] {
+  const own = [timed, ...all].map((o) => o.tags.filter((tag) => WALK_LENGTHS.has(tag))).find((tags) => tags.length > 0) ?? [];
+  // Hours on foot do not tell that there is a hut to sleep in.
+  if (timed.type !== 'walk' || !timed.minutes || own.includes('multi-day-walk')) return own;
   const km = measured.details['Distance (km)'];
-  const length = timed.type === 'walk' && timed.minutes && !timed.tags.includes('multi-day-walk')
-    ? walkLength(typeof km === 'number' ? km : null, timed.minutes)
-    : [timed, ...all].flatMap((o) => o.tags).find((tag) => WALK_LENGTHS.has(tag));
-  return length ? [length] : [];
+  return [walkLength(typeof km === 'number' ? km : null, timed.minutes)!];
 }
 
 /**
