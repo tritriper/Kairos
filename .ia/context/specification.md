@@ -48,7 +48,7 @@ Les tokens sont chiffrés dans la base du serveur. La clé de chiffrement est un
 - ✔ Rayon de 30 km par défaut, réglable.
 - ✔ Chacun règle l'importance de ses centres d'intérêt sur un **schéma araignée** : niveaux de 1 à 5, 10 tags à la fois au maximum. On essaie, et on revient en arrière si ça ne convient pas.
 - ✔ Chaque type s'active ou se désactive d'un geste, depuis la liste.
-- ✔ Aucune limite de quantité : tout ce qui entre dans le lieu et la plage choisis apparaît. Le réglage trie, il ne cache pas.
+- ✔ Aucune limite de quantité : tout ce qui entre dans le lieu et la plage choisis apparaît. Le réglage trie, il ne cache pas, sauf ce qui est coupé ou au niveau 1 (demande du 29/12/2026).
 - ✔ Chaque info affichée porte le nom du site d'où elle vient et le lien vers sa page.
 - ✔ Le site est privé : quelques personnes, avec un identifiant léger. Le code est public.
 - ✔ Choisir un lieu sans réseau : recherche par nom dans une liste gardée sur le téléphone, tolérante aux fautes et aux accents, ou en touchant la carte. Partir d'une opportunité (« autour de ce festival ») : plus tard.
@@ -120,7 +120,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 
 **Sur une semaine** : ✔ on montre d'abord ce qui est intéressant et important pour la personne, pas les jours dans l'ordre. ➜ Le résumé en tête, puis ce qui est daté, trié par score, avec le jour bien visible. Ensuite, une seule fois, ce qui est toujours là (randos, musées).
 
-**L'araignée** : tags plus fins que les types ✔, par exemple course officielle et course sociale. ➜ Au doigt, toucher ou glisser n'importe où dans le secteur d'un tag cale le point sur le niveau le plus proche. ➜ Toucher le nom d'un tag le désactive ou le réactive, son niveau est gardé. ➜ La liste se réordonne aussitôt. Souhait du mainteneur : enregistrer plusieurs répartitions (« mode trail », « mode sortie ») ; ➜ une seule dans la première version, les profils juste après.
+**L'araignée** : tags plus fins que les types ✔, par exemple course officielle et course sociale. ➜ Au doigt, toucher ou glisser n'importe où dans le secteur d'un tag cale le point sur le niveau le plus proche. ➜ Toucher le nom d'un tag le désactive ou le réactive, son niveau est gardé. ✔ Le niveau 1 le désactive aussi. ➜ La liste se réordonne aussitôt. Souhait du mainteneur : enregistrer plusieurs répartitions (« mode trail », « mode sortie ») ; ➜ une seule dans la première version, les profils juste après.
 
 ## 7. Pages et liens ➜
 | Page | Rôle | Mène à |
@@ -251,7 +251,7 @@ Cas 2, on me propose un endroit
 4. Même lieu, samedi 13 de 14 h à 18 h : une rando de 6 h disparaît, une de 2 h reste.
 
 Commun
-5. Monter « randos » de 1 à 5 sur l'araignée les fait remonter dans la liste ; les désactiver les fait disparaître d'un geste, et les réactiver retrouve le niveau 5.
+5. Monter « randos » de 2 à 5 sur l'araignée les fait remonter dans la liste ; les désactiver les fait disparaître d'un geste, et les réactiver retrouve le niveau 5. Les mettre à 1 les fait disparaître aussi.
 6. Chaque fiche affiche le nom du site source et ouvre sa page.
 7. En mode avion et après redémarrage, tout ce qui précède marche, GPS compris ; seuls les liens vers les sites demandent du réseau.
 8. Un favori survit à un redémarrage et se retrouve après réinstallation.

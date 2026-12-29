@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { isOn, LABELS, MAX_AXES, MIN_AXES, NEUTRAL, setLevel, toggle, toggleAxis, type InterestKey, type Interests } from './interests.ts';
+import { isOn, LABELS, LOWEST, MAX_AXES, MIN_AXES, NEUTRAL, setLevel, toggle, toggleAxis, type InterestKey, type Interests } from './interests.ts';
 import { Radar } from './Radar.tsx';
 
 const MODES = { radar: 'Araignée', steps: 'Crans', choice: 'Choisir' } as const;
 const HINTS: Record<keyof typeof MODES, string> = {
-  radar: 'Glisse dans un secteur. Touche un nom pour le couper.',
-  steps: 'Touche un cran. Touche un nom pour le couper.',
+  radar: 'Glisse dans un secteur. Au centre, ou en touchant le nom : coupé.',
+  steps: 'Touche un cran. Le 1, ou le nom : coupé.',
   choice: `De ${MIN_AXES} à ${MAX_AXES} sur l’araignée. Les autres comptent pour ${NEUTRAL}.`,
 };
 const KEYS = Object.keys(LABELS) as InterestKey[];
@@ -38,8 +38,8 @@ export function InterestsPanel({ interests, onChange }: Props) {
               <button
                 key={step}
                 className="step"
-                aria-label={`niveau ${step}`}
-                aria-pressed={on && step === level}
+                aria-label={step === LOWEST ? `niveau ${step}, coupé` : `niveau ${step}`}
+                aria-pressed={step === level && (on || step === LOWEST)}
                 onClick={() => onChange(setLevel(interests, key, step))}
               >
                 <span>{step}</span>
