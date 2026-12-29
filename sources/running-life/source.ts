@@ -21,14 +21,19 @@ interface SiteEvent {
 /** A race, or a series with all its dates. */
 export interface Race {
   slug: string;
-  dates: SiteEvent[];
-  /** What its card shows: distances, « Trail Run », « Sold out »… */
-  labels: { kind: string; text: string }[];
+  dates: { event: SiteEvent; labels: Label[] }[];
+}
+
+/** What a card shows: distances, « Trail Run », « Sold out »… */
+interface Label {
+  kind: string;
+  text: string;
 }
 
 const CALENDAR = 'https://running.life/running-calendar/new-zealand';
 /** Far above the real number, so that a mistake in the pages cannot make us read for ever. */
 const MAX_PAGES = 60;
+const CARDS_PER_PAGE = 20;
 /** Longer than any race: it is a season, and only its first and last days are sure. */
 const LONGEST_DAYS = 7;
 const DAY_MS = 86_400_000;
@@ -46,7 +51,7 @@ export default defineSource<Race>({
   site: 'https://running.life',
   gives: 'Les courses de tout le pays : route, trail, orientation, triathlon. Seulement celles dont la date est sûre.',
   status: 'automatic',
-  // The site publishes no terms of use: this footer is all it says. Its robots.txt allows these pages, one every five seconds.
+  // The site publishes no terms of use: this footer is all it says. Its robots.txt allows these pages.
   terms: [{ quote: '© 2026 running.life - All Rights Reserved.', url: CALENDAR }],
   pauseMs: 5000,
   everyHours: 24 * 3,
@@ -61,26 +66,30 @@ export default defineSource<Race>({
         if (seen.has(event.url)) continue;
         seen.add(event.url);
         const slug = slugOf(event.url);
-        const race = races.get(slug);
-        if (race) race.dates.push(event);
-        else races.set(slug, { slug, dates: [event], labels: labels.get(event.url) ?? [] });
+        const race = races.get(slug) ?? { slug, dates: [] };
+        race.dates.push({ event, labels: labels.get(event.url) ?? [] });
+        races.set(slug, race);
       }
       if (context.limit !== null && races.size >= context.limit) break;
     }
     yield* races.values();
   },
 
-  map({ slug, dates, labels }) {
+  map({ slug, dates }) {
     const sure = dates
-      .filter(({ eventStatus }) => !/Cancelled|Postponed/.test(eventStatus))
-      .toSorted((a, b) => (a.startDate < b.startDate ? -1 : 1));
-    const first = sure[0];
+      .filter(({ event }) => !/Cancelled|Postponed/.test(event.eventStatus))
+      .toSorted((a, b) => (a.event.startDate < b.event.startDate ? -1 : 1));
+    // A series may have a page for the whole season beside one for each date.
+    const single = sure.filter(({ event }) => daysOf(event) <= LONGEST_DAYS);
+    const isSeason = single.length === 0;
+    const kept = isSeason ? sure : single;
+    const first = kept[0]?.event;
     if (!first) return null;
     const { name, location } = first;
     if (!location.geo) throw new Error('la page ne donne pas la position');
     const region = location.address?.addressRegion?.replace(/ Region$/, '');
-    const isSeason = sure.some((date) => daysOf(date) > LONGEST_DAYS);
-    const textsOf = (kind: string) => labels.filter((label) => label.kind === kind).map(({ text }) => text);
+    const labels = kept.flatMap((date) => date.labels);
+    const textsOf = (kind: string) => [...new Set(labels.filter((label) => label.kind === kind).map(({ text }) => text))];
     const sports = [...new Set(labels.flatMap(({ text }) => SPORTS[text] ?? []))];
     const details: Record<string, string> = {};
     const add = (label: string, value: string) => {
@@ -88,7 +97,7 @@ export default defineSource<Race>({
     };
     add('Distances', textsOf('distance').map((text) => DISTANCES[text] ?? text).join(', '));
     add('Discipline', sports.join(', '));
-    if (textsOf('status').includes('Sold out')) add('Inscription', 'Complet');
+    if (kept.every((date) => date.labels.some(({ text }) => text === 'Sold out'))) add('Inscription', 'Complet');
     if (isSeason) add('À savoir', 'Plusieurs dates entre la première et la dernière : à vérifier');
     const tags: Tag[] = sports.includes('Trail') ? ['official-race', 'trail'] : ['official-race'];
     return {
@@ -97,7 +106,7 @@ export default defineSource<Race>({
       tags,
       name: plainText(name) ?? name,
       // For a series, it speaks of one date only.
-      summary: dates.length === 1 ? plainText(first.description) : null,
+      summary: kept.length === 1 ? plainText(first.description) : null,
       place: {
         name: region && region !== location.name ? `${location.name}, ${region}` : location.name,
         lat: location.geo.latitude,
@@ -106,10 +115,8 @@ export default defineSource<Race>({
       },
       time: {
         kind: 'dated',
-        slots: sure.flatMap((date) =>
-          daysOf(date) > LONGEST_DAYS
-            ? [date.startDate, date.endDate].map((day) => ({ start: day, end: day }))
-            : [{ start: date.startDate, end: date.endDate }]),
+        slots: kept.flatMap(({ event: { startDate, endDate } }) =>
+          isSeason ? [startDate, endDate].map((day) => ({ start: day, end: day })) : [{ start: startDate, end: endDate }]),
       },
       confirmed: !isSeason,
       details,
@@ -128,10 +135,16 @@ async function* readPages({ fetch }: Pick<ReadContext, 'fetch'>) {
     const html = await (await fetch(page === 1 ? CALENDAR : `${CALENDAR}?page=${page}`)).text();
     const cards = html.split(/(?=<div[^>]* data-race=")/).slice(1);
     const events = readEvents(html);
-    // A page may hold only dates to be confirmed, which are left out of the data. Never no card at all.
-    if (cards.length === 0 || (page === 1 && events.length === 0)) throw new Error('Page sans courses : le site a peut-être changé.');
-    yield { events, labels: new Map(cards.map(readCard)) };
-    if (!html.includes(`?page=${page + 1}"`)) return;
+    const known = new Set(events.map(({ url }) => url));
+    const labels = new Map(cards.map(readCard));
+    // Only a date still « Expected » may be missing from the data. Anything else means that the pages have changed.
+    const isRead = [...labels].every(([url, texts]) => known.has(url) || texts.some(({ text }) => text === 'Expected'));
+    const hasNext = new RegExp(String.raw`[?&;]page=${page + 1}\b`).test(html);
+    if (cards.length === 0 || !isRead || (page === 1 && cards.length >= CARDS_PER_PAGE && !hasNext)) {
+      throw new Error('Page de courses pas comprise : le site a peut-être changé.');
+    }
+    yield { events, labels };
+    if (!hasNext) return;
   }
   throw new Error(`Plus de ${MAX_PAGES} pages : le site a peut-être changé.`);
 }
@@ -144,7 +157,7 @@ function readEvents(html: string): SiteEvent[] {
   return [];
 }
 
-function readCard(card: string): [string, Race['labels']] {
+function readCard(card: string): [string, Label[]] {
   const url = /data-race-url="([^"]+)"/.exec(card)?.[1] ?? '';
   const labels = [...card.matchAll(/class="label-([\w-]+)[^"]*"[^>]*>(.*?)<\/a>/gs)].flatMap(([, kind, body]) => {
     const text = plainText(body);

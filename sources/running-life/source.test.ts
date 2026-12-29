@@ -59,6 +59,14 @@ test('a season is not a race of two months', async () => {
   assert.deepEqual(o!.time, { kind: 'dated', slots: [{ start: '2030-02-05', end: '2030-02-05' }, { start: '2030-03-26', end: '2030-03-26' }] });
 });
 
+test('the page of a season adds nothing to the dates of its series', async () => {
+  const events = [event('series', '2030-02-09', '2030-04-27'), event('series/2030-02-09', '2030-02-09'), event('series/2030-04-27', '2030-04-27')];
+  const cards = [card('series'), card('series/2030-02-09', label('status', 'Sold out'), label('distance', '5 km')), card('series/2030-04-27', label('distance', '10 km'))];
+  const { opportunities: [o] } = await read([page(events, cards)]);
+  assert.deepEqual([o!.confirmed, o!.details], [true, { Distances: '5 km, 10 km' }]);
+  assert.deepEqual(o!.time, { kind: 'dated', slots: [{ start: '2030-02-09', end: '2030-02-09' }, { start: '2030-04-27', end: '2030-04-27' }] });
+});
+
 test('a cancelled race is left out, one without a position is refused', async () => {
   const { opportunities, rejected } = await read([page([
     event('off', '2030-02-09', undefined, { eventStatus: 'https://schema.org/EventCancelled' }),
@@ -68,10 +76,13 @@ test('a cancelled race is left out, one without a position is refused', async ()
 });
 
 test('a page with dates to be confirmed only is read, a page that has changed is an error', async () => {
-  const pages = [page([event('run', '2030-02-09')], undefined, 2), page([], [card('someday')])];
+  const pages = [page([event('run', '2030-02-09')], undefined, 2), page([], [card('someday', label('status', 'Expected'))])];
   assert.equal((await read(pages)).opportunities.length, 1);
-  await assert.rejects(read(['<html>New site</html>']), /Page sans courses/);
-  await assert.rejects(read([pages[0]!, '<html></html>']), /Page sans courses/);
+  await assert.rejects(read(['<html>New site</html>']), /pas comprise/);
+  await assert.rejects(read([pages[0]!, '<html></html>']), /pas comprise/);
+  await assert.rejects(read([pages[0]!, page([], [card('no-data')])]), /pas comprise/);
+  const full = Array.from({ length: 20 }, (_, index) => event(`run-${index}`, '2030-02-09'));
+  await assert.rejects(read([page(full)]), /pas comprise/, 'the link to the next page has changed');
 });
 
 test('« Tester » stops at the first pages', async () => {

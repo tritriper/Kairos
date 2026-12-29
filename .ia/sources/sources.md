@@ -86,11 +86,11 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 | ID | Source | Donne | Accès | Hors ligne | Rythme | État |
 |---|---|---|---|---|---|---|
 | S1 | Nos 37 courses | 10 à 40 km, dates, prix | Déjà là | Oui | Semaine | ✅ |
-| S2 | runningcalendar.co.nz. **De côté** | Environ 470 événements 2027 | Répond 403 à un programme (29/12/2026) : pas contourné | À demander | Semaine | 🔴 |
-| S3 | running.life, qui contient aussi gotrail.run. **Branché** | Courses sur route, trails, orientation, triathlons ; distances, ville | Calendrier `running.life/running-calendar/new-zealand?page=N`, données JSON-LD dans la page. Vu en direct le 29/12/2026 : 26 pages, environ 280 courses et séries. Les dates « Expected » ne sont pas dans les données : laissées de côté | Aucune condition publiée, « All Rights Reserved » en bas de page ; robots.txt permet ces pages, une toutes les 5 secondes | 3 jours | ✅ |
-| S3b | nzrunning.co.nz. **De côté** | Environ 1 100 fiches avec JSON-LD, et les clubs | Plan du site, puis une page par course | Conditions, § 5 : reproduction interdite sans accord écrit. À demander | Semaine | 🟡 |
-| S3c | wildthings.club. **De côté** | Trails | Site | Conditions : rien ne peut être copié sans accord écrit | Semaine | 🔴 |
-| S4 | parkrun.co.nz. **De côté** | 5 km gratuit le samedi matin | Site | robots.txt et « Anti-Scraping Policy » demandent de ne pas lire le site avec un programme | Semaine | 🔴 |
+| S2 | runningcalendar.co.nz. **De côté** | Environ 470 événements 2027 | Répond 403 à un programme (29/12/2026) : pas contourné | À demander | Semaine | — |
+| S3 | running.life, qui contient aussi gotrail.run. **Branché** | Courses sur route, trails, orientation, triathlons ; distances, ville | Calendrier `running.life/running-calendar/new-zealand?page=N`, données JSON-LD dans la page. Vu en direct le 29/12/2026 : 26 pages, environ 280 courses et séries. Les dates « Expected » ne sont pas dans les données : laissées de côté | Aucune condition publiée, « All Rights Reserved » en bas de page ; robots.txt permet ces pages ; lues une toutes les 5 secondes | 3 jours | ✅ |
+| S3b | nzrunning.co.nz. **De côté** | Environ 1 100 fiches avec JSON-LD, et les clubs | Plan du site, puis une page par course | Conditions, § 5 : reproduction interdite sans accord écrit. À demander | Semaine | — |
+| S3c | wildthings.club. **De côté** | Trails | Site | Conditions : rien ne peut être copié sans accord écrit | Semaine | — |
+| S4 | parkrun.co.nz. **De côté** | 5 km gratuit le samedi matin | Site | robots.txt et « Anti-Scraping Policy » demandent de ne pas lire le site avec un programme | Semaine | — |
 | K1 | Nos 55 musées | Lieu, type, prix | Déjà là ; horaires à collecter | Oui | Mois | 🟡 |
 | T1 | NZTA, réseau de transport public (ArcGIS) | Lignes de bus | API | ? | Mois | ❓ |
 | T2 | Auckland Transport ; Environment Canterbury | Transports d'Auckland et de Christchurch | Données ouvertes | ? | Semaine | ❓ |

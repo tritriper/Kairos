@@ -49,6 +49,7 @@ test('a race is the same with or without its distance', () => {
   const race = { type: 'race' } as const;
   assert.equal(names('Pukeko', 'Pukeko Trail Run, Walk & Half Marathon', race), 'same');
   assert.equal(names('Pukeko Trail Run', 'Pukeko Half Marathon', race), 'maybe');
+  assert.equal(names('Pukeko Marathon', 'Pukeko Half Marathon', race), 'maybe');
   assert.equal(names('Oamaru Half Marathon', 'Oamaru Trail Run', race), 'different');
   assert.equal(names('Pukeko', 'Pukeko Half Marathon'), 'maybe');
 });
