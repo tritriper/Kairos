@@ -6,6 +6,10 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Added
+
+- The server keeps a copy of everything it holds, one a day for the last seven days, and its database accepts a network volume.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added

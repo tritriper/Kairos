@@ -3,6 +3,7 @@ import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { sources } from '../sources/index.ts';
 import { createApp } from './app.ts';
+import { Backups } from './backups.ts';
 import { readConfig } from './config.ts';
 import { Runner } from './runner.ts';
 import { Sessions } from './session.ts';
@@ -10,11 +11,13 @@ import { Store } from './store.ts';
 
 const config = readConfig(process.env);
 const importDir = path.join(config.dataDir, 'imports');
+// First: it fails if another server has the data, before anything below touches it.
+const store = new Store(config.dataDir);
 // Files left by an import that a restart cut short.
 await rm(importDir, { recursive: true, force: true });
 
-const store = new Store(config.dataDir);
 const runner = new Runner(store, sources, config.secretKey);
+const backups = new Backups(store, path.join(config.dataDir, 'backups'));
 const app = createApp({
   store,
   runner,
@@ -30,8 +33,11 @@ runner.start();
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(signal, async () => {
     server.close();
+    backups.stop();
     await runner.stop();
     store.close();
     process.exit(0);
   });
 }
+// Last: the first copy blocks everything, and a stop asked meanwhile must not be lost.
+backups.start();
