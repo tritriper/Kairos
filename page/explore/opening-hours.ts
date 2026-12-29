@@ -66,7 +66,7 @@ export function readHours(text: string): Hours | null {
   };
 }
 
-/** « Nov-Apr », « Dec 25,26 », « Dec 26-Jan 24 »: every year. */
+/** « Nov-Apr », « Dec 25,26 », « Dec 27-Jan 20 »: every year. */
 function readSeason(text: string | undefined): Rule['includes'] {
   if (!text) return () => true;
   let month = '';
