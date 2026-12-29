@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import type { Tile, Track } from '../../shared/map.ts';
-import type { Opportunity } from '../../shared/opportunity.ts';
 import type { PlaceName } from '../../shared/place-name.ts';
+import { idsOf, type Idea } from '../explore/ideas.ts';
 import type { Point } from '../explore/select.ts';
 import { groupClose, type Group } from './groups.ts';
 import { placeLabels, type Box } from './labels.ts';
@@ -33,7 +33,7 @@ const FIRST_NAMES = new Set(['Auckland', 'Wellington', 'Christchurch', 'Dunedin'
 const KIND_ZOOMS: Record<string, number> = { City: 5, Town: 8, Village: 10, Suburb: 12, Locality: 12 };
 
 export interface Pin {
-  opportunity: Opportunity;
+  opportunity: Idea;
   /** Only at some dates: drawn full. */
   isDated: boolean;
   /** Not possible in the range: drawn pale. */
@@ -183,7 +183,7 @@ export class Drawing {
   goTo(id: string, covered: number): void {
     const pin = this.#scene?.pins.find(({ opportunity }) => opportunity.id === id);
     if (!pin) return;
-    const track = this.#tracks.get(id);
+    const track = this.#trackOf(pin.opportunity);
     const at = toLatLng(pin.opportunity.place);
     this.#map.fitBounds(track ? L.latLngBounds(track.flat() as L.LatLngTuple[]).extend(at) : at.toBounds(SURROUNDINGS), {
       animate: false, maxZoom: 13, paddingTopLeft: [40, 40], paddingBottomRight: [40, 40 + covered],
@@ -197,6 +197,11 @@ export class Drawing {
     if (!place) return;
     const hidden = this.#map.latLngToContainerPoint(toLatLng(place)).y - (this.#map.getSize().y - covered - TOUCH);
     if (hidden > 0) this.#map.panBy([0, hidden]);
+  }
+
+  /** The track may have come with another source of the same walk. */
+  #trackOf(idea: Idea): L.LatLngExpression[][] | undefined {
+    return idsOf(idea).map((id) => this.#tracks.get(id)).find((track) => track !== undefined);
   }
 
   #isAway(): boolean {
@@ -234,9 +239,9 @@ export class Drawing {
     this.#lines.clearLayers();
     const zoom = this.#map.getZoom();
     const view = this.#map.getBounds().pad(0.2);
-    for (const { opportunity: { id } } of pins) {
-      const track = this.#tracks.get(id);
-      const isChosen = chosen.ids.has(id);
+    for (const { opportunity } of pins) {
+      const track = this.#trackOf(opportunity);
+      const isChosen = chosen.ids.has(opportunity.id);
       if (!track || (zoom < TRACK_ZOOM && !(isChosen && chosen.ids.size === 1))) continue;
       const line = L.polyline(track, { className: isChosen ? 'track chosen' : 'track', interactive: false });
       if (!line.getBounds().isValid() || !view.intersects(line.getBounds())) continue;

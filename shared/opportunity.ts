@@ -109,10 +109,14 @@ export const placeToFindSchema = z.strictObject({
   lon: z.number().optional(),
 });
 
+/** For an item whose site gives a sure position and no town: the server says which town is near. */
+export const placeToNameSchema = z.strictObject({ lat: z.number(), lon: z.number() });
+
 type DraftInput = z.input<typeof draftSchema>;
+type DraftPlace = DraftInput['place'] | z.input<typeof placeToFindSchema> | z.input<typeof placeToNameSchema>;
 
 /** What a source's `map` returns. */
-export type Draft = Omit<DraftInput, 'place'> & { place: DraftInput['place'] | z.input<typeof placeToFindSchema> };
+export type Draft = Omit<DraftInput, 'place'> & { place: DraftPlace };
 type CheckedDraft = z.output<typeof draftSchema>;
 
 export type Island = 'north' | 'south' | 'stewart' | 'chatham';

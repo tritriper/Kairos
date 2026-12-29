@@ -8,9 +8,11 @@ import { distance } from './select.ts';
 export type Verdict = 'same' | 'maybe' | 'different';
 
 /** Say nothing about which event it is. */
-const EMPTY = new Set('the a an and of in at on by with for to from nz new zealand aotearoa presents presented'.split(' '));
+export const EMPTY = new Set('the a an and of in at on by with for to from nz new zealand aotearoa presents presented'.split(' '));
 /** One site adds them, another does not. */
 const OPTIONAL = new Set('festival fest music live tour concert evening annual event events uk'.split(' '));
+/** Between two races of one day: the same one, with or without its longest distance. */
+const RACE_WORDS = new Set('half marathon ultramarathon ultra trail run running walk race obstacle'.split(' '));
 /** Shared by many events: alone, they prove nothing. When only one name has them, it may be another event. */
 const COMMON = new Set(
   `market markets farmers day night summer show race races run walk trail party open food wine beer park beach community club
@@ -20,7 +22,7 @@ const COMMON = new Set(
     .split(/\s+/),
 );
 /** Says where, not what. */
-const REGIONS = new Set(
+export const REGIONS = new Set(
   `northland auckland waikato coromandel bay plenty gisborne hawkes taranaki manawatu whanganui wairarapa wellington kapiti tasman
    nelson marlborough coast canterbury otago southland fiordland catlins north south east west northern southern eastern western central upper lower island district`
     .split(/\s+/),
@@ -126,6 +128,7 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   const names = compareNames(a, b);
   const hasSameLink = a.links.some((link) => b.links.includes(link) && isOwnLink(link));
   if (!hasSameLink && !names.areClose) return 'different';
+  if (isClubRun(a) !== isClubRun(b) && !names.areIdentical && !hasSameLink) return 'different';
   const days = compareDays(a, b);
   if (!days) return 'different';
   if (days.share < ENOUGH_DAYS || days.hourGap > MAX_HOUR_GAP) return names.areClose && days.hourGap <= MAX_HOUR_GAP ? 'maybe' : 'different';
@@ -142,6 +145,9 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   if (isSamePlace && days.share === 1 && (a.head === b.words.join(' ') || b.head === a.words.join(' '))) return 'same';
   return hasSameLink || names.distinctive > 0 || days.share === 1 ? 'maybe' : 'different';
 }
+
+/** « Oamaru Run Club » is never « Wine Run - Oamaru » nor « Bike Festival Oamaru », even on a day they share. */
+const isClubRun = ({ opportunity }: Trace) => opportunity.tags.includes('social-run');
 
 /** Cheap: most pairs stop here. */
 const mayMeet = (a: Trace, b: Trace) =>
@@ -161,6 +167,10 @@ function compareNames(a: Trace, b: Trace) {
   const leftA = a.words.filter((word) => !shared.includes(word) && !isLocal(word));
   const leftB = b.words.filter((word) => !isLocal(word) && !a.words.some((other) => isSameWord(word, other)));
   const left = [...leftA, ...leftB];
+  const areRaces = [a, b].every(({ opportunity }) => opportunity.type === 'race');
+  const isOptional = (word: string) => OPTIONAL.has(word) || (areRaces && RACE_WORDS.has(word)
+    // « Pukeko Marathon » is neither « Pukeko Half Marathon » nor « Pukeko Ultra Marathon ».
+    && !(['half', 'ultra'].includes(word) && shared.includes('marathon')));
   const isDistinctive = (word: string) => ![OPTIONAL, COMMON, REGIONS].some((words) => words.has(word)) && !isLocal(word) && !/^\d+$/.test(word);
   const weigh = (words: string[]) => words.reduce((sum, word) => sum + (isDistinctive(word) ? 1 : 0.3), 0);
   // « Pukeko 100 » is also written « Pukeko100 ».
@@ -173,7 +183,7 @@ function compareNames(a: Trace, b: Trace) {
     isLocal: distinctive.some((word) => isLocal(word) || REGIONS.has(word)),
     areIdentical,
     /** One name says a little more than the other, and nothing that points to something else. */
-    isNested: areIdentical || ((leftA.length === 0 || leftB.length === 0) && left.every((word) => OPTIONAL.has(word))),
+    isNested: areIdentical || ((leftA.length === 0 || leftB.length === 0) && left.every(isOptional)),
     /** One name is the other with something in front, such as a sponsor. What comes after may be another event. */
     hasSponsor: distinctive.some(isDistinctive) && !left.some((word) => COMMON.has(word) || /^\d+$/.test(word)) && isEndOf(a.words, b.words, (word) => OPTIONAL.has(word) || isLocal(word)),
     areShows,
@@ -188,7 +198,7 @@ function isEndOf(a: string[], b: string[], isLeftOut: (word: string) => boolean)
 }
 
 /** The same word, or its plural. */
-const isSameWord = (a: string, b: string) => a === b || `${a}s` === b || `${b}s` === a;
+export const isSameWord = (a: string, b: string) => a === b || `${a}s` === b || `${b}s` === a;
 
 /** What two sheets of one event say differently about the time. */
 export function timeConflict(one: Opportunity, other: Opportunity): 'days' | 'hours' | null {

@@ -45,6 +45,27 @@ test('a word that may mean another event is a doubt', () => {
   assert.equal(names('Kererū Kings v Tūī Town', 'Kererū Queens v Tūī Town'), 'maybe');
 });
 
+test('a race is the same with or without its distance', () => {
+  const race = { type: 'race' } as const;
+  assert.equal(names('Pukeko', 'Pukeko Trail Run, Walk & Half Marathon', race), 'same');
+  assert.equal(names('Pukeko Trail Run', 'Pukeko Half Marathon', race), 'maybe');
+  for (const length of ['Half', 'Ultra']) assert.equal(names('Pukeko Marathon', `Pukeko ${length} Marathon`, race), 'maybe');
+  assert.equal(names('Oamaru Half Marathon', 'Oamaru Trail Run', race), 'different');
+  assert.equal(names('Pukeko', 'Pukeko Half Marathon'), 'maybe');
+});
+
+test('the weekly run of a club is not a race or an event of that day', () => {
+  const club: Changes = { type: 'race', tags: ['social-run'], name: 'Oamaru Run Club', time: dated(['2030-02-09'], ['2030-02-16']) };
+  assert.equal(verdict(club, { type: 'race', tags: ['official-race'], name: 'Wine Run - Oamaru' }), 'different');
+  assert.equal(verdict(club, { type: 'event', name: 'Bike Festival Oamaru' }), 'different');
+  assert.equal(verdict(club, club), 'same');
+  // Another calendar may not say that it is a club.
+  const parkrun: Changes = { ...club, name: 'Oamaru parkrun' };
+  const link: Changes = { time: club.time!, officialUrl: 'https://example.org/run' };
+  assert.equal(verdict({ ...club, ...link }, { ...link, name: 'Oamaru Runners' }), 'maybe');
+  assert.equal(verdict(parkrun, { ...parkrun, type: 'event', tags: [] }), 'same');
+});
+
 test('common words prove nothing', () => {
   assert.equal(names('Summer Market', 'Night Market'), 'different');
   assert.equal(names('Live Music', 'Live Music'), 'maybe');

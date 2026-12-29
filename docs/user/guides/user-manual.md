@@ -87,6 +87,11 @@ la page d'où vient l'information, avec la date où elle a été lue.
 - **Favori, Fait et Ma note** s'enregistrent tout de suite, même sans réseau. La liste les rappelle, et le Carnet les réunit.
 - **Plusieurs sites, une seule fiche** : un événement annoncé par plusieurs sites n'apparaît qu'une fois, avec un lien « Voir
   sur… » pour chacun. Si l'un donne une autre heure ou d'autres dates, c'est écrit en orange.
+- **Une rando du fichier importé et la même lue sur le site du DOC** ne font qu'une fiche : les infos sont celles lues en
+  dernier, mais le résumé, la note et la durée des randos notées à la main restent, comme tes favoris. Garde le fichier importé.
+- **Un musée du fichier importé et le même sur OpenStreetMap** ne font aussi qu'une fiche. Ses horaires viennent de personnes qui
+  les ont notés sur la carte : pour un long trajet, vérifie sur le site du musée. Les jours fériés ne sont pas pris en compte.
+- **La durée d'une rando à sens unique** va de l'aller simple au double, au cas où il faut revenir à pied.
 - **Peut-être le même événement** : quand Kairos n'est pas sûr, il garde deux fiches et les relie. Compare-les toi-même.
 - Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.
 
@@ -137,6 +142,8 @@ Réservée au mainteneur. Une ligne par site d'où viennent les informations. To
 - **L'interrupteur** active la récupération régulière. Désactivée, une source garde ses dernières données.
 - **Tester** fait une petite récupération sans rien enregistrer, et montre un exemple ou l'erreur.
 - **Récupérer maintenant** relance une récupération complète.
+- **Effacer ses données** apparaît quand la source est désactivée. Ses éléments quittent le serveur, puis chaque téléphone dès
+  qu'il retrouve du réseau. Tes favoris et tes notes restent, avec leur nom. Les copies de sauvegarde les gardent encore une semaine.
 - **Le token** se colle une fois. Il n'est plus jamais affiché : tu peux seulement le remplacer ou le supprimer.
 - **Importer un fichier** remplace ce que le fichier précédent avait apporté.
 - **Carte**, en bas, reçoit le fichier du relief, de la maquette et des tracés. Chaque téléphone le garde ensuite : environ 15 Mo, une seule

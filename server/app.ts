@@ -278,6 +278,15 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
     return c.json(runner.view(source));
   });
 
+  // For a site that asks to leave. The phones follow at their next check.
+  api.delete('/sources/:id/opportunities', (c) => {
+    const source = find(c.req.param('id'));
+    if (runner.view(source).enabled) throw refuse('Désactive d’abord cette source.');
+    if (runner.isBusy(source)) throw refuse('Une récupération est en cours. Réessaie dans quelques minutes.');
+    store.eraseData(source.id);
+    return c.json(runner.view(source));
+  });
+
   // The file is the raw body: it goes straight to disk, whatever its size.
   api.post('/sources/:id/import', async (c) => {
     const source = find(c.req.param('id'));

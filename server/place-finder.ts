@@ -66,13 +66,20 @@ const WELL_KNOWN: Record<string, string> = {
 const SAME_PLACE_KM = 10;
 /** « Kumeū, Auckland »: how far the first may be from the second. */
 const NEARBY_KM = 35;
+/** A town gives its name to what is around it, unless there is a village right there. */
+const TOWN_KM = 20;
+const IN_TOWN_KM = 5;
+const IN_VILLAGE_KM = 2.5;
 
 /** Finds a town by its exact name. Two possible answers count as none: a wrong position is worse than a refusal. */
 export class PlaceFinder {
+  readonly #places: PlaceName[];
   readonly #byName = new Map<string, PlaceName[]>();
   readonly #areas = new Map(Object.entries(AREAS).map(([name, districts]) => [name, new Set(districts)]));
 
   constructor(places: PlaceName[]) {
+    // « Wanganui » and « Whanganui » are both current: the everyday name we know as an alias is not the one to show.
+    this.#places = places.filter((place) => !place.isFormer && !ALIASES[simplify(place.name)]);
     for (const place of places) {
       // « Franz Josef/Waiau », « Great Barrier Island (Aotea Island) »: each half is a name.
       for (const key of new Set([place.name, ...place.name.split(/[/()]/)].map(simplify))) {
@@ -118,6 +125,15 @@ export class PlaceFinder {
       }
     }
     return found ?? problem;
+  }
+
+  /** Name of the town around a position, or of the village where it is. A suburb only for want of anything else. */
+  nameAt(point: Position): string | null {
+    const closest = (places: PlaceName[], maxKm: number) =>
+      places.map((place) => ({ name: place.name, km: distanceKm(place, point) })).filter(({ km }) => km <= maxKm).toSorted((a, b) => a.km - b.km)[0];
+    const town = closest(this.#places.filter((place) => rank(place) <= TOWN), TOWN_KM);
+    const village = town && town.km <= IN_TOWN_KM ? undefined : closest(this.#places.filter(({ kind }) => kind === 'Village' || kind === 'Locality'), IN_VILLAGE_KM);
+    return (village ?? town ?? closest(this.#places, NEARBY_KM))?.name ?? null;
   }
 
   #area(name: string): Set<string> | undefined {

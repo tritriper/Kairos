@@ -8,6 +8,7 @@ import { useIsMaintainer } from '../person.ts';
 import { SpaceTime } from '../spacetime/SpaceTime.tsx';
 import { TypeIcon } from '../spacetime/TypeIcon.tsx';
 import type { Display, Panel, View } from './address.ts';
+import { Credit } from './Credit.tsx';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
 import { isOn, toggle } from './interests.ts';
@@ -213,6 +214,7 @@ export function Explorer() {
             {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
           </footer>
         )}
+        <Credit ideas={all} />
         <nav className="tabs displays" aria-label="Vue">
           {(Object.keys(DISPLAYS) as Display[]).map((key) => (
             <button key={key} aria-pressed={display === key} onClick={() => show(key)}>{DISPLAYS[key]}</button>

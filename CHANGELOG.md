@@ -6,6 +6,25 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- New source: about 1,300 walks of the Department of Conservation, read from its site every week, with distance, time, grade and seasonal closures.
+- New source, to unlock with an API login and turned off until then: the events of Eventfinda, for the whole country. Its terms ask for their agreement, and *Powered by Eventfinda* shows on the screens that have its events.
+- *Effacer ses données*, on the *Sources* page: a source turned off can take away what it gave, on the server and on the phones.
+- *Petite balade*, a new tag for the radar: walks under 5 km and about an hour and a half.
+- New source: about 340 museums and art galleries from OpenStreetMap, read every week, a good third of them with their opening hours.
+- New source: the races of the whole country from Running.life, about 280, read every three days: road, trail, orienteering, triathlon.
+- New source: about 95 social runs from NZ Clubs, read every week: the Saturday parkruns and the running clubs, with their next meetings.
+- Opening hours that change with the season, or close on a date such as 25 December, are now understood.
+
+### Changed
+
+- Events given by several sites are put together about twice as fast when one source has thousands of them.
+- A museum of the imported file and the same one from OpenStreetMap show as one, now with its hours when they are known.
+- A walk of the imported file and the same one fetched from its site show as one, with your favourites, your notes and the ratings given by hand.
+
 ## [0.1.1] - 2026-12-29
 
 ### Added
@@ -50,6 +69,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.1.1...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.2.0...dev
+[0.2.0]: https://github.com/tritriper/Kairos/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/tritriper/Kairos/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tritriper/Kairos/releases/tag/v0.1.0

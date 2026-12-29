@@ -160,6 +160,14 @@ export class Store {
     });
   }
 
+  /** Erases what a source gave, and its history. Its token stays. */
+  eraseData(id: string): void {
+    this.#transaction(() => {
+      this.#db.prepare('DELETE FROM opportunity WHERE source_id = ?').run(id);
+      this.#db.prepare('DELETE FROM source WHERE id = ?').run(id);
+    });
+  }
+
   /** Notes the failure and leaves the previous data alone. */
   saveFailure(id: string, at: string, error: string, rejected: Rejection[]): void {
     this.#db

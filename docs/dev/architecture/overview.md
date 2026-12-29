@@ -61,6 +61,7 @@ only draw.
 | `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
 | `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
 | `ideas.ts`         | puts together the sheets of one event; `duplicates.ts` says which ones are the same     |
+| `museums.ts`       | says which sheets are one museum, by name and position                                  |
 | `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
@@ -143,6 +144,8 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Offline copy](../../adr/0013-offline-copy/) ·
 [Notebook](../../adr/0014-notebook/) ·
 [One event, several sources](../../adr/0015-duplicates/) ·
+[Museums from OpenStreetMap](../../adr/0021-museums/) ·
+[What stays where it is, from several sources](../../adr/0020-fixed-things/) ·
 [Map](../../adr/0016-map/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
 [Space-time views](../../adr/0018-space-time/) ·

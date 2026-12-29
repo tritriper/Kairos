@@ -84,5 +84,6 @@ test('opening hours are in French, or left as they are', () => {
   assert.equal(hoursText('24/7'), 'jour et nuit');
   assert.equal(hoursText('Mo-Fr 09:00-17:00; PH Dec 25-Jan 2 off'), 'Mo-Fr 09:00-17:00; PH Dec 25-Jan 2 off');
   assert.equal(hoursText('Mo 09:00-17:00; PH off'), 'lun. 9 h à 17 h ; fériés fermé');
-  assert.equal(hoursText('Nov-Mar 10:00-17:00'), 'Nov-Mar 10:00-17:00');
+  assert.equal(hoursText('Oct-Apr 09:00-17:00; May-Sep closed "winter"; Dec 25,26: off'), 'oct. à avr. 9 h à 17 h ; mai à sept. fermé ; 25 et 26 déc. fermé');
+  assert.equal(hoursText('sunrise-sunset'), 'sunrise-sunset');
 });

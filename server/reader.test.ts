@@ -98,6 +98,19 @@ test('an item that names a town gets its position, said to be inexact', async ()
   assert.match(rejected[1]!.reason, /^place\.near : /);
 });
 
+test('an item without a town gets the name of the closest one', async () => {
+  const places = { finder: async () => new PlaceFinder([taupo]) };
+  const source = exampleSource({
+    async *read() {
+      yield exampleDraft('1', { place: { lat: -38.75, lon: 176.1 } });
+      yield exampleDraft('2', { place: { lat: -40.9, lon: 174.9 } });
+    },
+  });
+  const { opportunities, rejected } = await readSource(source, { ...options, places });
+  assert.deepEqual(opportunities.map((o) => o.place), [{ name: 'Taupō', lat: -38.75, lon: 176.1, exact: true, island: 'north' }]);
+  assert.deepEqual(rejected.map((r) => r.reason), ['aucun lieu connu à cet endroit']);
+});
+
 test('a doubtful position is kept near its town only', async () => {
   const places = { finder: async () => new PlaceFinder([taupo]) };
   const near = { name: 'Salle inventée', near: 'Taupo' };
