@@ -89,6 +89,8 @@ la page d'où vient l'information, avec la date où elle a été lue.
   sur… » pour chacun. Si l'un donne une autre heure ou d'autres dates, c'est écrit en orange.
 - **Une rando du fichier importé et la même lue sur le site du DOC** ne font qu'une fiche : les infos sont celles lues en
   dernier, mais le résumé, la note et la durée des randos notées à la main restent, comme tes favoris. Garde le fichier importé.
+- **Un musée du fichier importé et le même sur OpenStreetMap** ne font aussi qu'une fiche. Ses horaires viennent de personnes qui
+  les ont notés sur la carte : pour un long trajet, vérifie sur le site du musée. Les jours fériés ne sont pas pris en compte.
 - **La durée d'une rando à sens unique** va de l'aller simple au double, au cas où il faut revenir à pied.
 - **Peut-être le même événement** : quand Kairos n'est pas sûr, il garde deux fiches et les relie. Compare-les toi-même.
 - Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.

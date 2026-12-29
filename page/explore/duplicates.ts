@@ -8,7 +8,7 @@ import { distance } from './select.ts';
 export type Verdict = 'same' | 'maybe' | 'different';
 
 /** Say nothing about which event it is. */
-const EMPTY = new Set('the a an and of in at on by with for to from nz new zealand aotearoa presents presented'.split(' '));
+export const EMPTY = new Set('the a an and of in at on by with for to from nz new zealand aotearoa presents presented'.split(' '));
 /** One site adds them, another does not. */
 const OPTIONAL = new Set('festival fest music live tour concert evening annual event events uk'.split(' '));
 /** Shared by many events: alone, they prove nothing. When only one name has them, it may be another event. */
@@ -20,7 +20,7 @@ const COMMON = new Set(
     .split(/\s+/),
 );
 /** Says where, not what. */
-const REGIONS = new Set(
+export const REGIONS = new Set(
   `northland auckland waikato coromandel bay plenty gisborne hawkes taranaki manawatu whanganui wairarapa wellington kapiti tasman
    nelson marlborough coast canterbury otago southland fiordland catlins north south east west northern southern eastern western central upper lower island district`
     .split(/\s+/),
@@ -188,7 +188,7 @@ function isEndOf(a: string[], b: string[], isLeftOut: (word: string) => boolean)
 }
 
 /** The same word, or its plural. */
-const isSameWord = (a: string, b: string) => a === b || `${a}s` === b || `${b}s` === a;
+export const isSameWord = (a: string, b: string) => a === b || `${a}s` === b || `${b}s` === a;
 
 /** What two sheets of one event say differently about the time. */
 export function timeConflict(one: Opportunity, other: Opportunity): 'days' | 'hours' | null {

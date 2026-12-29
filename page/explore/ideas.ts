@@ -3,6 +3,7 @@ import type { Tag } from '../../shared/vocabulary.ts';
 import { WALK_LENGTHS, walkLength } from '../../shared/walk-length.ts';
 import { hasHour } from './days.ts';
 import { compare, linkOf, timeConflict, trace, type Trace } from './duplicates.ts';
+import { sameMuseums } from './museums.ts';
 
 /** What the screens show: an opportunity, once, whatever the number of sites that announce it. */
 export type Idea = Opportunity & {
@@ -12,8 +13,8 @@ export type Idea = Opportunity & {
   maybe?: string[];
 };
 
-/** What stays where it is, whatever the day: compared by its page, not by its dates. */
-const FIXED = new Set<Opportunity['type']>(['walk']);
+/** What stays where it is, whatever the day: never compared by its dates. */
+const FIXED = new Set<Opportunity['type']>(['walk', 'museum']);
 const isFixed = ({ type }: Opportunity) => FIXED.has(type);
 /** Details that only make sense together: they come from one source. */
 const DISTANCE = ['Distance (km)', 'Distance annoncée'];
@@ -49,7 +50,8 @@ export function toIdeas(all: Opportunity[]): Idea[] {
   const traceOf = new Map(traces.map((one) => [one.opportunity.id, one]));
   const isOwnLink = ownLinks(traces);
   const groups = new Map(all.map((o) => [o.id, [o]]));
-  for (const group of samePages(all.filter(isFixed))) {
+  const fixed = Map.groupBy(all.filter(isFixed), ({ type }) => type);
+  for (const group of [...samePages(fixed.get('walk') ?? []), ...sameMuseums(fixed.get('museum') ?? [])]) {
     for (const o of group) groups.set(o.id, group);
   }
   const doubts: [string, string][] = [];
@@ -76,9 +78,9 @@ export function toIdeas(all: Opportunity[]): Idea[] {
   return [...ideas.values()].map((idea) => (maybe.has(idea.id) ? { ...idea, maybe: [...maybe.get(idea.id)!] } : idea));
 }
 
-/** What stays where it is is the same when it has the same page, whatever its name and position. */
+/** A walk is the same when it has the same page, whatever its name and position. */
 function samePages(all: Opportunity[]): Opportunity[][] {
-  const byPage = Map.groupBy(all, (o) => `${o.type} ${linkOf(o.source.url)}`);
+  const byPage = Map.groupBy(all, (o) => linkOf(o.source.url));
   // Twice in one source: the page speaks of several things.
   return [...byPage.values()].filter((group) => group.length > 1 && new Set(group.map((o) => o.source.id)).size === group.length);
 }
@@ -137,6 +139,13 @@ function combine(group: Opportunity[]): Idea {
 
 const pick = (labels: string[], o: Opportunity) => Object.fromEntries(labels.map((label) => [label, o.details[label]]));
 
+/** An amount says more than « paid ». When one says free and the other paid, better to expect to pay. */
+const surestPrice = (prices: Opportunity['price'][]) =>
+  prices.find((price) => price.kind === 'paid' && (price.min ?? price.max) !== null)
+  ?? prices.find(({ kind }) => kind === 'paid')
+  ?? prices.find(({ kind }) => kind === 'free')
+  ?? prices[0]!;
+
 /** The length of a walk goes with the duration shown. */
 function lengthOf(timed: Opportunity, measured: Opportunity, all: Opportunity[]): Tag[] {
   const own = [timed, ...all].map((o) => o.tags.filter((tag) => WALK_LENGTHS.has(tag))).find((tags) => tags.length > 0) ?? [];
@@ -157,8 +166,12 @@ function combineFixed(group: Opportunity[]): Idea {
   const timed = [...rated, ...all].find((o) => o.minutes !== null) ?? all.find((o) => DURATION.some((label) => label in o.details)) ?? first!;
   const measured = all.find((o) => DISTANCE.some((label) => label in o.details)) ?? first!;
   const details = { ...Object.assign({}, ...all.toReversed().map((o) => o.details)), ...pick(DISTANCE, measured), ...pick(DURATION, timed) };
+  const isRecurring = first!.time.kind === 'recurring';
   return {
     ...first!,
+    // The usual name of a museum is the short one: « Te Papa ».
+    name: first!.type === 'museum' ? all.map((o) => o.name).reduce((a, b) => (b.length < a.length ? b : a)) : first!.name,
+    time: (isRecurring && all.find(({ time }) => time.kind === 'recurring' && time.hours !== null) || first!).time,
     tags: [...lengthOf(timed, measured, all), ...new Set(all.flatMap((o) => o.tags.filter((tag) => !WALK_LENGTHS.has(tag))))],
     place: {
       ...(all.find((o) => o.place.exact) ?? first!).place,
@@ -169,7 +182,7 @@ function combineFixed(group: Opportunity[]): Idea {
     minutes: timed.minutes,
     closedUntil: known(all, (o) => o.closedUntil),
     officialUrl: known(all, (o) => o.officialUrl),
-    price: (all.find((o) => o.price.kind !== 'unknown') ?? first!).price,
+    price: surestPrice(all.map((o) => o.price)),
     details: Object.fromEntries(Object.entries(details).filter(([, value]) => value !== undefined)) as Opportunity['details'],
     others,
   };
