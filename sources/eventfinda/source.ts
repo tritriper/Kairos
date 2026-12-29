@@ -131,6 +131,7 @@ export default defineSource<EventfindaEvent>({
     },
     { quote: 'You will allow search engines to crawl the Content (including links) back to Eventfinda within your website.', url: TERMS },
   ],
+  askFirst: 'Attendre leur accord : leurs conditions interdisent de réunir leurs événements avec ceux d’autres sites.',
   everyHours: 24,
   // The API asks for one request per second at most.
   pauseMs: 1100,

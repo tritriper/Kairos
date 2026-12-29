@@ -27,6 +27,7 @@ const LAYER = 'https://services1.arcgis.com/3JjYDyG3oajxU6HO/ArcGIS/rest/service
 export default defineSource<Campsite>({
   id: 'doc-campsites',
   name: 'Department of Conservation',
+  title: 'DOC, campings',
   site: 'https://www.doc.govt.nz',
   gives: 'Les campings du DOC, dans les parcs et les réserves de tout le pays.',
   status: 'automatic',

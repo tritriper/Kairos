@@ -2,6 +2,7 @@ import { useId, useState, type ChangeEvent } from 'react';
 import type { SourceStatus, SourceView, TestReport } from '../shared/api.ts';
 import { ago } from './ago.ts';
 import { api, isRefused } from './api.ts';
+import { Icon } from './Icon.tsx';
 import { Rejections, TestResult } from './TestResult.tsx';
 import { TokenForm } from './TokenForm.tsx';
 
@@ -50,22 +51,24 @@ export function SourceRow({ source, onChange, onRefused }: {
   }
 
   function erase() {
-    if (!window.confirm(`Effacer les ${source.count.toLocaleString('fr')} éléments de la source ${source.name} ? Ils disparaîtront aussi des téléphones.`)) return;
+    if (!window.confirm(`Effacer les ${source.count.toLocaleString('fr')} éléments de la source ${source.title ?? source.name} ? Ils disparaîtront aussi des téléphones.`)) return;
     void change(api.eraseData(source.id));
   }
 
+  const title = source.title ?? source.name;
   const isFetched = source.everyHours !== null;
   const isRunning = source.activity !== 'idle';
   return (
     <li>
       <div className="row">
         <button className="title" aria-expanded={isOpen} aria-controls={panelId} onClick={() => setIsOpen(!isOpen)}>
-          <strong>{source.name}</strong>
+          <strong>{title}</strong>
           <small>{source.gives}</small>
           <small className="facts">
             <span>{source.status === 'locked' && source.unlocked ? 'Débloquée' : STATUS[source.status]}</span>
             <span>{source.count.toLocaleString('fr')} élément{source.count > 1 ? 's' : ''}</span>
             <span>{progress(source)}</span>
+            {source.askFirst && !source.enabled && <span className="warn">accord à demander</span>}
           </small>
           {source.lastError && <small className="warn">{source.lastError}</small>}
         </button>
@@ -74,7 +77,7 @@ export function SourceRow({ source, onChange, onRefused }: {
             <input
               type="checkbox"
               role="switch"
-              aria-label={`Activer ${source.name}`}
+              aria-label={`Activer ${title}`}
               checked={source.enabled}
               disabled={busy !== null || (!source.enabled && !source.unlocked)}
               onChange={(event) => change(api.enable(source.id, event.target.checked))}
@@ -85,11 +88,12 @@ export function SourceRow({ source, onChange, onRefused }: {
 
       {isOpen && (
         <div className="panel" id={panelId}>
+          {source.askFirst && <p className="warn">{source.askFirst}</p>}
           {source.unlock && <TokenForm source={source} isBusy={busy !== null} change={change} />}
           {source.file && (
             <section>
               <ol>{source.file.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-              {source.file.url && <a href={source.file.url} target="_blank" rel="noreferrer">Télécharger le fichier</a>}
+              {source.file.url && <a href={source.file.url} target="_blank" rel="noreferrer"><Icon name="external" />Télécharger le fichier</a>}
             </section>
           )}
           <div className="actions">
@@ -99,7 +103,7 @@ export function SourceRow({ source, onChange, onRefused }: {
                 disabled={busy !== null || !source.unlocked}
                 onClick={() => act('test', async () => setReport(await api.test(source.id)))}
               >
-                {busy === 'test' ? 'Test en cours…' : 'Tester'}
+                <Icon name="try" />{busy === 'test' ? 'Test en cours…' : 'Tester'}
               </button>
             )}
             {isFetched && (
@@ -108,15 +112,15 @@ export function SourceRow({ source, onChange, onRefused }: {
                 disabled={busy !== null || !source.enabled || isRunning}
                 onClick={() => change(api.run(source.id))}
               >
-                Récupérer maintenant
+                <Icon name="refresh" />Récupérer maintenant
               </button>
             )}
             {isFetched && !source.enabled && source.count > 0 && (
-              <button className="link" disabled={busy !== null || isRunning} onClick={erase}>Effacer ses données</button>
+              <button className="link" disabled={busy !== null || isRunning} onClick={erase}><Icon name="trash" />Effacer ses données</button>
             )}
             {source.file && (
               <label className="button" aria-disabled={busy !== null || isRunning}>
-                {busy === 'import' ? 'Envoi…' : 'Importer un fichier'}
+                <Icon name="import" />{busy === 'import' ? 'Envoi…' : 'Importer un fichier'}
                 <input type="file" accept={source.file.accept} disabled={busy !== null || isRunning} onChange={pickFile} />
               </label>
             )}
@@ -145,7 +149,7 @@ export function SourceRow({ source, onChange, onRefused }: {
               ))}
             </section>
           )}
-          <a href={source.site} target="_blank" rel="noreferrer">Ouvrir le site</a>
+          <a href={source.site} target="_blank" rel="noreferrer"><Icon name="external" />Ouvrir le site</a>
         </div>
       )}
     </li>

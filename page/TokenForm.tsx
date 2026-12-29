@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import type { SourceView } from '../shared/api.ts';
 import { api } from './api.ts';
+import { Icon } from './Icon.tsx';
 
 interface Props {
   source: SourceView;
@@ -23,7 +24,7 @@ export function TokenForm({ source, isBusy, change }: Props) {
   return (
     <section>
       <ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol>
-      <a href={url} target="_blank" rel="noreferrer">Ouvrir la page d’inscription</a>
+      <a href={url} target="_blank" rel="noreferrer"><Icon name="external" />Ouvrir la page d’inscription</a>
       <form className="token" onSubmit={save}>
         {fields.map((field) => (
           <label className="field" key={field.name}>
@@ -44,7 +45,7 @@ export function TokenForm({ source, isBusy, change }: Props) {
           <button className="button" disabled={isBusy}>{source.unlocked ? 'Remplacer' : 'Enregistrer'}</button>
           {source.unlocked && (
             <button type="button" className="link" disabled={isBusy} onClick={() => change(api.deleteSecrets(source.id))}>
-              Supprimer
+              <Icon name="trash" />Supprimer
             </button>
           )}
         </div>
