@@ -1,10 +1,7 @@
-.bar { gap: 14px; }
 .bar h1 { flex: 1; min-width: 0; }
-.bar h1 button { display: flex; align-items: center; max-width: 100%; min-height: var(--tap); padding-right: 12px; font-weight: 800; white-space: nowrap; }
+.bar h1 button { display: flex; align-items: center; max-width: 100%; min-height: var(--tap); padding: 3px 12px 0 0; font-weight: 800; white-space: nowrap; }
 .bar h1 span { overflow: hidden; text-overflow: ellipsis; }
 .bar h1 small { margin-left: 8px; color: var(--mut); font-size: 13px; font-weight: 600; }
-/* On two lines, to leave room for the name of the place. */
-.bar .reset { width: min-content; overflow-wrap: normal; font-size: 12.5px; line-height: 1.1; text-align: right; white-space: normal; }
 /* A small arrow: there is more to choose. */
 .opens::after { content: ''; flex: none; display: inline-block; width: 6px; height: 6px; margin: 0 2px 4px 8px; border: solid; border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
 .opens[aria-expanded='true']::after { margin-bottom: -2px; rotate: 225deg; }
@@ -29,6 +26,7 @@
 /* Tabs: the magenta line says « here ». */
 .tabs { display: flex; gap: clamp(12px, 4.5vw, 24px); padding: 0 var(--gutter); }
 .tabs button { min-height: var(--tap); padding-top: 3px; color: var(--mut); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.tabs .icon { width: 19px; height: 19px; vertical-align: -4px; }
 .tabs [aria-pressed='true'] { color: var(--ink); font-weight: 800; box-shadow: inset 0 -2px var(--acc); }
 /* Five of them, down to 320 px wide. */
 .explorer nav.tabs { gap: clamp(6px, 11.5vw - 31px, 24px); overflow-x: auto; scrollbar-width: none; }
@@ -51,17 +49,19 @@
 
 .heading { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); border-top: 1px solid var(--line); }
 .heading h2 { padding: 4px 0 0 var(--gutter); font-size: 15px; font-weight: 800; }
+.heading h2 .icon { width: 16px; height: 16px; margin-right: 6px; vertical-align: -2px; }
 .heading h2 span { margin-left: 4px; color: var(--mut); font-weight: 600; }
 .hint { padding: 2px var(--gutter) 10px; color: var(--mut); font-size: 13px; }
 .explorer .notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); border-top: 1px solid var(--line); color: var(--mut); }
 .explorer footer { padding: 16px var(--gutter); border-top: 1px solid var(--line); color: var(--mut); font-size: 13px; }
-.explorer footer a { margin-left: 8px; padding: 14px 0; font-weight: 600; }
 
 .list { list-style: none; }
 .list li { border-top: 1px solid var(--line); }
 .found { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; padding: 9px var(--gutter); text-decoration: none; }
 .lead { display: flex; align-items: center; gap: 5px; align-self: start; color: var(--mut); }
 .lead b { color: var(--ink); font-size: 27px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; padding-top: 4px; }
+.lead small { flex-basis: 100%; margin-bottom: -4px; font-size: 12.5px; font-weight: 600; line-height: 1; }
+.lead:has(small) { flex-wrap: wrap; }
 .lead i { font-size: 12.5px; font-style: normal; font-weight: 600; line-height: 1.12; }
 .what { display: grid; gap: 2px; }
 .what:first-child { grid-column: 1 / -1; }
@@ -98,7 +98,12 @@
 .choice [aria-pressed='true'] { font-weight: 800; }
 .choice [aria-pressed='true']::before { background: var(--ink); border-color: var(--ink); }
 
-.facts .mark { color: var(--ink); font-weight: 800; }
+/* The type, by its sign and its name. */
+.facts .type-icon { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; }
+.facts .mark { color: var(--ink); }
+.mark .icon { width: 15px; height: 15px; margin-right: 3px; vertical-align: -2px; stroke-width: 2.2; }
+.mark .icon-star { fill: currentColor; }
+.types .type-icon { margin-left: 4px; }
 
 /* Asked by a source, small and always in the same place. */
 .credit { padding: 0 var(--gutter); border-top: 1px solid var(--line); font-size: 12.5px; }
@@ -117,20 +122,13 @@
 .detail { padding: 0 var(--gutter) calc(24px + env(safe-area-inset-bottom)); }
 .detail article { display: grid; gap: 6px; }
 .detail .top { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
-.detail .top .lead { flex: none; align-self: center; }
+.detail .top .lead { flex: none; align-self: center; max-width: 84px; }
 /* The date or the distance of the chosen one: magenta, as in the design system. */
 .detail .lead b { color: var(--acc); font-size: 31px; }
 .detail h1 { flex: 1; min-width: 0; padding-top: 3px; font-size: 20px; line-height: 1.15; }
-.detail .maps {
-  position: relative; flex: none; padding: 5px 11px 3px; border: 1px solid var(--mut); border-radius: 7px;
-  font-size: 13.5px; font-weight: 600; text-decoration: none;
-}
-.detail .maps::after { content: ''; position: absolute; inset: -9px -8px; }
 .detail .facts, .detail .warn { font-size: 13.5px; }
 .quiet { color: var(--mut); font-size: 13px; }
-.marks { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
-.marks .quiet { flex: 1; padding-left: 4px; line-height: 1.25; }
-.marks [aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 800; }
+.marks { display: flex; gap: 8px; padding-top: 8px; }
 .about { white-space: pre-line; }
 .about.cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
 .detail h2 { font-size: 15px; font-weight: 800; }
@@ -145,5 +143,9 @@
 }
 .detail .field { padding-top: 6px; }
 .links li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
-.links a { display: inline-flex; align-items: center; min-height: var(--tap); padding-top: 3px; font-weight: 600; }
+.links a { display: inline-flex; align-items: center; gap: 7px; min-height: var(--tap); padding-top: 3px; font-weight: 600; }
 .links small { color: var(--mut); font-size: 13px; }
+
+/* The four views: the name stays under the icon, *Horizon* and *Relief* are not known signs. */
+.explorer .displays button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 5px 0 3px; line-height: 1.2; }
+.explorer .displays .icon { width: 22px; height: 22px; }

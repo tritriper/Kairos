@@ -56,7 +56,7 @@ Les tokens sont chiffrés dans la base du serveur. La clé de chiffrement est un
 - ✔ Ne pas spammer les sites : le serveur garde les réponses en cache.
 - ✔ App web installée sur le téléphone (PWA), pas d'APK, tant que le test hors ligne est bon.
 - ✔ Quatre vues à terme : isométrique, carte réelle, latitude/temps, et la vue espace-temps 3D, la plus importante pour absorber les données (section 15).
-- ✔ Carte réelle simple, dans l'esprit de celle des randos ; ouvrir Maps pour les rues et l'itinéraire.
+- ✔ Carte réelle nette à tous les zooms, avec les rues et les noms, « comme Maps » (demande du 29/12/2026) ; ouvrir Maps pour l'itinéraire.
 - ✔ Rester simple : récupérer, stocker, afficher.
 - ✔ Le code est écrit par Claude (« vibe code ») : le plus simple et le plus maintenable l'emporte sur le goût du langage.
 - ✔ Le serveur est supposé fonctionner : le hors ligne couvre les pannes. Rien à rechercher là-dessus.
@@ -125,18 +125,19 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 ## 7. Pages et liens ➜
 | Page | Rôle | Mène à |
 |---|---|---|
-| Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, État |
+| Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, Réglages |
 | Lieu et moment (panneau) | Choisir où et sur quelle plage. Raccourcis : aujourd'hui, demain, ce week-end, cette semaine ; sinon du … au …, avec des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
 | Mes intérêts (panneau) | L'araignée : tags, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes | Fiche |
-| État | Prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Explorer |
-| Sources (mainteneur) | Section 2 | Personnes |
-| Personnes (mainteneur) | Donner un code à chacun, le retirer | Sources |
+| Réglages | Sources et Personnes pour le mainteneur, puis l'état : prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Sources, Personnes, Explorer |
+| Sources (mainteneur) | Section 2 | Réglages |
+| Personnes (mainteneur) | Donner un code à chacun, le retirer | Réglages |
 
 - Changer de vue garde le lieu, le moment, les filtres et la sélection.
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.
 - Les vues pas encore construites n'apparaissent pas.
+- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les quatre vues, Personnes, Sources.
 
 Contenu d'Explorer, première version :
 - En haut : le lieu et la plage. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».
@@ -216,7 +217,7 @@ Aller à fond, le plus loin possible, sans se restreindre. L'agent ne juge pas l
 ## 10. Hors ligne : ce qui est exigé
 - La page, la carte et toutes les données s'ouvrent en mode avion, après un redémarrage.
 - L'app demande le stockage persistant et affiche s'il est accordé. Chrome décide seul ; une fois accordé, seule une suppression manuelle efface les données.
-- Leaflet, three.js et les polices sont embarqués, rien ne vient d'un autre site.
+- MapLibre, three.js et les polices sont embarqués, rien ne vient d'un autre site.
 - La date des données est toujours visible. Avant une rando, l'app rappelle de vérifier les alertes DOC.
 - Google Maps hors ligne ne guide pas à pied : proposer aussi l'ouverture dans une app de rando comme Organic Maps.
 

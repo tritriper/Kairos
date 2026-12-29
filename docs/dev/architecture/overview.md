@@ -77,16 +77,21 @@ What a person keeps (notebook, radar) is read and written on the phone, under a 
 | `personal.ts`      | when to do it: opening, return to the page, network back                                |
 | `People.tsx`       | *Personnes* page, where the maintainer gives and takes back the codes                   |
 
+The pages opened from *Explorer* start with `Back.tsx`: the page before, or the parent when opened from a link. `Settings.tsx` leads to
+*Sources* and *Personnes*. The signs of the buttons are drawn in `Icon.tsx`.
+
 The map is in `page/map/`, on the same `Selection`:
 
 | Where in `page/map/` | Does                                                                                    |
 |----------------------|-----------------------------------------------------------------------------------------|
-| `drawing.ts`         | the only file that knows Leaflet: draws a scene, says what was touched                  |
+| `drawing.ts`         | the only file that runs MapLibre: draws a scene, says what was touched                  |
+| `style.ts`           | the colours, the widths and the names of the map, from the ground to the labels         |
+| `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
 | `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
 | `shown.ts`           | what is on the map, and what is too late today or only there because it was asked for   |
 | `map-store.ts`       | what is chosen and where the map looked, to find both again after the page of an item   |
 | `groups.ts`          | points that would overlap become one                                                    |
-| `labels.ts`          | names of towns and of single points, only where there is room                           |
+| `labels.ts`          | where names find room, for *Horizon* and *Relief*; MapLibre does it for the map         |
 | `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |
 
 The space-time views, *Horizon* and *Relief*, are in `page/spacetime/`, on the same `Selection` and the same address. They
@@ -119,10 +124,13 @@ flowchart LR
 | `worker.js`                   | the service worker; `scripts/build-worker.ts` adds the list of files to it |
 | `kept.ts`                     | keeps one list of the API on the phone; one `Kept` per address             |
 | `phone.ts`                    | installs the worker, asks for persistent storage, notices a new page       |
-| `Status.tsx`, `StatusLink.tsx`| *État* page, and the lines of *Explorer* that say how old the data is      |
+| `Status.tsx`, `StatusLink.tsx`| what *Réglages* and *Explorer* say of the copy: whole or not, and how old   |
 
 The server is asked at each opening, when the network comes back, and on return to the page after 5 minutes. An answer
 that takes more than 2 minutes is given up, 20 for the images of the map.
+
+The streets are too big for this: `StreetsCopy.tsx` brings them only when asked, part by part, in a cache of their own. On the server,
+`server/streets.ts` fetches them and `server/archive.ts` cuts New Zealand out of the world.
 
 To try it: `npm run build`, `npm start`, open the page once, stop the server, reload. `npm run dev:page` has no worker.
 
@@ -147,6 +155,7 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Museums from OpenStreetMap](../../adr/0021-museums/) ·
 [What stays where it is, from several sources](../../adr/0020-fixed-things/) ·
 [Map](../../adr/0016-map/) ·
+[Streets on the map](../../adr/0022-streets/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
 [Space-time views](../../adr/0018-space-time/) ·
 [Network volume and backups](../../adr/0019-network-volume-and-backups/)

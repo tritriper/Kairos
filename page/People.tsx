@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import type { NewCode, PersonView } from '../shared/person.ts';
 import { api, isRefused } from './api.ts';
+import { Back } from './Back.tsx';
 import { forgetAll } from './data.tsx';
+import { Icon, IconButton } from './Icon.tsx';
 
 /** For the maintainer: one code per person, to give or to take back. */
 export function People() {
@@ -60,8 +62,8 @@ export function People() {
   return (
     <>
       <header className="bar">
+        <Back parent="/reglages" />
         <h1>Personnes</h1>
-        <Link className="link" to="/sources">Sources</Link>
       </header>
       <main className="people">
         {error && <p className="warn" role="alert">{error}</p>}
@@ -76,11 +78,11 @@ export function People() {
                   {!person.hasCode && <small className="warn">sans code, n’entre plus</small>}
                   <div className="actions">
                     <button className="link" disabled={isBusy} onClick={() => renew(person)}>
-                      {person.hasCode ? 'Nouveau code' : 'Donner un code'}
+                      <Icon name="key" />{person.hasCode ? 'Nouveau code' : 'Donner un code'}
                     </button>
                     {person.hasCode
-                      ? <button className="link" disabled={isBusy} onClick={() => takeBack(person)}>Retirer le code</button>
-                      : <button className="link" disabled={isBusy} onClick={() => erase(person)}>Effacer</button>}
+                      ? <button className="link" disabled={isBusy} onClick={() => takeBack(person)}><Icon name="ban" />Retirer le code</button>
+                      : <button className="link" disabled={isBusy} onClick={() => erase(person)}><Icon name="trash" />Effacer</button>}
                   </div>
                 </li>
               ))}
@@ -90,7 +92,7 @@ export function People() {
                 Prénom
                 <input name="name" required maxLength={40} autoComplete="off" />
               </label>
-              <button className="button" disabled={isBusy}>Ajouter</button>
+              <IconButton icon="add" label="Ajouter" className="boxed" disabled={isBusy} />
             </form>
           </>
         )}
@@ -108,7 +110,7 @@ function Given({ person, code }: NewCode) {
       <h2>Code de {person.name}</h2>
       <output>{code}</output>
       <p>Il ne sera plus jamais affiché. Envoie-le avec l’adresse du site.</p>
-      <button className="button main" onClick={copy}>{isCopied ? 'Copié' : 'Copier'}</button>
+      <button className="button main" onClick={copy}><Icon name={isCopied ? 'check' : 'copy'} />{isCopied ? 'Copié' : 'Copier'}</button>
     </section>
   );
 }

@@ -13,6 +13,7 @@ import { createApp } from './app.ts';
 import { Runner } from './runner.ts';
 import { Sessions } from './session.ts';
 import { Store } from './store.ts';
+import { Streets } from './streets.ts';
 
 const CODE = 'an-invented-code';
 let folder: string;
@@ -27,8 +28,9 @@ function setUp(...sources: Parameters<typeof exampleSource>[0][]) {
   const store = new Store(null);
   const runner = new Runner(store, [...sources.map(exampleSource), opportunityFile], key);
   const importDir = path.join(folder, 'imports');
-  const app = createApp({ store, runner, sessions: new Sessions(key, CODE, store), importDir, pageDir: folder });
-  return { app, runner, store, importDir };
+  const streets = new Streets(path.join(folder, 'data'));
+  const app = createApp({ store, streets, runner, sessions: new Sessions(key, CODE, store), importDir, pageDir: folder });
+  return { app, runner, store, streets, importDir };
 }
 
 const FOR_THE_MAINTAINER: [string, string][] = [
@@ -39,6 +41,8 @@ const FOR_THE_MAINTAINER: [string, string][] = [
   ['DELETE', '/api/people/:id'],
   ['GET', '/api/map'],
   ['POST', '/api/map'],
+  ['GET', '/api/map/streets'],
+  ['POST', '/api/map/streets'],
   ['GET', '/api/sources'],
   ['PUT', '/api/sources/example/enabled'],
   ['POST', '/api/sources/example/test'],
@@ -79,6 +83,8 @@ test('nothing can be read or changed without a personal code', async () => {
     ['GET', '/api/map/tiles'],
     ['GET', '/api/map/tracks'],
     ['GET', '/api/map/model'],
+    ['GET', '/api/map/streets/file'],
+    ['GET', '/api/map/streets/parts/1'],
     ['GET', '/api/session'],
     ['POST', '/api/personal/maintainer/notebook'],
     ['POST', '/api/personal/maintainer/interests'],
@@ -308,4 +314,28 @@ test('search engines are told to stay away', async () => {
   const answer = await app.request('/robots.txt');
   assert.match(await answer.text(), /Disallow: \//);
   assert.match(answer.headers.get('x-robots-tag') ?? '', /noindex/);
+});
+
+test('the streets are given by parts, and only the maintainer fetches them', async () => {
+  const { app, streets } = setUp({});
+  const headers = await logIn(app);
+  const read = async (url: string) => app.request(`/api/map/streets${url}`, { headers });
+  assert.deepEqual(await (await read('/file')).json(), []);
+  assert.deepEqual(await (await read('')).json(), { file: null, progress: null, error: null });
+
+  mock.getter(streets, 'state', () => ({ file: { version: 'v1', size: 3 }, progress: null, error: null }));
+  mock.method(streets, 'read', async (version: string) => (version === 'v1' ? new Uint8Array([1, 2, 3]) : null));
+  assert.deepEqual(await (await read('/file')).json(), [{ version: 'v1', size: 3 }]);
+  const part = await read('/parts/v1?from=0&length=4194304');
+  assert.deepEqual([...new Uint8Array(await part.arrayBuffer())], [1, 2, 3]);
+  assert.match(part.headers.get('Cache-Control')!, /immutable/);
+  assert.equal((await read('/parts/v0?from=0&length=10')).status, 404);
+  for (const query of ['', '?from=0', '?from=-1&length=1', '?from=0&length=99999999']) {
+    assert.equal((await read(`/parts/v1${query}`)).status, 400, query);
+  }
+
+  const start = mock.method(streets, 'start', () => true);
+  assert.equal((await app.request('/api/map/streets', json('POST', undefined, headers))).status, 202);
+  start.mock.mockImplementation(() => false);
+  assert.equal((await app.request('/api/map/streets', json('POST', undefined, headers))).status, 409);
 });

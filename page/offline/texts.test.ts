@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { instantText, isOld, sites, statusText } from './texts.ts';
+import { instantText, isOld, sites, sizeText, statusText, streetsDay } from './texts.ts';
 
 const NOW = '2031-02-11T18:00';
 
@@ -23,6 +23,11 @@ test('data is old when the server has not confirmed it for a day', () => {
   assert.equal(isOld('2031-02-10T03:00:00.000Z', instant), false);
   assert.equal(isOld('2031-02-10T01:00:00.000Z', instant), true);
   assert.equal(isOld(null, instant), true);
+});
+
+test('the streets say their size and their day', () => {
+  assert.equal(sizeText(316_515_889), '317 Mo');
+  assert.equal(streetsDay('20310211-316515889'), '2031-02-11');
 });
 
 const item = (site: string, readAt: string, expiresAt: string) => ({ source: { site, readAt, expiresAt } }) as Opportunity;

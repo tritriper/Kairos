@@ -49,6 +49,7 @@ export default defineSource<Club>({
       url: 'https://thecommunity.co.nz/terms/',
     },
   ],
+  askFirst: 'Leur demander d’abord : le site d’où viennent les dates interdit la lecture par un programme.',
   // About a hundred pages.
   everyHours: 24 * 7,
   validDays: 30,

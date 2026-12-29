@@ -9,6 +9,7 @@ import type { Idea } from '../explore/ideas.ts';
 import type { InterestKey, Interests } from '../explore/interests.ts';
 import { select, type Area, type Point, type Selection } from '../explore/select.ts';
 import { dayText } from '../explore/texts.ts';
+import { IconButton } from '../Icon.tsx';
 import { choose, chosenStore } from '../map/map-store.ts';
 import { Sheet } from '../map/Sheet.tsx';
 import { shownOnMap } from '../map/shown.ts';
@@ -133,7 +134,7 @@ export function SpaceTime({ kind, all, selection, view, center, now, range, inte
         <div>
           <canvas ref={below} className="below" hidden={isHorizon} />
           <canvas ref={above} role="img" aria-label="Les mêmes idées que dans la liste, par jour et par distance." />
-          {!isHorizon && isAway && <button className="button" onClick={() => stage.current!.goHome()}>Recentrer</button>}
+          {!isHorizon && isAway && <IconButton icon="recenter" label="Recentrer" className="boxed" onClick={() => stage.current!.goHome()} />}
         </div>
         <Sheet
           chosen={{ ...chosen, point: null }} shown={shown} center={area} now={now} range={range} places={places}

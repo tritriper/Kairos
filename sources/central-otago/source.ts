@@ -63,6 +63,7 @@ export default defineSource<CentralOtagoEvent>({
   id: 'central-otago',
   // The terms ask to name the source and who holds the copyright.
   name: '© Central Otago District Council',
+  title: 'Central Otago',
   site: `${SITE}/experience/events/`,
   gives: 'Les marchés, fêtes, courses, concerts et expos du Central Otago : Cromwell, Alexandra, Clyde, le Maniototo.',
   status: 'automatic',

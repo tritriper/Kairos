@@ -41,13 +41,37 @@ main { max-width: 720px; margin: 0 auto; padding-bottom: calc(24px + env(safe-ar
   max-width: 720px; height: 46px; margin: 0 auto; padding: 0 var(--gutter);
   background: var(--bg);
 }
-.bar-links { display: flex; gap: 20px; }
 h1 { font-size: 16px; font-weight: 800; }
+
+.icon { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* The icon of the edge is in line with the text below it. */
+.icon-button { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--mut); outline-offset: -4px; }
+.icon-button:first-child { margin-left: -11px; }
+.icon-button:last-child { margin-right: -11px; }
+.bar .icon-button:first-child + h1 { flex: 1; padding-top: 3px; }
+
+/* Alone in the page, not in a bar: an edge says that it can be touched. */
+.icon-button.boxed { margin: 0; border: 1px solid var(--mut); border-radius: 7px; color: var(--ink); }
+.icon-button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.icon-button[aria-pressed='true'] .icon-star { fill: currentColor; }
+.turning .icon { animation: turn 1s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+
+.settings { margin-bottom: 14px; }
+.settings li { border-top: 1px solid var(--line); }
+.settings li:last-child { border-bottom: 1px solid var(--line); }
+.settings a { display: flex; align-items: center; gap: 14px; padding: 10px var(--gutter); text-decoration: none; }
+.settings span { flex: 1; display: grid; gap: 2px; }
+.settings strong { font-size: 17px; font-weight: 800; line-height: 1.2; }
+.settings small { color: var(--mut); font-size: 13px; }
+.settings .icon:last-child { width: 16px; height: 16px; color: var(--mut); }
 .notice { padding: 8px var(--gutter); }
 
 .summary { display: flex; align-items: center; gap: 8px; padding: 4px var(--gutter) 10px; color: var(--mut); font-weight: 600; font-size: 12.5px; line-height: 1.2; }
 .summary b { color: var(--ink); font-size: 31px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; padding-top: 4px; }
 
+.enable-all { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 2px var(--gutter) 12px; }
+.enable-all small { flex: 1 1 180px; color: var(--mut); font-size: 13px; }
 .sources > li { border-top: 1px solid var(--line); }
 .sources > li:last-child { border-bottom: 1px solid var(--line); }
 .row { display: flex; align-items: center; }
@@ -70,6 +94,8 @@ h1 { font-size: 16px; font-weight: 800; }
 .credit { padding: 14px var(--gutter); color: var(--mut); font-size: 13px; }
 
 .panel { display: grid; gap: 14px; padding: 2px var(--gutter) 16px; }
+.panel .link { gap: 7px; }
+.panel > a, .panel section > a { display: inline-flex; align-items: center; justify-self: start; gap: 7px; }
 .panel section { display: grid; gap: 6px; }
 .panel ol { padding-left: 18px; }
 .panel h3 { font-size: 13px; font-weight: 800; }
@@ -78,8 +104,9 @@ h1 { font-size: 16px; font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 3px 14px 0;
-  border: 1px solid var(--mut); border-radius: 7px; font-weight: 600; overflow-wrap: normal; cursor: pointer;
+  border: 1px solid var(--mut); border-radius: 7px; font-weight: 600; overflow-wrap: normal; cursor: pointer; gap: 7px;
 }
+.button .icon { width: 18px; height: 18px; margin-top: -3px; }
 .button.main { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .button input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .button:focus-within { outline: 3px solid var(--acc); outline-offset: 2px; }
@@ -112,9 +139,10 @@ h1 { font-size: 16px; font-weight: 800; }
 .people li { padding-top: 10px; border-top: 1px solid var(--line); }
 .people li strong { margin-right: 10px; font-size: 17px; font-weight: 800; line-height: 1.2; }
 .people li .actions { gap: 0 20px; }
+.people li .link { gap: 7px; }
 .people form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .given { display: grid; justify-items: start; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .given h2 { font-size: 15px; font-weight: 800; }
 .given output { font-size: 24px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; user-select: all; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

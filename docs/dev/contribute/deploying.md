@@ -112,7 +112,8 @@ Then open the site, enter the code, and touch « Tester » on a source.
 ## Back up
 
 Everything is in the volume, in `kairos.db`. Fetched data comes back by itself; tokens, imported files, people, and what
-they keep (favourites, notes, radar) do not.
+they keep (favourites, notes, radar) do not. The streets of the map are beside it, in `streets/`: about 320 MB, twice that while
+they are renewed. No need to save them, one button fetches them again.
 
 Once a day, after 14:00 UTC, the server writes a checked copy in `backups/`, on the same volume: `kairos-1.db` on Monday to
 `kairos-7.db` on Sunday, each replaced a week later. The log says `backup: kairos-1.db written`, or `backup: failed` and why.

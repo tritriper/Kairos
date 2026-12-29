@@ -17,7 +17,7 @@ The step-by-step procedure is in `.ia/skills/git-workflow/SKILL.md` → *Release
 | tag `vX.Y.Z` on `main`  | `release.yml`  | image `ghcr.io/tritriper/kairos:X.Y.Z` + GitHub Release      |
 
 The release stops before building anything if the tag is not on `main`, has no section in `CHANGELOG.md`, or differs from
-the version in `package.json`, which the *État* page shows.
+the version in `package.json`, which the *Réglages* page shows.
 
 ## Deploying
 

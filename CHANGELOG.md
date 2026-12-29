@@ -6,6 +6,29 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+### Added
+
+- *Réglages*, the gear at the top of the home page: *Sources*, *Personnes* and what was the *État* page, all in one place.
+- A real map: streets, names, parks and buildings of the whole country, sharp at any zoom, in light and dark. To fetch once, on the *Carte* line of *Sources*.
+- *Garder les rues*, in *Réglages*: the map with its streets works without network, for about 320 MB on the phone.
+- *Tout activer*, on the *Sources* page: every source that is ready, in one touch, except the sites that must agree first.
+- When nothing is there, a button shows the first distance where something is, and how much.
+
+### Changed
+
+- Clearer names on the *Sources* page: *DOC, campings* and *DOC, randos* no longer look the same, *Auckland* and *Central Otago* say where they are.
+- Icons replace the texts at the top of each page, and join the names of the four views at the bottom.
+- More buttons are now icons: favourite, done, map, directions, dates, update and leave, which now asks first.
+- What has already begun shows its last day in the list, instead of today for all of them.
+- Each line of the list has the sign and the colour of its type, as in *Horizon*, and what is only unknown takes one word: « horaires ? ».
+
+### Fixed
+
+- The cross of the chosen place no longer covers the number of ideas gathered there on the map.
+- Coming back from *Réglages* or *Sources* keeps the place, the dates and the line of the list you were at.
+
 ## [0.2.1] - 2026-12-29
 
 ### Fixed
@@ -75,7 +98,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.2.1...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.3.0...dev
+[0.3.0]: https://github.com/tritriper/Kairos/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/tritriper/Kairos/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/tritriper/Kairos/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/tritriper/Kairos/compare/v0.1.0...v0.1.1

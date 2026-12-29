@@ -116,6 +116,16 @@ for (const [name, answer] of Object.entries(useless)) {
   });
 }
 
+test('a list that may become empty does', async () => {
+  await openedOnce();
+  server(list([], '"0"'));
+  const kept = new Kept<string>('/things', { canEmpty: true });
+  await kept.load();
+  await kept.check();
+  assert.deepEqual(kept.get().items, []);
+  assert.equal(kept.get().failure, null);
+});
+
 test('a refused code erases the copy', async () => {
   await openedOnce();
   server(refused);
