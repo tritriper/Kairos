@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { opportunity } from './example.ts';
-import { byAnyId, linksOf, toIdeas, type Idea } from './ideas.ts';
+import { byAnyId, isFrom, linksOf, toIdeas, type Idea } from './ideas.ts';
 
 const on = (start: string, end: string | null = start): Opportunity['time'] => ({ kind: 'dated', slots: [{ start, end }] });
 const event = (id: string, name: string, part: Partial<Opportunity> = {}) => opportunity(id, { name, time: on('2030-02-09'), ...part });
@@ -16,6 +16,11 @@ test('a festival given by three sources is one idea, the rest does not move', ()
   assert.deepEqual(ids(ideas), [['one:1', 'three:1', 'two:1'], ['one:lake']]);
   assert.equal(ideas[1], lake);
   assert.equal(byAnyId(ideas).get('two:1'), ideas[0]);
+});
+
+test('an idea is from each of its sources', () => {
+  const [idea] = toIdeas([event('one:1', 'Pukeko Festival'), event('two:1', 'Pukeko Festival')]);
+  assert.deepEqual(['one', 'two', 'three'].map((source) => isFrom(idea!, source)), [true, true, false]);
 });
 
 test('the best informed source speaks, the others fill in what it does not say', () => {

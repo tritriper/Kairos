@@ -9,7 +9,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Added
 
 - New source: about 1,300 walks of the Department of Conservation, read from its site every week, with distance, time, grade and seasonal closures.
-- New source, to unlock with an API login and turned off until then: the events of Eventfinda, for the whole country. Its terms ask for their agreement.
+- New source, to unlock with an API login and turned off until then: the events of Eventfinda, for the whole country. Its terms ask for their agreement, and *Powered by Eventfinda* shows on the screens that have its events.
 - *Effacer ses données*, on the *Sources* page: a source turned off can take away what it gave, on the server and on the phones.
 - *Petite balade*, a new tag for the radar: walks under 5 km and about an hour and a half.
 - New source: about 340 museums and art galleries from OpenStreetMap, read every week, a good third of them with their opening hours.

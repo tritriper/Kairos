@@ -23,6 +23,9 @@ const DURATION = ['Durée annoncée', 'À savoir sur la durée'];
 /** The identifiers under which an idea may have been kept. */
 export const idsOf = (idea: Pick<Idea, 'id' | 'others'>) => [idea.id, ...(idea.others ?? []).map((other) => other.id)];
 
+/** Whether a source gives this idea, alone or with others. */
+export const isFrom = (idea: Idea, sourceId: string) => [idea, ...(idea.others ?? [])].some((o) => o.source.id === sourceId);
+
 /** Every page to read about an idea: where each source talks of it, then the official ones, each once. */
 export function linksOf(idea: Idea) {
   const all = [idea, ...(idea.others ?? [])];
