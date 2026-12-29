@@ -17,11 +17,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ### Changed
 
-<<<<<<< HEAD
 - Events given by several sites are put together about twice as fast when one source has thousands of them.
-=======
 - A museum of the imported file and the same one from OpenStreetMap show as one, now with its hours when they are known.
->>>>>>> origin/dev
 - A walk of the imported file and the same one fetched from its site show as one, with your favourites, your notes and the ratings given by hand.
 
 ## [0.1.1] - 2026-12-29
