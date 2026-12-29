@@ -2,13 +2,13 @@ import { useMemo, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useIdeas } from '../data.tsx';
-import { Icon, type IconName } from '../Icon.tsx';
+import { Icon, IconButton, type IconName } from '../Icon.tsx';
 import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
 import { useIsMaintainer } from '../person.ts';
 import { SpaceTime } from '../spacetime/SpaceTime.tsx';
 import { TypeIcon } from '../spacetime/TypeIcon.tsx';
-import type { Display, Panel, View } from './address.ts';
+import { RADIUSES, type Display, type Panel, type View } from './address.ts';
 import { Credit } from './Credit.tsx';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
@@ -20,7 +20,7 @@ import { entryOf, likedKeys } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
 import { RadarIcon } from './Radar.tsx';
 import { Row } from './Row.tsx';
-import { byDay, select, type Area, type Found } from './select.ts';
+import { byDay, select, widen, type Area, type Found } from './select.ts';
 import { rangeText, typeText } from './texts.ts';
 import { useView } from './use-view.ts';
 import { WhenPanel } from './WhenPanel.tsx';
@@ -54,9 +54,11 @@ export function Explorer() {
   const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
   const isSearching = spot === 'here' && here === 'searching';
   const isToday = moment === 'aujourd-hui';
-  const selection = useMemo(() => {
+  const [selection, wider] = useMemo(() => {
     const area: Area = center && { lat: center.lat, lon: center.lon, radius };
-    return select(all, { area, range, interests, liked, isToday });
+    const asked = { area, range, interests, liked, isToday };
+    const found = select(all, asked);
+    return [found, found.counts.size === 0 && found.hiddenByTags === 0 ? widen(all, asked, RADIUSES) : null];
   }, [all, center, radius, range, interests, liked, isToday]);
 
   const firstDay = dayOf(range.start);
@@ -128,12 +130,10 @@ export function Explorer() {
         </h1>
         {/* When only the moment differs, « Aujourd’hui » is just below. */}
         {spot !== 'here' && (
-          <button
-            className="icon-button" aria-label="Ici, aujourd’hui" title="Ici, aujourd’hui"
+          <IconButton
+            icon="locate" label="Ici, aujourd’hui"
             onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}
-          >
-            <Icon name="locate" />
-          </button>
+          />
         )}
         <Link className="icon-button" to={{ pathname: '/carnet', search }} aria-label="Carnet" title="Carnet"><Icon name="notebook" /></Link>
         <Link className="icon-button" to={{ pathname: '/reglages', search }} aria-label="Réglages" title="Réglages"><Icon name="settings" /></Link>
@@ -151,7 +151,7 @@ export function Explorer() {
           {Object.entries(SHORTCUTS).map(([key, label]) => (
             <button key={key} aria-pressed={moment === key} onClick={() => change({ moment: key as Shortcut, panel: view.panel === 'when' ? null : view.panel })}>{label}</button>
           ))}
-          <button className="opens" aria-pressed={typeof moment !== 'string'} {...toggler('when')}>Dates</button>
+          <button className="opens" aria-label="Dates" title="Dates" aria-pressed={typeof moment !== 'string'} {...toggler('when')}><Icon name="calendar" /></button>
         </nav>
         {view.panel === 'when' && (
           <WhenPanel moment={moment} now={now} onChange={(dates) => change({ moment: dates }, { replace: true })} />
@@ -160,7 +160,7 @@ export function Explorer() {
         {spot === 'here' && typeof here === 'string' && (
           <p className="notice" role="status">
             {NO_POSITION[here]}
-            {!isSearching && <button className="link" onClick={() => locate()}>Réessayer</button>}
+            {!isSearching && <IconButton icon="refresh" label="Réessayer" onClick={() => locate()} />}
           </p>
         )}
         {!isSearching && (
@@ -171,7 +171,7 @@ export function Explorer() {
                   const count = selection.counts.get(type)!;
                   return (
                     <button key={type} aria-pressed={isOn(interests, type)} onClick={() => interestsStore.set(toggle(interests, type))}>
-                      <b>{count}{(display === 'horizon' || display === 'relief') && <TypeIcon type={type} />}</b> {typeText(type, count)}
+                      <b>{count}<TypeIcon type={type} /></b> {typeText(type, count)}
                     </button>
                   );
                 })}
@@ -192,6 +192,11 @@ export function Explorer() {
                 {all.length === 0 ? <span>Aucune donnée pour l’instant. {runsSources && <Link to="/sources">Active une source ou importe un fichier</Link>}</span>
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
+                {wider && (
+                  <button className="link" onClick={() => change(wider.radius === null ? { spot: 'country' } : { radius: wider.radius })}>
+                    Voir {wider.radius === null ? 'tout le pays' : `à ${wider.radius} km`} ({wider.count.toLocaleString('fr')})
+                  </button>
+                )}
               </p>
             )}
             {display === 'map' && (

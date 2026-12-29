@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { opportunity } from './example.ts';
 import { DEFAULT_INTERESTS, setLevel, toggle } from './interests.ts';
-import { byDay, distance, outlook, possible, select, sessionsOf, type Found } from './select.ts';
+import { byDay, distance, outlook, possible, select, sessionsOf, widen, type Found } from './select.ts';
 
 const PLACE = { name: 'Taupō', lat: -38.69, lon: 176.07, exact: true, island: 'north' as const };
 const AREA = { lat: -38.69, lon: 176.07, radius: 30 };
@@ -232,4 +232,13 @@ test('every session of the range is known, not only the first', () => {
   assert.deepEqual(sessionsOf(weekly('Mo,Sa 08:00-12:00'), WEEK).map(({ start }) => start), ['2030-02-11T08:00', '2030-02-16T08:00']);
   assert.deepEqual(sessionsOf(weekly(null), WEEK), []);
   assert.deepEqual(sessionsOf(walk(2), WEEK), []);
+});
+
+test('with nothing around, the first distance where something is, or the whole country', () => {
+  const near = event('at 44 km', DAY, DAY, { place: { ...PLACE, lat: -39.09 } });
+  const far = event('at 300 km', DAY, DAY, { place: { ...PLACE, lat: -41.4 } });
+  assert.deepEqual(widen([near, near, far], usual, [10, 30, 60, 100]), { radius: 60, count: 2 });
+  assert.deepEqual(widen([far], usual, [10, 30, 60, 100]), { radius: null, count: 1 });
+  assert.equal(widen([], usual, [10, 30, 60, 100]), null);
+  assert.equal(widen([near], { ...usual, area: null }, [60]), null);
 });

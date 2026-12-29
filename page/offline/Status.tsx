@@ -6,6 +6,7 @@ import { isMaintainer } from '../../shared/person.ts';
 import { api, isRefused } from '../api.ts';
 import { checkAll, forgetAll, kept, useOpportunities } from '../data.tsx';
 import { dayText } from '../explore/texts.ts';
+import { IconButton } from '../Icon.tsx';
 import { personStore } from '../person.ts';
 import { useNow } from '../use-now.ts';
 import { phoneStore } from './phone.ts';
@@ -24,7 +25,13 @@ export function Status() {
   const failing = useFailingSources(!isChecking && !failure);
   return (
     <div className="status">
-      <h2>{isReady ? 'Prêt hors ligne' : 'Pas encore prêt hors ligne'}</h2>
+      <div className="ready">
+        <h2>{isReady ? 'Prêt hors ligne' : 'Pas encore prêt hors ligne'}</h2>
+        <IconButton
+          icon="refresh" label={isChecking ? 'Mise à jour…' : 'Mettre à jour'} className={isChecking ? 'turning' : ''}
+          disabled={isChecking} onClick={() => void checkAll()}
+        />
+      </div>
       {!isPageKept && <p className="warn">La page n’est pas encore gardée sur ce téléphone. Laisse-la ouverte avec du réseau.</p>}
       {!isSaved && <p className="warn">Les données n’ont pas pu être gardées : il manque peut-être de la place sur ce téléphone.</p>}
       {!places.isSaved && (
@@ -61,12 +68,9 @@ export function Status() {
           {failing.length === 1 ? 'Source en panne' : 'Sources en panne'} : {failing.join(', ')}. Les dernières données sont gardées.
         </p>
       )}
-      <div className="actions">
-        <button className="button" disabled={isChecking} onClick={() => void checkAll()}>
-          {isChecking ? 'Mise à jour…' : 'Mettre à jour'}
-        </button>
-        {hasNewPage && <button className="button main" onClick={() => location.reload()}>Ouvrir la nouvelle version</button>}
-      </div>
+      {hasNewPage && (
+        <div className="actions"><button className="button main" onClick={() => location.reload()}>Ouvrir la nouvelle version</button></div>
+      )}
       <Access />
       <section>
         <h2>{all.length.toLocaleString('fr')} fiches, par site</h2>
@@ -93,6 +97,7 @@ function Access() {
   const [error, setError] = useState<string | null>(null);
 
   async function leave() {
+    if (!window.confirm('Sortir ? Il faudra ton code pour revenir.')) return;
     try {
       // Without the server, the copy could not come back: stay in.
       await api.close();
@@ -109,7 +114,7 @@ function Access() {
   return (
     <section className="access">
       <p>{isMaintainer(person) ? 'Entré avec le code du mainteneur' : `Entré avec le code de ${person.name}`}</p>
-      <button className="link" onClick={leave}>Sortir</button>
+      <IconButton icon="leave" label="Sortir" onClick={leave} />
       {error && <p className="warn" role="alert">{error}</p>}
     </section>
   );

@@ -4,6 +4,7 @@ import type { NewCode, PersonView } from '../shared/person.ts';
 import { api, isRefused } from './api.ts';
 import { Back } from './Back.tsx';
 import { forgetAll } from './data.tsx';
+import { Icon, IconButton } from './Icon.tsx';
 
 /** For the maintainer: one code per person, to give or to take back. */
 export function People() {
@@ -73,16 +74,14 @@ export function People() {
             <ul>
               {people.map((person) => (
                 <li key={person.id}>
-                  <strong>{person.name}</strong>
-                  {!person.hasCode && <small className="warn">sans code, n’entre plus</small>}
-                  <div className="actions">
-                    <button className="link" disabled={isBusy} onClick={() => renew(person)}>
-                      {person.hasCode ? 'Nouveau code' : 'Donner un code'}
-                    </button>
-                    {person.hasCode
-                      ? <button className="link" disabled={isBusy} onClick={() => takeBack(person)}>Retirer le code</button>
-                      : <button className="link" disabled={isBusy} onClick={() => erase(person)}>Effacer</button>}
+                  <div>
+                    <strong>{person.name}</strong>
+                    {!person.hasCode && <small className="warn">sans code, n’entre plus</small>}
                   </div>
+                  <IconButton icon="key" label={person.hasCode ? 'Nouveau code' : 'Donner un code'} disabled={isBusy} onClick={() => renew(person)} />
+                  {person.hasCode
+                    ? <IconButton icon="ban" label="Retirer le code" disabled={isBusy} onClick={() => takeBack(person)} />
+                    : <IconButton icon="trash" label="Effacer" disabled={isBusy} onClick={() => erase(person)} />}
                 </li>
               ))}
             </ul>
@@ -91,7 +90,7 @@ export function People() {
                 Prénom
                 <input name="name" required maxLength={40} autoComplete="off" />
               </label>
-              <button className="button" disabled={isBusy}>Ajouter</button>
+              <IconButton icon="add" label="Ajouter" className="boxed" disabled={isBusy} />
             </form>
           </>
         )}
@@ -109,7 +108,7 @@ function Given({ person, code }: NewCode) {
       <h2>Code de {person.name}</h2>
       <output>{code}</output>
       <p>Il ne sera plus jamais affiché. Envoie-le avec l’adresse du site.</p>
-      <button className="button main" onClick={copy}>{isCopied ? 'Copié' : 'Copier'}</button>
+      <button className="button main" onClick={copy}><Icon name={isCopied ? 'check' : 'copy'} />{isCopied ? 'Copié' : 'Copier'}</button>
     </section>
   );
 }

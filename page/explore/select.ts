@@ -99,6 +99,18 @@ export function select(
   return selection;
 }
 
+/** When nothing is there: the first distance where something is, or the whole country (null), and how many. */
+export function widen(all: Idea[], asked: Parameters<typeof select>[1], radiuses: number[]): { radius: number | null; count: number } | null {
+  const { area } = asked;
+  if (!area) return null;
+  for (const radius of [...radiuses.filter((km) => km > area.radius), null]) {
+    const { dated, always, sleep } = select(all, { ...asked, area: radius === null ? null : { ...area, radius } });
+    const count = dated.length + always.length + sleep.length;
+    if (count > 0) return { radius, count };
+  }
+  return null;
+}
+
 function byPoints(a: Found, b: Found): number {
   return b.points - a.points || compare(startOf(a), startOf(b)) || compare(a.opportunity.id, b.opportunity.id);
 }
