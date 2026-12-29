@@ -3,9 +3,11 @@ import { Navigate, Outlet, redirect, useRevalidator, useRouteError } from 'react
 import type { Model, Tile, Track } from '../shared/map.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
 import type { PlaceName } from '../shared/place-name.ts';
+import type { StreetsFile } from '../shared/streets.ts';
 import { ApiError, isRefused } from './api.ts';
 import { toIdeas, type Idea } from './explore/ideas.ts';
 import { Kept } from './offline/kept.ts';
+import { forgetStreets, openStreets, streetsStore } from './map/streets.ts';
 import { lookForNewPage, protectStorage } from './offline/phone.ts';
 
 /** Coming back to the page asks the server again after this long. */
@@ -20,18 +22,26 @@ export const kept = {
   tracks: new Kept<Track>('/map/tracks'),
   model: new Kept<Model>('/map/model'),
   tiles: new Kept<Tile>('/map/tiles', TILES_TIMEOUT_MS),
+  /** Which streets the server has, at most one. The file itself: see map/streets.ts. */
+  streets: new Kept<StreetsFile>('/map/streets/file'),
 };
 const all = Object.values(kept);
 export const checkAll = () => Promise.all(all.map((one) => one.check()));
-export const forgetAll = () => Promise.all(all.map((one) => one.forget()));
+export const forgetAll = () => Promise.all([...all.map((one) => one.forget()), forgetStreets()]);
+
+// A refused code erases the streets like the rest.
+kept.streets.subscribe(() => {
+  if (isRefused(kept.streets.get().failure) && streetsStore.get().saved) void forgetStreets();
+});
 
 /** Loads the opportunities once for all the screens that explore them. */
 export const dataRoute = {
   loader: async () => {
     try {
       await kept.opportunities.load();
+      void openStreets();
       // Not awaited: the list does without them, but they must be there before the network goes.
-      for (const one of [kept.places, kept.tracks, kept.model, kept.tiles]) void one.load().catch(() => undefined);
+      for (const one of [kept.places, kept.tracks, kept.model, kept.tiles, kept.streets]) void one.load().catch(() => undefined);
       return null;
     } catch (error) {
       if (isRefused(error)) throw redirect('/code');

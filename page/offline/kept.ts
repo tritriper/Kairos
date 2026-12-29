@@ -37,6 +37,7 @@ export class Kept<T> {
 
   get = () => this.#store.get();
   use = () => this.#store.use();
+  subscribe = (listener: () => void) => this.#store.subscribe(listener);
 
   /** Resolves as soon as there is something to show. Throws when there is nothing on the phone nor from the server. */
   async load(): Promise<void> {

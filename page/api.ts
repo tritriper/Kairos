@@ -1,6 +1,7 @@
 import type { SourceView, TestReport } from '../shared/api.ts';
 import type { MapSummary } from '../shared/map.ts';
 import type { NewCode, PersonView } from '../shared/person.ts';
+import type { StreetsState } from '../shared/streets.ts';
 
 /** The server refused, with a sentence to show. Status 0: it could not be reached. */
 export class ApiError extends Error {
@@ -54,6 +55,14 @@ export async function readIfNewer(path: string, etag: string | null, signal: Abo
   return { text, etag: response.headers.get('ETag') };
 }
 
+/** Some bytes of the file of the streets, fewer at its end. */
+export async function streetBytes(version: string, from: number, length: number, init: RequestInit): Promise<ArrayBuffer> {
+  const response = await send(`/map/streets/parts/${encodeURIComponent(version)}?from=${from}&length=${length}`, init);
+  return response.arrayBuffer().catch(() => {
+    throw new ApiError(0, UNREACHABLE);
+  });
+}
+
 const person = (id: string) => `/people/${encodeURIComponent(id)}`;
 const source = (id: string) => `/sources/${encodeURIComponent(id)}`;
 
@@ -72,6 +81,8 @@ export const api = {
   deletePerson: (id: string) => call<void>('DELETE', person(id)),
   map: () => call<MapSummary>('GET', '/map'),
   importMap: (file: File) => call<MapSummary>('POST', '/map', file),
+  streets: () => call<StreetsState>('GET', '/map/streets'),
+  fetchStreets: () => call<StreetsState>('POST', '/map/streets'),
   sources: () => call<SourceView[]>('GET', '/sources'),
   enable: (id: string, enabled: boolean) => call<SourceView>('PUT', `${source(id)}/enabled`, { enabled }),
   test: (id: string) => call<TestReport>('POST', `${source(id)}/test`),
