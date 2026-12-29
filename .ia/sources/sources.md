@@ -45,7 +45,7 @@ Météo (C1 à C3) : pas dans la première version.
 ## 3. Dormir
 | ID | Source | Donne | Accès | Hors ligne | Rythme | État |
 |---|---|---|---|---|---|---|
-| D1 | OpenStreetMap, extrait NZ de Geofabrik | Auberges, campings, commerces, douches, horaires | Fichier quotidien | Oui, ODbL | Mois | ✅ |
+| D1 | OpenStreetMap. **Branché : musées**, par Postpass, `postpass.geofabrik.de/api/interpreter` (requête SQL en POST, réponse GeoJSON, sans clé). Chercher un tag avec `tags @> '{…}'` : avec `->>`, la requête dépasse le temps permis | Auberges, campings, commerces, douches, horaires | Un appel par semaine, vu en direct le 29/12/2026. Postpass demande un usage léger et refuse les essais répétés d'agents : garder une réponse et travailler dessus. Overpass bloque pour des heures une adresse partagée. L'extrait NZ de Geofabrik reste possible, en fichier quotidien | Oui, ODbL, citer OpenStreetMap | Mois | ✅ |
 | D2 | BBH | Plus de 80 auberges indépendantes | ⚠️ bbh.co.nz renvoyait vers un site sans rapport pendant l'audit. Ne pas ouvrir ni intégrer ce lien ; vrai site à retrouver | — | Mois | 🟡 |
 | D3 | YHA, yha.co.nz/hostels | Auberges YHA. YHA a fermé ses auberges gérées en direct fin 2021 ; le réseau actuel est plus petit | Site | À demander | Mois | 🟡 |
 | D4 | Hostelz, hostelz.com | 248 auberges, prix comparés | Lien | — | Jours | 🟡 |

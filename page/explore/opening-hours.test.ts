@@ -42,8 +42,30 @@ test('a range of days can go over Sunday', () => {
   assert.deepEqual([MONDAY, TUESDAY, SATURDAY].map((day) => hours(day).length), [1, 0, 1]);
 });
 
+/** When it closes on each of these days. */
+const open = (text: string, ...days: string[]) => days.map((day) => readHours(text)!(day)[0]?.end?.slice(11) ?? null);
+
+test('months and dates come back every year', () => {
+  assert.deepEqual(open('Nov-Apr Mo-Su,PH 10:00-17:00; May-Oct Mo-Su,PH 10:00-16:00', '2030-04-30', '2030-05-01', '2030-12-31'), ['17:00', '16:00', '17:00']);
+  assert.deepEqual(open('Oct-Apr 10:00-17:00; May-Sep closed', '2030-02-11', '2030-09-30'), ['17:00', null]);
+  assert.deepEqual(open('Jan-Apr: We 13:00-16:00; Jan-Apr: Th-Su 10:30-15:00', '2030-02-13', '2030-02-14', '2030-02-11', '2030-06-05'), ['16:00', '15:00', null, null]);
+  assert.deepEqual(open('Mo-Su,PH 10:00-17:00; Dec 25,26: off', '2030-12-24', '2030-12-25', '2030-12-26'), ['17:00', null, null]);
+  assert.deepEqual(open('10:00-17:00; Jun 30,Dec 25 off', '2030-06-30', '2030-06-29'), [null, '17:00']);
+  assert.deepEqual(open('Su 11:00-15:00; Dec 26-Jan 24: 11:00-16:30', '2030-12-26', '2031-01-24', '2031-01-25'), ['16:30', '16:30', null]);
+});
+
+test('a comma after hours adds hours', () => {
+  const hours = readHours('Mo-Fr 10:00-12:00, Mo 14:00-16:00, Sa-Su 11:00-16:00')!;
+  assert.deepEqual([MONDAY, TUESDAY, SATURDAY].map((day) => hours(day).map(({ start }) => start.slice(11))), [['10:00', '14:00'], ['10:00'], ['11:00']]);
+});
+
+test('the reason why it is closed does not matter', () => {
+  assert.deepEqual(readHours('closed "for works; until spring"')!(MONDAY), []);
+  assert.deepEqual(readHours('10:00-17:00; Dec 25 closed "Christmas Day"')!('2030-12-25'), []);
+});
+
 test('what is not understood is said, not guessed', () => {
-  for (const text of ['Nov-Mar 10:00-17:00', 'sunrise-sunset', 'sur rendez-vous', '', 'Mo 25:00-26:00']) {
+  for (const text of ['easter 10:00-17:00', 'Mo-We "by appointment"; Th 10:00-17:00', 'sunrise-sunset', 'sur rendez-vous', '', 'Mo 25:00-26:00']) {
     assert.equal(readHours(text), null, text);
   }
 });

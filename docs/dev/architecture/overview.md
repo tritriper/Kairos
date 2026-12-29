@@ -61,6 +61,7 @@ only draw.
 | `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
 | `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
 | `ideas.ts`         | puts together the sheets of one event; `duplicates.ts` says which ones are the same     |
+| `museums.ts`       | says which sheets are one museum, by name and position                                  |
 | `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |

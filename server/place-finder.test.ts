@@ -123,3 +123,9 @@ test('an unknown town is refused, even when the venue has the name of a village'
   assert.equal(find('Auckland', 'Otago'), 'région, pas ville : « Auckland »');
   assert.equal(find('Lincoln', 'Atlantide'), 'région inconnue : « Atlantide »');
 });
+
+test('a position has the name of its town rather than of a suburb', () => {
+  assert.equal(finder.nameAt({ lat: -36.81, lon: 174.7 }), 'Kumeū');
+  assert.equal(finder.nameAt({ lat: -43.42, lon: 170.19 }), 'Franz Josef/Waiau');
+  assert.equal(finder.nameAt({ lat: -46.9, lon: 168.1 }), null);
+});

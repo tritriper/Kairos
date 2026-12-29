@@ -10,9 +10,12 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 - New source: about 1,300 walks of the Department of Conservation, read from its site every week, with distance, time, grade and seasonal closures.
 - *Petite balade*, a new tag for the radar: walks under 5 km and about an hour and a half.
+- New source: about 340 museums and art galleries from OpenStreetMap, read every week, a good third of them with their opening hours.
+- Opening hours that change with the season, or close on a date such as 25 December, are now understood.
 
 ### Changed
 
+- A museum of the imported file and the same one from OpenStreetMap show as one, now with its hours when they are known.
 - A walk of the imported file and the same one fetched from its site show as one, with your favourites, your notes and the ratings given by hand.
 
 ## [0.1.1] - 2026-12-29

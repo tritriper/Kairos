@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { fr } from 'zod/locales';
 import type { OptionalField, Rejection } from '../shared/api.ts';
 import {
-  draftSchema, islandAt, lastMoment, placeToFindSchema, type Draft, type Opportunity,
+  draftSchema, islandAt, lastMoment, placeToFindSchema, placeToNameSchema, type Draft, type Opportunity,
 } from '../shared/opportunity.ts';
 import type { ReadContext, Source } from '../sources/source.ts';
 import { distanceKm, type PlaceFinder } from './place-finder.ts';
@@ -74,7 +74,7 @@ export async function readSource(source: Source, options: ReadOptions): Promise<
     }
     if (draft !== null) {
       // Outside the `try`: without the place names, the whole read is incomplete.
-      const finder = isToFind(draft) ? await options.places?.finder(fetchPlaces) : undefined;
+      const finder = needsPlaces(draft) ? await options.places?.finder(fetchPlaces) : undefined;
       const outcome = finder ? locate(draft, finder) : draft;
       const result = typeof outcome === 'string' ? outcome : complete(source, outcome, now);
       if (typeof result === 'string') reject(result, item);
@@ -109,10 +109,16 @@ async function* interruptible<T>(items: AsyncIterable<T>, signal: AbortSignal): 
 }
 
 // An imported file may hold anything.
-const isToFind = (draft: Draft) => typeof draft.place === 'object' && draft.place !== null && 'near' in draft.place;
+const needsPlaces = ({ place }: Draft) => typeof place === 'object' && place !== null && ('near' in place || !('name' in place));
 
-/** Gives a draft the position of its town, or says in one line why it cannot. */
+/** Gives a draft the position of its town, or the town of its position, or says in one line why it cannot. */
 function locate(draft: Draft, finder: PlaceFinder): Draft | string {
+  if (!('near' in draft.place)) {
+    const point = placeToNameSchema.safeParse(draft.place);
+    if (!point.success) return firstIssue(point.error, 'place');
+    const name = finder.nameAt(point.data);
+    return name === null ? 'aucun lieu connu à cet endroit' : { ...draft, place: { name, ...point.data, exact: true } };
+  }
   const checked = placeToFindSchema.safeParse(draft.place);
   if (!checked.success) return firstIssue(checked.error, 'place');
   const { name, near, region, lat, lon } = checked.data;
