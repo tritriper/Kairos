@@ -90,6 +90,9 @@ spec:
         paths: [{ path: /, pathType: Prefix, backend: { service: { name: kairos, port: { number: 80 } } } }]
 ```
 
+The volume may be on a network (NFS): see [ADR 0019](../../adr/0019-network-volume-and-backups/). Then the backup below matters
+even more.
+
 HTTPS is required: the session cookie is not sent without it. The pod needs outbound HTTPS to reach the sources.
 
 ## The image
@@ -108,5 +111,22 @@ Then open the site, enter the code, and touch « Tester » on a source.
 
 ## Back up
 
-Everything is in the volume, in `kairos.db`. Fetched data comes back by itself; tokens, imported
-files, people, and what they keep (favourites, notes, radar) do not.
+Everything is in the volume, in `kairos.db`. Fetched data comes back by itself; tokens, imported files, people, and what
+they keep (favourites, notes, radar) do not.
+
+Once a day, after 14:00 UTC, the server writes a checked copy in `backups/`, on the same volume: `kairos-1.db` on Monday to
+`kairos-7.db` on Sunday, each replaced a week later. The log says `backup: kairos-1.db written`, or `backup: failed` and why.
+
+These copies do not survive the volume: send them elsewhere every day, for example with a `CronJob` that mounts the volume
+read-only on the same machine. Take only `kairos-[1-7].db`, never `kairos.db` itself while the server runs. A copy holds
+personal notes and encrypted tokens: keep it private, and keep `KAIROS_SECRET_KEY` somewhere else.
+
+## Restore
+
+1. Stop the server and wait until its pod is gone.
+2. In the volume, move `kairos.db` aside, with `kairos.db-journal` and `kairos.db-wal` if they exist: SQLite would apply
+   them to the restored copy.
+3. Copy the chosen `kairos-N.db` to `kairos.db`, owned by user 1000.
+4. Start the server. With the same `KAIROS_SECRET_KEY`, tokens and sessions still work.
+
+A phone sends back what it kept since that copy the next time it opens the site.

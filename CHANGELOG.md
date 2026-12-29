@@ -41,6 +41,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Intérêts* are copied to the server too, and come back after a reinstallation.
 - *État* page: whose code this phone has, and « Sortir », moved there from *Sources*.
 - *État* page: the version of Kairos this phone has.
+- The server keeps a copy of everything it holds, one a day for the last seven days, and its database accepts a network volume.
 
 ### Fixed
 

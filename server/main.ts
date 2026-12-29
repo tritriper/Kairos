@@ -3,6 +3,7 @@ import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { sources } from '../sources/index.ts';
 import { createApp } from './app.ts';
+import { Backups } from './backups.ts';
 import { readConfig } from './config.ts';
 import { Runner } from './runner.ts';
 import { Sessions } from './session.ts';
@@ -15,6 +16,7 @@ await rm(importDir, { recursive: true, force: true });
 
 const store = new Store(config.dataDir);
 const runner = new Runner(store, sources, config.secretKey);
+const backups = new Backups(store, path.join(config.dataDir, 'backups'));
 const app = createApp({
   store,
   runner,
@@ -26,10 +28,12 @@ const app = createApp({
 const serverOptions = { requestTimeout: 3_600_000 };
 const server = serve({ fetch: app.fetch, port: config.port, serverOptions }, ({ port }) => console.log(`Kairos on port ${port}`));
 runner.start();
+backups.start();
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(signal, async () => {
     server.close();
+    backups.stop();
     await runner.stop();
     store.close();
     process.exit(0);

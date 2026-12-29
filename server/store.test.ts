@@ -40,3 +40,35 @@ test('the favourites kept when there was a single code stay with the maintainer'
     await rm(folder, { recursive: true });
   }
 });
+
+test('a database left in WAL mode is read, then changed to the mode for a network volume', async () => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'kairos-'));
+  try {
+    const file = path.join(folder, 'kairos.db');
+    new Store(folder).close();
+    const old = new DatabaseSync(file);
+    old.exec("PRAGMA journal_mode = WAL; INSERT INTO person (id, name) VALUES ('a', 'Alex');");
+    old.close();
+    const store = new Store(folder);
+    assert.equal(store.people()[0]?.name, 'Alex');
+    store.close();
+    const after = new DatabaseSync(file);
+    assert.equal(after.prepare('PRAGMA journal_mode').get()?.journal_mode, 'delete');
+    after.close();
+  } finally {
+    await rm(folder, { recursive: true });
+  }
+});
+
+test('nothing else can open the database while the server has it', async () => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'kairos-'));
+  try {
+    const store = new Store(folder);
+    const other = new DatabaseSync(path.join(folder, 'kairos.db'));
+    assert.throws(() => other.prepare('SELECT * FROM person').all(), /locked/);
+    other.close();
+    store.close();
+  } finally {
+    await rm(folder, { recursive: true });
+  }
+});

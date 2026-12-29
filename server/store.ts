@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { closeSync, fsyncSync, mkdirSync, openSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Rejection } from '../shared/api.ts';
@@ -88,7 +88,8 @@ export class Store {
   constructor(dataDir: string | null) {
     if (dataDir) mkdirSync(dataDir, { recursive: true });
     this.#db = new DatabaseSync(dataDir ? path.join(dataDir, 'kairos.db') : ':memory:');
-    this.#db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+    // The volume may be on a network, where WAL is not safe and locks are fragile: one lock, kept until the end. See ADR 0019.
+    this.#db.exec('PRAGMA busy_timeout = 5000; PRAGMA locking_mode = EXCLUSIVE; PRAGMA journal_mode = DELETE; BEGIN EXCLUSIVE; COMMIT;');
     const row = this.#db.prepare('PRAGMA user_version').get() as { user_version: number };
     for (const [index, sql] of MIGRATIONS.entries()) {
       if (index < row.user_version) continue;
@@ -98,6 +99,29 @@ export class Store {
 
   close(): void {
     this.#db.close();
+  }
+
+  /** Writes a complete copy in a new file, and reads it again to be sure. On failure, no file is left. */
+  copyTo(file: string): void {
+    try {
+      this.#db.prepare('VACUUM INTO ?').run(file);
+      const copy = new DatabaseSync(file, { readOnly: true });
+      try {
+        const [first] = copy.prepare('PRAGMA integrity_check').all();
+        if (first?.integrity_check !== 'ok') throw new Error(`damaged copy: ${first?.integrity_check}`);
+      } finally {
+        copy.close();
+      }
+      const written = openSync(file, 'r+');
+      try {
+        fsyncSync(written);
+      } finally {
+        closeSync(written);
+      }
+    } catch (error) {
+      rmSync(file, { force: true });
+      throw error;
+    }
   }
 
   state(id: string): SourceState {
