@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { version } from '../../package.json';
 import { toNzLocal } from '../../shared/nz-time.ts';
 import { isMaintainer } from '../../shared/person.ts';
@@ -23,72 +23,66 @@ export function Status() {
   const { isPageKept, isProtected, hasNewPage } = phoneStore.use();
   const failing = useFailingSources(!isChecking && !failure);
   return (
-    <>
-      <header className="bar">
-        <h1>État</h1>
-        <Link className="link" to="/">Explorer</Link>
-      </header>
-      <main className="status">
-        <h2>{isReady ? 'Prêt hors ligne' : 'Pas encore prêt hors ligne'}</h2>
-        {!isPageKept && <p className="warn">La page n’est pas encore gardée sur ce téléphone. Laisse-la ouverte avec du réseau.</p>}
-        {!isSaved && <p className="warn">Les données n’ont pas pu être gardées : il manque peut-être de la place sur ce téléphone.</p>}
-        {!places.isSaved && (
-          <p className="warn">
-            {places.isChecking ? 'Les noms de lieux arrivent.' : 'Les noms de lieux manquent : sans réseau, tu ne pourras pas chercher une ville.'}
-          </p>
-        )}
-        {!map.every((part) => part.isSaved) && (
-          <p className="warn">
-            {map.some((part) => part.isChecking) ? 'La carte arrive.' : 'La carte manque : sans réseau, elle n’aura ni relief ni tracés.'}
-          </p>
-        )}
-        <dl>
-          <div>
-            <dt>Données</dt>
-            <dd>{checkedAt ? `à jour le ${instantText(checkedAt, now)}` : 'date inconnue'}</dd>
-          </div>
-          <div>
-            <dt>Stockage</dt>
-            <dd>
-              {isProtected
-                ? 'protégé : seule une suppression à la main l’efface'
-                : 'non protégé : le téléphone peut effacer la copie s’il manque de place. Installe Kairos sur l’écran d’accueil, puis rouvre-le.'}
-            </dd>
-          </div>
-          <div>
-            <dt>Version</dt>
-            <dd>{version}</dd>
-          </div>
-        </dl>
-        {failure && <p className="warn" role="status">Dernière mise à jour ratée. {failure.message}</p>}
-        {failing.length > 0 && (
-          <p className="warn">
-            {failing.length === 1 ? 'Source en panne' : 'Sources en panne'} : {failing.join(', ')}. Les dernières données sont gardées.
-          </p>
-        )}
-        <div className="actions">
-          <button className="button" disabled={isChecking} onClick={() => void checkAll()}>
-            {isChecking ? 'Mise à jour…' : 'Mettre à jour'}
-          </button>
-          {hasNewPage && <button className="button main" onClick={() => location.reload()}>Ouvrir la nouvelle version</button>}
+    <div className="status">
+      <h2>{isReady ? 'Prêt hors ligne' : 'Pas encore prêt hors ligne'}</h2>
+      {!isPageKept && <p className="warn">La page n’est pas encore gardée sur ce téléphone. Laisse-la ouverte avec du réseau.</p>}
+      {!isSaved && <p className="warn">Les données n’ont pas pu être gardées : il manque peut-être de la place sur ce téléphone.</p>}
+      {!places.isSaved && (
+        <p className="warn">
+          {places.isChecking ? 'Les noms de lieux arrivent.' : 'Les noms de lieux manquent : sans réseau, tu ne pourras pas chercher une ville.'}
+        </p>
+      )}
+      {!map.every((part) => part.isSaved) && (
+        <p className="warn">
+          {map.some((part) => part.isChecking) ? 'La carte arrive.' : 'La carte manque : sans réseau, elle n’aura ni relief ni tracés.'}
+        </p>
+      )}
+      <dl>
+        <div>
+          <dt>Données</dt>
+          <dd>{checkedAt ? `à jour le ${instantText(checkedAt, now)}` : 'date inconnue'}</dd>
         </div>
-        <Access />
-        <section>
-          <h2>{all.length.toLocaleString('fr')} fiches, par site</h2>
-          <ul>
-            {sites(all).map(({ name, count, readAt, isExpired }) => (
-              <li key={name}>
-                <span>{name}</span>
-                <small className={isExpired ? 'warn' : undefined}>
-                  {isExpired ? 'à revérifier, lu ' : 'lu '}{dayText(toNzLocal(readAt), now)}
-                </small>
-                <b>{count.toLocaleString('fr')}</b>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </main>
-    </>
+        <div>
+          <dt>Stockage</dt>
+          <dd>
+            {isProtected
+              ? 'protégé : seule une suppression à la main l’efface'
+              : 'non protégé : le téléphone peut effacer la copie s’il manque de place. Installe Kairos sur l’écran d’accueil, puis rouvre-le.'}
+          </dd>
+        </div>
+        <div>
+          <dt>Version</dt>
+          <dd>{version}</dd>
+        </div>
+      </dl>
+      {failure && <p className="warn" role="status">Dernière mise à jour ratée. {failure.message}</p>}
+      {failing.length > 0 && (
+        <p className="warn">
+          {failing.length === 1 ? 'Source en panne' : 'Sources en panne'} : {failing.join(', ')}. Les dernières données sont gardées.
+        </p>
+      )}
+      <div className="actions">
+        <button className="button" disabled={isChecking} onClick={() => void checkAll()}>
+          {isChecking ? 'Mise à jour…' : 'Mettre à jour'}
+        </button>
+        {hasNewPage && <button className="button main" onClick={() => location.reload()}>Ouvrir la nouvelle version</button>}
+      </div>
+      <Access />
+      <section>
+        <h2>{all.length.toLocaleString('fr')} fiches, par site</h2>
+        <ul>
+          {sites(all).map(({ name, count, readAt, isExpired }) => (
+            <li key={name}>
+              <span>{name}</span>
+              <small className={isExpired ? 'warn' : undefined}>
+                {isExpired ? 'à revérifier, lu ' : 'lu '}{dayText(toNzLocal(readAt), now)}
+              </small>
+              <b>{count.toLocaleString('fr')}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 

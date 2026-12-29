@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import type { NewCode, PersonView } from '../shared/person.ts';
 import { api, isRefused } from './api.ts';
+import { Back } from './Back.tsx';
 import { forgetAll } from './data.tsx';
 
 /** For the maintainer: one code per person, to give or to take back. */
@@ -60,8 +61,8 @@ export function People() {
   return (
     <>
       <header className="bar">
+        <Back parent="/reglages" />
         <h1>Personnes</h1>
-        <Link className="link" to="/sources">Sources</Link>
       </header>
       <main className="people">
         {error && <p className="warn" role="alert">{error}</p>}

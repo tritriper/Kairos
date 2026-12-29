@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import type { SourceView } from '../shared/api.ts';
 import { api, isRefused } from './api.ts';
+import { Back } from './Back.tsx';
 import { forgetAll } from './data.tsx';
 import { MapRow } from './MapRow.tsx';
 import { SourceRow } from './SourceRow.tsx';
@@ -48,11 +49,8 @@ export function Sources() {
   return (
     <>
       <header className="bar">
+        <Back parent="/reglages" />
         <h1>Sources</h1>
-        <span className="bar-links">
-          <Link className="link" to="/">Explorer</Link>
-          <Link className="link" to="/personnes">Personnes</Link>
-        </span>
       </header>
       <main>
         {error && <p className="warn notice" role="alert">{error}</p>}

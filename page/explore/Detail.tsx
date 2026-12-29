@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
+import { Back } from '../Back.tsx';
 import { useIdeas } from '../data.tsx';
+import { Icon } from '../Icon.tsx';
 import { openOn } from '../map/map-store.ts';
 import { writeView } from './address.ts';
 import { Credit } from './Credit.tsx';
@@ -31,15 +33,12 @@ export function Detail() {
   const { id } = useParams();
   // Links and favourites may name any of its sources.
   const o = useMemo(() => byAnyId(all).get(id!), [all, id]);
-  const navigate = useNavigate();
-  const { key, search } = useLocation();
-  // Back to the same line of the list; opened from a link, there is nothing to go back to.
-  const leave = () => (key === 'default' ? navigate({ pathname: '/', search }) : navigate(-1));
+  const { search } = useLocation();
   return (
     <>
       <header className="bar">
-        <button className="link" onClick={() => void leave()}>Retour</button>
-        <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
+        <Back />
+        <Link className="icon-button" to={{ pathname: '/carnet', search }} aria-label="Carnet" title="Carnet"><Icon name="notebook" /></Link>
       </header>
       <main className="detail">
         {o ? <Sheet key={o.id} opportunity={o} all={all} /> : <p className="notice">Cette fiche n’existe plus. Sa source ne la donne peut-être plus.</p>}

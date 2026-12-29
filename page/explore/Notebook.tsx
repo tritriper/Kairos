@@ -1,5 +1,5 @@
-import { Link, useLocation } from 'react-router';
 import type { Entry } from '../../shared/notebook.ts';
+import { Back } from '../Back.tsx';
 import { useIdeas } from '../data.tsx';
 import { Credit } from './Credit.tsx';
 import { dayOf, firstMinute } from './days.ts';
@@ -18,15 +18,14 @@ export function Notebook() {
   const notebook = notebookStore.use();
   const isCopied = notebookSync.state.use() === 'copied';
   const { center, now } = useView();
-  const { search } = useLocation();
   const byPage = pages(notebook, all);
   const shown = Object.values(byPage).flat().flatMap(({ idea }) => idea ?? []);
   const isEmpty = Object.values(byPage).every((entries) => entries.length === 0);
   return (
     <>
       <header className="bar">
+        <Back />
         <h1>Carnet</h1>
-        <Link className="link" to={{ pathname: '/', search }}>Explorer</Link>
       </header>
       <main className="explorer">
         {isEmpty && <p className="notice">Rien ici pour l’instant. Ouvre une fiche, puis touche Favori ou Fait, ou écris une note.</p>}

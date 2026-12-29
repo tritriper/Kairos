@@ -2,6 +2,7 @@ import { useMemo, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useIdeas } from '../data.tsx';
+import { Icon, type IconName } from '../Icon.tsx';
 import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
 import { useIsMaintainer } from '../person.ts';
@@ -32,7 +33,12 @@ const NO_POSITION: Record<Extract<Here, string>, string> = {
   outside: 'Tu n’es pas en Nouvelle-Zélande : voici tout le pays.',
 };
 
-const DISPLAYS: Record<Display, string> = { list: 'Liste', horizon: 'Horizon', relief: 'Relief', map: 'Carte' };
+const DISPLAYS: Record<Display, { label: string; icon: IconName }> = {
+  list: { label: 'Liste', icon: 'list' },
+  horizon: { label: 'Horizon', icon: 'horizon' },
+  relief: { label: 'Relief', icon: 'relief' },
+  map: { label: 'Carte', icon: 'map' },
+};
 const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jour' };
 
 /** Home: what there is to do, around a place, during a range. */
@@ -60,7 +66,6 @@ export function Explorer() {
   const total = selection.dated.length + selection.always.length + selection.sleep.length;
   const hidden = selection.hiddenByTags + [...selection.counts.values()].reduce((sum, count) => sum + count, 0) - total;
   const place = center ? (spot === 'here' ? 'Autour de moi' : (spot as { name: string }).name) : 'Nouvelle-Zélande';
-  const isElsewhere = spot !== 'here' || !isToday;
 
   const titleButton = useRef<HTMLButtonElement>(null);
   // The title stays in sight while the list scrolls: its panel and the new list start at the top.
@@ -121,12 +126,17 @@ export function Explorer() {
             <span>{place}</span>{center && <small>{radius} km</small>}
           </button>
         </h1>
-        {isElsewhere && (
-          <button className="link reset" onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}>
-            Ici, aujourd’hui
+        {/* When only the moment differs, « Aujourd’hui » is just below. */}
+        {spot !== 'here' && (
+          <button
+            className="icon-button" aria-label="Ici, aujourd’hui" title="Ici, aujourd’hui"
+            onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}
+          >
+            <Icon name="locate" />
           </button>
         )}
-        <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
+        <Link className="icon-button" to={{ pathname: '/carnet', search }} aria-label="Carnet" title="Carnet"><Icon name="notebook" /></Link>
+        <Link className="icon-button" to={{ pathname: '/reglages', search }} aria-label="Réglages" title="Réglages"><Icon name="settings" /></Link>
       </header>
       <main className="explorer">
         {view.panel === 'where' && (
@@ -179,7 +189,7 @@ export function Explorer() {
             )}
             {total === 0 && (
               <p className="notice">
-                {all.length === 0 ? `Aucune donnée pour l’instant${runsSources ? ' : active une source ou importe un fichier' : ''}.`
+                {all.length === 0 ? <span>Aucune donnée pour l’instant. {runsSources && <Link to="/sources">Active une source ou importe un fichier</Link>}</span>
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
               </p>
@@ -211,13 +221,15 @@ export function Explorer() {
         {isList && (
           <footer>
             <StatusLink now={now} />
-            {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
+            {all.length.toLocaleString('fr')} fiches dans tout le pays
           </footer>
         )}
         <Credit ideas={all} />
         <nav className="tabs displays" aria-label="Vue">
           {(Object.keys(DISPLAYS) as Display[]).map((key) => (
-            <button key={key} aria-pressed={display === key} onClick={() => show(key)}>{DISPLAYS[key]}</button>
+            <button key={key} aria-pressed={display === key} onClick={() => show(key)}>
+              <Icon name={DISPLAYS[key].icon} />{DISPLAYS[key].label}
+            </button>
           ))}
         </nav>
       </main>

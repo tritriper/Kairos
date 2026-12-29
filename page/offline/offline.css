@@ -1,6 +1,6 @@
-.explorer footer .status-link { display: block; margin: 0; padding: 8px 0; text-decoration: none; }
+.explorer footer .status-link { display: block; padding: 8px 0; font-weight: 600; text-decoration: none; }
 
-.status { padding: 0 var(--gutter) calc(24px + env(safe-area-inset-bottom)); }
+.status { padding: 0 var(--gutter); }
 .status h2 { font-size: 20px; font-weight: 800; line-height: 1.15; }
 .status > .warn { padding-top: 6px; }
 .status dl { display: grid; gap: 5px; margin: 10px 0; padding: 10px 0; border: solid var(--line); border-width: 1px 0; font-size: 14px; line-height: 1.3; }
