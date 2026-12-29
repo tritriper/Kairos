@@ -21,9 +21,9 @@ export const kept = {
   places: new Kept<PlaceName>('/places'),
   tracks: new Kept<Track>('/map/tracks'),
   model: new Kept<Model>('/map/model'),
-  tiles: new Kept<Tile>('/map/tiles', TILES_TIMEOUT_MS),
+  tiles: new Kept<Tile>('/map/tiles', { timeoutMs: TILES_TIMEOUT_MS }),
   /** Which streets the server has, at most one. The file itself: see map/streets.ts. */
-  streets: new Kept<StreetsFile>('/map/streets/file'),
+  streets: new Kept<StreetsFile>('/map/streets/file', { canEmpty: true }),
 };
 const all = Object.values(kept);
 export const checkAll = () => Promise.all(all.map((one) => one.check()));
