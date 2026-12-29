@@ -128,6 +128,7 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   const names = compareNames(a, b);
   const hasSameLink = a.links.some((link) => b.links.includes(link) && isOwnLink(link));
   if (!hasSameLink && !names.areClose) return 'different';
+  if (isClubRun(a) !== isClubRun(b) && !names.areIdentical && !hasSameLink) return 'different';
   const days = compareDays(a, b);
   if (!days) return 'different';
   if (days.share < ENOUGH_DAYS || days.hourGap > MAX_HOUR_GAP) return names.areClose && days.hourGap <= MAX_HOUR_GAP ? 'maybe' : 'different';
@@ -144,6 +145,9 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   if (isSamePlace && days.share === 1 && (a.head === b.words.join(' ') || b.head === a.words.join(' '))) return 'same';
   return hasSameLink || names.distinctive > 0 || days.share === 1 ? 'maybe' : 'different';
 }
+
+/** « Oamaru Run Club » is never « Wine Run - Oamaru » nor « Bike Festival Oamaru », even on a day they share. */
+const isClubRun = ({ opportunity }: Trace) => opportunity.tags.includes('social-run');
 
 /** Cheap: most pairs stop here. */
 const mayMeet = (a: Trace, b: Trace) =>
