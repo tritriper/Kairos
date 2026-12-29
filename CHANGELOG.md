@@ -6,7 +6,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-26
+## [0.1.0] - 2026-12-29
 
 ### Added
 
@@ -41,12 +41,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - The site opens with a personal code.
 - One code per person: the maintainer gives it or takes it back on the *Personnes* page, and each has their own favourites, notes and radar.
 - *Intérêts* are copied to the server too, and come back after a reinstallation.
-- *État* page: whose code this phone has, and « Sortir », moved there from *Sources*.
+- *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
-
-### Fixed
-
-- *Sources* page: « Explorer » and « Sortir » no longer touch each other.
 
 [Unreleased]: https://github.com/tritriper/Kairos/compare/v0.1.0...dev
 [0.1.0]: https://github.com/tritriper/Kairos/releases/tag/v0.1.0
