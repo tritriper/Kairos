@@ -55,9 +55,11 @@ export class Runner {
   }
 
   view(source: Source): SourceView {
-    const { id, name, site, gives, status, terms, unlock, file, tried } = source;
+    const { id, name, title, site, gives, status, terms, askFirst, unlock, file, tried } = source;
     return {
       id, name, site, gives, status, terms,
+      ...(title && { title }),
+      ...(askFirst && { askFirst }),
       ...(unlock && { unlock }),
       ...(file && { file }),
       ...(tried && { tried }),

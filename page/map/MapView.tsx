@@ -7,7 +7,7 @@ import type { Opportunity } from '../../shared/opportunity.ts';
 import type { PlaceName } from '../../shared/place-name.ts';
 import type { Tile, Track } from '../../shared/map.ts';
 import { kept } from '../data.tsx';
-import { Icon } from '../Icon.tsx';
+import { IconButton } from '../Icon.tsx';
 import type { Spot, View } from '../explore/address.ts';
 import type { Range } from '../explore/days.ts';
 import type { Point, Selection } from '../explore/select.ts';
@@ -155,7 +155,7 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
               {streets && <><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>, </>}
               relief LINZ, tracés DOC
             </small>
-            {isAway && <button className="button" aria-label="Recentrer" title="Recentrer" onClick={() => drawing.current!.goHome(true)}><Icon name="locate" /></button>}
+            {isAway && <IconButton icon="recenter" label="Recentrer" className="boxed" onClick={() => drawing.current!.goHome(true)} />}
           </div>
           <Sheet
             chosen={chosen} shown={shown} center={center} now={now} range={range} places={places} onSpot={onSpot}

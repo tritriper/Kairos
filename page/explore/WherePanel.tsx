@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { PlaceName } from '../../shared/place-name.ts';
+import { IconButton } from '../Icon.tsx';
 import { RADIUSES, type Spot } from './address.ts';
 import { placeText, type PlaceSearch } from './place-search.ts';
 import { loadPlaces } from './places.ts';
@@ -43,7 +44,7 @@ export function WherePanel({ spot, radius, onSpot, onRadius }: Props) {
       </form>
       <div role="status">
         {problem && (
-          <p className="warn">{problem} <button className="link" onClick={retry}>Réessayer</button></p>
+          <p className="warn">{problem} <IconButton icon="refresh" label="Réessayer" onClick={retry} /></p>
         )}
         {isAsked && !search && !problem && <p className="hint">Chargement des noms de lieux…</p>}
         {isAsked && search && results.length === 0 && <p className="hint">Aucun lieu de ce nom.</p>}

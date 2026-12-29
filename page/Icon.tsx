@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+
 /** Drawn here, in a 24 by 24 square: they work without network and follow the colour of the text. */
 const PATHS = {
   back: 'M20 12H4.5M11 5.5 4.5 12l6.5 6.5',
@@ -13,11 +15,41 @@ const PATHS = {
   horizon: 'M2 16.5h20M6.5 16.5a5.5 5.5 0 0 1 11 0M12 7V4M5.3 9.8 3.4 7.9M18.7 9.8l1.9-1.9M6.5 20.5h11',
   relief: 'M2 19.5 9 6l4.5 8.5M11.5 19.5 16.5 10 22 19.5ZM2 19.5h9.5',
   map: 'M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5ZM9 4v13.5M15 6.5V20',
+  star: 'm12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z',
+  check: 'm4.5 12.5 5 5L19.5 7',
+  note: 'M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19ZM13.5 7l3.5 3.5',
+  navigate: 'M20.5 3.5 13 20.5l-2.3-7.2-7.2-2.3Z',
+  compass: 'M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18ZM15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3Z',
+  external: 'M10 5H5v14h14v-5M13.5 4H20v6.5M20 4l-9.5 9.5',
+  calendar: 'M4 5.5h16V20H4ZM4 10h16M8 3v4M16 3v4',
+  refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4v5h-5',
+  recenter: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 11.9v.2',
+  leave: 'M13 4H5v16h8M10 12h10.5M16.5 8l4 4-4 4',
+  copy: 'M9 9h11v11H9ZM6 15H4V4h11v2',
+  add: 'M12 5v14M5 12h14',
+  key: 'M8 11.5a4 4 0 1 1 0 8a4 4 0 1 1 0-8ZM10.9 12.6 19.5 4M15.5 8l3 3',
+  ban: 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17ZM6 6l12 12',
+  power: 'M12 3v8M7.5 6.2a7.5 7.5 0 1 0 9 0',
+  try: 'M7 4.5 19 12 7 19.5Z',
+  import: 'M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 15v5h15v-5',
+  trash: 'M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20h10l1-13.5M10 10.5v5.5M14 10.5v5.5',
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
-/** Always beside a text, or in something that has an `aria-label`. */
-export function Icon({ name }: { name: IconName }) {
-  return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} /></svg>;
+/** Without a `label`: beside a text, or in something that has one. */
+export function Icon({ name, label }: { name: IconName; label?: string }) {
+  const meaning = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
+  return <svg className={`icon icon-${name}`} viewBox="0 0 24 24" {...meaning}><path d={PATHS[name]} /></svg>;
+}
+
+interface ButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'aria-label' | 'title'> {
+  icon: IconName;
+  /** What it does, for those who do not see it, and under a mouse. */
+  label: string;
+}
+
+/** A button that is only an icon. For a sign that everybody knows: any other keeps its name in words. */
+export function IconButton({ icon, label, className = '', ...rest }: ButtonProps) {
+  return <button className={`icon-button ${className}`} aria-label={label} title={label} {...rest}><Icon name={icon} /></button>;
 }

@@ -193,7 +193,7 @@ export function createApp({ store, streets, runner, sessions, importDir, pageDir
     });
   }
 
-  api.get('/failing-sources', (c) => c.json(runner.views().filter((source) => source.lastError).map((source) => source.name)));
+  api.get('/failing-sources', (c) => c.json(runner.views().filter((source) => source.lastError).map((source) => source.title ?? source.name)));
 
   // Everything below is for the maintainer only.
   api.use(async (c, next) => {

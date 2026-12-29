@@ -1,6 +1,7 @@
 import type { Entry } from '../../shared/notebook.ts';
 import { Back } from '../Back.tsx';
 import { useIdeas } from '../data.tsx';
+import { Icon, IconButton } from '../Icon.tsx';
 import { Credit } from './Credit.tsx';
 import { dayOf, firstMinute } from './days.ts';
 import type { Idea } from './ideas.ts';
@@ -10,7 +11,11 @@ import { Row } from './Row.tsx';
 import { lookUp, type Found, type Point } from './select.ts';
 import { useView } from './use-view.ts';
 
-const TITLES = { favourites: 'Favoris', done: 'Faits', notes: 'Avec une note' } as const;
+const PAGES = {
+  favourites: { title: 'Favoris', icon: 'star' },
+  done: { title: 'Faits', icon: 'check' },
+  notes: { title: 'Avec une note', icon: 'note' },
+} as const;
 
 /** What the person keeps: next dates first, then what is always there, then what is over. */
 export function Notebook() {
@@ -28,14 +33,14 @@ export function Notebook() {
         <h1>Carnet</h1>
       </header>
       <main className="explorer">
-        {isEmpty && <p className="notice">Rien ici pour l’instant. Ouvre une fiche, puis touche Favori ou Fait, ou écris une note.</p>}
-        {Object.entries(TITLES).map(([key, title]) => {
-          const entries = byPage[key as keyof typeof TITLES];
+        {isEmpty && <p className="notice">Rien ici pour l’instant. Ouvre une fiche, puis touche l’étoile (favori) ou la coche (fait), ou écris une note.</p>}
+        {Object.entries(PAGES).map(([key, { title, icon }]) => {
+          const entries = byPage[key as keyof typeof PAGES];
           if (entries.length === 0) return null;
           const lines = entries.map((page) => toLine(page, center, now));
           return (
             <section key={key}>
-              <div className="heading"><h2>{title} <span>{entries.length}</span></h2></div>
+              <div className="heading"><h2><Icon name={icon} />{title} <span>{entries.length}</span></h2></div>
               <ol className="list">
                 {lines.toSorted((a, b) => (a.rank < b.rank ? -1 : 1)).map((line) => <Line key={line.id} {...line} now={now} all={all} />)}
               </ol>
@@ -89,7 +94,7 @@ function Line({ id, entry, found, isOver, now, all }: LineData & { now: string; 
         <small>Sa source ne le donne plus</small>
         {note}
       </div>
-      <button className="link" onClick={remove}>Retirer</button>
+      <IconButton icon="trash" label="Retirer du Carnet" onClick={remove} />
     </li>
   );
 }

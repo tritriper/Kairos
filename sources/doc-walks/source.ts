@@ -54,6 +54,7 @@ const ROUTE_NAMES = { loop: 'Boucle', 'one-way': 'Traversée', return: 'Aller-re
 export default defineSource<Walk>({
   id: 'doc-walks',
   name: 'Department of Conservation',
+  title: 'DOC, randos',
   site: SITE,
   gives: 'Les randos et balades du DOC dans tout le pays, avec distance, durée, niveau et restrictions de saison.',
   status: 'automatic',

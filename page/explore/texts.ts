@@ -96,6 +96,12 @@ export function slotText(slot: Slot, from: string): string | null {
   return hasHour(end) ? `${hourText(start)} à ${hourText(end)}` : `dès ${hourText(start)}`;
 }
 
+/** The last day of what began before the day it is seen from, and still goes on after it: its first day no longer matters. */
+export function endOfOngoing(slot: Slot, from: string): string | null {
+  const { start, end } = slot;
+  return end !== null && dayOf(start) < from && dayOf(end) > from && !isNight(slot) ? dayOf(end) : null;
+}
+
 export const DOUBTS: Record<Doubt, string> = {
   date: 'date à confirmer',
   hours: 'horaires à vérifier',
@@ -104,16 +110,36 @@ export const DOUBTS: Record<Doubt, string> = {
   'too-long': 'peut-être trop long',
 };
 
+/** What many sites leave out: one word is enough in a list. */
+const QUESTIONS: Partial<Record<Doubt, string>> = { hours: 'horaires ?', time: 'heure ?', duration: 'durée ?' };
+
+type Doubtful = Pick<Found, 'opportunity' | 'slot' | 'doubts'>;
+interface Seen {
+  firstDay: string;
+  isOneDay: boolean;
+}
+
 /** What has to be checked before going. */
-export function warningTexts(
-  { opportunity: o, slot, doubts }: Pick<Found, 'opportunity' | 'slot' | 'doubts'>,
-  { firstDay, isOneDay }: { firstDay: string; isOneDay: boolean },
-): string[] {
+export function warningTexts(found: Doubtful, seen: Seen): string[] {
+  const { reopens, all } = warningsOf(found, seen);
+  return [...reopens, ...all.map((doubt) => DOUBTS[doubt])];
+}
+
+/** The same for a line of the list: what is only unknown in a word, what may spoil the day in full. */
+export function shortWarnings(found: Doubtful, seen: Seen): { questions: string[]; warnings: string[] } {
+  const { reopens, all } = warningsOf(found, seen);
+  return {
+    questions: all.flatMap((doubt) => QUESTIONS[doubt] ?? []),
+    warnings: [...reopens, ...all.filter((doubt) => !QUESTIONS[doubt]).map((doubt) => DOUBTS[doubt])],
+  };
+}
+
+function warningsOf({ opportunity: o, slot, doubts }: Doubtful, { firstDay, isOneDay }: Seen) {
   const isHourMissing = slot && !hasHour(slot.start) && (isOneDay || slotText(slot, firstDay) === null);
   const all: Doubt[] = isHourMissing ? [...doubts, 'time'] : doubts;
   // With a session, its date already says when it starts again.
   const reopens = !slot && o.closedUntil && o.closedUntil > firstDay ? [`rouvre ${dayText(o.closedUntil, firstDay)}`] : [];
-  return [...reopens, ...all.map((doubt) => DOUBTS[doubt])];
+  return { reopens, all };
 }
 
 /** Why it is ranked there, with the words of the radar: « Festival 5/5, seulement ces dates, à 4 km ». */

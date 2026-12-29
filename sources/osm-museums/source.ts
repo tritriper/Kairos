@@ -27,6 +27,7 @@ const WHEELCHAIR: Record<string, string> = { yes: 'Accessible', limited: 'En par
 export default defineSource<MapObject>({
   id: 'osm-museums',
   name: 'OpenStreetMap',
+  title: 'OpenStreetMap, musées',
   site: 'https://www.openstreetmap.org',
   gives: 'Les musées et les galeries d’art connues de tout le pays, avec leurs horaires quand quelqu’un les a notés.',
   status: 'automatic',

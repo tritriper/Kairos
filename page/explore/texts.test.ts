@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { dayText, distanceText, durationText, hoursText, priceText, rangeText, slotText, warningTexts, whyText } from './texts.ts';
+import { dayText, distanceText, durationText, endOfOngoing, hoursText, priceText, rangeText, shortWarnings, slotText, warningTexts, whyText } from './texts.ts';
 
 const DAY = '2030-02-13';
 
@@ -86,4 +86,25 @@ test('opening hours are in French, or left as they are', () => {
   assert.equal(hoursText('Mo 09:00-17:00; PH off'), 'lun. 9 h à 17 h ; fériés fermé');
   assert.equal(hoursText('Oct-Apr 09:00-17:00; May-Sep closed "winter"; Dec 25,26: off'), 'oct. à avr. 9 h à 17 h ; mai à sept. fermé ; 25 et 26 déc. fermé');
   assert.equal(hoursText('sunrise-sunset'), 'sunrise-sunset');
+});
+
+test('what has already begun is told by its last day, unless that is today', () => {
+  const show = { start: '2030-02-01', end: '2030-03-08' };
+  assert.equal(endOfOngoing(show, DAY), '2030-03-08');
+  assert.equal(endOfOngoing(show, '2030-02-01'), null);
+  assert.equal(endOfOngoing(show, '2030-03-08'), null);
+  assert.equal(endOfOngoing({ start: '2030-02-01T10:00', end: null }, DAY), null);
+  assert.equal(endOfOngoing({ start: '2030-02-12T22:00', end: `${DAY}T03:00` }, DAY), null);
+});
+
+test('in the list, what is only unknown takes a word, what may spoil the day stays in full', () => {
+  const closed = thing({ closedUntil: '2030-02-16' });
+  assert.deepEqual(
+    shortWarnings({ opportunity: closed, slot: null, doubts: ['date', 'hours', 'too-long'] }, { firstDay: DAY, isOneDay: true }),
+    { questions: ['horaires ?'], warnings: ['rouvre sam. 16 févr.', 'date à confirmer', 'peut-être trop long'] },
+  );
+  assert.deepEqual(
+    shortWarnings({ opportunity: thing({}), slot: { start: DAY, end: DAY }, doubts: [] }, { firstDay: DAY, isOneDay: true }),
+    { questions: ['heure ?'], warnings: [] },
+  );
 });
