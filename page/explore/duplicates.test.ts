@@ -59,6 +59,9 @@ test('the weekly run of a club is not a race or an event of that day', () => {
   assert.equal(verdict(club, { type: 'race', tags: ['official-race'], name: 'Wine Run - Oamaru' }), 'different');
   assert.equal(verdict(club, { type: 'event', name: 'Bike Festival Oamaru' }), 'different');
   assert.equal(verdict(club, club), 'same');
+  // Another calendar may not say that it is a club.
+  const parkrun: Changes = { ...club, name: 'Oamaru parkrun' };
+  assert.equal(verdict(parkrun, { ...parkrun, type: 'event', tags: [] }), 'same');
 });
 
 test('common words prove nothing', () => {

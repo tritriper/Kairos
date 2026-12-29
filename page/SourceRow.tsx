@@ -49,6 +49,11 @@ export function SourceRow({ source, onChange, onRefused }: {
     if (file) void act('import', async () => onChange(await api.importFile(source.id, file)));
   }
 
+  function erase() {
+    if (!window.confirm(`Effacer les ${source.count.toLocaleString('fr')} éléments de la source ${source.name} ? Ils disparaîtront aussi des téléphones.`)) return;
+    void change(api.eraseData(source.id));
+  }
+
   const isFetched = source.everyHours !== null;
   const isRunning = source.activity !== 'idle';
   return (
@@ -105,6 +110,9 @@ export function SourceRow({ source, onChange, onRefused }: {
               >
                 Récupérer maintenant
               </button>
+            )}
+            {isFetched && !source.enabled && source.count > 0 && (
+              <button className="link" disabled={busy !== null || isRunning} onClick={erase}>Effacer ses données</button>
             )}
             {source.file && (
               <label className="button" aria-disabled={busy !== null || isRunning}>

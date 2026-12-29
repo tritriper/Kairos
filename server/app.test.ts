@@ -45,6 +45,7 @@ const FOR_THE_MAINTAINER: [string, string][] = [
   ['POST', '/api/sources/example/run'],
   ['PUT', '/api/sources/example/secrets'],
   ['DELETE', '/api/sources/example/secrets'],
+  ['DELETE', '/api/sources/example/opportunities'],
   ['POST', '/api/sources/opportunity-file/import'],
 ];
 
@@ -128,6 +129,24 @@ test('a source without its token cannot be enabled, and the token is never sent 
   assert.equal((await enable()).status, 200);
   const page = (await saved.text()) + (await (await app.request('/api/sources', { headers: cookie })).text());
   assert.ok(!page.includes('invented-token') && !page.includes('kiwi-user'));
+});
+
+test('a source turned off can take its data away, its token stays', async () => {
+  const { app, runner } = setUp({ status: 'locked', unlock: exampleUnlock });
+  const headers = await logIn(app);
+  const enable = (enabled: boolean) => app.request('/api/sources/example/enabled', json('PUT', { enabled }, headers));
+  const erase = () => app.request('/api/sources/example/opportunities', { method: 'DELETE', headers });
+  await app.request('/api/sources/example/secrets', json('PUT', { user: 'kiwi', token: 'invented' }, headers));
+  await enable(true);
+  assert.equal((await erase()).status, 409);
+  const source = runner.find('example')!;
+  while (runner.isBusy(source)) await setImmediate();
+  assert.equal(runner.view(source).count, 2);
+
+  await enable(false);
+  const { count, unlocked, lastSuccessAt } = await (await erase()).json();
+  assert.deepEqual({ count, unlocked, lastSuccessAt }, { count: 0, unlocked: true, lastSuccessAt: null });
+  assert.deepEqual(await (await app.request('/api/opportunities', { headers })).json(), []);
 });
 
 test('an imported file fills the site, and is deleted', async () => {

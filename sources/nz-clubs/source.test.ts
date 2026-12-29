@@ -14,6 +14,7 @@ const run = (startDate: string, venue = 'Pukeko Reserve', more: object = {}) => 
   '@type': 'Event', name: 'Weekly run', description: 'A run around an invented lake.', startDate,
   eventStatus: 'https://schema.org/EventScheduled', location: { '@type': 'Place', name: venue }, ...more,
 });
+const day = (date: string, venue: string) => run(`${date}T08:00:00.000+13:00`, venue);
 const club = (runs: object[] = [], more: object = {}) => {
   const data = {
     '@type': 'LocalBusiness', '@id': `${SITE}/clubs/pukeko#club`, name: 'Pukeko Run Club', description: 'Runs &amp; coffee.', email: 'someone@example.org',
@@ -59,8 +60,9 @@ test('a street number is not a town', async () => {
 });
 
 test('the sheet that gathers all the parkruns is left out', async () => {
-  const everywhere = Array.from({ length: 6 }, (_, index) => run('2030-02-09T08:00:00.000+13:00', `Reserve ${index}`));
-  assert.equal(await readClub(club(everywhere)), undefined);
+  assert.equal(await readClub(club([day('2030-02-09', 'Lake'), day('2030-02-09', 'Hill')])), undefined);
+  const wandering = await readClub(club([day('2030-02-09', 'Lake'), day('2030-02-16', 'Hill')]));
+  assert.equal(wandering!.details['Rendez-vous'], 'Lake ; Hill');
 });
 
 test('a missing page does not hold back the others, a site that has changed does', async () => {

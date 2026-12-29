@@ -29,8 +29,6 @@ interface Thing {
 }
 
 const SITE = 'https://nzclubs.co.nz';
-/** Clubs meet in one or two places. This many is the sheet that gathers all the parkruns, under one false address. */
-const TOO_MANY_VENUES = 5;
 /** One page can stay in error for days: it must not hold back the others. More means the site is down. */
 const MAX_BROKEN_PAGES = 5;
 
@@ -76,14 +74,15 @@ export default defineSource<Club>({
   map({ slug, name, description, address, geo, runs }) {
     const planned = runs.filter(({ eventStatus }) => !/Cancelled|Postponed/.test(eventStatus));
     const venues = [...new Set(planned.flatMap(({ venue }) => venue ?? []))];
-    if (venues.length > TOO_MANY_VENUES) return null;
+    // The sheet that gathers all the parkruns, under one false address: a club is never in two places at once.
+    const starts = [...new Set(planned.map(({ startDate }) => toNzLocal(startDate)))].toSorted();
+    if (venues.length > 1 && planned.length > starts.length) return null;
 
     const region = address.addressRegion ?? null;
     // Some addresses begin at the number of the street.
     const town = /[a-z]/i.test(address.addressLocality ?? '') ? address.addressLocality! : null;
     const placeName = [...new Set([town, region])].filter((part) => part !== null).join(', ');
     if (!placeName) throw new Error('la page ne donne pas la ville');
-    const starts = [...new Set(planned.map(({ startDate }) => toNzLocal(startDate)))].toSorted();
     const isParkrun = /\bparkrun\b/i.test(name);
     return {
       key: slug,
@@ -98,7 +97,7 @@ export default defineSource<Club>({
       time: starts.length > 0
         ? { kind: 'dated', slots: starts.map((start) => ({ start, end: null })) }
         : { kind: 'recurring', hours: null },
-      price: isParkrun && planned.some((run) => /\bfree\b/i.test(run.description)) ? { kind: 'free' } : { kind: 'unknown' },
+      price: isParkrun && [description, ...planned.map((run) => run.description)].some((text) => /\bfree\b/i.test(text)) ? { kind: 'free' } : { kind: 'unknown' },
       details: {
         ...(venues.length > 0 && { 'Rendez-vous': venues.join(' ; ') }),
         ...(isParkrun && { Distances: '5 km' }),

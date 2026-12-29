@@ -121,7 +121,6 @@ export function linkOf(url: string): string {
 /** Whether two opportunities of different sources are one event. `isOwnLink` says whether a link is of one event only. */
 export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean = () => true): Verdict {
   if (a.opportunity.source.id === b.opportunity.source.id || !mayMeet(a, b)) return 'different';
-  if (isClubRun(a) !== isClubRun(b)) return 'different';
   const [placeA, placeB] = [a.opportunity.place, b.opportunity.place];
   const areExact = placeA.exact && placeB.exact;
   const km = distance(placeA, placeB);
@@ -129,6 +128,7 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   const names = compareNames(a, b);
   const hasSameLink = a.links.some((link) => b.links.includes(link) && isOwnLink(link));
   if (!hasSameLink && !names.areClose) return 'different';
+  if (isClubRun(a) !== isClubRun(b) && !names.areIdentical) return 'different';
   const days = compareDays(a, b);
   if (!days) return 'different';
   if (days.share < ENOUGH_DAYS || days.hourGap > MAX_HOUR_GAP) return names.areClose && days.hourGap <= MAX_HOUR_GAP ? 'maybe' : 'different';

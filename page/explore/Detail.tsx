@@ -6,6 +6,7 @@ import { TAGS, TYPES } from '../../shared/vocabulary.ts';
 import { useIdeas } from '../data.tsx';
 import { openOn } from '../map/map-store.ts';
 import { writeView } from './address.ts';
+import { Credit } from './Credit.tsx';
 import { dayOf, lastMinuteOf, type Slot } from './days.ts';
 import { byAnyId, linksOf, type Idea } from './ideas.ts';
 import { hasWantedTag, isOn, mainAxis } from './interests.ts';
@@ -53,7 +54,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
   const notebook = notebookStore.use();
   const entry = entryOf(notebook, o);
   const links = useMemo(() => linksOf(o), [o]);
-  const maybe = all.filter((other) => o.maybe?.includes(other.id));
+  const maybe = useMemo(() => all.filter((other) => o.maybe?.includes(other.id)), [all, o]);
   const { search } = useLocation();
   const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
 
@@ -149,6 +150,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
           </ul>
         </section>
       )}
+      <Credit ideas={[o, ...maybe]} />
     </article>
   );
 }

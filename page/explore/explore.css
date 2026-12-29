@@ -100,6 +100,11 @@
 
 .facts .mark { color: var(--ink); font-weight: 800; }
 
+/* Asked by a source, small and always in the same place. */
+.credit { padding: 0 var(--gutter); border-top: 1px solid var(--line); font-size: 12.5px; }
+.credit a { display: inline-flex; align-items: center; min-height: 32px; padding-top: 2px; color: var(--mut); }
+.detail .credit { padding: 0; }
+
 /* What the person keeps. */
 .note { margin: -4px var(--gutter) 10px; padding: 2px 0 0 10px; border-left: 2px solid var(--line); white-space: pre-line; }
 .list li > .note { margin-left: calc(var(--gutter) + 80px); }
