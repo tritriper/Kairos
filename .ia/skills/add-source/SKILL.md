@@ -21,6 +21,7 @@ Read first: [`sources/source.ts`](../../../sources/source.ts) (the contract),
    No position: give `place: { name, near, region }`. `near` is the town, or an address with commas ending with the town
    or region, never a venue alone; `region` tells namesakes apart. The server finds the town, or refuses the item. When
    the site's positions are not reliable, add its `lat` and `lon`: kept only close to that town.
+   A sure position without a town: `place: { lat, lon }`, the server names it.
 5. Tests use an **invented** example in the real format: normal case, missing fields, error, empty answer.
 6. Update `.ia/sources/sources.md`.
 

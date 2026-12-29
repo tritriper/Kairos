@@ -3,7 +3,7 @@ import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { dayOf, daysBetween, hasHour, isNight, type Range, type Slot } from './days.ts';
 import { LABELS, NEUTRAL } from './interests.ts';
 import { mainKey } from './notebook.ts';
-import { readHours } from './opening-hours.ts';
+import { readHours, withoutReasons } from './opening-hours.ts';
 import type { Doubt, Found } from './select.ts';
 
 /** Past that, a day and a month could be those of this year or the next. */
@@ -130,13 +130,22 @@ export function whyText({ axis, rarity, isLiked, km, opportunity: o }: Omit<Foun
 }
 
 const DAYS: Record<string, string> = { Mo: 'lun.', Tu: 'mar.', We: 'mer.', Th: 'jeu.', Fr: 'ven.', Sa: 'sam.', Su: 'dim.', PH: 'fériés' };
+const MONTHS: Record<string, string> = {
+  Jan: 'janv.', Feb: 'févr.', Mar: 'mars', Apr: 'avr.', May: 'mai', Jun: 'juin', Jul: 'juil.', Aug: 'août', Sep: 'sept.', Oct: 'oct.', Nov: 'nov.', Dec: 'déc.',
+};
+const MONTH = new RegExp(String.raw`\b(?:${Object.keys(MONTHS).join('|')})\b`, 'g');
+/** « Dec 25,26 ». The « 09 » of « Apr 09:00 » is an hour. */
+const DATES = new RegExp(String.raw`\b(${Object.keys(MONTHS).join('|')}) (\d+(?!:?\d)(?:\s*,\s*\d+(?!:?\d))*)`, 'g');
 const RANKS: Record<string, string> = { '1': '1er', '-1': 'dernier' };
 
 /** Opening hours in French, or as the site wrote them when they are not understood. */
 export function hoursText(hours: string): string {
   if (!readHours(hours) || /\bPH (?!off|closed|\d)/.test(hours)) return hours;
   if (hours.trim() === '24/7') return 'jour et nuit';
-  return hours
+  return withoutReasons(hours)
+    .replace(DATES, (_, month, days) => `${days.replace(/\s*,\s*/g, ' et ')} ${MONTHS[month]}`)
+    .replace(MONTH, (month) => MONTHS[month]!)
+    .replace(/:(?=\s)/g, '')
     .replace(/(\w\w)\[([^\]]+)\]/g, (_, day, ranks) =>
       `${ranks.split(',').map((rank: string) => RANKS[rank] ?? `${rank}e`).join(' et ')} ${DAYS[day]}`)
     .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (day) => DAYS[day]!)

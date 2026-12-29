@@ -12,10 +12,16 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - New source, to unlock with an API login and turned off until then: the events of Eventfinda, for the whole country. Its terms ask for their agreement.
 - *Effacer ses données*, on the *Sources* page: a source turned off can take away what it gave, on the server and on the phones.
 - *Petite balade*, a new tag for the radar: walks under 5 km and about an hour and a half.
+- New source: about 340 museums and art galleries from OpenStreetMap, read every week, a good third of them with their opening hours.
+- Opening hours that change with the season, or close on a date such as 25 December, are now understood.
 
 ### Changed
 
+<<<<<<< HEAD
 - Events given by several sites are put together about twice as fast when one source has thousands of them.
+=======
+- A museum of the imported file and the same one from OpenStreetMap show as one, now with its hours when they are known.
+>>>>>>> origin/dev
 - A walk of the imported file and the same one fetched from its site show as one, with your favourites, your notes and the ratings given by hand.
 
 ## [0.1.1] - 2026-12-29
