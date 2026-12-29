@@ -13,7 +13,7 @@ Les tokens sont chiffrés avec la clé du serveur. Si elle change, colle-les de 
 
 ## « Pas encore prêt hors ligne »
 
-Laisse la page ouverte un moment avec du réseau. Si ça dure, la page État dit ce qui manque : souvent de la place sur le
+Laisse la page ouverte un moment avec du réseau. Si ça dure, la page Réglages dit ce qui manque : souvent de la place sur le
 téléphone. En navigation privée, rien n'est gardé.
 
 ## « Pas encore de relief », « Pas encore de maquette »

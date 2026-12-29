@@ -11,9 +11,9 @@ import { Explorer } from './explore/Explorer.tsx';
 import { Notebook } from './explore/Notebook.tsx';
 import { Login } from './Login.tsx';
 import { keepPage } from './offline/phone.ts';
-import { Status } from './offline/Status.tsx';
 import { People } from './People.tsx';
 import { keepPersonalCopied } from './personal.ts';
+import { Settings } from './Settings.tsx';
 import { Sources } from './Sources.tsx';
 
 const router = createBrowserRouter([
@@ -27,7 +27,9 @@ const router = createBrowserRouter([
         { path: '/', Component: Explorer },
         { path: '/fiche/:id', Component: Detail },
         { path: '/carnet', Component: Notebook },
-        { path: '/etat', Component: Status },
+        { path: '/reglages', Component: Settings },
+        // Its address before it joined the settings.
+        { path: '/etat', element: <Navigate to="/reglages" replace /> },
       ] },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

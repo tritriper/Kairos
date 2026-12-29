@@ -10,8 +10,8 @@ sidebar:
 Ouvre le site et saisis ton code personnel. Il n'est demandé qu'une fois par téléphone. Les majuscules et les tirets d'un
 code reçu ne comptent pas.
 
-Chacun a son code, donc ses favoris, ses notes et son araignée. Pour prêter un téléphone : page **État**, **Sortir**, puis
-l'autre code. Rien ne se mélange, et chacun retrouve ses affaires avec le sien.
+Chacun a son code, donc ses favoris, ses notes et son araignée. Pour prêter un téléphone : **Réglages**,
+**Sortir**, puis l'autre code. Rien ne se mélange, et chacun retrouve ses affaires avec le sien.
 
 ## Explorer
 
@@ -22,7 +22,9 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 - **Dates** : du … au …, avec des heures si besoin, par exemple samedi de 14 h à 18 h. Sans heure, la journée entière.
 - **Le nom du lieu**, tout en haut : touche-le pour en chercher un autre, voir tout le pays ou changer le rayon. La
   recherche accepte les fautes et les accents oubliés : « wanka » trouve Wānaka.
-- **Ici, aujourd'hui** revient au départ en un geste. L'adresse de la page garde ton choix : tu peux l'envoyer.
+- **La cible**, en haut, apparaît quand tu regardes ailleurs : elle revient ici, aujourd'hui. L'adresse de la page garde ton
+  choix : tu peux l'envoyer.
+- **Le cahier** ouvre le Carnet, **la roue dentée** les réglages. Sur les autres pages, **la flèche** revient en arrière.
 - **Les chiffres** comptent ce qu'il y a, par type. Touche un type pour le couper ou le remettre.
 - **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
   chiffre dit quand, ou à quelle distance. Touche une ligne pour ouvrir sa fiche.
@@ -113,16 +115,23 @@ Sources demandent du réseau.
 
 - **Hors ligne : données du…**, en haut de la liste, rappelle la date de ce que tu regardes. Avec du réseau, tout se met à
   jour seul, sans rien toucher.
-- **Prêt hors ligne**, tout en bas de la liste, ouvre la page **État** : ce qui est gardé, le stockage, la date de chaque
+- **Prêt hors ligne**, tout en bas de la liste, ouvre les **Réglages** : ce qui est gardé, le stockage, la date de chaque
   site, la version de Kairos, les sources en panne, et un bouton pour mettre à jour. Vérifie-la avant de partir loin du réseau.
 - **Stockage non protégé** : le téléphone peut effacer la copie s'il manque de place.
   [Installe Kairos](../installation/) pour l'éviter.
-- **Nouvelle version prête** : elle s'affichera à la prochaine ouverture, ou tout de suite depuis la page État.
+- **Nouvelle version prête** : elle s'affichera à la prochaine ouverture, ou tout de suite depuis les Réglages.
 - **Code retiré ou « Sortir »** : les données sont effacées du téléphone, pas tes favoris ni tes notes.
+
+## Les Réglages
+
+La roue dentée, en haut de la page d'accueil. On y trouve **Sources** et **Personnes**, pour le mainteneur seulement, puis ce que
+le téléphone garde pour marcher sans réseau, la version de Kairos et **Sortir**.
+
+L'araignée n'y est pas : elle reste au-dessus de la liste, pour la voir se réordonner.
 
 ## La page Personnes
 
-Réservée au mainteneur, depuis la page Sources.
+Réservée au mainteneur, depuis les Réglages.
 
 - **Ajouter** crée une personne et montre son code, une seule fois. Copie-le et envoie-le avec l'adresse du site.
 - **Nouveau code** remplace l'ancien, par exemple s'il est perdu. Il est demandé sur tous les téléphones de la personne.
@@ -131,7 +140,7 @@ Réservée au mainteneur, depuis la page Sources.
 
 ## La page Sources
 
-Réservée au mainteneur. Une ligne par site d'où viennent les informations. Touche une ligne pour l'ouvrir.
+Réservée au mainteneur, depuis les Réglages. Une ligne par site d'où viennent les informations. Touche une ligne pour l'ouvrir.
 
 | Case        | Ce que ça veut dire                                       |
 |-------------|-----------------------------------------------------------|

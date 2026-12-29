@@ -125,18 +125,19 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 ## 7. Pages et liens ➜
 | Page | Rôle | Mène à |
 |---|---|---|
-| Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, État |
+| Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, Réglages |
 | Lieu et moment (panneau) | Choisir où et sur quelle plage. Raccourcis : aujourd'hui, demain, ce week-end, cette semaine ; sinon du … au …, avec des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
 | Mes intérêts (panneau) | L'araignée : tags, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes | Fiche |
-| État | Prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Explorer |
-| Sources (mainteneur) | Section 2 | Personnes |
-| Personnes (mainteneur) | Donner un code à chacun, le retirer | Sources |
+| Réglages | Sources et Personnes pour le mainteneur, puis l'état : prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Sources, Personnes, Explorer |
+| Sources (mainteneur) | Section 2 | Réglages |
+| Personnes (mainteneur) | Donner un code à chacun, le retirer | Réglages |
 
 - Changer de vue garde le lieu, le moment, les filtres et la sélection.
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.
 - Les vues pas encore construites n'apparaissent pas.
+- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). Un signe peu connu garde son nom dessous.
 
 Contenu d'Explorer, première version :
 - En haut : le lieu et la plage. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».

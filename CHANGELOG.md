@@ -6,6 +6,18 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Added
+
+- *Réglages*, the gear at the top of the home page: *Sources*, *Personnes* and what was the *État* page, all in one place.
+
+### Changed
+
+- Icons replace the texts at the top of each page, and join the names of the four views at the bottom.
+
+### Fixed
+
+- Coming back from *Réglages* or *Sources* keeps the place, the dates and the line of the list you were at.
+
 ## [0.2.1] - 2026-12-29
 
 ### Fixed
