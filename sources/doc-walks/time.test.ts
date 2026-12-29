@@ -42,8 +42,17 @@ test('a track with two ends counts the way back at most', () => {
   assert.deepEqual(range('2-3 days', 'one-way'), [2880, 4320]);
 });
 
+test('twelve hours each way are two days, never one', () => {
+  assert.deepEqual(range('9–12 hr one way', 'one-way'), [540, 2880]);
+  assert.deepEqual(range('8–10 hr one way', 'one-way'), [480, 1200]);
+  assert.deepEqual(range('12 hr one way', 'return'), [2880, 2880]);
+});
+
 test('a doubt between one way and return gives a wide range', () => {
   assert.deepEqual(range('2 hr one way', null), [120, 240]);
+  assert.deepEqual(range('4 - 5 hr', null), [240, 600]);
+  assert.match(readWalkTime('4 - 5 hr', null, null)!.note!, /pas précisé/);
+  assert.deepEqual(range('4 hr return', null), [240, 240]);
   // 14 km in 2 hours: more likely the 7 km out.
   assert.deepEqual(range('2 hr', 'return', 14), [120, 240]);
   assert.deepEqual(range('4 hr', 'return', 14), [240, 240]);

@@ -74,6 +74,11 @@ test('the distance is that of the whole walk, and only when there is one', async
   assert.deepEqual(opportunities.map(({ tags }) => tags[0]), ['day-walk', 'short-walk', 'short-walk', 'day-walk']);
 });
 
+test('a few hard kilometres are no stroll', async () => {
+  const { opportunities } = await read(page(distance('4 km', 'Loop', 'loop') + walking('8 - 10 hr')), page(walking('45 min return')));
+  assert.deepEqual(opportunities.map(({ tags }) => tags), [['day-walk'], ['short-walk']]);
+});
+
 test('several days on foot are told apart, even when the time is unclear', async () => {
   const { opportunities } = await read(page(walking('2-3 days')), page(walking('4-5 days, see each track')));
   assert.deepEqual(opportunities.map(({ tags }) => tags), [['multi-day-walk'], ['multi-day-walk']]);
@@ -95,9 +100,9 @@ test('a track for bikes only is left out', async () => {
 
 test('a page taken down does not stop the others; an unknown page does', async () => {
   const good = page(walking('1 hr'));
-  assert.equal((await read(404, good)).opportunities.length, 1);
+  assert.equal((await read(404, 500, good)).opportunities.length, 1);
   await assert.rejects(read(good, '<html>New site</html>'), /Page sans description/);
-  await assert.rejects(read(500, good), /HTTP 500/);
+  await assert.rejects(read(403, good), /HTTP 403/);
 });
 
 test('« Tester » does not read the whole layer first', async () => {

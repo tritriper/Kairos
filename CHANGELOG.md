@@ -9,7 +9,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Added
 
 - New source: about 1,300 walks of the Department of Conservation, read from its site every week, with distance, time, grade and seasonal closures.
-- *Petite balade*, a new tag for the radar: walks under 5 km.
+- *Petite balade*, a new tag for the radar: walks under 5 km and about an hour and a half.
 
 ### Changed
 

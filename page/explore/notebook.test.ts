@@ -56,5 +56,15 @@ test('what was kept under another source of the same event is found, changed and
   notebook = write(notebook, idea, { favourite: false, note: '' });
   assert.equal(entryOf(notebook, idea)!.favourite, false);
   assert.deepEqual(notebook[lake.id], notebook[twin.id]);
-  assert.deepEqual(write({}, idea, { done: true })[twin.id], undefined);
+});
+
+test('a favourite stays when one of the sources stops giving it, and shows once', () => {
+  const twin = { ...lake, id: 'other:lake' };
+  const notebook = write({}, { ...lake, others: [twin] }, { favourite: true });
+  for (const left of [[lake], [twin], []]) {
+    const { favourites } = pages(notebook, left);
+    assert.deepEqual([favourites.length, favourites[0]!.idea], [1, left[0]]);
+  }
+  // Taken off on the sheet that is left, it does not come back under the identifier of the source that has gone.
+  assert.deepEqual(pages(write(notebook, twin, { favourite: false }), [twin]).favourites, []);
 });

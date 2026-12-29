@@ -21,7 +21,8 @@ never looks at what is always there.
 - **The last one read speaks**: name, restrictions, grade, distance. What it does not say comes from the other.
 - **What was rated by hand keeps** its rating, its summary and its duration, read by a person.
 - **Details that explain each other** (duration and its remark, distance) come from the same source.
-- Favourites, notes and tracks are found under any of the identifiers, as for events.
+- Favourites, notes and tracks are found under any of the identifiers, as for events. From now on, for events too, a change is
+  written under all of them: when one source stops giving the idea, the favourite stays on the sheet of the other.
 
 ## Alternatives
 

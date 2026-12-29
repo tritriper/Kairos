@@ -37,11 +37,11 @@ const SITE = 'https://www.doc.govt.nz';
 const COPYRIGHT = `${SITE}/footer-links/copyright/`;
 const LAYER =
   'https://services1.arcgis.com/3JjYDyG3oajxU6HO/ArcGIS/rest/services/DOC_WebsiteWalkingandTrampingPts_DTO/FeatureServer/0';
-/** Pages taken down before the layer knows. More means the site has moved. */
+/** Pages taken down before the layer knows, or broken for days. More means the site has moved or is down. */
 const MAX_MISSING_PAGES = 30;
-/** Below, it is a stroll; the length counts first, the time when nobody gives it. */
+/** A stroll is short in distance and in time, as far as they are known: 4 km may take a day in the mountains. */
 const SHORT_KM = 5;
-const SHORT_MINUTES = 90;
+const SHORT_MINUTES = { min: 90, max: 180 };
 const DAY = 1440;
 
 const GRADES = new Map([
@@ -84,7 +84,7 @@ export default defineSource<Walk>({
     for (const { geometry, properties } of features) {
       const guid = properties.EPISERVERGUID.replaceAll('-', '').toLowerCase();
       const page = await fetchPage(guid, context.fetch).catch((error: Error) => {
-        if (![404, 410].includes(error.cause as number) || (missing += 1) > MAX_MISSING_PAGES) throw error;
+        if (![404, 410, 500].includes(error.cause as number) || (missing += 1) > MAX_MISSING_PAGES) throw error;
         return null;
       });
       if (!page) continue;
@@ -143,7 +143,9 @@ const gradeInFrench = (text: string) =>
 function tagsOf(km: number | null, minutes: { min: number; max: number } | null, isInDays: boolean): Tag[] {
   if (minutes ? minutes.min >= DAY : isInDays) return ['multi-day-walk'];
   if (km === null && minutes === null) return [];
-  return [(km === null ? minutes!.max <= SHORT_MINUTES : km < SHORT_KM) ? 'short-walk' : 'day-walk'];
+  const isShort = (km === null || km < SHORT_KM)
+    && (minutes === null || (minutes.min <= SHORT_MINUTES.min && minutes.max <= SHORT_MINUTES.max));
+  return [isShort ? 'short-walk' : 'day-walk'];
 }
 
 /** « 16 km », « 430 m », « 6 km one way »: length of the whole walk. Null when there are several, or when it says more. */

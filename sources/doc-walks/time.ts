@@ -45,17 +45,21 @@ function readPart(part: string, route: Route, km: number | null): WalkTime | nul
   const expected = km === null ? 0 : (km / KM_PER_HOUR) * 60;
   const { min, max } = span;
   if (way === 'one way' && route === 'return') {
-    return check({ min: min * 2, max: max * 2 }, 'Durée de l’aller annoncée, doublée ici pour l’aller-retour', expected);
+    return check({ min: twice(min), max: twice(max) }, 'Durée de l’aller annoncée, doublée ici pour l’aller-retour', expected);
   }
   // Few people have a car at the other end.
   if (route === 'one-way' && (!way || way === 'one way')) {
-    return check({ min, max: max * 2 }, 'Aller simple ; le double s’il faut revenir à pied', expected);
+    return check({ min, max: twice(max) }, 'Aller simple ; le double s’il faut revenir à pied', expected);
   }
   // Too short for the distance there and back: it may be the way out only. The longer time keeps out of the dark.
-  const mayBeOneWay = (way === 'one way' && route === null) || (!way && route === 'return' && max * 1.15 < expected);
-  if (mayBeOneWay) return check({ min, max: max * 2 }, 'Aller seul ou aller-retour : pas précisé, d’où la fourchette large', expected);
+  const isTooShort = max * 1.15 < expected;
+  const mayBeOneWay = way === 'one way' || (!way && (route === null || (route === 'return' && isTooShort)));
+  if (mayBeOneWay && route !== 'loop') return check({ min, max: twice(max) }, 'Aller seul ou aller-retour : pas précisé, d’où la fourchette large', expected);
   return check(span, null, expected);
 }
+
+/** There and back. From 12 hours each way, one day out and one day back: a day here is one of walking, not 24 hours on foot. */
+const twice = (minutes: number) => (minutes * 2 < DAY ? minutes * 2 : 2 * DAY);
 
 /** Nobody walks that fast: the time is that of a part of the track. */
 const check = (minutes: WalkTime['minutes'], note: string | null, expected: number) =>

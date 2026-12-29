@@ -39,12 +39,19 @@ export function entryOf(notebook: Notebook, idea: Kept): Entry | undefined {
   };
 }
 
-/** Changes an entry, everywhere it is kept. */
+/** `write` gives one name and one instant to all the identifiers of an idea: that is how they are known once a source has left. */
+const mark = ({ name, changedAt }: Entry) => `${changedAt} ${name}`;
+
+/**
+ * Changes an entry under the identifier of every source: one of them may stop giving the idea, the others still find it.
+ * The identifier of a source that has left follows, or its old copy would show again on its own.
+ */
 export function write(notebook: Notebook, idea: Kept, part: Partial<Pick<Entry, 'favourite' | 'done' | 'note'>>): Notebook {
   const old = entryOf(notebook, idea);
   const entry = { favourite: false, done: false, note: '', ...old, ...part, name: idea.name, changedAt: changeAfter(old) };
-  const ids = old ? keptIds(notebook, idea) : [idea.id];
-  return { ...notebook, ...Object.fromEntries(ids.map((id) => [id, entry])) };
+  const marks = new Set(keptIds(notebook, idea).map((id) => mark(notebook[id]!)));
+  const left = Object.keys(notebook).filter((id) => marks.has(mark(notebook[id]!)));
+  return { ...notebook, ...Object.fromEntries([...left, ...idsOf(idea)].map((id) => [id, entry])) };
 }
 
 export interface Page {
@@ -58,10 +65,19 @@ export interface Page {
 export function pages(notebook: Notebook, all: Idea[]): Record<'favourites' | 'done' | 'notes', Page[]> {
   const ideas = byAnyId(all);
   const found = new Map<string, Page>();
+  const shown = new Set<string>();
+  const gone: Page[] = [];
   for (const [id, entry] of Object.entries(notebook)) {
     const idea = ideas.get(id);
-    if (idea) found.set(idea.id, { id: idea.id, entry: entryOf(notebook, idea)!, idea });
-    else found.set(id, { id, entry });
+    if (idea) {
+      found.set(idea.id, { id: idea.id, entry: entryOf(notebook, idea)!, idea });
+      shown.add(mark(entry));
+    } else gone.push({ id, entry });
+  }
+  for (const page of gone) {
+    if (shown.has(mark(page.entry))) continue;
+    found.set(page.id, page);
+    shown.add(mark(page.entry));
   }
   const each = [...found.values()];
   return {
