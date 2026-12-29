@@ -251,7 +251,7 @@ Cas 2, on me propose un endroit
 4. Même lieu, samedi 13 de 14 h à 18 h : une rando de 6 h disparaît, une de 2 h reste.
 
 Commun
-5. Monter « randos » de 2 à 5 sur l'araignée les fait remonter dans la liste ; les mettre à 1 les fait disparaître ; les désactiver les fait disparaître d'un geste, et les réactiver retrouve le niveau 5.
+5. Monter « randos » de 2 à 5 sur l'araignée les fait remonter dans la liste ; les désactiver les fait disparaître d'un geste, et les réactiver retrouve le niveau 5. Les mettre à 1 les fait disparaître aussi.
 6. Chaque fiche affiche le nom du site source et ouvre sa page.
 7. En mode avion et après redémarrage, tout ce qui précède marche, GPS compris ; seuls les liens vers les sites demandent du réseau.
 8. Un favori survit à un redémarrage et se retrouve après réinstallation.

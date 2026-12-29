@@ -28,6 +28,13 @@ test('the lowest level turns an interest off, and turning it on again makes it c
   assert.equal(isOn(toggle(old, 'walk'), 'walk'), true);
 });
 
+test('setting the level it already has changes nothing, even the lowest', () => {
+  const lowest = setLevel(DEFAULT_INTERESTS, 'walk', 1);
+  assert.equal(setLevel(lowest, 'walk', 1), lowest);
+  const off = toggle(DEFAULT_INTERESTS, 'walk');
+  assert.deepEqual(setLevel(off, 'walk', NEUTRAL).off, []);
+});
+
 test('the radar keeps between 3 and 10 interests', () => {
   assert.equal(DEFAULT_INTERESTS.axes.length, MAX_AXES);
   assert.equal(toggleAxis(DEFAULT_INTERESTS, 'beach'), DEFAULT_INTERESTS);

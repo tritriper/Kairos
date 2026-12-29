@@ -34,9 +34,8 @@ export function Radar({ interests, onChange }: Props) {
     return [event.clientX - left, event.clientY - top] as const;
   }
   function set(axis: number, [x, y]: readonly [number, number]) {
-    const { key, level } = axes[axis]!;
-    const next = levelAt(shape, axis, x, y);
-    if (next !== level || !isOn(interests, key)) onChange(setLevel(interests, key, next));
+    const next = setLevel(interests, axes[axis]!.key, levelAt(shape, axis, x, y));
+    if (next !== interests) onChange(next);
   }
   // Judged by its position, not by what is under it: else the edge of level 5 would turn off the name next to it.
   function press(event: PointerEvent<HTMLDivElement>) {

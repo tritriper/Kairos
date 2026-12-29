@@ -72,8 +72,10 @@ export function toggle(interests: Interests, key: InterestKey): Interests {
   };
 }
 
-/** Setting a level also turns the axis on, except the lowest one. */
+/** Setting a level also turns the axis on, except the lowest one. The same object when nothing changes: a finger moves a lot. */
 export function setLevel(interests: Interests, key: InterestKey, level: number): Interests {
+  const isSame = interests.axes.some((axis) => axis.key === key && axis.level === clamp(level));
+  if (isSame && !interests.off.includes(key)) return interests;
   return {
     axes: interests.axes.map((axis) => (axis.key === key ? { key, level: clamp(level) } : axis)),
     off: interests.off.filter((other) => other !== key),
