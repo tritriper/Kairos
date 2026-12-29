@@ -7,7 +7,7 @@ import type { StreetsFile } from '../shared/streets.ts';
 import { ApiError, isRefused } from './api.ts';
 import { toIdeas, type Idea } from './explore/ideas.ts';
 import { Kept } from './offline/kept.ts';
-import { forgetStreets, openStreets, streetsStore } from './map/streets.ts';
+import { forgetStreets, openStreets } from './map/streets.ts';
 import { lookForNewPage, protectStorage } from './offline/phone.ts';
 
 /** Coming back to the page asks the server again after this long. */
@@ -31,7 +31,7 @@ export const forgetAll = () => Promise.all([...all.map((one) => one.forget()), f
 
 // A refused code erases the streets like the rest.
 kept.streets.subscribe(() => {
-  if (isRefused(kept.streets.get().failure) && streetsStore.get().saved) void forgetStreets();
+  if (isRefused(kept.streets.get().failure) && !kept.streets.get().isChecking) void forgetStreets();
 });
 
 /** Loads the opportunities once for all the screens that explore them. */

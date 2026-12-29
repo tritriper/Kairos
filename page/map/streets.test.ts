@@ -74,7 +74,7 @@ test('stopped by hand, it is not an error', async () => {
     if (count === 2) void stopStreets();
   };
   await keepStreets(file());
-  assert.deepEqual(streetsStore.get(), { saved: null, progress: null, error: null, isReachable: true });
+  assert.deepEqual(streetsStore.get(), { saved: null, hasParts: true, progress: null, error: null, isReachable: true });
 });
 
 test('a phone without room says so', async () => {
@@ -95,6 +95,19 @@ test('newer streets take the place of the old ones, which serve until then', asy
   await keepStreets(file('v2'));
   assert.equal(streetsStore.get().saved!.version, 'v2');
   assert.ok(caches.paths('streets').every((path) => !path.includes('v1')));
+});
+
+test('what an older try left goes away as soon as another version is asked', async () => {
+  onAsk = (count) => {
+    if (count === 2) noNetwork();
+  };
+  await keepStreets(file('v1'));
+  assert.ok(streetsStore.get().hasParts);
+  asked = [];
+  await keepStreets(file('v2'));
+  assert.deepEqual(caches.paths('streets'), ['/streets/v2/0']);
+  await forgetStreets();
+  assert.equal(streetsStore.get().hasParts, false);
 });
 
 test('leaving erases them', async () => {

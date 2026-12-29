@@ -17,6 +17,7 @@ const BOXES: Box[] = [
 const MAX_ZOOM = 14;
 
 const NAME = /^streets-(.+)\.pmtiles$/;
+const UNFINISHED = 'new';
 const TRIES = 4;
 const REQUEST_MS = 5 * 60_000;
 
@@ -29,17 +30,18 @@ export class Streets {
   #progress: number | null = null;
   #error: string | null = null;
   #running: Promise<void> | null = null;
+  readonly #pathOf = (version: string) => path.join(this.#dir, `streets-${version}.pmtiles`);
 
   constructor(dataDir: string, retryMs = 2000) {
     this.#dir = path.join(dataDir, 'streets');
     this.#retryMs = retryMs;
     mkdirSync(this.#dir, { recursive: true });
-    for (const name of readdirSync(this.#dir).toSorted()) {
-      const version = NAME.exec(name)?.[1];
-      // Left by a fetch that a restart cut short.
-      if (!version) rmSync(path.join(this.#dir, name));
-      else this.#file = { version, size: statSync(path.join(this.#dir, name)).size };
-    }
+    // Left by a fetch that a restart cut short.
+    rmSync(path.join(this.#dir, UNFINISHED), { force: true });
+    const versions = readdirSync(this.#dir).toSorted().flatMap((name) => NAME.exec(name)?.[1] ?? []);
+    const newest = versions.pop();
+    for (const version of versions) rmSync(this.#pathOf(version), { force: true });
+    if (newest) this.#file = { version: newest, size: statSync(this.#pathOf(newest)).size };
   }
 
   get state(): StreetsState {
@@ -78,9 +80,12 @@ export class Streets {
   /** Some bytes of the file, fewer at its end. Null when this version is gone. */
   async read(version: string, from: number, length: number): Promise<Uint8Array<ArrayBuffer> | null> {
     if (version !== this.#file?.version) return null;
-    const file = await open(this.#pathOf(version));
+    const { size } = this.#file;
+    const file = await open(this.#pathOf(version)).catch(() => null);
+    // Replaced just now.
+    if (!file) return null;
     try {
-      const bytes = new Uint8Array(Math.max(0, Math.min(length, this.#file.size - from)));
+      const bytes = new Uint8Array(Math.max(0, Math.min(length, size - from)));
       await file.read(bytes, 0, bytes.length, from);
       return bytes;
     } finally {
@@ -88,16 +93,17 @@ export class Streets {
     }
   }
 
-  #pathOf = (version: string) => path.join(this.#dir, `streets-${version}.pmtiles`);
-
   async #fetch(): Promise<void> {
     const day = await this.#newestDay();
-    const temporary = path.join(this.#dir, 'new');
+    const temporary = path.join(this.#dir, UNFINISHED);
     const file = await open(temporary, 'w');
     let size: number;
     try {
       const read: Read = (from, length) => this.#ask(`${WORLD}/${day}.pmtiles`, from, length);
-      ({ size } = await extract(read, (bytes, at) => file.write(bytes, 0, bytes.length, at), BOXES, MAX_ZOOM, (progress) => {
+      ({ size } = await extract(read, async (bytes, at) => {
+        const { bytesWritten } = await file.write(bytes, 0, bytes.length, at);
+        if (bytesWritten !== bytes.length) throw new Error('no room left');
+      }, BOXES, MAX_ZOOM, (progress) => {
         this.#progress = progress;
       }));
       await file.sync();
@@ -117,26 +123,33 @@ export class Streets {
   async #newestDay(): Promise<string> {
     for (let back = 0; back <= DAYS; back++) {
       const day = new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10).replaceAll('-', '');
-      const { ok } = await fetch(`${WORLD}/${day}.pmtiles`, { method: 'HEAD', signal: this.#limit() });
-      if (ok) return day;
+      const isThere = await this.#insist(async () => (await fetch(`${WORLD}/${day}.pmtiles`, { method: 'HEAD', signal: this.#limit() })).ok);
+      if (isThere) return day;
     }
     throw new Error('no recent map of the world');
   }
 
   #limit = () => AbortSignal.any([this.#stopper.signal, AbortSignal.timeout(REQUEST_MS)]);
 
-  async #ask(url: string, from: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
+  #ask(url: string, from: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
+    return this.#insist(async () => {
+      const response = await fetch(url, { headers: { Range: `bytes=${from}-${from + length - 1}` }, signal: this.#limit() });
+      // 200 would be the whole world.
+      if (response.status !== 206) {
+        await response.body?.cancel();
+        throw new Error(`status ${response.status}`);
+      }
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.length !== length) throw new Error(`${bytes.length} bytes instead of ${length}`);
+      return bytes;
+    });
+  }
+
+  /** The network of a house has holes: tries again a few times. */
+  async #insist<T>(ask: () => Promise<T>): Promise<T> {
     for (let tries = 1; ; tries++) {
       try {
-        const response = await fetch(url, { headers: { Range: `bytes=${from}-${from + length - 1}` }, signal: this.#limit() });
-        // 200 would be the whole world.
-        if (response.status !== 206) {
-          await response.body?.cancel();
-          throw new Error(`status ${response.status}`);
-        }
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        if (bytes.length !== length) throw new Error(`${bytes.length} bytes instead of ${length}`);
-        return bytes;
+        return await ask();
       } catch (error) {
         if (tries === TRIES || this.#stopper.signal.aborted) throw error;
         await wait(tries * this.#retryMs, undefined, { signal: this.#stopper.signal });

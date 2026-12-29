@@ -18,8 +18,8 @@ setWorkerUrl(workerUrl);
 const MIN_ZOOM = 4;
 const MAX_ZOOM = 18;
 const NAME_ZOOM = 8;
-/** Width shown around an opportunity without a track, in kilometres. */
-const SURROUNDINGS = 2;
+/** How far to show around an opportunity without a track, in kilometres: with the streets, and with only the relief. */
+const SURROUNDINGS = { streets: 1, relief: 10 };
 const COUNTRY = new LngLatBounds([166.4, -47.3], [178.6, -34.4]);
 /** One turn of the world, in pixels, at zoom 0. */
 const WORLD = 512;
@@ -155,6 +155,8 @@ export class Drawing {
       clearTimeout(this.#touch);
       this.#touch = setTimeout(() => this.#listener.onPoint(toPoint(lngLat)), DOUBLE_TOUCH_MS);
     });
+    // On a touch screen, the second touch says nothing else.
+    this.#map.on('zoomstart', () => clearTimeout(this.#touch));
     this.#map.on('dblclick', () => clearTimeout(this.#touch));
     this.#scheme.addEventListener('change', this.#setStyle);
     this.#resize = new ResizeObserver(() => {
@@ -228,10 +230,13 @@ export class Drawing {
 
   /** Shows one opportunity closely: its track, or its surroundings. `covered`: height of what hides the bottom of the map. */
   goTo(id: string, covered: number): void {
-    const pin = this.#scene?.pins.find(({ opportunity }) => opportunity.id === id);
+    if (!this.#scene) return;
+    const { pins, streets, areStreetsMissing } = this.#scene;
+    const pin = pins.find(({ opportunity }) => opportunity.id === id);
     if (!pin) return;
+    const surroundings = SURROUNDINGS[streets && !areStreetsMissing ? 'streets' : 'relief'];
     const track = this.#trackOf(pin.opportunity);
-    const bounds = around(pin.opportunity.place, track ? 0 : SURROUNDINGS / 2);
+    const bounds = around(pin.opportunity.place, track ? 0 : surroundings);
     for (const point of track?.flat() ?? []) bounds.extend(point);
     this.#map.fitBounds(bounds, { animate: false, maxZoom: 15, padding: { left: 40, top: 40, right: 40, bottom: 40 + covered } });
   }

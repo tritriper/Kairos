@@ -8,12 +8,17 @@ const CACHE = 'streets';
 /** Written last: the streets are then all there. */
 const DONE = '/streets/done';
 const partPath = (version: string, index: number) => `/streets/${version}/${index}`;
+/** Without a limit, a dead connection would hold everything. */
+const PART_TIMEOUT_MS = 120_000;
+const READ_TIMEOUT_MS = 30_000;
 /** How long to wait before asking again a server that did not answer. */
 const RETRY_MS = 15_000;
 
 export interface Streets {
   /** The streets this phone has, whole. */
   saved: StreetsFile | null;
+  /** Something is there, whole or not: it takes room. */
+  hasParts: boolean;
   /** From 0 to 1 while they arrive, null otherwise. */
   progress: number | null;
   /** Why they stopped arriving. What came is not lost. */
@@ -22,7 +27,7 @@ export interface Streets {
   isReachable: boolean;
 }
 
-const NOTHING = { saved: null, progress: null, error: null } as const;
+const NOTHING = { saved: null, hasParts: false, progress: null, error: null } as const;
 export const streetsStore = createStore<Streets>({ ...NOTHING, isReachable: true });
 const change = (part: Partial<Streets>) => streetsStore.set({ ...streetsStore.get(), ...part });
 
@@ -31,8 +36,9 @@ let keeping: { stopper: AbortController; end: Promise<void> } | null = null;
 /** Looks at what this phone has. */
 export async function openStreets(): Promise<void> {
   try {
-    const done = await (await caches.open(CACHE)).match(DONE);
-    if (done) change({ saved: await done.json() });
+    const cache = await caches.open(CACHE);
+    const done = await cache.match(DONE);
+    change({ saved: done ? await done.json() : null, hasParts: (await cache.keys()).length > 0 });
   } catch {
     // A browser without a cache kept nothing.
   }
@@ -61,24 +67,33 @@ export function keepStreets(file: StreetsFile): Promise<void> {
 
 async function bring({ version, size }: StreetsFile, signal: AbortSignal): Promise<void> {
   const cache = await caches.open(CACHE);
+  // Of a try that newer streets made useless.
+  await clean(cache, [version, streetsStore.get().saved?.version]);
   const count = Math.ceil(size / PART_BYTES);
   for (let index = 0; index < count; index++) {
     signal.throwIfAborted();
     const path = partPath(version, index);
     if (!(await cache.match(path))) {
       const from = index * PART_BYTES;
-      const bytes = await streetBytes(version, from, PART_BYTES, { signal, cache: 'no-store' });
+      const bytes = await streetBytes(version, from, PART_BYTES, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(PART_TIMEOUT_MS)]), cache: 'no-store',
+      });
       if (bytes.byteLength !== Math.min(PART_BYTES, size - from)) throw new ApiError(200, 'Réponse coupée. Réessaie.');
       await cache.put(path, new Response(bytes));
     }
-    change({ progress: (index + 1) / count });
+    change({ progress: (index + 1) / count, hasParts: true });
   }
   signal.throwIfAborted();
   await cache.put(DONE, Response.json({ version, size }));
   change({ saved: { version, size } });
+  await clean(cache, [version]);
+}
+
+/** Deletes the parts of all the other versions. */
+async function clean(cache: Cache, versions: (string | undefined)[]): Promise<void> {
   for (const { url } of await cache.keys()) {
     const { pathname } = new URL(url);
-    if (pathname !== DONE && !pathname.startsWith(`/streets/${version}/`)) await cache.delete(pathname);
+    if (pathname !== DONE && !versions.some((version) => pathname.startsWith(`/streets/${version}/`))) await cache.delete(pathname);
   }
 }
 
@@ -138,8 +153,10 @@ export class StreetsSource implements Source {
 
   async #fromServer(offset: number, length: number, signal?: AbortSignal): Promise<ArrayBuffer> {
     try {
-      const bytes = await streetBytes(this.#file.version, offset, length, signal ? { signal } : {});
-      change({ isReachable: true });
+      const bytes = await streetBytes(this.#file.version, offset, length, {
+        signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(READ_TIMEOUT_MS)]),
+      });
+      if (!streetsStore.get().isReachable) change({ isReachable: true });
       return bytes;
     } catch (error) {
       if (error instanceof ApiError && !signal?.aborted && streetsStore.get().isReachable) {
@@ -154,7 +171,7 @@ export class StreetsSource implements Source {
   #waitForServer(): void {
     setTimeout(async () => {
       if (streetsStore.get().isReachable) return;
-      const bytes = await streetBytes(this.#file.version, 0, 1, {}).catch(() => null);
+      const bytes = await streetBytes(this.#file.version, 0, 1, { signal: AbortSignal.timeout(READ_TIMEOUT_MS) }).catch(() => null);
       if (bytes) change({ isReachable: true });
       else this.#waitForServer();
     }, RETRY_MS);

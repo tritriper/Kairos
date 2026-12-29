@@ -75,7 +75,8 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
     tiles: tiles.items ?? NO_TILES,
     tracks,
     streets,
-    areStreetsMissing: !isReachable && !isSaved,
+    // At the opening without network, nothing has failed yet.
+    areStreetsMissing: !isSaved && (!isReachable || !navigator.onLine),
   }), [center, chosen, isReachable, isSaved, places, radius, shown, streets, tiles.items, tracks]);
 
   const box = useRef<HTMLDivElement>(null);
@@ -131,8 +132,8 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
   return (
     <>
       {!canDraw && <p className="notice warn">Ce navigateur ne sait pas dessiner la carte. Essaie avec un autre, à jour.</p>}
-      {runsSources && !streets && serverStreets && (
-        <p className="notice">Pas encore de rues. <Link className="link" to="/sources">Récupérer les rues</Link></p>
+      {!streets && serverStreets && (
+        <p className="notice">Pas encore de rues. {runsSources && <Link className="link" to="/sources">Récupérer les rues</Link>}</p>
       )}
       {!streets && tiles.items === null && <p className="notice">{tiles.failure ? 'Le relief n’est pas arrivé jusqu’ici.' : 'Le relief arrive…'}</p>}
       {streets && !isSaved && !isReachable && (

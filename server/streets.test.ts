@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, afterEach, before, mock, test } from 'node:test';
@@ -26,8 +26,8 @@ function site(worlds: Record<string, Buffer>, failures = 0) {
   globalThis.fetch = async (input, init) => {
     const world = worlds[/(\d{8})\.pmtiles$/.exec(String(input))![1]!];
     if (!world) return new Response(null, { status: 404 });
-    if (init?.method === 'HEAD') return new Response(null);
     if (left-- > 0) throw new TypeError('fetch failed');
+    if (init?.method === 'HEAD') return new Response(null);
     const [from, to] = /bytes=(\d+)-(\d+)/.exec(new Headers(init?.headers).get('Range')!)!.slice(1).map(Number) as [number, number];
     // The library asks for more than this small world has.
     const bytes = Buffer.alloc(to - from + 1);
@@ -97,10 +97,12 @@ test('a failure keeps the streets already there, says so, and leaves no rubbish'
   assert.equal((await files(folder)).length, 1);
 });
 
-test('what a restart cut short is cleaned', async () => {
+test('what a restart cut short is cleaned, and what others put there is left alone', async () => {
   const folder = await newFolder();
-  await new Streets(folder).stop();
-  await writeFile(path.join(folder, 'streets', 'new'), 'half');
-  assert.equal(new Streets(folder).state.file, null);
-  assert.deepEqual(await files(folder), []);
+  await mkdir(path.join(folder, 'streets', '@invented'), { recursive: true });
+  for (const name of ['new', 'streets-20310101-1.pmtiles', 'streets-20310102-1.pmtiles']) {
+    await writeFile(path.join(folder, 'streets', name), 'x');
+  }
+  assert.equal(new Streets(folder).state.file!.version, '20310102-1');
+  assert.deepEqual((await files(folder)).toSorted(), ['@invented', 'streets-20310102-1.pmtiles']);
 });
