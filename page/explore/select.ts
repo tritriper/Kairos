@@ -99,6 +99,29 @@ export function select(
   return selection;
 }
 
+/** How many can be done, without the walks left for tomorrow. */
+export const countOf = ({ dated, always, sleep }: Selection) => dated.length + always.length + sleep.length;
+
+/** How many could be done, but are turned off in the interests. */
+export const hiddenOf = (selection: Selection) =>
+  selection.hiddenByTags + [...selection.counts.values()].reduce((sum, count) => sum + count, 0) - countOf(selection);
+
+/**
+ * The first distance where something is, or the whole country (null), and how many.
+ * Null when `found` has something, or would have without the interests: they are what to change then.
+ */
+export function widen(
+  all: Idea[], asked: Parameters<typeof select>[1], found: Selection, radiuses: number[],
+): { radius: number | null; count: number } | null {
+  const { area } = asked;
+  if (!area || countOf(found) > 0 || hiddenOf(found) > 0) return null;
+  for (const radius of [...radiuses.filter((km) => km > area.radius), null]) {
+    const count = countOf(select(all, { ...asked, area: radius === null ? null : { ...area, radius } }));
+    if (count > 0) return { radius, count };
+  }
+  return null;
+}
+
 function byPoints(a: Found, b: Found): number {
   return b.points - a.points || compare(startOf(a), startOf(b)) || compare(a.opportunity.id, b.opportunity.id);
 }

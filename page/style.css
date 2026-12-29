@@ -50,6 +50,13 @@ h1 { font-size: 16px; font-weight: 800; }
 .icon-button:last-child { margin-right: -11px; }
 .bar .icon-button:first-child + h1 { flex: 1; padding-top: 3px; }
 
+/* Alone in the page, not in a bar: an edge says that it can be touched. */
+.icon-button.boxed { margin: 0; border: 1px solid var(--mut); border-radius: 7px; color: var(--ink); }
+.icon-button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.icon-button[aria-pressed='true'] .icon-star { fill: currentColor; }
+.turning .icon { animation: turn 1s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+
 .settings { margin-bottom: 14px; }
 .settings li { border-top: 1px solid var(--line); }
 .settings li:last-child { border-bottom: 1px solid var(--line); }
@@ -93,8 +100,9 @@ h1 { font-size: 16px; font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 3px 14px 0;
-  border: 1px solid var(--mut); border-radius: 7px; font-weight: 600; overflow-wrap: normal; cursor: pointer;
+  border: 1px solid var(--mut); border-radius: 7px; font-weight: 600; overflow-wrap: normal; cursor: pointer; gap: 7px;
 }
+.button .icon { width: 18px; height: 18px; margin-top: -3px; }
 .button.main { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .button input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .button:focus-within { outline: 3px solid var(--acc); outline-offset: 2px; }
@@ -127,9 +135,10 @@ h1 { font-size: 16px; font-weight: 800; }
 .people li { padding-top: 10px; border-top: 1px solid var(--line); }
 .people li strong { margin-right: 10px; font-size: 17px; font-weight: 800; line-height: 1.2; }
 .people li .actions { gap: 0 20px; }
+.people li .link { gap: 7px; }
 .people form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .given { display: grid; justify-items: start; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .given h2 { font-size: 15px; font-weight: 800; }
 .given output { font-size: 24px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; user-select: all; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

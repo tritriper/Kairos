@@ -5,8 +5,9 @@ import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
 import { Back } from '../Back.tsx';
 import { useIdeas } from '../data.tsx';
-import { Icon } from '../Icon.tsx';
+import { Icon, IconButton } from '../Icon.tsx';
 import { openOn } from '../map/map-store.ts';
+import { TypeIcon } from '../spacetime/TypeIcon.tsx';
 import { writeView } from './address.ts';
 import { Credit } from './Credit.tsx';
 import { dayOf, lastMinuteOf, type Slot } from './days.ts';
@@ -19,7 +20,7 @@ import { entryOf, likedKeys, mainKey, write } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
 import { distance, outlook } from './select.ts';
 import {
-  dayText, distanceText, durationText, hoursText, priceText, rangeText, slotText, warningTexts, whyText,
+  dayText, distanceText, durationText, endOfOngoing, hoursText, priceText, rangeText, slotText, warningTexts, whyText,
 } from './texts.ts';
 import { useView } from './use-view.ts';
 
@@ -65,9 +66,8 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
   const firstDay = when === 'asked' ? dayOf(range.start) : when === 'later' ? dayOf(now) : dayOf(found.slot!.start);
   const warnings = warningTexts(found, { firstDay, isOneDay: false });
   const facts = [
-    TYPES[o.type],
     o.minutes && durationText(o.minutes),
-    found.slot && slotText(found.slot, firstDay),
+    found.slot && !endOfOngoing(found.slot, firstDay) && slotText(found.slot, firstDay),
     o.place.name,
     found.slot && km !== null && `${o.place.exact ? '' : 'env. '}${distanceText(km)}`,
     priceText(o.price) ?? 'prix inconnu',
@@ -79,9 +79,8 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
       <div className="top">
         <Lead found={found} isOneDay={false} firstDay={firstDay} />
         <h1>{o.name}</h1>
-        <a className="maps" href={mapsUrl(o)} target="_blank" rel="noreferrer">Maps</a>
       </div>
-      <p className="facts">{[...new Set(facts)].map((fact) => <span key={fact}>{fact}</span>)}</p>
+      <p className="facts"><span><TypeIcon type={o.type} />{TYPES[o.type]}</span>{[...new Set(facts)].map((fact) => <span key={fact}>{fact}</span>)}</p>
       {warnings.length > 0 && <p className="warn">{warnings.join(', ')}</p>}
       {when === 'over' && <p className="warn">Terminé</p>}
       {when === 'later' && <p className="warn">Pas au moment choisi : {rangeText(range, now).toLowerCase()}</p>}
@@ -89,10 +88,19 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
       {!o.place.exact && <p className="quiet">Position approximative, pas celle du lieu exact.</p>}
 
       <div className="marks">
-        <button className="button" aria-pressed={entry?.favourite ?? false} onClick={() => keep({ favourite: !entry?.favourite })}>Favori</button>
-        <button className="button" aria-pressed={entry?.done ?? false} onClick={() => keep({ done: !entry?.done })}>Fait</button>
-        <p className="quiet">{whyText(found, !isOn(interests, o.type) || !hasWantedTag(interests, o))}</p>
+        <IconButton icon="star" label="Favori" className="boxed" aria-pressed={entry?.favourite ?? false} onClick={() => keep({ favourite: !entry?.favourite })} />
+        <IconButton icon="check" label="Fait" className="boxed" aria-pressed={entry?.done ?? false} onClick={() => keep({ done: !entry?.done })} />
+        <Link
+          className="icon-button boxed" aria-label="Voir sur la carte" title="Voir sur la carte"
+          to={{ pathname: '/', search: writeView({ ...view, display: 'map', panel: null }).toString() }} onClick={() => openOn(o.id)}
+        >
+          <Icon name="map" />
+        </Link>
+        <a className="icon-button boxed" aria-label="Y aller avec Google Maps" title="Y aller avec Google Maps" href={mapsUrl(o)} target="_blank" rel="noreferrer">
+          <Icon name="navigate" />
+        </a>
       </div>
+      <p className="quiet">{whyText(found, !isOn(interests, o.type) || !hasWantedTag(interests, o))}</p>
 
       {o.summary && <About text={o.summary} />}
       <When opportunity={o} now={now} />
@@ -119,22 +127,17 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
       </label>
 
       <ul className="links">
-        <li>
-          <Link to={{ pathname: '/', search: writeView({ ...view, display: 'map', panel: null }).toString() }} onClick={() => openOn(o.id)}>
-            Voir sur la carte
-          </Link>
-        </li>
         {links.sources.map(({ id, site, url, readAt, conflict }) => (
           <li key={id}>
-            <a href={url} target="_blank" rel="noreferrer">Voir sur {site}</a>
+            <a href={url} target="_blank" rel="noreferrer"><Icon name="external" />{site}</a>
             <small>relevé le {dayText(toNzLocal(readAt), now)}</small>
             {conflict && <small className="warn">{conflict === 'days' ? 'donne d’autres dates' : 'donne une autre heure'}</small>}
           </li>
         ))}
         {links.official.map((url, index) => (
-          <li key={url}><a href={url} target="_blank" rel="noreferrer">{index === 0 ? 'Site officiel' : 'Autre lien'}</a></li>
+          <li key={url}><a href={url} target="_blank" rel="noreferrer"><Icon name="external" />{index === 0 ? 'Site officiel' : 'Autre lien'}</a></li>
         ))}
-        {o.place.exact && <li><a href={geoUrl(o)}>Ouvrir dans une autre app de carte</a></li>}
+        {o.place.exact && <li><a href={geoUrl(o)}><Icon name="compass" />Ouvrir dans une autre app de carte</a></li>}
       </ul>
       {maybe.length > 0 && (
         <section>
