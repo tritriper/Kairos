@@ -1,10 +1,7 @@
-.bar { gap: 14px; }
 .bar h1 { flex: 1; min-width: 0; }
-.bar h1 button { display: flex; align-items: center; max-width: 100%; min-height: var(--tap); padding-right: 12px; font-weight: 800; white-space: nowrap; }
+.bar h1 button { display: flex; align-items: center; max-width: 100%; min-height: var(--tap); padding: 3px 12px 0 0; font-weight: 800; white-space: nowrap; }
 .bar h1 span { overflow: hidden; text-overflow: ellipsis; }
 .bar h1 small { margin-left: 8px; color: var(--mut); font-size: 13px; font-weight: 600; }
-/* On two lines, to leave room for the name of the place. */
-.bar .reset { width: min-content; overflow-wrap: normal; font-size: 12.5px; line-height: 1.1; text-align: right; white-space: normal; }
 /* A small arrow: there is more to choose. */
 .opens::after { content: ''; flex: none; display: inline-block; width: 6px; height: 6px; margin: 0 2px 4px 8px; border: solid; border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
 .opens[aria-expanded='true']::after { margin-bottom: -2px; rotate: 225deg; }
@@ -55,7 +52,6 @@
 .hint { padding: 2px var(--gutter) 10px; color: var(--mut); font-size: 13px; }
 .explorer .notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); border-top: 1px solid var(--line); color: var(--mut); }
 .explorer footer { padding: 16px var(--gutter); border-top: 1px solid var(--line); color: var(--mut); font-size: 13px; }
-.explorer footer a { margin-left: 8px; padding: 14px 0; font-weight: 600; }
 
 .list { list-style: none; }
 .list li { border-top: 1px solid var(--line); }
@@ -147,3 +143,6 @@
 .links li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
 .links a { display: inline-flex; align-items: center; min-height: var(--tap); padding-top: 3px; font-weight: 600; }
 .links small { color: var(--mut); font-size: 13px; }
+
+/* The four views: the name stays under the icon, *Horizon* and *Relief* are not known signs. */
+.explorer .displays button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 5px 0 3px; line-height: 1.2; }

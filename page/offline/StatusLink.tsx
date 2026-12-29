@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { kept } from '../data.tsx';
 import { phoneStore } from './phone.ts';
 import { instantText, isOld, statusText } from './texts.ts';
@@ -15,8 +15,9 @@ export function StatusLink({ now }: { now: string }) {
   const { checkedAt } = kept.opportunities.use();
   const { isProtected, hasNewPage } = phoneStore.use();
   const isReady = useIsReady();
+  const { search } = useLocation();
   return (
-    <Link className="status-link" to="/etat">
+    <Link className="status-link" to={{ pathname: '/reglages', search }}>
       {statusText({ isReady, isProtected, checkedAt }, now)}
       {hasNewPage && ', nouvelle version prête'}
     </Link>

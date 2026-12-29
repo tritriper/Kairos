@@ -41,8 +41,23 @@ main { max-width: 720px; margin: 0 auto; padding-bottom: calc(24px + env(safe-ar
   max-width: 720px; height: 46px; margin: 0 auto; padding: 0 var(--gutter);
   background: var(--bg);
 }
-.bar-links { display: flex; gap: 20px; }
 h1 { font-size: 16px; font-weight: 800; }
+
+.icon { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* The icon of the edge is in line with the text below it. */
+.icon-button { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--mut); outline-offset: -4px; }
+.icon-button:first-child { margin-left: -11px; }
+.icon-button:last-child { margin-right: -11px; }
+.bar .icon-button:first-child + h1 { flex: 1; padding-top: 3px; }
+
+.settings { margin-bottom: 14px; }
+.settings li { border-top: 1px solid var(--line); }
+.settings li:last-child { border-bottom: 1px solid var(--line); }
+.settings a { display: flex; align-items: center; gap: 14px; padding: 10px var(--gutter); text-decoration: none; }
+.settings span { flex: 1; display: grid; gap: 2px; }
+.settings strong { font-size: 17px; font-weight: 800; line-height: 1.2; }
+.settings small { color: var(--mut); font-size: 13px; }
+.settings .icon:last-child { width: 16px; height: 16px; color: var(--mut); }
 .notice { padding: 8px var(--gutter); }
 
 .summary { display: flex; align-items: center; gap: 8px; padding: 4px var(--gutter) 10px; color: var(--mut); font-weight: 600; font-size: 12.5px; line-height: 1.2; }

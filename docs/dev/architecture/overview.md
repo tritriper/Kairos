@@ -77,6 +77,9 @@ What a person keeps (notebook, radar) is read and written on the phone, under a 
 | `personal.ts`      | when to do it: opening, return to the page, network back                                |
 | `People.tsx`       | *Personnes* page, where the maintainer gives and takes back the codes                   |
 
+The pages opened from *Explorer* start with `Back.tsx`: the page before, or the parent when opened from a link. `Settings.tsx` leads to
+*Sources* and *Personnes*. The signs of the buttons are drawn in `Icon.tsx`.
+
 The map is in `page/map/`, on the same `Selection`:
 
 | Where in `page/map/` | Does                                                                                    |
@@ -119,7 +122,7 @@ flowchart LR
 | `worker.js`                   | the service worker; `scripts/build-worker.ts` adds the list of files to it |
 | `kept.ts`                     | keeps one list of the API on the phone; one `Kept` per address             |
 | `phone.ts`                    | installs the worker, asks for persistent storage, notices a new page       |
-| `Status.tsx`, `StatusLink.tsx`| *État* page, and the lines of *Explorer* that say how old the data is      |
+| `Status.tsx`, `StatusLink.tsx`| what *Réglages* and *Explorer* say of the copy: whole or not, and how old   |
 
 The server is asked at each opening, when the network comes back, and on return to the page after 5 minutes. An answer
 that takes more than 2 minutes is given up, 20 for the images of the map.
