@@ -85,15 +85,23 @@ function samePages(all: Opportunity[]): Opportunity[][] {
 
 /** The sure ones first, so that a doubt never takes the place of a certainty. */
 function pairs(traces: Trace[], isOwnLink: (link: string) => boolean): [string, string, 'same' | 'maybe'][] {
+  const rank = new Map(traces.map((one, index) => [one.opportunity.id, index]));
+  // One national source has thousands of events, never compared with each other.
+  const bySource = [...Map.groupBy(traces, (one) => one.opportunity.source.id).values()];
   const found: [string, string, 'same' | 'maybe'][] = [];
-  for (const [index, a] of traces.entries()) {
-    for (let next = index + 1; next < traces.length; next += 1) {
-      const b = traces[next]!;
-      const verdict = compare(a, b, isOwnLink);
-      if (verdict !== 'different') found.push([a.opportunity.id, b.opportunity.id, verdict]);
+  for (const [index, group] of bySource.entries()) {
+    const others = bySource.slice(index + 1).flat();
+    for (const one of group) {
+      for (const other of others) {
+        const verdict = compare(one, other, isOwnLink);
+        if (verdict === 'different') continue;
+        const [a, b] = [one.opportunity.id, other.opportunity.id];
+        found.push(rank.get(a)! < rank.get(b)! ? [a, b, verdict] : [b, a, verdict]);
+      }
     }
   }
-  return found.toSorted((a, b) => Number(a[2] === 'maybe') - Number(b[2] === 'maybe'));
+  return found.toSorted((a, b) =>
+    Number(a[2] === 'maybe') - Number(b[2] === 'maybe') || rank.get(a[0])! - rank.get(b[0])! || rank.get(a[1])! - rank.get(b[1])!);
 }
 
 /** A link that one source gives to several events is the page of a venue or an organiser. */
