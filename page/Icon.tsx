@@ -41,7 +41,7 @@ export function Icon({ name, label }: { name: IconName; label?: string }) {
 
 interface ButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'aria-label' | 'title'> {
   icon: IconName;
-  /** What it does, for a long press and for those who do not see it. */
+  /** What it does, for those who do not see it, and under a mouse. */
   label: string;
 }
 

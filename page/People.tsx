@@ -74,14 +74,16 @@ export function People() {
             <ul>
               {people.map((person) => (
                 <li key={person.id}>
-                  <div>
-                    <strong>{person.name}</strong>
-                    {!person.hasCode && <small className="warn">sans code, n’entre plus</small>}
+                  <strong>{person.name}</strong>
+                  {!person.hasCode && <small className="warn">sans code, n’entre plus</small>}
+                  <div className="actions">
+                    <button className="link" disabled={isBusy} onClick={() => renew(person)}>
+                      <Icon name="key" />{person.hasCode ? 'Nouveau code' : 'Donner un code'}
+                    </button>
+                    {person.hasCode
+                      ? <button className="link" disabled={isBusy} onClick={() => takeBack(person)}><Icon name="ban" />Retirer le code</button>
+                      : <button className="link" disabled={isBusy} onClick={() => erase(person)}><Icon name="trash" />Effacer</button>}
                   </div>
-                  <IconButton icon="key" label={person.hasCode ? 'Nouveau code' : 'Donner un code'} disabled={isBusy} onClick={() => renew(person)} />
-                  {person.hasCode
-                    ? <IconButton icon="ban" label="Retirer le code" disabled={isBusy} onClick={() => takeBack(person)} />
-                    : <IconButton icon="trash" label="Effacer" disabled={isBusy} onClick={() => erase(person)} />}
                 </li>
               ))}
             </ul>

@@ -234,11 +234,23 @@ test('every session of the range is known, not only the first', () => {
   assert.deepEqual(sessionsOf(walk(2), WEEK), []);
 });
 
+const further = (all: Opportunity[], part = {}) => {
+  const asked = { ...usual, ...part };
+  return widen(all, asked, select(all, asked), [10, 30, 60, 100]);
+};
+
 test('with nothing around, the first distance where something is, or the whole country', () => {
   const near = event('at 44 km', DAY, DAY, { place: { ...PLACE, lat: -39.09 } });
   const far = event('at 300 km', DAY, DAY, { place: { ...PLACE, lat: -41.4 } });
-  assert.deepEqual(widen([near, near, far], usual, [10, 30, 60, 100]), { radius: 60, count: 2 });
-  assert.deepEqual(widen([far], usual, [10, 30, 60, 100]), { radius: null, count: 1 });
-  assert.equal(widen([], usual, [10, 30, 60, 100]), null);
-  assert.equal(widen([near], { ...usual, area: null }, [60]), null);
+  assert.deepEqual(further([near, near, far]), { radius: 60, count: 2 });
+  assert.deepEqual(further([far]), { radius: null, count: 1 });
+  assert.equal(further([]), null);
+  assert.equal(further([near], { area: null }), null);
+  const here = event('here', DAY);
+  assert.equal(further([here, near]), null);
+  // Turned off here: the interests are what to change, not the distance.
+  assert.equal(further([here, near], { interests: toggle(DEFAULT_INTERESTS, 'event') }), null);
+  // A walk left for tomorrow is nothing for tonight.
+  const tonight = { range: evening('21:30'), isToday: true };
+  assert.deepEqual(further([walk(2), event('late', `${DAY}T22:00`, `${DAY}T23:00`, { place: near.place })], tonight), { radius: 60, count: 1 });
 });

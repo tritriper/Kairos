@@ -51,8 +51,7 @@ h1 { font-size: 16px; font-weight: 800; }
 .bar .icon-button:first-child + h1 { flex: 1; padding-top: 3px; }
 
 /* Alone in the page, not in a bar: an edge says that it can be touched. */
-.icon-button.boxed { border: 1px solid var(--mut); border-radius: 7px; color: var(--ink); }
-.icon-button.boxed:not(:disabled) { margin: 0; }
+.icon-button.boxed { margin: 0; border: 1px solid var(--mut); border-radius: 7px; color: var(--ink); }
 .icon-button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .icon-button[aria-pressed='true'] .icon-star { fill: currentColor; }
 .turning .icon { animation: turn 1s linear infinite; }
@@ -133,9 +132,10 @@ h1 { font-size: 16px; font-weight: 800; }
 .login form { display: grid; gap: 12px; }
 
 .people { display: grid; gap: 14px; padding: 8px var(--gutter) calc(24px + env(safe-area-inset-bottom)); }
-.people li { display: flex; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
-.people li div { flex: 1; min-width: 0; padding-top: 3px; }
+.people li { padding-top: 10px; border-top: 1px solid var(--line); }
 .people li strong { margin-right: 10px; font-size: 17px; font-weight: 800; line-height: 1.2; }
+.people li .actions { gap: 0 20px; }
+.people li .link { gap: 7px; }
 .people form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .given { display: grid; justify-items: start; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .given h2 { font-size: 15px; font-weight: 800; }

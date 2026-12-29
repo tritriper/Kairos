@@ -11,7 +11,7 @@ Ouvre le site et saisis ton code personnel. Il n'est demandé qu'une fois par t�
 code reçu ne comptent pas.
 
 Chacun a son code, donc ses favoris, ses notes et son araignée. Pour prêter un téléphone : **Réglages**,
-**Sortir**, puis l'autre code. Rien ne se mélange, et chacun retrouve ses affaires avec le sien.
+la porte (**Sortir**), puis l'autre code. Rien ne se mélange, et chacun retrouve ses affaires avec le sien.
 
 ## Explorer
 
@@ -88,8 +88,8 @@ Tout ce qu'on sait d'une idée : dates, durée, prix, détails, et pourquoi elle
 ouvre la page d'où vient l'information, avec la date où elle a été lue.
 
 - **L'étoile** garde un favori, **la coche** dit que c'est fait, **la carte pliée** montre l'endroit dans Kairos, **la flèche**
-  ouvre Google Maps. Un appui long donne le nom d'un bouton. Pour une rando, « autre app de carte » propose les apps du téléphone, comme Organic Maps, qui
-  guident à pied sans réseau.
+  ouvre Google Maps. Pour une rando, « autre app de carte » propose les apps du téléphone, comme Organic Maps, qui guident à
+  pied sans réseau.
 - **Favori, Fait et Ma note** s'enregistrent tout de suite, même sans réseau. La liste les rappelle, et le Carnet les réunit.
 - **Plusieurs sites, une seule fiche** : un événement annoncé par plusieurs sites n'apparaît qu'une fois, avec un lien pour
   chacun. Si l'un donne une autre heure ou d'autres dates, c'est écrit en orange.
@@ -128,7 +128,7 @@ Sources demandent du réseau.
 ## Les Réglages
 
 La roue dentée, en haut de la page d'accueil. On y trouve **Sources** et **Personnes**, pour le mainteneur seulement, puis ce que
-le téléphone garde pour marcher sans réseau, la version de Kairos et **Sortir**.
+le téléphone garde pour marcher sans réseau, la version de Kairos et la porte pour **sortir**.
 
 L'araignée n'y est pas : elle reste au-dessus de la liste, pour la voir se réordonner.
 
@@ -137,9 +137,9 @@ L'araignée n'y est pas : elle reste au-dessus de la liste, pour la voir se réo
 Réservée au mainteneur, depuis les Réglages.
 
 - **Le plus** ajoute une personne et montre son code, une seule fois. Copie-le et envoie-le avec l'adresse du site.
-- **La clé** donne un nouveau code et remplace l'ancien, par exemple s'il est perdu. Il est demandé sur tous les téléphones de la personne.
-- **Le rond barré** retire le code et ferme l'accès dès que son téléphone retrouve du réseau. Ses favoris et ses réglages attendent un nouveau code.
-- **La corbeille**, une fois le code retiré, supprime la personne et tout ce qu'elle gardait sur le serveur.
+- **Nouveau code** remplace l'ancien, par exemple s'il est perdu. Il est demandé sur tous les téléphones de la personne.
+- **Retirer le code** ferme l'accès dès que son téléphone retrouve du réseau. Ses favoris et ses réglages attendent un nouveau code.
+- **Effacer**, une fois le code retiré, supprime la personne et tout ce qu'elle gardait sur le serveur.
 
 ## La page Sources
 

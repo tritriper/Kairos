@@ -20,7 +20,7 @@ import { entryOf, likedKeys } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
 import { RadarIcon } from './Radar.tsx';
 import { Row } from './Row.tsx';
-import { byDay, select, widen, type Area, type Found } from './select.ts';
+import { byDay, countOf, hiddenOf, select, widen, type Area, type Found } from './select.ts';
 import { rangeText, typeText } from './texts.ts';
 import { useView } from './use-view.ts';
 import { WhenPanel } from './WhenPanel.tsx';
@@ -58,15 +58,15 @@ export function Explorer() {
     const area: Area = center && { lat: center.lat, lon: center.lon, radius };
     const asked = { area, range, interests, liked, isToday };
     const found = select(all, asked);
-    return [found, found.counts.size === 0 && found.hiddenByTags === 0 ? widen(all, asked, RADIUSES) : null];
+    return [found, widen(all, asked, found, RADIUSES)];
   }, [all, center, radius, range, interests, liked, isToday]);
 
   const firstDay = dayOf(range.start);
   const isOneDay = firstDay === dayOf(range.end);
   const dated = view.order === 'day' ? selection.dated.toSorted(byDay(range)) : selection.dated;
   const types = (Object.keys(TYPES) as OpportunityType[]).filter((type) => selection.counts.has(type));
-  const total = selection.dated.length + selection.always.length + selection.sleep.length;
-  const hidden = selection.hiddenByTags + [...selection.counts.values()].reduce((sum, count) => sum + count, 0) - total;
+  const total = countOf(selection);
+  const hidden = hiddenOf(selection);
   const place = center ? (spot === 'here' ? 'Autour de moi' : (spot as { name: string }).name) : 'Nouvelle-Zélande';
 
   const titleButton = useRef<HTMLButtonElement>(null);
@@ -193,7 +193,7 @@ export function Explorer() {
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
                 {wider && (
-                  <button className="link" onClick={() => change(wider.radius === null ? { spot: 'country' } : { radius: wider.radius })}>
+                  <button className="link" onClick={() => changeFromTitle(wider.radius === null ? { spot: 'country' } : { radius: wider.radius })}>
                     Voir {wider.radius === null ? 'tout le pays' : `à ${wider.radius} km`} ({wider.count.toLocaleString('fr')})
                   </button>
                 )}

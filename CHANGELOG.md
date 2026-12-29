@@ -14,7 +14,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Changed
 
 - Icons replace the texts at the top of each page, and join the names of the four views at the bottom.
-- More buttons are now icons: favourite, done, map, directions, dates, update, leave, and those of *Personnes*. A long press gives their name.
+- More buttons are now icons: favourite, done, map, directions, dates, update and leave, which now asks first.
 - What has already begun shows its last day in the list, instead of today for all of them.
 - Each line of the list has the sign and the colour of its type, as in *Horizon*, and what is only unknown takes one word: « horaires ? ».
 

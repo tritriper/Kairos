@@ -137,7 +137,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 - Changer de vue garde le lieu, le moment, les filtres et la sélection.
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.
 - Les vues pas encore construites n'apparaissent pas.
-- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, avec un nom à l'appui long. Une icône et son nom pour les autres : les quatre vues, la page Sources.
+- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les quatre vues, Personnes, Sources.
 
 Contenu d'Explorer, première version :
 - En haut : le lieu et la plage. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».
