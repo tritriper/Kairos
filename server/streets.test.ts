@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, afterEach, before, mock, test } from 'node:test';
@@ -58,6 +58,17 @@ test('the newest world is cut, kept, and found again after a restart', async () 
   assert.equal(Buffer.from((await streets.read(file!.version, file!.size - 5, 100))!).toString(), 'today');
   assert.equal((await streets.read(file!.version, file!.size + 10, 100))!.length, 0);
   assert.equal(await streets.read('another', 0, 10), null);
+});
+
+test('a storage that gives fewer bytes than asked is an error, never a hole', async () => {
+  const folder = await newFolder();
+  site({ [day(0)]: world('today') });
+  const streets = new Streets(folder, 0);
+  streets.start();
+  await streets.done();
+  const { version, size } = streets.state.file!;
+  await truncate(path.join(folder, 'streets', `streets-${version}.pmtiles`), size - 3);
+  await assert.rejects(streets.read(version, 0, size), /instead of/);
 });
 
 test('newer streets replace the older ones', async () => {
