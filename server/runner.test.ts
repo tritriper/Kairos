@@ -177,3 +177,11 @@ test('an item that only names a town is placed, in a read as in a test', async (
   await runner.run(source);
   assert.equal(JSON.parse(store.opportunitiesJson())[0].place.lat, -38.7);
 });
+
+test('the Sources page knows the name and the agreement of a source, when it has them', () => {
+  const [plain, special] = [exampleSource(), exampleSource({ id: 'special', title: 'Site inventé, concerts', askFirst: 'Leur demander d’abord.' })];
+  const { runner } = setUp(plain, special);
+  assert.equal(runner.view(special).title, 'Site inventé, concerts');
+  assert.equal(runner.view(special).askFirst, 'Leur demander d’abord.');
+  assert.ok(!('title' in runner.view(plain)) && !('askFirst' in runner.view(plain)));
+});

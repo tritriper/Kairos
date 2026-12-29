@@ -64,6 +64,7 @@ export default defineSource<AucklandEvent>({
   id: 'auckland-events',
   // The terms ask to name this organisation as the origin.
   name: 'Tātaki Auckland Unlimited',
+  title: 'Auckland',
   site: SITE,
   gives: 'Les concerts, spectacles, matchs, festivals et expos d’Auckland, avec les heures de chaque séance.',
   status: 'automatic',

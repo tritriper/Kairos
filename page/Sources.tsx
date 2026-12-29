@@ -4,6 +4,8 @@ import type { SourceView } from '../shared/api.ts';
 import { api, isRefused } from './api.ts';
 import { Back } from './Back.tsx';
 import { forgetAll } from './data.tsx';
+import { leftOut, toEnable } from './enable-all.ts';
+import { Icon } from './Icon.tsx';
 import { MapRow } from './MapRow.tsx';
 import { SourceRow } from './SourceRow.tsx';
 
@@ -64,6 +66,7 @@ export function Sources() {
                 {failing > 0 ? `${failing} source${failing > 1 ? 's' : ''} en panne` : 'aucune panne'}
               </span>
             </p>
+            <EnableAll sources={sources} onChange={update} onRefused={() => void askCode()} />
             <ul className="sources">
               {sources.map((source) => (
                 <SourceRow key={source.id} source={source} onChange={update} onRefused={() => void askCode()} />
@@ -82,5 +85,48 @@ export function Sources() {
         )}
       </main>
     </>
+  );
+}
+
+const list = new Intl.ListFormat('fr');
+const namesOf = (sources: SourceView[]) => list.format(sources.map(({ name, title }) => title ?? name));
+
+/** Turns on in one touch what would take a dozen. Gone once there is nothing left to turn on. */
+function EnableAll({ sources, onChange, onRefused }: {
+  sources: SourceView[];
+  onChange: (source: SourceView) => void;
+  onRefused: () => void;
+}) {
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ready = toEnable(sources);
+  const others = namesOf(leftOut(sources));
+  if (ready.length === 0) return null;
+
+  async function enable() {
+    setIsBusy(true);
+    setError(null);
+    try {
+      for (const { id } of ready) onChange(await api.enable(id, true));
+    } catch (failure) {
+      if (isRefused(failure)) onRefused();
+      else setError((failure as Error).message);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  return (
+    <div className="enable-all">
+      <button className="button main" disabled={isBusy} onClick={() => void enable()}>
+        <Icon name="power" />Tout activer ({ready.length})
+      </button>
+      <small>
+        {/* Few are left: maybe turned off on purpose, so say which. */}
+        {ready.length <= 3 ? `${namesOf(ready)}.` : 'Elles se remplissent l’une après l’autre : compte une heure environ.'}
+        {others && ` Sauf ${others} : leur accord d’abord.`}
+      </small>
+      {error && <p className="warn" role="alert">{error}</p>}
+    </div>
   );
 }

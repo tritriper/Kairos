@@ -9,6 +9,8 @@ export interface SourceDescription {
   id: string;
   /** Name of the site, shown on every opportunity. */
   name: string;
+  /** For the *Sources* page and the list of what fails, when `name` is not clear or when several sources read the same site. */
+  title?: string;
   /** Home page of the site. */
   site: string;
   /** What it brings, in one sentence. */
@@ -16,6 +18,8 @@ export interface SourceDescription {
   status: SourceStatus;
   /** Useful sentences of the terms, quoted in their language. The maintainer decides. */
   terms: { quote: string; url: string }[];
+  /** Why the site must agree first. « Tout activer » leaves such a source off; the maintainer can still turn it on. */
+  askFirst?: string;
   /** `locked` only: how the maintainer gets the token, and the fields to paste it in. */
   unlock?: { url: string; steps: string[]; fields: SecretField[] };
   /** `once` only: the file to download, then import. */

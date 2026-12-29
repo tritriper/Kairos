@@ -9,10 +9,12 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Added
 
 - *Réglages*, the gear at the top of the home page: *Sources*, *Personnes* and what was the *État* page, all in one place.
+- *Tout activer*, on the *Sources* page: every source that is ready, in one touch, except the sites that must agree first.
 - When nothing is there, a button shows the first distance where something is, and how much.
 
 ### Changed
 
+- Clearer names on the *Sources* page: *DOC, campings* and *DOC, randos* no longer look the same, *Auckland* and *Central Otago* say where they are.
 - Icons replace the texts at the top of each page, and join the names of the four views at the bottom.
 - More buttons are now icons: favourite, done, map, directions, dates, update and leave, which now asks first.
 - What has already begun shows its last day in the list, instead of today for all of them.

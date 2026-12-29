@@ -70,6 +70,8 @@ h1 { font-size: 16px; font-weight: 800; }
 .summary { display: flex; align-items: center; gap: 8px; padding: 4px var(--gutter) 10px; color: var(--mut); font-weight: 600; font-size: 12.5px; line-height: 1.2; }
 .summary b { color: var(--ink); font-size: 31px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; padding-top: 4px; }
 
+.enable-all { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 2px var(--gutter) 12px; }
+.enable-all small { flex: 1 1 180px; color: var(--mut); font-size: 13px; }
 .sources > li { border-top: 1px solid var(--line); }
 .sources > li:last-child { border-bottom: 1px solid var(--line); }
 .row { display: flex; align-items: center; }
@@ -92,6 +94,8 @@ h1 { font-size: 16px; font-weight: 800; }
 .credit { padding: 14px var(--gutter); color: var(--mut); font-size: 13px; }
 
 .panel { display: grid; gap: 14px; padding: 2px var(--gutter) 16px; }
+.panel .link { gap: 7px; }
+.panel > a, .panel section > a { display: inline-flex; align-items: center; justify-self: start; gap: 7px; }
 .panel section { display: grid; gap: 6px; }
 .panel ol { padding-left: 18px; }
 .panel h3 { font-size: 13px; font-weight: 800; }
