@@ -6,6 +6,7 @@ import { notebookStore } from '../explore/notebook-store.ts';
 import { Row } from '../explore/Row.tsx';
 import { distance, type Point } from '../explore/select.ts';
 import { distanceText } from '../explore/texts.ts';
+import { IconButton } from '../Icon.tsx';
 import type { Chosen } from './map-store.ts';
 import { nameOf } from './near.ts';
 import type { Shown } from './shown.ts';
@@ -31,7 +32,7 @@ interface Props {
 /** Over the bottom of the map: what is at the point that was touched, as in the list, or a way to look around it. */
 export function Sheet({ chosen: { ids, point }, shown, center, now, range, places, onSpot, onClose }: Props) {
   const notebook = notebookStore.use();
-  const close = <button className="link" onClick={onClose}>Fermer</button>;
+  const close = <IconButton icon="close" label="Fermer" onClick={onClose} />;
   if (point) {
     const name = nameOf(point, places);
     return (

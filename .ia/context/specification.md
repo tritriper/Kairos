@@ -56,7 +56,7 @@ Les tokens sont chiffrés dans la base du serveur. La clé de chiffrement est un
 - ✔ Ne pas spammer les sites : le serveur garde les réponses en cache.
 - ✔ App web installée sur le téléphone (PWA), pas d'APK, tant que le test hors ligne est bon.
 - ✔ Quatre vues à terme : isométrique, carte réelle, latitude/temps, et la vue espace-temps 3D, la plus importante pour absorber les données (section 15).
-- ✔ Carte réelle simple, dans l'esprit de celle des randos ; ouvrir Maps pour les rues et l'itinéraire.
+- ✔ Carte réelle nette à tous les zooms, avec les rues et les noms, « comme Maps » (demande du 29/12/2026) ; ouvrir Maps pour l'itinéraire.
 - ✔ Rester simple : récupérer, stocker, afficher.
 - ✔ Le code est écrit par Claude (« vibe code ») : le plus simple et le plus maintenable l'emporte sur le goût du langage.
 - ✔ Le serveur est supposé fonctionner : le hors ligne couvre les pannes. Rien à rechercher là-dessus.
@@ -217,7 +217,7 @@ Aller à fond, le plus loin possible, sans se restreindre. L'agent ne juge pas l
 ## 10. Hors ligne : ce qui est exigé
 - La page, la carte et toutes les données s'ouvrent en mode avion, après un redémarrage.
 - L'app demande le stockage persistant et affiche s'il est accordé. Chrome décide seul ; une fois accordé, seule une suppression manuelle efface les données.
-- Leaflet, three.js et les polices sont embarqués, rien ne vient d'un autre site.
+- MapLibre, three.js et les polices sont embarqués, rien ne vient d'un autre site.
 - La date des données est toujours visible. Avant une rando, l'app rappelle de vérifier les alertes DOC.
 - Google Maps hors ligne ne guide pas à pied : proposer aussi l'ouverture dans une app de rando comme Organic Maps.
 

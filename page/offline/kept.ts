@@ -24,19 +24,23 @@ const NOTHING = { items: null, checkedAt: null, isSaved: false } as const;
 export class Kept<T> {
   readonly #path: string;
   readonly #timeoutMs: number;
+  readonly #canEmpty: boolean;
   readonly #store = createStore<Copy<T>>({ ...NOTHING, isChecking: false, failure: null });
   #etag: string | null = null;
   #reading: Promise<void> | null = null;
   #checking: Promise<void> | null = null;
   #stopper = new AbortController();
 
-  constructor(path: string, timeoutMs = TIMEOUT_MS) {
+  /** `canEmpty`: an empty list is a true answer, not a server that lost its data. */
+  constructor(path: string, { timeoutMs = TIMEOUT_MS, canEmpty = false } = {}) {
     this.#path = path;
     this.#timeoutMs = timeoutMs;
+    this.#canEmpty = canEmpty;
   }
 
   get = () => this.#store.get();
   use = () => this.#store.use();
+  subscribe = (listener: () => void) => this.#store.subscribe(listener);
 
   /** Resolves as soon as there is something to show. Throws when there is nothing on the phone nor from the server. */
   async load(): Promise<void> {
@@ -104,7 +108,7 @@ export class Kept<T> {
     const items = JSON.parse(text);
     if (!Array.isArray(items)) throw new Error('not a list');
     // A server that lost its data must not empty the phones.
-    if (items.length === 0 && this.get().items?.length) throw new ApiError(200, 'Le serveur n’a plus de données.');
+    if (!this.#canEmpty && items.length === 0 && this.get().items?.length) throw new ApiError(200, 'Le serveur n’a plus de données.');
     return items;
   }
 

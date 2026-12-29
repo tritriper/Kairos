@@ -57,16 +57,20 @@ jour.
 
 ### La carte
 
-**Carte**, en bas de l'écran, montre les mêmes idées sur le relief du pays.
+**Carte**, en bas de l'écran, montre les mêmes idées sur une carte du pays : le relief de loin, puis les rues, les noms, les parcs et
+les bâtiments quand tu zoomes. Elle suit le mode clair ou sombre du téléphone.
 
 - **Un rond plein** n'a lieu qu'à certaines dates, un rond vide est toujours là, un rond pâle n'est plus possible
   aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
 - **Les lignes** sont les tracés des randos. Zoome pour les voir ; celui de la rando choisie passe en rose.
 - **Touche un endroit vide**, puis « Chercher autour de ce point », pour regarder ailleurs.
-- **Recentrer** revient sur le lieu et le rayon choisis.
+- **Le cadre**, en bas à droite, revient sur le lieu et le rayon choisis.
 - Depuis une fiche, **la carte pliée** ouvre la carte dessus.
 
-La carte n'a pas de rues : pour l'itinéraire, touche **la flèche** de la fiche.
+**Sans réseau**, les rues marchent si tu les as gardées : Réglages, **Garder les rues**, environ 320 Mo pour tout le pays, en Wi-Fi de
+préférence. Si ça coupe, touche encore : ça reprend où ça s'était arrêté. Sinon, il reste le relief, les tracés et les villes.
+
+Pour l'itinéraire, touche **la flèche** de la fiche.
 
 ### Mes intérêts
 
@@ -161,7 +165,8 @@ Réservée au mainteneur, depuis les Réglages. Une ligne par site d'où viennen
   qu'il retrouve du réseau. Tes favoris et tes notes restent, avec leur nom. Les copies de sauvegarde les gardent encore une semaine.
 - **Le token** se colle une fois. Il n'est plus jamais affiché : tu peux seulement le remplacer ou le supprimer.
 - **Importer un fichier** remplace ce que le fichier précédent avait apporté.
-- **Carte**, en bas, reçoit le fichier du relief, de la maquette et des tracés. Chaque téléphone le garde ensuite : environ 15 Mo, une seule
+- **Carte**, en bas : **Récupérer les rues** fait prendre au serveur les rues de tout le pays sur OpenStreetMap, en une minute ou deux.
+  À refaire de temps en temps. La même ligne reçoit le fichier du relief, de la maquette et des tracés. Chaque téléphone le garde ensuite : environ 15 Mo, une seule
   fois. Préfère le Wi-Fi.
 
 Beaucoup d'agendas ne donnent que la ville : l'événement est alors placé au centre de cette ville. Si la ville est

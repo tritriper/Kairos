@@ -15,6 +15,7 @@ export function fakeCaches() {
       return {
         match: async (request: string | { url: string }) => entries.get(pathOf(request))?.clone(),
         put: async (request: string, response: Response) => void entries.set(pathOf(request), response),
+        keys: async () => [...entries.keys()].map((path) => ({ url: `https://kairos.test${path}` })),
         delete: async (request: string) => entries.delete(pathOf(request)),
         addAll: async (paths: string[]) => paths.forEach((path) => entries.set(path, new Response(path))),
       };

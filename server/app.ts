@@ -14,13 +14,16 @@ import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 import { isMaintainer, type NewCode, type Person, type PersonView } from '../shared/person.ts';
+import { PART_BYTES } from '../shared/streets.ts';
 import { messageOf } from './reader.ts';
 import type { Runner } from './runner.ts';
 import { hashCode, newCode, type Sessions } from './session.ts';
 import type { Store } from './store.ts';
+import type { Streets } from './streets.ts';
 
 const COOKIE = 'kairos';
 const COOKIE_DAYS = 365;
+const STREET_PARTS = '/api/map/streets/parts/';
 const MAX_PERSONAL_BYTES = 5 * 1024 ** 2;
 const MAX_MAP_BYTES = 100 * 1024 ** 2;
 const MAX_IMPORT_BYTES = 1024 ** 3;
@@ -76,8 +79,12 @@ const mapLimit = bodyLimit({
   },
 });
 
+/** Which bytes of the streets a phone asks for. */
+const partSchema = z.object({ from: z.coerce.number().int().nonnegative(), length: z.coerce.number().int().min(1).max(PART_BYTES) });
+
 interface Parts {
   store: Store;
+  streets: Streets;
   runner: Runner;
   sessions: Sessions;
   importDir: string;
@@ -85,7 +92,7 @@ interface Parts {
 }
 
 /** The web server: the API, then the page. */
-export function createApp({ store, runner, sessions, importDir, pageDir }: Parts): Hono {
+export function createApp({ store, streets, runner, sessions, importDir, pageDir }: Parts): Hono {
   const app = new Hono();
   app.use(compress());
   app.use(
@@ -118,8 +125,9 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
   });
   api.use(async (c, next) => {
     await next();
-    // The browser may keep the answer, but must ask again each time.
-    c.header('Cache-Control', 'private, no-cache');
+    // The browser may keep the answer, but must ask again each time. The bytes of a version never change.
+    const isForever = c.res.ok && c.req.path.startsWith(STREET_PARTS);
+    c.header('Cache-Control', isForever ? 'private, max-age=604800, immutable' : 'private, no-cache');
   });
 
   api.post('/session', bodyLimit({ maxSize: 1024 }), async (c) => {
@@ -165,6 +173,15 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
     api.get(`/map/${part}`, etag(), (c) => c.body(store.mapJson(part), 200, { 'Content-Type': 'application/json' }));
   }
 
+  api.get('/map/streets/file', etag(), (c) => c.json(streets.state.file ? [streets.state.file] : []));
+  api.get('/map/streets/parts/:version', async (c) => {
+    const asked = partSchema.safeParse(c.req.query());
+    if (!asked.success) throw new HTTPException(400, { message: 'Demande mal remplie.' });
+    const bytes = await streets.read(c.req.param('version'), asked.data.from, asked.data.length);
+    if (!bytes) throw new HTTPException(404, { message: 'Ces rues ont été remplacées par de plus récentes.' });
+    return c.body(bytes, 200, { 'Content-Type': 'application/octet-stream' });
+  });
+
   for (const kind of ['notebook', 'interests'] as const) {
     // One exchange in both directions: the phone sends all it keeps, and gets everything back.
     api.post(`/personal/:person/${kind}`, bodyLimit({ maxSize: MAX_PERSONAL_BYTES }), async (c) => {
@@ -194,6 +211,12 @@ export function createApp({ store, runner, sessions, importDir, pageDir }: Parts
       model ?? null,
     );
     return c.json(store.map());
+  });
+
+  api.get('/map/streets', (c) => c.json(streets.state));
+  api.post('/map/streets', (c) => {
+    if (!streets.start()) throw refuse('Déjà en cours.');
+    return c.json(streets.state, 202);
   });
 
   const findPerson = (id: string): PersonView => {
