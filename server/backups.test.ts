@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { copyFile, mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 import { Backups } from './backups.ts';
 import { Store } from './store.ts';
@@ -61,15 +62,24 @@ test('one copy a day, and a week of them', async (t) => {
   store.close();
 });
 
-test('a failed copy leaves the older ones and no partial file', async (t) => {
+test('a damaged copy is thrown away and the older one stays', async (t) => {
   const folder = await newFolder(t);
+  new Store(folder).close();
+  // A row the table forbids: SQLite copies it, and only the check sees it.
+  const raw = new DatabaseSync(path.join(folder, 'kairos.db'));
+  raw.exec("PRAGMA ignore_check_constraints = ON; INSERT INTO place_names VALUES (2, '', '[]')");
+  raw.close();
+  const copies = path.join(folder, 'backups');
+  const older = path.join(copies, 'kairos-1.db');
   const now = Date.parse('2030-01-07T14:01:00.000Z');
-  const older = path.join(folder, 'kairos-1.db');
+  await mkdir(copies);
   await writeFile(older, 'last week');
   await utimes(older, now / 1000 - 7 * 86_400, now / 1000 - 7 * 86_400);
-  const store = new Store(null);
+  const errors = t.mock.method(console, 'error', () => {});
+  const store = new Store(folder);
+  new Backups(store, copies).runDue(now);
   store.close();
-  t.mock.method(console, 'error', () => {});
-  new Backups(store, folder).runDue(now);
-  assert.deepEqual(await readdir(folder), ['kairos-1.db']);
+  assert.match(String(errors.mock.calls[0]?.arguments[0]), /damaged copy/);
+  assert.deepEqual(await readdir(copies), ['kairos-1.db']);
+  assert.equal(await readFile(older, 'utf8'), 'last week');
 });

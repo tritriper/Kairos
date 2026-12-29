@@ -38,7 +38,8 @@ export class Backups {
     try {
       if ((statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0) >= due) return;
       mkdirSync(this.#folder, { recursive: true });
-      rmSync(partial, { force: true });
+      // Left by a server killed during a copy.
+      for (const left of [partial, `${partial}-journal`]) rmSync(left, { force: true });
       this.#store.copyTo(partial);
       renameSync(partial, file);
       console.log(`backup: ${path.basename(file)} written`);

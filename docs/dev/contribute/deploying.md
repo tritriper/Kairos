@@ -127,6 +127,8 @@ personal notes and encrypted tokens: keep it private, and keep `KAIROS_SECRET_KE
 2. In the volume, move `kairos.db` aside, with `kairos.db-journal` and `kairos.db-wal` if they exist: SQLite would apply
    them to the restored copy.
 3. Copy the chosen `kairos-N.db` to `kairos.db`, owned by user 1000.
-4. Start the server. With the same `KAIROS_SECRET_KEY`, tokens and sessions still work.
+4. Start the server. With the same `KAIROS_SECRET_KEY`, the tokens still work.
+5. Open *Personnes*: the codes are those of the day of the copy. **A code taken back or replaced since then works again**:
+   take it back once more. Someone added since then is gone, and what they kept on their phone does not come back.
 
-A phone sends back what it kept since that copy the next time it opens the site.
+For everyone else, the phone sends back what it kept since that copy the next time it opens the site.

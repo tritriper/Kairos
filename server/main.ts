@@ -11,10 +11,11 @@ import { Store } from './store.ts';
 
 const config = readConfig(process.env);
 const importDir = path.join(config.dataDir, 'imports');
+// First: it fails if another server has the data, before anything below touches it.
+const store = new Store(config.dataDir);
 // Files left by an import that a restart cut short.
 await rm(importDir, { recursive: true, force: true });
 
-const store = new Store(config.dataDir);
 const runner = new Runner(store, sources, config.secretKey);
 const backups = new Backups(store, path.join(config.dataDir, 'backups'));
 const app = createApp({
@@ -28,7 +29,6 @@ const app = createApp({
 const serverOptions = { requestTimeout: 3_600_000 };
 const server = serve({ fetch: app.fetch, port: config.port, serverOptions }, ({ port }) => console.log(`Kairos on port ${port}`));
 runner.start();
-backups.start();
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(signal, async () => {
@@ -39,3 +39,5 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     process.exit(0);
   });
 }
+// Last: the first copy blocks everything, and a stop asked meanwhile must not be lost.
+backups.start();
