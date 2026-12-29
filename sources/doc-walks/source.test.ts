@@ -29,11 +29,12 @@ const feature = (index: number) => ({
 });
 const { signal } = new AbortController();
 
-/** Reads the source with a page for each walk; a number is an HTTP error. */
-async function read(...pages: (string | number)[]) {
+/** Reads the source with a page for each walk; a number is an HTTP error, an error is one of the network. */
+async function read(...pages: (string | number | Error)[]) {
   mock.method(globalThis, 'fetch', async (url: string) => {
     if (url.includes('FeatureServer')) return Response.json({ features: pages.map((_, index) => feature(index)) });
     const found = pages[Number(url.at(-6))]!;
+    if (found instanceof Error) throw found;
     return typeof found === 'number' ? new Response('gone', { status: found }) : new Response(found);
   });
   return readSource({ ...source, pauseMs: 0 }, { secrets: {}, redact: noRedaction, signal });
@@ -79,6 +80,16 @@ test('a few hard kilometres are no stroll', async () => {
   assert.deepEqual(opportunities.map(({ tags }) => tags), [['day-walk'], ['short-walk']]);
 });
 
+test('a length that cannot be told has no tag', async () => {
+  const { opportunities } = await read(
+    page(distance('4 km') + walking('2 hr up, 3 hr down')),
+    page(distance('88 km') + walking('')),
+    page(distance('18 km one way', '', '') + walking('1 day')),
+  );
+  assert.deepEqual(opportunities.map(({ tags }) => tags), [[], [], ['day-walk']]);
+  assert.equal(opportunities[2]!.details['Distance annoncée'], '18 km one way');
+});
+
 test('several days on foot are told apart, even when the time is unclear', async () => {
   const { opportunities } = await read(page(walking('2-3 days')), page(walking('4-5 days, see each track')));
   assert.deepEqual(opportunities.map(({ tags }) => tags), [['multi-day-walk'], ['multi-day-walk']]);
@@ -100,7 +111,7 @@ test('a track for bikes only is left out', async () => {
 
 test('a page taken down does not stop the others; an unknown page does', async () => {
   const good = page(walking('1 hr'));
-  assert.equal((await read(404, 500, good)).opportunities.length, 1);
+  assert.equal((await read(404, 500, new TypeError('fetch failed'), good)).opportunities.length, 1);
   await assert.rejects(read(good, '<html>New site</html>'), /Page sans description/);
   await assert.rejects(read(403, good), /HTTP 403/);
 });

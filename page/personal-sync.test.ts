@@ -26,7 +26,7 @@ function phone() {
     return structuredClone(kept);
   });
   const sync = new PersonalSync(store, createStore<Notebook>({}), readNotebook, exchange);
-  const change = (o: typeof lake, part: Parameters<typeof write>[2]) => store.set(write(store.get(), o, part));
+  const change = (o: typeof lake, part: Parameters<typeof write>[2]) => store.set(write(store.get(), o, part, []));
   return { store, sync, exchange, change };
 }
 
@@ -74,7 +74,7 @@ test('what is written while the server answers is neither lost nor said to be co
   change(lake, { note: 'By' });
   exchange.mock.mockImplementationOnce(async (mine) => {
     change(lake, { note: 'By bus' });
-    return { ...mine, [museum.id]: write({}, museum, { done: true })[museum.id]! };
+    return { ...mine, [museum.id]: write({}, museum, { done: true }, [])[museum.id]! };
   });
   await sync.now();
   assert.equal(store.get()[lake.id]!.note, 'By bus');
@@ -130,7 +130,7 @@ test('a note is sent once, when the finger rests', async (t) => {
 });
 
 test('a phone installed again keeps asking until the server has answered once', async (t) => {
-  kept = write({}, lake, { favourite: true });
+  kept = write({}, lake, { favourite: true }, []);
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { store, sync, exchange } = phone();
   isReachable = false;

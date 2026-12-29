@@ -39,18 +39,20 @@ export function entryOf(notebook: Notebook, idea: Kept): Entry | undefined {
   };
 }
 
-/** `write` gives one name and one instant to all the identifiers of an idea: that is how they are known once a source has left. */
+/** `write` gives one name and one instant to all the identifiers of an idea: that is how one is known once its source has left. */
 const mark = ({ name, changedAt }: Entry) => `${changedAt} ${name}`;
 
 /**
  * Changes an entry under the identifier of every source: one of them may stop giving the idea, the others still find it.
- * The identifier of a source that has left follows, or its old copy would show again on its own.
+ * The identifier of a source that has left follows, or its old copy would show again on its own. One that another
+ * idea has does not: a sheet may split in two.
  */
-export function write(notebook: Notebook, idea: Kept, part: Partial<Pick<Entry, 'favourite' | 'done' | 'note'>>): Notebook {
+export function write(notebook: Notebook, idea: Kept, part: Partial<Pick<Entry, 'favourite' | 'done' | 'note'>>, all: Idea[]): Notebook {
+  const ideas = byAnyId(all);
   const old = entryOf(notebook, idea);
   const entry = { favourite: false, done: false, note: '', ...old, ...part, name: idea.name, changedAt: changeAfter(old) };
   const marks = new Set(keptIds(notebook, idea).map((id) => mark(notebook[id]!)));
-  const left = Object.keys(notebook).filter((id) => marks.has(mark(notebook[id]!)));
+  const left = Object.keys(notebook).filter((id) => !ideas.has(id) && marks.has(mark(notebook[id]!)));
   return { ...notebook, ...Object.fromEntries([...left, ...idsOf(idea)].map((id) => [id, entry])) };
 }
 

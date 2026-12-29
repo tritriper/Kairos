@@ -1,5 +1,6 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
+import { WALK_LENGTHS, walkLength } from '../../shared/walk-length.ts';
 import { hasHour } from './days.ts';
 import { compare, linkOf, timeConflict, trace, type Trace } from './duplicates.ts';
 
@@ -14,7 +15,6 @@ export type Idea = Opportunity & {
 /** What stays where it is, whatever the day: compared by its page, not by its dates. */
 const FIXED = new Set<Opportunity['type']>(['walk']);
 const isFixed = ({ type }: Opportunity) => FIXED.has(type);
-const WALK_LENGTHS = new Set<Tag>(['short-walk', 'day-walk', 'multi-day-walk']);
 /** Details that only make sense together: they come from one source. */
 const DISTANCE = ['Distance (km)', 'Distance annoncée'];
 const DURATION = ['Durée annoncée', 'À savoir sur la durée'];
@@ -137,6 +137,15 @@ function combine(group: Opportunity[]): Idea {
 
 const pick = (labels: string[], o: Opportunity) => Object.fromEntries(labels.map((label) => [label, o.details[label]]));
 
+/** One tag for the length of a walk, that of the duration shown. */
+function lengthOf(timed: Opportunity, measured: Opportunity, all: Opportunity[]): Tag[] {
+  const km = measured.details['Distance (km)'];
+  const length = timed.type === 'walk' && timed.minutes && !timed.tags.includes('multi-day-walk')
+    ? walkLength(typeof km === 'number' ? km : null, timed.minutes)
+    : [timed, ...all].flatMap((o) => o.tags).find((tag) => WALK_LENGTHS.has(tag));
+  return length ? [length] : [];
+}
+
 /**
  * The last one read speaks: a closure or a new length must not wait for the next import. For what a person
  * rated by hand, their words and their duration stay. See ADR 0020.
@@ -145,13 +154,12 @@ function combineFixed(group: Opportunity[]): Idea {
   const [first, ...others] = group.toSorted((a, b) => (a.source.readAt > b.source.readAt ? -1 : 1));
   const all = [first!, ...others];
   const rated = all.filter((o) => o.interest?.basis === 'rated');
-  const hasLength = first!.tags.some((tag) => WALK_LENGTHS.has(tag));
-  const timed = [...rated, ...all].find((o) => o.minutes !== null) ?? first!;
+  const timed = [...rated, ...all].find((o) => o.minutes !== null) ?? all.find((o) => DURATION.some((label) => label in o.details)) ?? first!;
   const measured = all.find((o) => DISTANCE.some((label) => label in o.details)) ?? first!;
   const details = { ...Object.assign({}, ...all.toReversed().map((o) => o.details)), ...pick(DISTANCE, measured), ...pick(DURATION, timed) };
   return {
     ...first!,
-    tags: [...new Set([...first!.tags, ...others.flatMap((o) => o.tags.filter((tag) => !hasLength || !WALK_LENGTHS.has(tag)))])],
+    tags: [...lengthOf(timed, measured, all), ...new Set(all.flatMap((o) => o.tags.filter((tag) => !WALK_LENGTHS.has(tag))))],
     place: {
       ...(all.find((o) => o.place.exact) ?? first!).place,
       name: (all.find((o) => o.place.name.includes(',')) ?? first!).place.name,

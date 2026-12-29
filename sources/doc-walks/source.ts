@@ -1,4 +1,6 @@
+import type { Opportunity } from '../../shared/opportunity.ts';
 import type { Tag } from '../../shared/vocabulary.ts';
+import { walkLength } from '../../shared/walk-length.ts';
 import { readLayer } from '../arcgis.ts';
 import { defineSource, plainText, type ReadContext } from '../source.ts';
 import { readWalkTime, type Route } from './time.ts';
@@ -37,12 +39,8 @@ const SITE = 'https://www.doc.govt.nz';
 const COPYRIGHT = `${SITE}/footer-links/copyright/`;
 const LAYER =
   'https://services1.arcgis.com/3JjYDyG3oajxU6HO/ArcGIS/rest/services/DOC_WebsiteWalkingandTrampingPts_DTO/FeatureServer/0';
-/** Pages taken down before the layer knows, or broken for days. More means the site has moved or is down. */
+/** Pages taken down before the layer knows, broken for days, or lost by the network. More means the site has moved or is down. */
 const MAX_MISSING_PAGES = 30;
-/** A stroll is short in distance and in time, as far as they are known: 4 km may take a day in the mountains. */
-const SHORT_KM = 5;
-const SHORT_MINUTES = { min: 90, max: 180 };
-const DAY = 1440;
 
 const GRADES = new Map([
   ['Easy', 'Facile'], ['Moderate', 'Modéré'], ['Intermediate', 'Intermédiaire'], ['Advanced', 'Avancé'], ['Expert', 'Expert'],
@@ -84,7 +82,7 @@ export default defineSource<Walk>({
     for (const { geometry, properties } of features) {
       const guid = properties.EPISERVERGUID.replaceAll('-', '').toLowerCase();
       const page = await fetchPage(guid, context.fetch).catch((error: Error) => {
-        if (![404, 410, 500].includes(error.cause as number) || (missing += 1) > MAX_MISSING_PAGES) throw error;
+        if (context.signal.aborted || !isPassing(error) || (missing += 1) > MAX_MISSING_PAGES) throw error;
         return null;
       });
       if (!page) continue;
@@ -120,7 +118,7 @@ export default defineSource<Walk>({
     return {
       key: guid,
       type: 'walk',
-      tags: tagsOf(km, time?.minutes ?? null, /\bdays\b/i.test(page.time ?? '')),
+      tags: tagsOf(km, time?.minutes ?? null, page.time),
       name: page.name,
       summary: page.introduction,
       // Only the middle of the track is known, not where it starts.
@@ -140,20 +138,25 @@ const gradeInFrench = (text: string) =>
     .replace(/\s*Grade \d: (\w+)/g, (_, grade: string) => `, ${GRADES.get(grade) ?? grade}`)
     .replace(/^, /, '');
 
-function tagsOf(km: number | null, minutes: { min: number; max: number } | null, isInDays: boolean): Tag[] {
-  if (minutes ? minutes.min >= DAY : isInDays) return ['multi-day-walk'];
-  if (km === null && minutes === null) return [];
-  const isShort = (km === null || km < SHORT_KM)
-    && (minutes === null || (minutes.min <= SHORT_MINUTES.min && minutes.max <= SHORT_MINUTES.max));
-  return [isShort ? 'short-walk' : 'day-walk'];
+function tagsOf(km: number | null, minutes: Opportunity['minutes'], announced: string | null): Tag[] {
+  if (!minutes && /\bdays\b/i.test(announced ?? '')) return ['multi-day-walk'];
+  const length = walkLength(km, minutes);
+  // A time that cannot be read may be long.
+  return length === null || (length === 'short-walk' && announced && !minutes) ? [] : [length];
 }
+
+/** Whether the other pages may still answer: this one is gone or broken, or the network failed. A refusal is for all of them. */
+const isPassing = ({ cause, name }: Error) =>
+  typeof cause === 'number' ? cause === 404 || cause === 410 || cause >= 500 : name === 'TypeError' || name === 'TimeoutError';
 
 /** « 16 km », « 430 m », « 6 km one way »: length of the whole walk. Null when there are several, or when it says more. */
 function readLength(text: string | null, route: Route): number | null {
   const found = /^([\d.]+)\s*(km|m)(?: total)?(?: (one way|return(?: via same track)?|loop))?$/i.exec(text ?? '');
   if (!found) return null;
   const km = Number(found[1]) / (found[2]!.toLowerCase() === 'm' ? 1000 : 1);
-  const isHalf = route === 'return' && found[3]?.toLowerCase() === 'one way';
+  const isOneWay = found[3]?.toLowerCase() === 'one way';
+  if (isOneWay && route === null) return null;
+  const isHalf = isOneWay && route === 'return';
   return Number.isFinite(km) ? Math.round(km * (isHalf ? 2 : 1) * 100) / 100 : null;
 }
 

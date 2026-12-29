@@ -122,7 +122,7 @@ test('a walk gathered by hand joins the one its page gives, and keeps what a per
   assert.deepEqual(ids(ideas), [['site:1', 'file:lake']]);
   const idea = ideas[0]!;
   assert.deepEqual([idea.summary, idea.interest, idea.minutes], [byHand.summary, byHand.interest, byHand.minutes]);
-  assert.deepEqual(idea.tags, ['short-walk', 'beach']);
+  assert.deepEqual(idea.tags, ['day-walk', 'beach'], 'the tag goes with the duration shown');
   assert.deepEqual(idea.details, {
     'D+ (m)': 400, 'Distance annoncée': '4 or 5 km', 'Durée annoncée': '5 h', 'À savoir sur la durée': 'Doublée', Chiens: 'No dogs.',
   });

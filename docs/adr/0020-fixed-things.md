@@ -23,6 +23,7 @@ never looks at what is always there.
 - **Details that explain each other** (duration and its remark, distance) come from the same source.
 - Favourites, notes and tracks are found under any of the identifiers, as for events. From now on, for events too, a change is
   written under all of them: when one source stops giving the idea, the favourite stays on the sheet of the other.
+- The length tag of a joined walk (*Petite balade*, day, several days) is that of the duration shown.
 
 ## Alternatives
 
