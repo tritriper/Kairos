@@ -42,6 +42,7 @@ flowchart LR
 | `server/runner.ts` | runs one source at a time, when due or on demand; keeps the old data on a failure |
 | `server/vault.ts`  | encrypts the tokens and masks them in every error, example and stored item        |
 | `server/store.ts`  | SQLite; the only file that knows the tables                                       |
+| `server/backups.ts`| a copy of the database every day, the last seven kept                             |
 | `server/app.ts`    | the API; everything under `/api` needs a session, except opening one              |
 | `server/session.ts`| the personal codes, and the cookie that says who is asking                        |
 
@@ -144,4 +145,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [One event, several sources](../../adr/0015-duplicates/) ·
 [Map](../../adr/0016-map/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
-[Space-time views](../../adr/0018-space-time/)
+[Space-time views](../../adr/0018-space-time/) ·
+[Network volume and backups](../../adr/0019-network-volume-and-backups/)
