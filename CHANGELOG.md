@@ -6,6 +6,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Added
 
 - *Réglages*, the gear at the top of the home page: *Sources*, *Personnes* and what was the *État* page, all in one place.
@@ -96,7 +98,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.2.1...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.3.0...dev
+[0.3.0]: https://github.com/tritriper/Kairos/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/tritriper/Kairos/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/tritriper/Kairos/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/tritriper/Kairos/compare/v0.1.0...v0.1.1

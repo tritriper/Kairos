@@ -86,7 +86,9 @@ export class Streets {
     if (!file) return null;
     try {
       const bytes = new Uint8Array(Math.max(0, Math.min(length, size - from)));
-      await file.read(bytes, 0, bytes.length, from);
+      const { bytesRead } = await file.read(bytes, 0, bytes.length, from);
+      // The phone keeps what it gets: never fill a hole with zeros.
+      if (bytesRead !== bytes.length) throw new Error(`streets: ${bytesRead} bytes read instead of ${bytes.length}`);
       return bytes;
     } finally {
       await file.close();
@@ -107,12 +109,13 @@ export class Streets {
         this.#progress = progress;
       }));
       await file.sync();
-    } catch (error) {
       await file.close();
+    } catch (error) {
+      // A full network volume may fail here too: the file must go all the same.
+      await file.close().catch(() => undefined);
       await rm(temporary, { force: true });
       throw error;
     }
-    await file.close();
     const version = `${day}-${size}`;
     const old = this.#file?.version;
     await rename(temporary, this.#pathOf(version));
