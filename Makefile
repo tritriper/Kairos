@@ -1,21 +1,24 @@
-# CI contract: .github/workflows/ci.yml runs these targets. Replace each placeholder with the
-# project's real command (e.g. `npm run lint`). Placeholders fail, so a green CI means real checks.
-# A target the project does not need becomes `@true`, with a comment saying why.
-.PHONY: check lint typecheck test build docs
+# CI contract: .github/workflows/ci.yml runs these targets. Run `npm ci` once before.
+.PHONY: check lint typecheck test build image docs
 
 check: lint typecheck test build
 
 lint:
-	@echo "::error::lint not configured, edit the Makefile"; exit 1
+	npm run lint
 
 typecheck:
-	@echo "::error::typecheck not configured, edit the Makefile"; exit 1
+	npm run typecheck
 
 test:
-	@echo "::error::tests not configured, edit the Makefile"; exit 1
+	npm test
 
 build:
-	@echo "::error::build not configured, edit the Makefile"; exit 1
+	npm run build
+
+# Builds the container image and checks that it starts. Needs Docker.
+image:
+	docker build -t kairos:local .
+	./scripts/check-image.sh kairos:local
 
 docs:
 	cd docs/site && npm ci && npm run build

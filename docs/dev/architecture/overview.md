@@ -3,7 +3,8 @@ title: Overview
 description: How the system is built. Source of truth for the architecture.
 ---
 
-Target design, not built yet.
+Built so far: the server, the sources, the *Sources* page, *Explorer*, the map, the space-time views, the page of an opportunity
+and the offline copy.
 
 ## Context
 
@@ -17,11 +18,111 @@ flowchart LR
 
 ## Components
 
-| Component | Responsibility                                                      | Code |
-|-----------|---------------------------------------------------------------------|------|
-| Server    | fetch the sources, keep data and tokens, serve the page             |      |
-| Page      | show what fits a place and a time range, always from the local copy |      |
-| Sources   | one folder each: where, what, how, how often, terms                 |      |
+| Component | Responsibility                                                      | Code       |
+|-----------|---------------------------------------------------------------------|------------|
+| Server    | fetch the sources, keep data and tokens, serve the page             | `server/`  |
+| Page      | show what fits a place and a time range, always from the local copy | `page/`    |
+| Sources   | one folder each: where, what, how, how often, terms                 | `sources/` |
+| Shapes    | the opportunity, its types and tags, what the API answers           | `shared/`  |
+
+## From a site to the page
+
+```mermaid
+flowchart LR
+  read["read: items as the site gives them"] --> map["map: a draft"]
+  map --> check["check: refused items are counted, with the reason"]
+  check --> replace["replace all the data of the source, in one transaction"]
+  replace --> api["/api/opportunities"]
+```
+
+| Where              | Does                                                                              |
+|--------------------|-----------------------------------------------------------------------------------|
+| `server/reader.ts` | gives a source its polite `fetch`, checks each item, adds site, dates and island  |
+| `server/places.ts` | official place names, for items that only name a town and for `/api/places`        |
+| `server/runner.ts` | runs one source at a time, when due or on demand; keeps the old data on a failure |
+| `server/vault.ts`  | encrypts the tokens and masks them in every error, example and stored item        |
+| `server/store.ts`  | SQLite; the only file that knows the tables                                       |
+| `server/app.ts`    | the API; everything under `/api` needs a session, except opening one              |
+| `server/session.ts`| the personal codes, and the cookie that says who is asking                        |
+
+A read counts as failed when it throws, gives nothing usable, or refuses more items than it keeps. A failed source is
+tried again after 6 hours at most.
+
+## In the page
+
+Everything that decides what to show is plain TypeScript in `page/explore/`, tested without a browser. The components
+only draw.
+
+| Where              | Does                                                                                    |
+|--------------------|-----------------------------------------------------------------------------------------|
+| `../data.tsx`      | what the screens need: opportunities, place names, map; from the phone, then the server |
+| `address.ts`       | the place, the range, the order, the view and the open panel, in the address of the page |
+| `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
+| `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
+| `ideas.ts`         | puts together the sheets of one event; `duplicates.ts` says which ones are the same     |
+| `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
+| `sun.ts`           | sunrise and sunset, for the walks                                                       |
+| `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
+| `interests.ts`     | the levels of the radar and what is turned off                                          |
+| `notebook.ts`      | favourites, done and notes                                                              |
+
+What a person keeps (notebook, radar) is read and written on the phone, under a key of their own:
+
+| Where in `page/`   | Does                                                                                    |
+|--------------------|-----------------------------------------------------------------------------------------|
+| `person.ts`        | who entered their code; someone else on the same phone gets a page opened again         |
+| `personal-sync.ts` | exchanges one kind of thing with the server; the phone never waits for it               |
+| `personal.ts`      | when to do it: opening, return to the page, network back                                |
+| `People.tsx`       | *Personnes* page, where the maintainer gives and takes back the codes                   |
+
+The map is in `page/map/`, on the same `Selection`:
+
+| Where in `page/map/` | Does                                                                                    |
+|----------------------|-----------------------------------------------------------------------------------------|
+| `drawing.ts`         | the only file that knows Leaflet: draws a scene, says what was touched                  |
+| `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
+| `shown.ts`           | what is on the map, and what is too late today or only there because it was asked for   |
+| `map-store.ts`       | what is chosen and where the map looked, to find both again after the page of an item   |
+| `groups.ts`          | points that would overlap become one                                                    |
+| `labels.ts`          | names of towns and of single points, only where there is room                           |
+| `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |
+
+The space-time views, *Horizon* and *Relief*, are in `page/spacetime/`, on the same `Selection` and the same address. They
+share the sheet of the map, and what is chosen:
+
+| Where in `page/spacetime/` | Does                                                                                 |
+|----------------------------|--------------------------------------------------------------------------------------|
+| `days.ts`                  | which days each thing happens, and another first day for the same range              |
+| `SpaceTime.tsx`            | turns the selection into a scene; `Strip.tsx` is the row of days to slide            |
+| `stage.ts`                 | the two canvases, the fingers (`gestures.ts`) and what they change                   |
+| `horizon.ts`, `depth.ts`   | days side by side, distance towards the back; latitude without a place               |
+| `relief.ts`, `model.ts`    | what goes over the model of the country, and where a position falls on the screen    |
+| `terrain.ts`               | the only file that knows three.js, loaded when *Relief* opens                        |
+| `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
+
+## Without network
+
+```mermaid
+flowchart LR
+  open[Opening] --> worker["sw.js: files of the page, from the phone"]
+  worker --> copy["Kept: data, from the phone"]
+  copy --> ask{"server: newer?"}
+  ask -- yes, whole and readable --> replace[replace the copy]
+  ask -- no, or no answer --> keep[keep it]
+  ask -- code refused --> erase[erase it, ask for the code]
+```
+
+| Where in `page/offline/`      | Does                                                                       |
+|-------------------------------|----------------------------------------------------------------------------|
+| `worker.js`                   | the service worker; `scripts/build-worker.ts` adds the list of files to it |
+| `kept.ts`                     | keeps one list of the API on the phone; one `Kept` per address             |
+| `phone.ts`                    | installs the worker, asks for persistent storage, notices a new page       |
+| `Status.tsx`, `StatusLink.tsx`| *État* page, and the lines of *Explorer* that say how old the data is      |
+
+The server is asked at each opening, when the network comes back, and on return to the page after 5 minutes. An answer
+that takes more than 2 minutes is given up, 20 for the images of the map.
+
+To try it: `npm run build`, `npm start`, open the page once, stop the server, reload. `npm run dev:page` has no worker.
 
 ## Data
 
@@ -30,8 +131,17 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 
 - A failing source blocks nothing: the last good answer and its date are kept.
 - A partial update never replaces the copy in place.
-- Nothing is readable without a personal code.
+- Nothing is readable without a personal code. Only the maintainer's opens *Sources* and *Personnes*.
 
 ## Decisions
 
-[Stack](../../adr/0007-stack/) · [Data and tokens outside Git](../../adr/0008-data-and-tokens-outside-git/)
+[Stack](../../adr/0007-stack/) · [Data and tokens outside Git](../../adr/0008-data-and-tokens-outside-git/) ·
+[Common shape](../../adr/0009-common-shape/) · [Server](../../adr/0010-server/) ·
+[Place names](../../adr/0011-place-names/) ·
+[Doubtful positions](../../adr/0012-doubtful-positions/) ·
+[Offline copy](../../adr/0013-offline-copy/) ·
+[Notebook](../../adr/0014-notebook/) ·
+[One event, several sources](../../adr/0015-duplicates/) ·
+[Map](../../adr/0016-map/) ·
+[A code per person](../../adr/0017-code-per-person/) ·
+[Space-time views](../../adr/0018-space-time/)

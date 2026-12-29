@@ -40,14 +40,15 @@ Claude Code finds the skills, and the agents of [`.ia/agents/`](.ia/agents/) (`r
 
 The CI calls the same targets as you. Run them before opening a PR.
 
-| Command          | Does                           |
-|------------------|--------------------------------|
-| `make lint`      | lint                           |
-| `make typecheck` | static type checks             |
-| `make test`      | unit tests                     |
-| `make build`     | production build               |
-| `make check`     | all of them, in that order     |
-| `make docs`      | build both documentation sites |
+| Command          | Does                                               |
+|------------------|----------------------------------------------------|
+| `make lint`      | lint                                               |
+| `make typecheck` | static type checks                                 |
+| `make test`      | unit tests                                         |
+| `make build`     | production build of the page                       |
+| `make check`     | all of them, in that order                         |
+| `make image`     | build the container image and start it, with Docker |
+| `make docs`      | build both documentation sites                     |
 
 ## Repository map
 
@@ -59,6 +60,11 @@ The CI calls the same targets as you. Run them before opening a PR.
 | `.ia/skills/`        | task procedures (`<name>/SKILL.md`)                         |
 | `.ia/agents/`        | specialised agents (`<name>.md`)                            |
 | `.ia/sources/`       | external references: specs, API docs, notes worth keeping   |
+| `shared/`            | shapes and rules used by both the server and the page       |
+| `sources/`           | one folder per source, and the contract they all follow     |
+| `server/`            | the Node server: fetch, store, API                          |
+| `page/`              | the React page                                              |
+| `scripts/`           | what the build and the CI run besides the usual tools       |
 | `docs/user/`         | user docs → published from `main` at `/`                    |
 | `docs/dev/`          | developer docs → published from `dev` at `/dev/`            |
 | `docs/adr/`          | architecture decision records → published with the dev docs |
@@ -79,5 +85,7 @@ Project-specific rules go below this line, kept short.
   ➜ is a proposal: do better if you can, and say why.
 - **Done means seen.** Open the screen in a real browser at phone size. For anything offline: network off, page reloaded.
   Say what was not tested.
+- **No build for the server.** Node runs the TypeScript files as they are: import with the `.ts` extension, and use only
+  types that can be erased (no `enum`, no parameter property).
 - **Simplest thing that works.** The maintainer does not necessarily read the code: you maintain it.
 - **Visuals matter.** Start from the "Cartes NZ" design system (specification, section 11), then make it look better.

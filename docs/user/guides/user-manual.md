@@ -5,4 +5,145 @@ sidebar:
   order: 2
 ---
 
-Pas encore disponible.
+## Entrer
+
+Ouvre le site et saisis ton code personnel. Il n'est demandé qu'une fois par téléphone. Les majuscules et les tirets d'un
+code reçu ne comptent pas.
+
+Chacun a son code, donc ses favoris, ses notes et son araignée. Pour prêter un téléphone : page **État**, **Sortir**, puis
+l'autre code. Rien ne se mélange, et chacun retrouve ses affaires avec le sien.
+
+## Explorer
+
+La page d'accueil répond à une question : que faire ici, à ce moment ? Elle part de la position du téléphone et de
+maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande, elle montre tout le pays.
+
+- **Aujourd'hui, Demain, Week-end, 7 jours** : le week-end commence le vendredi à 17 h.
+- **Dates** : du … au …, avec des heures si besoin, par exemple samedi de 14 h à 18 h. Sans heure, la journée entière.
+- **Le nom du lieu**, tout en haut : touche-le pour en chercher un autre, voir tout le pays ou changer le rayon. La
+  recherche accepte les fautes et les accents oubliés : « wanka » trouve Wānaka.
+- **Ici, aujourd'hui** revient au départ en un geste. L'adresse de la page garde ton choix : tu peux l'envoyer.
+- **Les chiffres** comptent ce qu'il y a, par type. Touche un type pour le couper ou le remettre.
+- **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
+  chiffre dit quand, ou à quelle distance. Touche une ligne pour ouvrir sa fiche.
+- **Intérêt ou Jour** change l'ordre des événements quand tu regardes plusieurs jours.
+- **Une rando** n'apparaît que si elle tient avant le coucher du soleil, avec une heure de marge. Trop tard pour
+  aujourd'hui, elle passe dans « pour demain ».
+- **En orange**, ce qu'il faut vérifier parce que le site ne le dit pas : heure, horaires, durée, date. Rien n'est deviné.
+  Aussi le jour où un lieu fermé rouvre.
+
+### Horizon et Relief
+
+En bas de l'écran, **Liste**, **Horizon**, **Relief** et **Carte** montrent les mêmes idées de quatre façons.
+
+**Horizon** met les jours côte à côte et la distance en profondeur : plus c'est haut, plus c'est loin. Sans lieu choisi,
+le haut est le nord du pays.
+
+- **Un signe plein** n'a lieu que ces jours-là ; une barre dit qu'il dure. Un contour vide est toujours là.
+- **La forme et la couleur** disent le type : elles sont à côté des chiffres, en haut. Plus c'est gros, plus ça te ressemble.
+- **Glisse** d'un côté à l'autre pour changer de jour, écarte deux doigts pour regarder plus près.
+- **Touche un signe** pour voir ce que c'est, ou **un jour**, en bas, pour l'ouvrir dans Relief.
+- **Un jour seul** se lit mieux avec les suivants : touche **Voir 7 jours**. Au plus, 31 jours à la fois.
+
+**Relief** pose les mêmes idées sur une maquette du pays. Le chiffre dans un repère est le jour, plein pour le jour choisi ;
+**×3** réunit trois idées proches. Un doigt tourne la maquette, deux doigts zooment, **Recentrer** la remet droite.
+
+Sous les deux vues, **la frise** montre les jours à venir, plus hauts quand il s'y passe plus de choses : glisse-la ou touche un
+jour.
+
+### La carte
+
+**Carte**, en bas de l'écran, montre les mêmes idées sur le relief du pays.
+
+- **Un rond plein** n'a lieu qu'à certaines dates, un rond vide est toujours là, un rond pâle n'est plus possible
+  aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
+- **Les lignes** sont les tracés des randos. Zoome pour les voir ; celui de la rando choisie passe en rose.
+- **Touche un endroit vide**, puis « Chercher autour de ce point », pour regarder ailleurs.
+- **Recentrer** revient sur le lieu et le rayon choisis.
+- Depuis une fiche, **Voir sur la carte** ouvre la carte dessus.
+
+La carte n'a pas de rues : pour l'itinéraire, ouvre **Maps** depuis la fiche.
+
+### Mes intérêts
+
+Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
+
+- **Araignée** : pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. Touche un nom pour le couper ; son
+  niveau est gardé.
+- **Crans** : la même chose avec des boutons.
+- **Choisir** : les intérêts à mettre sur l'araignée, de 3 à 10.
+
+L'ordre additionne le niveau de l'intérêt, la rareté, la proximité et la note quand il y en a une. Ce qui ressemble à un
+favori gagne un demi-point. Tes réglages sont copiés sur le serveur,
+comme le Carnet : le dernier changement l'emporte.
+
+### La fiche
+
+Tout ce qu'on sait d'une idée : dates, durée, prix, détails, et pourquoi elle est bien placée. Le lien « Voir sur… » ouvre
+la page d'où vient l'information, avec la date où elle a été lue.
+
+- **Maps** ouvre Google Maps. Pour une rando, « autre app de carte » propose les apps du téléphone, comme Organic Maps, qui
+  guident à pied sans réseau.
+- **Favori, Fait et Ma note** s'enregistrent tout de suite, même sans réseau. La liste les rappelle, et le Carnet les réunit.
+- **Plusieurs sites, une seule fiche** : un événement annoncé par plusieurs sites n'apparaît qu'une fois, avec un lien « Voir
+  sur… » pour chacun. Si l'un donne une autre heure ou d'autres dates, c'est écrit en orange.
+- **Peut-être le même événement** : quand Kairos n'est pas sûr, il garde deux fiches et les relie. Compare-les toi-même.
+- Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.
+
+### Le Carnet
+
+Tout ce que tu gardes : tes favoris, les prochaines dates d'abord, puis ce que tu as fait, puis ce qui n'a qu'une note.
+
+- Il est copié sur le serveur dès que le réseau le permet : tu le retrouves après une réinstallation ou sur un autre
+  téléphone, avec le même code. Le bas de la page dit si c'est fait.
+- Si tu changes la même fiche sur deux téléphones, le dernier changement l'emporte.
+- Un favori que son site ne publie plus reste dans le Carnet, avec ta note, jusqu'à ce que tu touches **Retirer**.
+
+## Sans réseau
+
+Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : les quatre vues, les fiches,
+la recherche d'une ville, l'araignée, les favoris, le Carnet et la position GPS. Seuls les liens vers les autres sites et la page
+Sources demandent du réseau.
+
+- **Hors ligne : données du…**, en haut de la liste, rappelle la date de ce que tu regardes. Avec du réseau, tout se met à
+  jour seul, sans rien toucher.
+- **Prêt hors ligne**, tout en bas de la liste, ouvre la page **État** : ce qui est gardé, le stockage, la date de chaque
+  site, la version de Kairos, les sources en panne, et un bouton pour mettre à jour. Vérifie-la avant de partir loin du réseau.
+- **Stockage non protégé** : le téléphone peut effacer la copie s'il manque de place.
+  [Installe Kairos](../installation/) pour l'éviter.
+- **Nouvelle version prête** : elle s'affichera à la prochaine ouverture, ou tout de suite depuis la page État.
+- **Code retiré ou « Sortir »** : les données sont effacées du téléphone, pas tes favoris ni tes notes.
+
+## La page Personnes
+
+Réservée au mainteneur, depuis la page Sources.
+
+- **Ajouter** crée une personne et montre son code, une seule fois. Copie-le et envoie-le avec l'adresse du site.
+- **Nouveau code** remplace l'ancien, par exemple s'il est perdu. Il est demandé sur tous les téléphones de la personne.
+- **Retirer le code** ferme l'accès dès que son téléphone retrouve du réseau. Ses favoris et ses réglages attendent un nouveau code.
+- **Effacer**, une fois le code retiré, supprime la personne et tout ce qu'elle gardait sur le serveur.
+
+## La page Sources
+
+Réservée au mainteneur. Une ligne par site d'où viennent les informations. Touche une ligne pour l'ouvrir.
+
+| Case        | Ce que ça veut dire                                       |
+|-------------|-----------------------------------------------------------|
+| Automatique | le site la récupère tout seul, une fois activée           |
+| À débloquer | il faut d'abord un compte et un token                     |
+| Une fois    | tu importes un fichier                                    |
+| Pas réussi  | rien n'a marché ; les essais sont listés                  |
+
+- **L'interrupteur** active la récupération régulière. Désactivée, une source garde ses dernières données.
+- **Tester** fait une petite récupération sans rien enregistrer, et montre un exemple ou l'erreur.
+- **Récupérer maintenant** relance une récupération complète.
+- **Le token** se colle une fois. Il n'est plus jamais affiché : tu peux seulement le remplacer ou le supprimer.
+- **Importer un fichier** remplace ce que le fichier précédent avait apporté.
+- **Carte**, en bas, reçoit le fichier du relief, de la maquette et des tracés. Chaque téléphone le garde ensuite : environ 15 Mo, une seule
+  fois. Préfère le Wi-Fi.
+
+Beaucoup d'agendas ne donnent que la ville : l'événement est alors placé au centre de cette ville. Si la ville est
+introuvable, si plusieurs portent le même nom ou si seule la région est donnée, il est refusé et la raison s'affiche.
+Quand un agenda donne une position douteuse, elle n'est gardée qu'à moins de 15 km de la ville.
+
+Une source en panne garde ses dernières données et affiche l'erreur en orange. Les autres continuent.

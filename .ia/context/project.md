@@ -23,8 +23,9 @@ One of them, the maintainer, also runs the *Sources* page.
 
 ## Stack
 
-TypeScript everywhere: React Router (single-page app, PWA) and a small Node server with SQLite.
-See [ADR 0007](../../docs/adr/0007-stack.md).
+TypeScript everywhere: React Router (single-page app that works offline) and a small Node server with SQLite.
+See ADR [0007](../../docs/adr/0007-stack.md), [0009](../../docs/adr/0009-common-shape.md),
+[0010](../../docs/adr/0010-server.md) and [0013](../../docs/adr/0013-offline-copy.md).
 
 ## Deployment
 
