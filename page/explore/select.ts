@@ -3,6 +3,7 @@ import type { OpportunityType } from '../../shared/vocabulary.ts';
 import {
   addDays, dayOf, daysBetween, daysOf, firstMinute, isNight, lastMinuteOf, minuteOf, overlaps, type Range, type Slot,
 } from './days.ts';
+import type { Idea } from './ideas.ts';
 import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type InterestKey, type Interests } from './interests.ts';
 import { mainKey } from './notebook.ts';
 import { readHours } from './opening-hours.ts';
@@ -31,7 +32,7 @@ export type Area = (Point & { radius: number }) | null;
 
 /** An opportunity that can be done in the chosen place and range, with what ranked it. */
 export interface Found {
-  opportunity: Opportunity;
+  opportunity: Idea;
   km: number | null;
   /** The first session in the range, for what happens at given times. */
   slot: Slot | null;
@@ -65,7 +66,7 @@ export interface Selection {
 
 /** Keeps what is close enough, possible and wanted. Nothing else is left out. */
 export function select(
-  all: Opportunity[],
+  all: Idea[],
   { area, range, interests, liked, isToday }: {
     area: Area; range: Range; interests: Interests; liked: Set<InterestKey>; isToday: boolean;
   },
@@ -137,15 +138,13 @@ export function possible(o: Opportunity, asked: Range): Match | null {
     case 'recurring': {
       const hours = o.time.hours === null ? null : readHours(o.time.hours);
       if (!hours) return { ...always, doubts: [...doubts, 'hours'] };
-      // From the day before: a night that began yesterday may still be going on.
-      const days = [addDays(dayOf(range.start), -1), ...daysOf(range)];
-      const sessions = inRange(days.flatMap(hours), range);
+      const sessions = summary(recurringSlots(hours, range));
       const week = daysOf({ start: dayOf(range.start), end: addDays(dayOf(range.start), 6) });
       const rarity = week.filter((day) => hours(day).length > 0).length >= MOST_DAYS ? 0 : 1;
       return sessions && { ...sessions, rarity, doubts };
     }
     case 'dated': {
-      const sessions = inRange(o.time.slots, range);
+      const sessions = summary(slotsIn(o.time.slots, range));
       return sessions && { ...sessions, rarity: rarityOf(o.time.slots), doubts };
     }
   }
@@ -173,14 +172,34 @@ export function outlook(o: Opportunity, range: Range, now: string): Match & { wh
   return { slot: next ?? slots.at(-1)!, otherDays: 0, rarity: rarityOf(slots), doubts, when: next ? 'later' : 'over' };
 }
 
-function inRange(slots: Slot[], range: Range): Pick<Found, 'slot' | 'otherDays'> | null {
+/** One opportunity whatever its dates and place, ready to show. */
+export function lookUp(o: Opportunity, center: Point | null, range: Range, now: string): Found & Pick<ReturnType<typeof outlook>, 'when'> {
+  const km = center && distance(center, o.place);
+  return { opportunity: o, km, ...outlook(o, range, now), axis: null, isLiked: false, points: 0 };
+}
+
+/** Every session in the range, the first one first. None for what has no sessions, or whose hours nobody can read. */
+export function sessionsOf({ time }: Opportunity, range: Range): Slot[] {
+  if (time.kind === 'dated') return slotsIn(time.slots, range);
+  const hours = time.kind === 'recurring' && time.hours !== null && readHours(time.hours);
+  return hours ? recurringSlots(hours, range) : [];
+}
+
+/** From the day before: a night that began yesterday may still be going on. */
+const recurringSlots = (hours: (day: string) => Slot[], range: Range) =>
+  slotsIn([addDays(dayOf(range.start), -1), ...daysOf(range)].flatMap(hours), range);
+
+function slotsIn(slots: Slot[], range: Range): Slot[] {
   // « Demain » starts at midnight, but nobody means the end of tonight's party.
   const isLastNight = (slot: Slot) => range.start.endsWith('T00:00') && isNight(slot) && slot.start < range.start;
-  const kept = slots
+  return slots
     .filter((slot) => overlaps(slot, range) && !isLastNight(slot))
     .toSorted((a, b) => compare(a.start, b.start));
-  if (kept.length === 0) return null;
-  return { slot: kept[0]!, otherDays: new Set(kept.map((slot) => dayOf(slot.start))).size - 1 };
+}
+
+function summary(slots: Slot[]): Pick<Found, 'slot' | 'otherDays'> | null {
+  if (slots.length === 0) return null;
+  return { slot: slots[0]!, otherDays: new Set(slots.map((slot) => dayOf(slot.start))).size - 1 };
 }
 
 /** Whether a walk of this length fits between sunrise and sunset, on one day or over several. */

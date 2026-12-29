@@ -2,7 +2,10 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Rejection } from '../shared/api.ts';
+import type { MapSummary, Model, Tile, Track } from '../shared/map.ts';
 import type { Opportunity } from '../shared/opportunity.ts';
+import type { Person, PersonView } from '../shared/person.ts';
+import type { Dated } from '../shared/personal.ts';
 import type { PlaceName } from '../shared/place-name.ts';
 
 /** Each entry upgrades the database by one version. Append only: never edit one that was released. */
@@ -32,7 +35,41 @@ const MIGRATIONS = [
      read_at TEXT NOT NULL,
      content TEXT NOT NULL
    ) STRICT;`,
+  `CREATE TABLE notebook (
+     opportunity_id TEXT PRIMARY KEY,
+     changed_at TEXT NOT NULL,
+     content TEXT NOT NULL
+   ) STRICT;`,
+  `CREATE TABLE map (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     imported_at TEXT NOT NULL,
+     tile_count INTEGER NOT NULL,
+     track_count INTEGER NOT NULL,
+     tiles TEXT NOT NULL,
+     tracks TEXT NOT NULL
+   ) STRICT;`,
+  // What was kept before belongs to the maintainer, who had the only code.
+  `CREATE TABLE person (
+     id TEXT PRIMARY KEY,
+     name TEXT NOT NULL,
+     code_hash TEXT UNIQUE
+   ) STRICT;
+   CREATE TABLE personal (
+     person_id TEXT NOT NULL,
+     kind TEXT NOT NULL,
+     id TEXT NOT NULL,
+     changed_at TEXT NOT NULL,
+     content TEXT NOT NULL,
+     PRIMARY KEY (person_id, kind, id)
+   ) STRICT;
+   INSERT INTO personal SELECT 'maintainer', 'notebook', opportunity_id, changed_at, content FROM notebook;
+   DROP TABLE notebook;`,
+  // A map imported before has no model: the phone gets an empty list.
+  `ALTER TABLE map ADD COLUMN model TEXT NOT NULL DEFAULT '[]';`,
 ];
+
+/** What a person keeps: favourites and notes, or the levels of the radar. */
+export type PersonalKind = 'notebook' | 'interests';
 
 export interface SourceState {
   enabled: boolean;
@@ -43,7 +80,7 @@ export interface SourceState {
   count: number;
 }
 
-/** The SQLite database: fetched data, place names, sealed tokens and the state of each source. */
+/** The SQLite database: fetched data, place names, the map, sealed tokens, the state of each source, people and what they keep. */
 export class Store {
   readonly #db: DatabaseSync;
 
@@ -145,6 +182,86 @@ export class Store {
       .run(readAt, JSON.stringify(places));
   }
 
+  map(): MapSummary {
+    const row = this.#db.prepare("SELECT imported_at, tile_count, track_count, model <> '[]' AS has_model FROM map").get();
+    if (!row) return { importedAt: null, tiles: 0, tracks: 0, hasModel: false };
+    return {
+      importedAt: row.imported_at as string,
+      tiles: row.tile_count as number,
+      tracks: row.track_count as number,
+      hasModel: row.has_model === 1,
+    };
+  }
+
+  /** The images, the tracks or the only model, as a JSON array. */
+  mapJson(part: 'tiles' | 'tracks' | 'model'): string {
+    return (this.#db.prepare(`SELECT ${part} AS content FROM map`).get()?.content as string | undefined) ?? '[]';
+  }
+
+  /** Replaces the whole map. */
+  saveMap(importedAt: string, tiles: Tile[], tracks: Track[], model: Model | null): void {
+    this.#db
+      .prepare('INSERT OR REPLACE INTO map (id, imported_at, tile_count, track_count, tiles, tracks, model) VALUES (1, ?, ?, ?, ?, ?, ?)')
+      .run(importedAt, tiles.length, tracks.length, JSON.stringify(tiles), JSON.stringify(tracks), JSON.stringify(model ? [model] : []));
+  }
+
+  /** Everyone but the maintainer, by name. */
+  people(): PersonView[] {
+    const rows = this.#db.prepare('SELECT id, name, code_hash FROM person').all();
+    return rows
+      .map((row) => ({ ...toPerson(row), hasCode: row.code_hash !== null }))
+      .toSorted((a, b) => a.name.localeCompare(b.name, 'fr'));
+  }
+
+  person(id: string): Person | null {
+    const row = this.#db.prepare('SELECT id, name FROM person WHERE id = ?').get(id);
+    return row ? toPerson(row) : null;
+  }
+
+  personByCode(codeHash: string): Person | null {
+    const row = this.#db.prepare('SELECT id, name FROM person WHERE code_hash = ?').get(codeHash);
+    return row ? toPerson(row) : null;
+  }
+
+  codeHash(id: string): string | null {
+    const row = this.#db.prepare('SELECT code_hash FROM person WHERE id = ?').get(id);
+    return (row?.code_hash as string | null | undefined) ?? null;
+  }
+
+  addPerson({ id, name }: Person): void {
+    this.#db.prepare('INSERT INTO person (id, name) VALUES (?, ?)').run(id, name);
+  }
+
+  /** Replaces the code of a person, or takes it back with null. */
+  setCodeHash(id: string, codeHash: string | null): void {
+    this.#db.prepare('UPDATE person SET code_hash = ? WHERE id = ?').run(codeHash, id);
+  }
+
+  /** Erases a person and everything they kept. */
+  deletePerson(id: string): void {
+    this.#transaction(() => {
+      this.#db.prepare('DELETE FROM personal WHERE person_id = ?').run(id);
+      this.#db.prepare('DELETE FROM person WHERE id = ?').run(id);
+    });
+  }
+
+  personal(personId: string, kind: PersonalKind): Record<string, Dated> {
+    const rows = this.#db.prepare('SELECT id, content FROM personal WHERE person_id = ? AND kind = ?').all(personId, kind);
+    return Object.fromEntries(rows.map((row) => [row.id as string, JSON.parse(row.content as string) as Dated]));
+  }
+
+  /** Takes each entry that changed later than the one already here. */
+  mergePersonal(personId: string, kind: PersonalKind, entries: Record<string, Dated>): void {
+    const save = this.#db.prepare(
+      `INSERT INTO personal VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT DO UPDATE SET changed_at = excluded.changed_at, content = excluded.content
+       WHERE excluded.changed_at > changed_at`,
+    );
+    this.#transaction(() => {
+      for (const [id, entry] of Object.entries(entries)) save.run(personId, kind, id, entry.changedAt, JSON.stringify(entry));
+    });
+  }
+
   #transaction(work: () => void): void {
     this.#db.exec('BEGIN IMMEDIATE');
     try {
@@ -156,3 +273,5 @@ export class Store {
     }
   }
 }
+
+const toPerson = (row: Record<string, unknown>): Person => ({ id: row.id as string, name: row.name as string });

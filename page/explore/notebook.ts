@@ -1,18 +1,8 @@
+import type { Entry, Notebook } from '../../shared/notebook.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
+import { changeAfter, readChangedAt } from '../../shared/personal.ts';
+import { byAnyId, idsOf, type Idea } from './ideas.ts';
 import type { InterestKey } from './interests.ts';
-
-/** What a person keeps about one opportunity. */
-export interface Entry {
-  /** Kept here too, in case the site stops publishing it. */
-  name: string;
-  favourite: boolean;
-  done: boolean;
-  note: string;
-  changedAt: string;
-}
-
-/** By identifier of the opportunity. */
-export type Notebook = Record<string, Entry>;
 
 /** Reads what was saved, and leaves out what is damaged. */
 export function readNotebook(saved: unknown): Notebook {
@@ -24,28 +14,67 @@ export function readNotebook(saved: unknown): Notebook {
           favourite: entry.favourite === true,
           done: entry.done === true,
           note: typeof entry.note === 'string' ? entry.note : '',
-          changedAt: typeof entry.changedAt === 'string' ? entry.changedAt : new Date(0).toISOString(),
+          changedAt: readChangedAt(entry.changedAt),
         }] as const]
       : [],
   );
   return Object.fromEntries(entries);
 }
 
-/** Changes an entry. One that keeps nothing any more is removed. */
-export function write(
-  notebook: Notebook,
-  o: Pick<Opportunity, 'id' | 'name'>,
-  part: Partial<Pick<Entry, 'favourite' | 'done' | 'note'>>,
-): Notebook {
-  const { [o.id]: old, ...others } = notebook;
-  const entry = { favourite: false, done: false, note: '', ...old, ...part, name: o.name, changedAt: new Date().toISOString() };
-  return entry.favourite || entry.done || entry.note.trim() ? { ...others, [o.id]: entry } : others;
+type Kept = Pick<Idea, 'id' | 'name' | 'others'>;
+
+const keptIds = (notebook: Notebook, idea: Kept) => idsOf(idea).filter((id) => notebook[id]);
+
+/** What the person keeps about an idea, whichever of its sources it was kept under. */
+export function entryOf(notebook: Notebook, idea: Kept): Entry | undefined {
+  const [first, ...others] = keptIds(notebook, idea).map((id) => notebook[id]!);
+  if (!first || others.length === 0) return first;
+  const all = [first, ...others];
+  return {
+    name: idea.name,
+    favourite: all.some((entry) => entry.favourite),
+    done: all.some((entry) => entry.done),
+    note: [...new Set(all.map((entry) => entry.note).filter((note) => note.trim()))].join('\n'),
+    changedAt: all.map((entry) => entry.changedAt).reduce((a, b) => (a > b ? a : b)),
+  };
+}
+
+/** Changes an entry, everywhere it is kept. */
+export function write(notebook: Notebook, idea: Kept, part: Partial<Pick<Entry, 'favourite' | 'done' | 'note'>>): Notebook {
+  const old = entryOf(notebook, idea);
+  const entry = { favourite: false, done: false, note: '', ...old, ...part, name: idea.name, changedAt: changeAfter(old) };
+  const ids = old ? keptIds(notebook, idea) : [idea.id];
+  return { ...notebook, ...Object.fromEntries(ids.map((id) => [id, entry])) };
+}
+
+export interface Page {
+  id: string;
+  entry: Entry;
+  /** Missing when no source gives it any more. */
+  idea?: Idea | undefined;
+}
+
+/** What the « Carnet » shows, each idea once: done, or else favourite, or else with a note only. */
+export function pages(notebook: Notebook, all: Idea[]): Record<'favourites' | 'done' | 'notes', Page[]> {
+  const ideas = byAnyId(all);
+  const found = new Map<string, Page>();
+  for (const [id, entry] of Object.entries(notebook)) {
+    const idea = ideas.get(id);
+    if (idea) found.set(idea.id, { id: idea.id, entry: entryOf(notebook, idea)!, idea });
+    else found.set(id, { id, entry });
+  }
+  const each = [...found.values()];
+  return {
+    favourites: each.filter(({ entry }) => entry.favourite && !entry.done),
+    done: each.filter(({ entry }) => entry.done),
+    notes: each.filter(({ entry }) => !entry.favourite && !entry.done && entry.note.trim()),
+  };
 }
 
 /** What an opportunity is, in one word: its first tag, or its type. */
 export const mainKey = (o: Pick<Opportunity, 'tags' | 'type'>): InterestKey => o.tags[0] ?? o.type;
 
 /** The main tag of each favourite: what looks like them gets a little bonus. */
-export function likedKeys(notebook: Notebook, all: Opportunity[]): Set<InterestKey> {
-  return new Set(all.filter((o) => notebook[o.id]?.favourite).map(mainKey));
+export function likedKeys(notebook: Notebook, all: Idea[]): Set<InterestKey> {
+  return new Set(all.filter((idea) => entryOf(notebook, idea)?.favourite).map(mainKey));
 }

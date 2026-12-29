@@ -1,5 +1,6 @@
 import { useId, useState, type ChangeEvent } from 'react';
 import type { SourceStatus, SourceView, TestReport } from '../shared/api.ts';
+import { ago } from './ago.ts';
 import { api, isRefused } from './api.ts';
 import { Rejections, TestResult } from './TestResult.tsx';
 import { TokenForm } from './TokenForm.tsx';
@@ -10,8 +11,6 @@ const STATUS: Record<SourceStatus, string> = {
   locked: 'À débloquer',
   failed: 'Pas réussi',
 };
-
-const ago = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
 
 /** One source: its state in one line, the rest when opened. */
 export function SourceRow({ source, onChange, onRefused }: {
@@ -148,12 +147,5 @@ export function SourceRow({ source, onChange, onRefused }: {
 function progress(source: SourceView): string {
   if (source.activity === 'running') return 'récupération en cours…';
   if (source.activity === 'queued') return 'en attente…';
-  return source.lastSuccessAt ? age(Date.now() - Date.parse(source.lastSuccessAt)) : 'jamais récupérée';
-}
-
-function age(ms: number): string {
-  const minutes = Math.round(ms / 60_000);
-  if (minutes < 60) return ago.format(-minutes, 'minute');
-  const hours = Math.round(minutes / 60);
-  return hours < 48 ? ago.format(-hours, 'hour') : ago.format(-Math.round(hours / 24), 'day');
+  return source.lastSuccessAt ? ago(source.lastSuccessAt) : 'jamais récupérée';
 }

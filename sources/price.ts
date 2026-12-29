@@ -10,7 +10,11 @@ export function priceInText(text: string | null, isMarkedFree = false): NonNulla
     // « $50-2 adults » is no range.
     .flatMap(([from = 0, to = 0]) => (to > from ? [from, to] : [from]))
     .filter((amount) => amount > 0);
-  if (amounts.length > 0) return { kind: 'paid', min: Math.min(...amounts), max: Math.max(...amounts) };
+  if (amounts.length > 0) {
+    // « $200+ » gives no maximum, « $30+bf » only adds a booking fee.
+    const isOpen = /\$\s?[\d,.]+\+(?!\s?\w)/.test(text ?? '');
+    return { kind: 'paid', min: Math.min(...amounts), max: isOpen ? null : Math.max(...amounts) };
+  }
   const isFree = isMarkedFree || /^(free|complimentary)( entry| admission)?$/i.test(text ?? '');
   return { kind: isFree ? 'free' : 'unknown' };
 }

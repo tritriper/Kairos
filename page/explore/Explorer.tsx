@@ -1,16 +1,20 @@
 import { useMemo, useRef, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
-import { useOpportunities } from '../data.tsx';
+import { useIdeas } from '../data.tsx';
+import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
-import type { Panel, View } from './address.ts';
+import { useIsMaintainer } from '../person.ts';
+import { SpaceTime } from '../spacetime/SpaceTime.tsx';
+import { TypeIcon } from '../spacetime/TypeIcon.tsx';
+import type { Display, Panel, View } from './address.ts';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
 import { isOn, toggle } from './interests.ts';
 import { interestsStore } from './interests-store.ts';
 import { InterestsPanel } from './InterestsPanel.tsx';
 import { SHORTCUTS, type Shortcut } from './moment.ts';
-import { likedKeys } from './notebook.ts';
+import { entryOf, likedKeys } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
 import { RadarIcon } from './Radar.tsx';
 import { Row } from './Row.tsx';
@@ -27,15 +31,18 @@ const NO_POSITION: Record<Extract<Here, string>, string> = {
   outside: 'Tu n’es pas en Nouvelle-Zélande : voici tout le pays.',
 };
 
+const DISPLAYS: Record<Display, string> = { list: 'Liste', horizon: 'Horizon', relief: 'Relief', map: 'Carte' };
 const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jour' };
 
 /** Home: what there is to do, around a place, during a range. */
 export function Explorer() {
-  const all = useOpportunities();
+  const all = useIdeas();
   const interests = interestsStore.use();
   const notebook = notebookStore.use();
+  const runsSources = useIsMaintainer();
   const { view, change, here, center, now, range } = useView();
   const { spot, radius, moment } = view;
+  const { search } = useLocation();
 
   const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
   const isSearching = spot === 'here' && here === 'searching';
@@ -66,6 +73,13 @@ export function Explorer() {
     onClick: () => change({ panel: view.panel === panel ? null : panel }),
   });
 
+  const { display } = view;
+  const isList = display === 'list';
+  const show = (chosen: Display) => {
+    change({ display: chosen });
+    window.scrollTo(0, 0);
+  };
+
   const orders = (
     <div className="tabs" role="group" aria-label="Ordre">
       {Object.entries(ORDERS).map(([key, label]) => (
@@ -84,7 +98,7 @@ export function Explorer() {
             <Row
               key={found.opportunity.id}
               found={found}
-              entry={notebook[found.opportunity.id]}
+              entry={entryOf(notebook, found.opportunity)}
               isOneDay={isOneDay}
               firstDay={firstDay}
             />
@@ -107,8 +121,11 @@ export function Explorer() {
           </button>
         </h1>
         {isElsewhere && (
-          <button className="link" onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}>Ici, aujourd’hui</button>
+          <button className="link reset" onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}>
+            Ici, aujourd’hui
+          </button>
         )}
+        <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
       </header>
       <main className="explorer">
         {view.panel === 'where' && (
@@ -143,7 +160,7 @@ export function Explorer() {
                   const count = selection.counts.get(type)!;
                   return (
                     <button key={type} aria-pressed={isOn(interests, type)} onClick={() => interestsStore.set(toggle(interests, type))}>
-                      <b>{count}</b> {typeText(type, count)}
+                      <b>{count}{(display === 'horizon' || display === 'relief') && <TypeIcon type={type} />}</b> {typeText(type, count)}
                     </button>
                   );
                 })}
@@ -159,25 +176,48 @@ export function Explorer() {
             {view.panel === 'interests' && (
               <InterestsPanel interests={interests} onChange={interestsStore.set} />
             )}
-            {dated.length > 0 ? list(rangeText(range, now), dated, !isOneDay && orders) : (
-              <div className="heading"><h2>{rangeText(range, now)} <span>rien de daté</span></h2></div>
-            )}
-            {list('Toujours là', selection.always)}
-            {list('Où dormir', selection.sleep)}
-            {list('Trop tard aujourd’hui, pour demain', selection.tomorrow)}
             {total === 0 && (
               <p className="notice">
-                {all.length === 0 ? 'Aucune donnée pour l’instant : active une source ou importe un fichier.'
+                {all.length === 0 ? `Aucune donnée pour l’instant${runsSources ? ' : active une source ou importe un fichier' : ''}.`
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
               </p>
             )}
+            {display === 'map' && (
+              <MapView
+                all={all} selection={selection} view={view} center={center} now={now} range={range}
+                onSpot={(chosen) => change({ spot: chosen, panel: null })}
+              />
+            )}
+            {(display === 'horizon' || display === 'relief') && (
+              <SpaceTime
+                kind={display} all={all} selection={selection} view={view} center={center} now={now} range={range}
+                interests={interests} liked={liked} onChange={change}
+              />
+            )}
+            {isList && (
+              <>
+                {dated.length > 0 ? list(rangeText(range, now), dated, !isOneDay && orders) : (
+                  <div className="heading"><h2>{rangeText(range, now)} <span>rien de daté</span></h2></div>
+                )}
+                {list('Toujours là', selection.always)}
+                {list('Où dormir', selection.sleep)}
+                {list('Trop tard aujourd’hui, pour demain', selection.tomorrow)}
+              </>
+            )}
           </>
         )}
-        <footer>
-          <StatusLink now={now} />
-          {all.length.toLocaleString('fr')} fiches dans tout le pays <Link to="/sources">Sources</Link>
-        </footer>
+        {isList && (
+          <footer>
+            <StatusLink now={now} />
+            {all.length.toLocaleString('fr')} fiches dans tout le pays {runsSources && <Link to="/sources">Sources</Link>}
+          </footer>
+        )}
+        <nav className="tabs displays" aria-label="Vue">
+          {(Object.keys(DISPLAYS) as Display[]).map((key) => (
+            <button key={key} aria-pressed={display === key} onClick={() => show(key)}>{DISPLAYS[key]}</button>
+          ))}
+        </nav>
       </main>
     </>
   );

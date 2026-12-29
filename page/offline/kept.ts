@@ -23,14 +23,16 @@ const NOTHING = { items: null, checkedAt: null, isSaved: false } as const;
 /** A list of the server kept on the phone: always read from there, replaced when the server has a newer one. */
 export class Kept<T> {
   readonly #path: string;
+  readonly #timeoutMs: number;
   readonly #store = createStore<Copy<T>>({ ...NOTHING, isChecking: false, failure: null });
   #etag: string | null = null;
   #reading: Promise<void> | null = null;
   #checking: Promise<void> | null = null;
   #stopper = new AbortController();
 
-  constructor(path: string) {
+  constructor(path: string, timeoutMs = TIMEOUT_MS) {
     this.#path = path;
+    this.#timeoutMs = timeoutMs;
   }
 
   get = () => this.#store.get();
@@ -79,7 +81,7 @@ export class Kept<T> {
     try {
       // What could not be saved is asked again in full, for another try.
       const etag = this.get().isSaved ? this.#etag : null;
-      const newer = await readIfNewer(this.#path, etag, AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]));
+      const newer = await readIfNewer(this.#path, etag, AbortSignal.any([signal, AbortSignal.timeout(this.#timeoutMs)]));
       const checkedAt = new Date().toISOString();
       if (newer) {
         const items = this.#parse(newer.text);

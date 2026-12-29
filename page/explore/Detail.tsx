@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toNzLocal } from '../../shared/nz-time.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TAGS, TYPES } from '../../shared/vocabulary.ts';
-import { useOpportunities } from '../data.tsx';
+import { useIdeas } from '../data.tsx';
+import { openOn } from '../map/map-store.ts';
+import { writeView } from './address.ts';
 import { dayOf, lastMinuteOf, type Slot } from './days.ts';
+import { byAnyId, linksOf, type Idea } from './ideas.ts';
 import { hasWantedTag, isOn, mainAxis } from './interests.ts';
 import { interestsStore } from './interests-store.ts';
 import { Lead } from './Lead.tsx';
 import { geoUrl, mapsUrl } from './links.ts';
-import { likedKeys, mainKey, write } from './notebook.ts';
+import { entryOf, likedKeys, mainKey, write } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
 import { distance, outlook } from './select.ts';
 import {
@@ -23,9 +26,10 @@ const LONG_TEXT = 260;
 
 /** Everything known about one opportunity, where it comes from, and what the person keeps about it. */
 export function Detail() {
-  const all = useOpportunities();
+  const all = useIdeas();
   const { id } = useParams();
-  const o = all.find((one) => one.id === id);
+  // Links and favourites may name any of its sources.
+  const o = useMemo(() => byAnyId(all).get(id!), [all, id]);
   const navigate = useNavigate();
   const { key, search } = useLocation();
   // Back to the same line of the list; opened from a link, there is nothing to go back to.
@@ -34,6 +38,7 @@ export function Detail() {
     <>
       <header className="bar">
         <button className="link" onClick={() => void leave()}>Retour</button>
+        <Link className="link" to={{ pathname: '/carnet', search }}>Carnet</Link>
       </header>
       <main className="detail">
         {o ? <Sheet key={o.id} opportunity={o} all={all} /> : <p className="notice">Cette fiche n’existe plus. Sa source ne la donne peut-être plus.</p>}
@@ -42,11 +47,14 @@ export function Detail() {
   );
 }
 
-function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportunity[] }) {
-  const { center, now, range } = useView();
+function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
+  const { view, center, now, range } = useView();
   const interests = interestsStore.use();
   const notebook = notebookStore.use();
-  const entry = notebook[o.id];
+  const entry = entryOf(notebook, o);
+  const links = useMemo(() => linksOf(o), [o]);
+  const maybe = all.filter((other) => o.maybe?.includes(other.id));
+  const { search } = useLocation();
   const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
 
   const { when, ...match } = useMemo(() => outlook(o, range, now), [o, range, now]);
@@ -107,17 +115,40 @@ function Sheet({ opportunity: o, all }: { opportunity: Opportunity; all: Opportu
 
       <label className="field">
         Ma note
-        <textarea rows={2} defaultValue={entry?.note} onChange={(event) => keep({ note: event.target.value })} />
+        <textarea rows={2} value={entry?.note ?? ''} onChange={(event) => keep({ note: event.target.value })} />
       </label>
 
       <ul className="links">
         <li>
-          <a href={o.source.url} target="_blank" rel="noreferrer">Voir sur {o.source.site}</a>
-          <small>relevé le {dayText(toNzLocal(o.source.readAt), now)}</small>
+          <Link to={{ pathname: '/', search: writeView({ ...view, display: 'map', panel: null }).toString() }} onClick={() => openOn(o.id)}>
+            Voir sur la carte
+          </Link>
         </li>
-        {o.officialUrl && <li><a href={o.officialUrl} target="_blank" rel="noreferrer">Site officiel</a></li>}
+        {links.sources.map(({ id, site, url, readAt, conflict }) => (
+          <li key={id}>
+            <a href={url} target="_blank" rel="noreferrer">Voir sur {site}</a>
+            <small>relevé le {dayText(toNzLocal(readAt), now)}</small>
+            {conflict && <small className="warn">{conflict === 'days' ? 'donne d’autres dates' : 'donne une autre heure'}</small>}
+          </li>
+        ))}
+        {links.official.map((url, index) => (
+          <li key={url}><a href={url} target="_blank" rel="noreferrer">{index === 0 ? 'Site officiel' : 'Autre lien'}</a></li>
+        ))}
         {o.place.exact && <li><a href={geoUrl(o)}>Ouvrir dans une autre app de carte</a></li>}
       </ul>
+      {maybe.length > 0 && (
+        <section>
+          <h2>Peut-être le même événement</h2>
+          <ul className="links">
+            {maybe.map((other) => (
+              <li key={other.id}>
+                <Link to={{ pathname: `/fiche/${encodeURIComponent(other.id)}`, search }}>{other.name}</Link>
+                <small>{other.source.site}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }

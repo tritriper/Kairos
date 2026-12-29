@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
+import { opportunity } from './example.ts';
 import { DEFAULT_INTERESTS, setLevel, toggle } from './interests.ts';
-import { byDay, distance, outlook, possible, select, type Found } from './select.ts';
+import { byDay, distance, outlook, possible, select, sessionsOf, type Found } from './select.ts';
 
 const PLACE = { name: 'Taupō', lat: -38.69, lon: 176.07, exact: true, island: 'north' as const };
 const AREA = { lat: -38.69, lon: 176.07, radius: 30 };
@@ -11,14 +12,6 @@ const DAY = '2030-02-16';
 const WHOLE_DAY = { start: `${DAY}T00:00`, end: `${DAY}T23:59` };
 const WEEK = { start: '2030-02-11T00:00', end: '2030-02-17T23:59' };
 
-function opportunity(id: string, part: Partial<Opportunity>): Opportunity {
-  return {
-    id, type: 'event', tags: [], name: id, summary: null, place: PLACE, time: { kind: 'always' }, confirmed: true,
-    closedUntil: null, minutes: null, price: { kind: 'unknown' }, interest: null, details: {}, officialUrl: null,
-    source: { id: 'example', site: 'Example', url: 'https://example.org/', readAt: '2030-01-01T00:00:00Z', expiresAt: '2030-12-31T00:00:00Z' },
-    ...part,
-  };
-}
 const walk = (hours: number | null, maxHours = hours) =>
   opportunity(`walk of ${hours} h`, {
     type: 'walk',
@@ -218,4 +211,16 @@ test('the page of a place closed for years still says what is not known', () => 
   assert.deepEqual(outlook(museum, WHOLE_DAY, `${DAY}T09:00`).doubts, ['hours']);
   const closed = { ...walk(null), closedUntil: '2032-01-01', confirmed: false };
   assert.deepEqual(outlook(closed, WHOLE_DAY, `${DAY}T09:00`).doubts, ['date', 'duration']);
+});
+
+const weekly = (hours: string | null) => opportunity('weekly', { type: 'market', time: { kind: 'recurring', hours } });
+
+test('every session of the range is known, not only the first', () => {
+  const twice = opportunity('twice', {
+    time: { kind: 'dated', slots: [{ start: '2030-02-15', end: null }, { start: '2030-02-12', end: null }, { start: '2030-03-01', end: null }] },
+  });
+  assert.deepEqual(sessionsOf(twice, WEEK).map(({ start }) => start), ['2030-02-12', '2030-02-15']);
+  assert.deepEqual(sessionsOf(weekly('Mo,Sa 08:00-12:00'), WEEK).map(({ start }) => start), ['2030-02-11T08:00', '2030-02-16T08:00']);
+  assert.deepEqual(sessionsOf(weekly(null), WEEK), []);
+  assert.deepEqual(sessionsOf(walk(2), WEEK), []);
 });

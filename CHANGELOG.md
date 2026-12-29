@@ -14,7 +14,15 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - Another place and another time: search a town by its name, even misspelled, set how far to look, pick dates and hours.
 - *Intérêts*: a radar to set with a finger, from 1 to 5; the list follows at once. Each type turns on or off with one touch.
 - A page for each opportunity: dates, details, why it is ranked there, its source, *Maps*, and your own favourite, « fait » and note.
+- *Carnet*: your favourites, what you have done and your notes in one place, copied to the server and back after a reinstallation.
+- *Carte*: the same ideas on the relief of the country, with the tracks of the walks; touch anywhere to look around that point.
+- *Horizon*: the days side by side and the distance towards the back, to see at once what happens when and how far.
+- *Relief*: the same ideas on a model of the country to turn with a finger, with their day; touch a day in *Horizon* to open it.
+- A strip of the days to come, higher when more happens, to slide from one day to another.
+- *Liste*, *Horizon*, *Relief* and *Carte* are always at the bottom of the screen.
+- The relief and the tracks are imported once in *Sources*, then stay on the phone.
 - What looks like a favourite goes up a little in the list.
+- An event announced by several sites shows once, with all its links; when it is not sure, the two pages point to each other.
 - *Sources* page: turn a source on, test it, paste its token, import a file, see what failed.
 - First sources: the campsites of the Department of Conservation, and a file of opportunities gathered by hand.
 - New source: the agricultural fairs and horse shows of the Royal Agricultural Society.
@@ -23,11 +31,22 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - Southland events: Invercargill, Gore, Te Anau, the Catlins and Stewart Island, with their hours and prices.
 - Wellington events: concerts, shows, matches, exhibitions and festivals, with the days of each season; a date known only by its month is marked as to be confirmed.
 - Central Otago events: markets, shows, races, concerts and exhibitions around Cromwell and Alexandra, with every date of a series.
+- Wānaka events: races, concerts, markets, exhibitions and nature volunteering around the lake, with every date of a series.
+- Rotorua events: concerts, shows, races, mountain biking, stock cars and the night market, with every date of a series.
+- Marlborough winery events: concerts among the vines, tastings and outdoor cinema around Blenheim, with the dates of a series when the site gives them.
 - Events that only name a town are placed at that town; when several towns fit, they are refused with the reason.
 - Everything opens without network once the site was opened with it: list, pages of opportunities, search for a town, radar, favourites.
 - The site can be installed on the home screen.
 - *État* page: ready offline or not, protected storage, date of the data and of each site.
 - The site opens with a personal code.
+- One code per person: the maintainer gives it or takes it back on the *Personnes* page, and each has their own favourites, notes and radar.
+- *Intérêts* are copied to the server too, and come back after a reinstallation.
+- *État* page: whose code this phone has, and « Sortir », moved there from *Sources*.
+- *État* page: the version of Kairos this phone has.
+
+### Fixed
+
+- *Sources* page: « Explorer » and « Sortir » no longer touch each other.
 
 [Unreleased]: https://github.com/tritriper/Kairos/compare/v0.1.0...dev
 [0.1.0]: https://github.com/tritriper/Kairos/releases/tag/v0.1.0

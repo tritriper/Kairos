@@ -1,0 +1,40 @@
+/* One colour per family of types. Each type also has its own shape: see look.ts. */
+:root {
+  --event: light-dark(#f47230, #f07a3c);
+  --race: light-dark(#257de0, #4a9af2);
+  --walk: light-dark(#00a383, #1fb795);
+  --other: light-dark(#6b7f88, #93a6ae);
+  --on: light-dark(#ffffff, #1c0312);
+  --grid: light-dark(#a9bfc7, #3a5a69);
+  --weekend: light-dark(#eef6f8, #11303d);
+}
+.type-icon { width: 13px; height: 13px; margin-left: 4px; fill: none; stroke-width: 2; vertical-align: 1px; }
+.type-icon.event { fill: var(--event); }
+.type-icon.race { fill: var(--race); }
+.type-icon.walk { stroke: var(--walk); }
+.type-icon.other { stroke: var(--other); }
+
+.legend { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px var(--gutter) 3px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.legend .link { min-height: 32px; }
+/* The sheet takes its room from the drawing, which shrinks: what was touched stays in sight. */
+.stage { flex: 1; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.stage > div { position: relative; flex: 1; min-height: 220px; overflow: hidden; }
+.stage .sheet { max-height: 30dvh; border-top: 1px solid var(--line); }
+.stage > div > .button { position: absolute; bottom: 8px; left: var(--gutter); background: var(--bg); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.stage .below { background: light-dark(#a6dcec, #0c2a3b); }
+
+.strip { position: relative; border-top: 1px solid var(--line); }
+/* The mark over the first day. */
+.strip::after { content: ''; position: absolute; top: 0; left: 74px; border: 6px solid transparent; border-top: 7px solid var(--acc); border-bottom: 0; }
+.strip > div { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: 60px; scrollbar-width: none; }
+.strip > div::before { content: ''; flex: 0 0 60px; }
+.strip > div::after { content: ''; flex: 0 0 calc(100% - 100px); }
+.strip button { flex: 0 0 40px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: end; padding-bottom: 2px; scroll-snap-align: start; color: var(--mut); font-size: 12px; line-height: 13px; white-space: nowrap; outline-offset: -3px; }
+.strip b { color: var(--ink); font-size: 15px; font-weight: 600; line-height: 17px; }
+.strip i { width: 14px; margin-bottom: 2px; border-radius: 2px 2px 0 0; background: var(--line); }
+.strip .weekend { background: var(--weekend); }
+.strip .shown b { font-weight: 800; }
+.strip .shown i { background: var(--mut); }
+.strip [aria-pressed='true'], .strip [aria-pressed='true'] b { color: var(--acc); font-weight: 900; }
+.strip [aria-pressed='true'] i { background: var(--acc); }

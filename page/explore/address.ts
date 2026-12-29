@@ -2,6 +2,8 @@ import { isPossible, SHORTCUTS, type Moment, type Shortcut } from './moment.ts';
 import type { Point } from './select.ts';
 
 export const DEFAULT_RADIUS = 30;
+/** The distances offered, in kilometres. */
+export const RADIUSES = [10, 30, 60, 100, 200];
 
 /** Where to look: around the phone, around a chosen place, or everywhere. */
 export type Spot = 'here' | 'country' | (Point & { name: string });
@@ -12,13 +14,17 @@ export interface View {
   radius: number;
   moment: Moment;
   order: 'interest' | 'day';
-  /** The panel open above the list. */
+  display: Display;
+  /** The panel open above the list or another view. */
   panel: Panel | null;
 }
 
+/** The ways to show the same ideas, with their name in the address. */
+const DISPLAYS = { list: 'liste', horizon: 'horizon', relief: 'relief', map: 'carte' } as const;
+export type Display = keyof typeof DISPLAYS;
+
 const PANELS = { interests: 'interets', where: 'lieu', when: 'dates' } as const;
 export type Panel = keyof typeof PANELS;
-
 
 const TIME = /^\d{4}-\d\d-\d\d(T([01]\d|2[0-3]):[0-5]\d)?$/;
 const isTime = (text: string | null): text is string => !!text && TIME.test(text) && !Number.isNaN(Date.parse(text.slice(0, 10)));
@@ -31,6 +37,7 @@ export function readView(params: URLSearchParams): View {
     radius: radius > 0 && radius <= 2000 ? radius : DEFAULT_RADIUS,
     moment: readMoment(params),
     order: params.get('ordre') === 'jour' ? 'day' : 'interest',
+    display: (Object.keys(DISPLAYS) as Display[]).find((key) => DISPLAYS[key] === params.get('vue')) ?? 'list',
     panel: (Object.keys(PANELS) as Panel[]).find((key) => PANELS[key] === params.get('panneau')) ?? null,
   };
 }
@@ -49,6 +56,7 @@ export function writeView(view: View): URLSearchParams {
     params.set('au', view.moment.to);
   } else if (view.moment !== 'aujourd-hui') params.set('quand', view.moment);
   if (view.order === 'day') params.set('ordre', 'jour');
+  if (view.display !== 'list') params.set('vue', DISPLAYS[view.display]);
   if (view.panel) params.set('panneau', PANELS[view.panel]);
   return params;
 }
