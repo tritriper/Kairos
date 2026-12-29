@@ -68,8 +68,9 @@ La carte n'a pas de rues : pour l'itinéraire, ouvre **Maps** depuis la fiche.
 
 Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
 
-- **Araignée** : pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. Touche un nom pour le couper ; son
-  niveau est gardé.
+- **Araignée** : pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. À 1, l'intérêt est coupé : ce qui n'a
+  que lui sort de la liste. **Rando** à 1 enlève toutes les randos. Pour les garder en bas de liste, choisis 2.
+- **Toucher un nom** le coupe aussi, en gardant son niveau. Le toucher encore le remet, à 3 s'il était à 1.
 - **Crans** : la même chose avec des boutons.
 - **Choisir** : les intérêts à mettre sur l'araignée, de 3 à 10.
 

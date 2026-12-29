@@ -22,6 +22,8 @@ export const MAX_AXES = 10;
 /** Fewer would not make a shape. */
 export const MIN_AXES = 3;
 export const NEUTRAL = 3;
+/** At this level an interest is off: nobody asks for the least and expects to see it. */
+export const LOWEST = 1;
 
 const DEFAULT_AXES: InterestKey[] = [
   'festival', 'concert', 'electronic', 'food-drink', 'market',
@@ -34,7 +36,7 @@ export const DEFAULT_INTERESTS: Interests = {
 };
 
 const isKey = (value: unknown): value is InterestKey => typeof value === 'string' && Object.hasOwn(LABELS, value);
-const clamp = (level: number) => Math.max(1, Math.min(5, Math.round(level)));
+const clamp = (level: number) => Math.max(LOWEST, Math.min(5, Math.round(level)));
 
 /** Reads what was saved on the phone, by this version or an older one. */
 export function readInterests(saved: unknown): Interests {
@@ -58,16 +60,22 @@ export function readSavedInterests(saved: unknown): SavedInterests {
   return { radar: { ...interests, changedAt: readChangedAt((radar as Partial<Dated>).changedAt) } };
 }
 
-export const isOn = (interests: Interests, key: InterestKey) => !interests.off.includes(key);
+export const isOn = ({ axes, off }: Interests, key: InterestKey) =>
+  !off.includes(key) && !axes.some((axis) => axis.key === key && axis.level === LOWEST);
 
-/** Turns a type or an axis off, or on again with the level it had. */
+/** Turns a type or an axis off, or on again with the level it had, unless that one kept it off. */
 export function toggle(interests: Interests, key: InterestKey): Interests {
-  const off = isOn(interests, key) ? [...interests.off, key] : interests.off.filter((other) => other !== key);
-  return { ...interests, off };
+  if (isOn(interests, key)) return { ...interests, off: [...interests.off, key] };
+  return {
+    axes: interests.axes.map((axis) => (axis.key === key && axis.level === LOWEST ? { key, level: NEUTRAL } : axis)),
+    off: interests.off.filter((other) => other !== key),
+  };
 }
 
-/** Setting a level also turns the axis on. */
+/** Setting a level also turns the axis on, except the lowest one. The same object when nothing changes: a finger moves a lot. */
 export function setLevel(interests: Interests, key: InterestKey, level: number): Interests {
+  const isSame = interests.axes.some((axis) => axis.key === key && axis.level === clamp(level));
+  if (isSame && !interests.off.includes(key)) return interests;
   return {
     axes: interests.axes.map((axis) => (axis.key === key ? { key, level: clamp(level) } : axis)),
     off: interests.off.filter((other) => other !== key),
@@ -81,8 +89,8 @@ export function toggleAxis(interests: Interests, key: InterestKey): Interests {
   if (isRemoval ? without.length < MIN_AXES : without.length >= MAX_AXES) return interests;
   if (!isRemoval) return { ...interests, axes: [...without, { key, level: NEUTRAL }] };
   // A type keeps its switch in the list; a tag has no other one, so it cannot stay off.
-  const isType = Object.hasOwn(TYPES, key);
-  return { axes: without, off: interests.off.filter((other) => other !== key || isType) };
+  const staysOff = Object.hasOwn(TYPES, key) && !isOn(interests, key);
+  return { axes: without, off: [...interests.off.filter((other) => other !== key), ...(staysOff ? [key] : [])] };
 }
 
 const axesOf = (interests: Interests, o: Opportunity) =>
