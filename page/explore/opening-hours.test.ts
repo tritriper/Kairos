@@ -46,17 +46,22 @@ test('a range of days can go over Sunday', () => {
 const open = (text: string, ...days: string[]) => days.map((day) => readHours(text)!(day)[0]?.end?.slice(11) ?? null);
 
 test('months and dates come back every year', () => {
-  assert.deepEqual(open('Nov-Apr Mo-Su,PH 10:00-17:00; May-Oct Mo-Su,PH 10:00-16:00', '2030-04-30', '2030-05-01', '2030-12-31'), ['17:00', '16:00', '17:00']);
-  assert.deepEqual(open('Oct-Apr 10:00-17:00; May-Sep closed', '2030-02-11', '2030-09-30'), ['17:00', null]);
-  assert.deepEqual(open('Jan-Apr: We 13:00-16:00; Jan-Apr: Th-Su 10:30-15:00', '2030-02-13', '2030-02-14', '2030-02-11', '2030-06-05'), ['16:00', '15:00', null, null]);
-  assert.deepEqual(open('Mo-Su,PH 10:00-17:00; Dec 25,26: off', '2030-12-24', '2030-12-25', '2030-12-26'), ['17:00', null, null]);
-  assert.deepEqual(open('10:00-17:00; Jun 30,Dec 25 off', '2030-06-30', '2030-06-29'), [null, '17:00']);
-  assert.deepEqual(open('Su 11:00-15:00; Dec 26-Jan 24: 11:00-16:30', '2030-12-26', '2031-01-24', '2031-01-25'), ['16:30', '16:30', null]);
+  assert.deepEqual(open('Oct-Mar Mo-Su,PH 08:15-18:45; Apr-Sep Mo-Su,PH 08:15-15:45', '2030-03-31', '2030-04-01', '2030-12-31'), ['18:45', '15:45', '18:45']);
+  assert.deepEqual(open('Sep-May 08:15-18:45; Jun-Aug closed', '2030-02-11', '2030-08-31'), ['18:45', null]);
+  assert.deepEqual(open('Jan-Apr: We 13:15-16:00; Jan-Apr: Th-Su 10:15-15:00', '2030-02-13', '2030-02-14', '2030-02-11', '2030-06-05'), ['16:00', '15:00', null, null]);
+  assert.deepEqual(open('Mo-Su,PH 08:15-17:00; Dec 25,26: off', '2030-12-24', '2030-12-25', '2030-12-26'), ['17:00', null, null]);
+  assert.deepEqual(open('08:15-17:00; Jun 30,Dec 25 off', '2030-06-30', '2030-06-29'), [null, '17:00']);
+  assert.deepEqual(open('Su 11:15-15:00; Dec 27-Jan 20: 11:15-16:30', '2030-12-27', '2031-01-20', '2031-01-21'), ['16:30', '16:30', null]);
 });
 
 test('a comma after hours adds hours', () => {
   const hours = readHours('Mo-Fr 10:00-12:00, Mo 14:00-16:00, Sa-Su 11:00-16:00')!;
   assert.deepEqual([MONDAY, TUESDAY, SATURDAY].map((day) => hours(day).map(({ start }) => start.slice(11))), [['10:00', '14:00'], ['10:00'], ['11:00']]);
+});
+
+test('a comma before a closed day closes it', () => {
+  const hours = readHours('10:00-17:00, Mo off')!;
+  assert.deepEqual([hours(MONDAY).length, hours(TUESDAY).length], [0, 1]);
 });
 
 test('the reason why it is closed does not matter', () => {
@@ -65,7 +70,7 @@ test('the reason why it is closed does not matter', () => {
 });
 
 test('what is not understood is said, not guessed', () => {
-  for (const text of ['easter 10:00-17:00', 'Mo-We "by appointment"; Th 10:00-17:00', 'sunrise-sunset', 'sur rendez-vous', '', 'Mo 25:00-26:00']) {
+  for (const text of ['easter 10:00-17:00', 'Nov-Apr Mo-Fr 10:00-17:00, Sa 10:00-12:00', 'Mo-We "by appointment"; Th 10:00-17:00', 'sunrise-sunset', 'sur rendez-vous', '', 'Mo 25:00-26:00']) {
     assert.equal(readHours(text), null, text);
   }
 });

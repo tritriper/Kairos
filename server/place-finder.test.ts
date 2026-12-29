@@ -124,7 +124,9 @@ test('an unknown town is refused, even when the venue has the name of a village'
   assert.equal(find('Lincoln', 'Atlantide'), 'région inconnue : « Atlantide »');
 });
 
-test('a position has the name of its town rather than of a suburb', () => {
+test('a position has the name of its town rather than of a suburb, or of the village where it is', () => {
+  assert.equal(new PlaceFinder([place('Wanganui', 'City', '', -39.9, 175), place('Whanganui', 'City', '', -39.9, 175)]).nameAt({ lat: -39.9, lon: 175 }), 'Whanganui');
+  assert.equal(new PlaceFinder([place('Bourg', 'Town', '', -39.9, 175), place('Hameau', 'Locality', '', -40, 175)]).nameAt({ lat: -40.01, lon: 175 }), 'Hameau');
   assert.equal(finder.nameAt({ lat: -36.81, lon: 174.7 }), 'Kumeū');
   assert.equal(finder.nameAt({ lat: -43.42, lon: 170.19 }), 'Franz Josef/Waiau');
   assert.equal(finder.nameAt({ lat: -46.9, lon: 168.1 }), null);

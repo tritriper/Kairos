@@ -40,6 +40,7 @@ export function readHours(text: string): Hours | null {
   if (text.trim() === '24/7') return (day) => [{ start: `${day}T00:00`, end: `${day}T23:59` }];
   const rules: Rule[] = [];
   for (const group of withoutReasons(text).split(';')) {
+    let hasSeason = false;
     // « Mo-Fr 10:00-17:00, Sa 10:00-12:00 »: after hours, a comma and a day begin another rule.
     for (const [index, piece] of group.split(MORE).entries()) {
       const part = piece.trim();
@@ -47,8 +48,11 @@ export function readHours(text: string): Hours | null {
       if (!part || /^PH(?!\s*,)/.test(part)) continue;
       const found = RULE.exec(part.replace(/^PH\s*,\s*|\s*,\s*PH\b/, ''));
       if (!found) return null;
-      const [inSeason, onDay] = [readSeason(found[1]), readDays(found[2])];
-      rules.push({ includes: (day) => inSeason(day) && onDay(day), spans: readSpans(found[3]!), isMore: index > 0 });
+      // « Nov-Apr 10:00-17:00, Sa 10:00-12:00 »: nobody knows whether Saturdays are for the whole year.
+      if (hasSeason && !found[1]) return null;
+      hasSeason = found[1] !== undefined;
+      const [inSeason, onDay, spans] = [readSeason(found[1]), readDays(found[2]), readSpans(found[3]!)];
+      rules.push({ includes: (day) => inSeason(day) && onDay(day), spans, isMore: index > 0 && spans.length > 0 });
     }
   }
   if (rules.length === 0) return null;

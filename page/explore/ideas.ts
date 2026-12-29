@@ -139,6 +139,13 @@ function combine(group: Opportunity[]): Idea {
 
 const pick = (labels: string[], o: Opportunity) => Object.fromEntries(labels.map((label) => [label, o.details[label]]));
 
+/** An amount says more than « paid ». When one says free and the other paid, better to expect to pay. */
+const surestPrice = (prices: Opportunity['price'][]) =>
+  prices.find((price) => price.kind === 'paid' && (price.min ?? price.max) !== null)
+  ?? prices.find(({ kind }) => kind === 'paid')
+  ?? prices.find(({ kind }) => kind === 'free')
+  ?? prices[0]!;
+
 /** The length of a walk goes with the duration shown. */
 function lengthOf(timed: Opportunity, measured: Opportunity, all: Opportunity[]): Tag[] {
   const own = [timed, ...all].map((o) => o.tags.filter((tag) => WALK_LENGTHS.has(tag))).find((tags) => tags.length > 0) ?? [];
@@ -175,7 +182,7 @@ function combineFixed(group: Opportunity[]): Idea {
     minutes: timed.minutes,
     closedUntil: known(all, (o) => o.closedUntil),
     officialUrl: known(all, (o) => o.officialUrl),
-    price: (all.find((o) => o.price.kind !== 'unknown') ?? first!).price,
+    price: surestPrice(all.map((o) => o.price)),
     details: Object.fromEntries(Object.entries(details).filter(([, value]) => value !== undefined)) as Opportunity['details'],
     others,
   };

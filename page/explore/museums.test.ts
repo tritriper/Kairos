@@ -57,3 +57,15 @@ test('the sheet has the short name, the hours and the closure, whoever gives the
   const [idea] = toIdeas([file, map]);
   assert.deepEqual([idea!.id, idea!.name, idea!.closedUntil, idea!.time, idea!.price], ['map:1', 'Te Pukeko', '2030-06-01', file.time, map.price]);
 });
+
+/** The price of a museum that two sources give. */
+const shown = (one: Opportunity['price'], other: Opportunity['price']) =>
+  toIdeas([museum('file:1', 'Pukeko', 0, { price: one }), museum('map:1', 'Pukeko', 0, { price: other })])[0]!.price;
+
+test('the price is the one that says the most, and never free when somebody pays', () => {
+  const paid = { kind: 'paid', min: 20, max: 20 } as const;
+  const [vague, free, unknown] = [{ kind: 'paid', min: null, max: null }, { kind: 'free' }, { kind: 'unknown' }] as const;
+  for (const [one, other, best] of [[paid, vague, paid], [paid, free, paid], [vague, free, vague], [unknown, free, free], [unknown, unknown, unknown]] as const) {
+    assert.deepEqual([shown(one, other), shown(other, one)], [best, best]);
+  }
+});

@@ -20,8 +20,8 @@ file links to the site of the museum, or to nothing, and the map to its own obje
 - **Two sheets are one museum** when they are close and one name is the usual form of the other (« Te Papa »), or when they have the
   same site and nobody else in their source does. A word such as « museum », or the name of the town, proves nothing.
   Rather two sheets than a wrong one.
-- The joined sheet has the shortest name, the hours of whoever knows them, and the closure of whoever announces it. The rest is as in
-  ADR 0020.
+- The joined sheet has the shortest name, the hours of whoever knows them, and the closure of whoever announces it. For the price,
+  an amount wins, then « paid » over « free »: on the map, « free » may be for residents only. The rest is as in ADR 0020.
 - **An hour that is not understood is shown as it was written**, « à vérifier ». Months and dates are now understood.
 - **A position without a town** gets its name from the official list of [ADR 0011](../0011-place-names/): most objects of the map have none.
 
@@ -29,7 +29,7 @@ file links to the site of the museum, or to nothing, and the map to its own obje
 
 | Option                                | Why not                                                                         |
 |---------------------------------------|---------------------------------------------------------------------------------|
-| The daily extract of the country      | 400 MB and a reader for its format, to keep 350 objects                         |
+| The daily extract of the country      | the whole map in one file, and a reader for its format, to keep 350 objects      |
 | Overpass, the usual query service     | shared limits: it blocks an address for hours, and ours may be shared           |
 | The site of each museum               | one reader per museum                                                           |
 | Google Places                         | a paid key, and terms that forbid keeping the answers                           |

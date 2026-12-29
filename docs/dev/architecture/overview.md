@@ -144,6 +144,7 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Offline copy](../../adr/0013-offline-copy/) ·
 [Notebook](../../adr/0014-notebook/) ·
 [One event, several sources](../../adr/0015-duplicates/) ·
+[Museums from OpenStreetMap](../../adr/0021-museums/) ·
 [What stays where it is, from several sources](../../adr/0020-fixed-things/) ·
 [Map](../../adr/0016-map/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
