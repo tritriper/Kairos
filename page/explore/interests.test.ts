@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_INTERESTS, MAX_AXES, MIN_AXES, readInterests, readSavedInterests, setLevel, toggle, toggleAxis } from './interests.ts';
+import { DEFAULT_INTERESTS, isOn, MAX_AXES, MIN_AXES, NEUTRAL, readInterests, readSavedInterests, setLevel, toggle, toggleAxis } from './interests.ts';
 
 const levelOf = (interests: typeof DEFAULT_INTERESTS, key: string) => interests.axes.find((axis) => axis.key === key)?.level;
 
@@ -18,6 +18,16 @@ test('setting a level turns the interest on, between 1 and 5', () => {
   assert.deepEqual(set.off, []);
 });
 
+test('the lowest level turns an interest off, and turning it on again makes it count', () => {
+  const lowest = setLevel(DEFAULT_INTERESTS, 'walk', 1);
+  assert.deepEqual([isOn(lowest, 'walk'), isOn(setLevel(lowest, 'walk', 2), 'walk')], [false, true]);
+  const again = toggle(lowest, 'walk');
+  assert.deepEqual([isOn(again, 'walk'), levelOf(again, 'walk')], [true, NEUTRAL]);
+  // Turned off by an older version, where level 1 still showed.
+  const old = { ...lowest, off: ['walk' as const] };
+  assert.equal(isOn(toggle(old, 'walk'), 'walk'), true);
+});
+
 test('the radar keeps between 3 and 10 interests', () => {
   assert.equal(DEFAULT_INTERESTS.axes.length, MAX_AXES);
   assert.equal(toggleAxis(DEFAULT_INTERESTS, 'beach'), DEFAULT_INTERESTS);
@@ -30,6 +40,8 @@ test('the radar keeps between 3 and 10 interests', () => {
 test('a tag removed from the radar does not stay off, a type does', () => {
   const off = toggle(toggle(DEFAULT_INTERESTS, 'concert'), 'walk');
   assert.deepEqual(toggleAxis(toggleAxis(off, 'concert'), 'walk').off, ['walk']);
+  const lowest = setLevel(setLevel(DEFAULT_INTERESTS, 'concert', 1), 'walk', 1);
+  assert.deepEqual(toggleAxis(toggleAxis(lowest, 'concert'), 'walk').off, ['walk']);
 });
 
 test('settings saved by another version are repaired or replaced', () => {

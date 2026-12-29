@@ -6,6 +6,10 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Fixed
+
+- An interest at 1, the lowest level of the radar, is now turned off: *Rando* at 1 takes all the walks out of the list. Level 2 keeps them at the bottom.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

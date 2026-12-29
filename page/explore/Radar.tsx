@@ -12,7 +12,7 @@ interface Props {
   onChange: (interests: Interests) => void;
 }
 
-/** The spider chart: touch or slide in a sector to set its level, touch a name to turn it off. */
+/** The spider chart: touch or slide in a sector to set its level, slide to the centre or touch a name to turn it off. */
 export function Radar({ interests, onChange }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -77,7 +77,8 @@ export function Radar({ interests, onChange }: Props) {
           <svg width={width} height={2 * radius + 100} aria-hidden="true">
             <Web shape={shape} interests={interests} />
             {axes.map((axis, i) => {
-              if (!isOn(interests, axis.key)) return null;
+              // Under the finger it stays, even at the level that turns it off.
+              if (!isOn(interests, axis.key) && i !== held) return null;
               const [cx, cy] = levelPoint(shape, i, axis.level);
               return <circle key={axis.key} cx={cx} cy={cy} r={i === held ? 9 : 5.5} className={i === held ? 'held' : ''} />;
             })}

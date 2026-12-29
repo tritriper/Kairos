@@ -142,6 +142,15 @@ test('best first: the radar, how rare it is, then how close', () => {
   assert.deepEqual(names(found.always), ['near', 'further']);
 });
 
+test('an interest at the lowest level leaves the list, even with another tag, and stays in the summary', () => {
+  const springs = { ...walk(2), id: 'springs', name: 'springs', tags: ['hot-spring' as const] };
+  const museum = opportunity('museum', { type: 'museum' });
+  const range = { start: `${DAY}T16:30`, end: `${DAY}T23:59` };
+  const found = select([walk(2), springs, walk(6), museum], { ...usual, range, isToday: true, interests: setLevel(DEFAULT_INTERESTS, 'walk', 1) });
+  assert.deepEqual([names(found.always), names(found.tomorrow)], [['museum'], []]);
+  assert.equal(found.counts.get('walk'), 2);
+});
+
 test('what looks like a favourite goes up a little', () => {
   const near = opportunity('near', { type: 'nature', tags: ['wildlife'] });
   const beach = opportunity('beach', { type: 'nature', tags: ['beach'], place: { ...PLACE, lat: -38.75 } });
