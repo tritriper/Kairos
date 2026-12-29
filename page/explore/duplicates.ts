@@ -121,6 +121,7 @@ export function linkOf(url: string): string {
 /** Whether two opportunities of different sources are one event. `isOwnLink` says whether a link is of one event only. */
 export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean = () => true): Verdict {
   if (a.opportunity.source.id === b.opportunity.source.id || !mayMeet(a, b)) return 'different';
+  if (isClubRun(a) !== isClubRun(b)) return 'different';
   const [placeA, placeB] = [a.opportunity.place, b.opportunity.place];
   const areExact = placeA.exact && placeB.exact;
   const km = distance(placeA, placeB);
@@ -144,6 +145,9 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   if (isSamePlace && days.share === 1 && (a.head === b.words.join(' ') || b.head === a.words.join(' '))) return 'same';
   return hasSameLink || names.distinctive > 0 || days.share === 1 ? 'maybe' : 'different';
 }
+
+/** « Oamaru Run Club » is never « Wine Run - Oamaru » nor « Bike Festival Oamaru », even on a day they share. */
+const isClubRun = ({ opportunity }: Trace) => opportunity.tags.includes('social-run');
 
 /** Cheap: most pairs stop here. */
 const mayMeet = (a: Trace, b: Trace) =>

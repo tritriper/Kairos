@@ -12,6 +12,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Petite balade*, a new tag for the radar: walks under 5 km and about an hour and a half.
 - New source: about 340 museums and art galleries from OpenStreetMap, read every week, a good third of them with their opening hours.
 - New source: the races of the whole country from Running.life, about 280, read every three days: road, trail, orienteering, triathlon.
+- New source: about 95 social runs from NZ Clubs, read every week: the Saturday parkruns and the running clubs, with their next meetings.
 - Opening hours that change with the season, or close on a date such as 25 December, are now understood.
 
 ### Changed
