@@ -28,6 +28,7 @@ export const TAGS = {
   'official-race': 'Course officielle',
   'social-run': 'Course sociale',
   trail: 'Trail',
+  'short-walk': 'Petite balade',
   'day-walk': 'Rando à la journée',
   'multi-day-walk': 'Rando sur plusieurs jours',
   campsite: 'Camping',

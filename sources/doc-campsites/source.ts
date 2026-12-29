@@ -1,3 +1,4 @@
+import { readLayer } from '../arcgis.ts';
 import { defineSource, plainText } from '../source.ts';
 
 /** A feature of the DOC_Campsites layer: only what we use. */
@@ -21,8 +22,7 @@ export interface Campsite {
   };
 }
 
-const LAYER = 'https://services1.arcgis.com/3JjYDyG3oajxU6HO/ArcGIS/rest/services/DOC_Campsites/FeatureServer/0/query';
-const PAGE_SIZE = 1000;
+const LAYER = 'https://services1.arcgis.com/3JjYDyG3oajxU6HO/ArcGIS/rest/services/DOC_Campsites/FeatureServer/0';
 
 export default defineSource<Campsite>({
   id: 'doc-campsites',
@@ -44,26 +44,7 @@ export default defineSource<Campsite>({
   everyHours: 24 * 7,
   validDays: 30,
 
-  async *read({ fetch, limit }) {
-    const size = limit ?? PAGE_SIZE;
-    for (let offset = 0; ; offset += size) {
-      const query = new URLSearchParams({
-        where: '1=1',
-        outFields: '*',
-        outSR: '4326',
-        orderByFields: 'OBJECTID',
-        resultOffset: String(offset),
-        resultRecordCount: String(size),
-        f: 'geojson',
-      });
-      const response = await fetch(`${LAYER}?${query}`);
-      const page = await response.json();
-      // ArcGIS answers 200 with an `error` object when the query fails.
-      if (!Array.isArray(page.features)) throw new Error(page.error?.message ?? 'Réponse sans campings.');
-      yield* page.features;
-      if (page.features.length < size) return;
-    }
-  },
+  read: (context) => readLayer(LAYER, context),
 
   map({ geometry, properties: p }) {
     const details: Record<string, string | number | boolean> = {};
