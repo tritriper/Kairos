@@ -79,5 +79,6 @@ export const api = {
   saveSecrets: (id: string, values: Record<string, string>) =>
     call<SourceView>('PUT', `${source(id)}/secrets`, values),
   deleteSecrets: (id: string) => call<SourceView>('DELETE', `${source(id)}/secrets`),
+  eraseData: (id: string) => call<SourceView>('DELETE', `${source(id)}/opportunities`),
   importFile: (id: string, file: File) => call<SourceView>('POST', `${source(id)}/import`, file),
 };

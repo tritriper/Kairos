@@ -6,6 +6,7 @@ import { byAnyId, linksOf, toIdeas, type Idea } from './ideas.ts';
 
 const on = (start: string, end: string | null = start): Opportunity['time'] => ({ kind: 'dated', slots: [{ start, end }] });
 const event = (id: string, name: string, part: Partial<Opportunity> = {}) => opportunity(id, { name, time: on('2030-02-09'), ...part });
+const doubts = (all: Opportunity[]) => toIdeas(all).filter((idea) => idea.maybe).length;
 const ids = (ideas: Idea[]) => ideas.map((idea) => [idea.id, ...(idea.others ?? []).map((other) => other.id)]);
 
 test('a festival given by three sources is one idea, the rest does not move', () => {
@@ -57,6 +58,13 @@ test('two events of one source stay two, even when a third sheet looks like both
   const ideas = toIdeas([event('one:1', 'Pukeko'), event('one:2', 'Pukeko Festival'), event('two:1', 'Pukeko')]);
   assert.deepEqual(ids(ideas), [['one:1', 'two:1'], ['one:2']]);
   assert.deepEqual([ideas[0]!.maybe, ideas[1]!.maybe], [['one:2'], ['one:1']]);
+});
+
+test('two names are compared in the order of the list, even when the sources are mixed', () => {
+  const [kea, moa] = [event('two:1', 'Tui Kea'), event('one:2', 'Tui Tuis Moa')];
+  assert.deepEqual([doubts([kea, moa]), doubts([moa, kea])], [0, 2]);
+  const first = event('one:1', 'Pukeko');
+  assert.deepEqual([doubts([first, kea, moa]), doubts([first, moa, kea])], [0, 2]);
 });
 
 test('a sheet without hour does not join the matinee and the evening', () => {

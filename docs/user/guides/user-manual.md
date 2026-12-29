@@ -142,6 +142,8 @@ Réservée au mainteneur. Une ligne par site d'où viennent les informations. To
 - **L'interrupteur** active la récupération régulière. Désactivée, une source garde ses dernières données.
 - **Tester** fait une petite récupération sans rien enregistrer, et montre un exemple ou l'erreur.
 - **Récupérer maintenant** relance une récupération complète.
+- **Effacer ses données** apparaît quand la source est désactivée. Ses éléments quittent le serveur, puis chaque téléphone dès
+  qu'il retrouve du réseau. Tes favoris et tes notes restent, avec leur nom. Les copies de sauvegarde les gardent encore une semaine.
 - **Le token** se colle une fois. Il n'est plus jamais affiché : tu peux seulement le remplacer ou le supprimer.
 - **Importer un fichier** remplace ce que le fichier précédent avait apporté.
 - **Carte**, en bas, reçoit le fichier du relief, de la maquette et des tracés. Chaque téléphone le garde ensuite : environ 15 Mo, une seule
