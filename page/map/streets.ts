@@ -166,12 +166,16 @@ export class StreetsSource implements Source {
     }
   }
 
-  /** Until the server gives something again, or this file is no longer the one to show. */
+  /** Until the server answers again, even to say that it has newer streets: the map then asks which. */
   #waitForServer(): void {
     setTimeout(async () => {
       if (streetsStore.get().isReachable) return;
-      const bytes = await streetBytes(this.#file.version, 0, 1, { signal: AbortSignal.timeout(READ_TIMEOUT_MS), cache: 'no-store' }).catch(() => null);
-      if (bytes) change({ isReachable: true });
+      const init: RequestInit = { signal: AbortSignal.timeout(READ_TIMEOUT_MS), cache: 'no-store' };
+      const isBack = await streetBytes(this.#file.version, 0, 1, init).then(
+        () => true,
+        (error: unknown) => error instanceof ApiError && error.status === 404,
+      );
+      if (isBack) change({ isReachable: true });
       else this.#waitForServer();
     }, RETRY_MS);
   }

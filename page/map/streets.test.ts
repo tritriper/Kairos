@@ -133,6 +133,13 @@ test('a part that the browser cleaned comes from the server', async () => {
   assert.equal(asked.length, 1);
 });
 
+const nextChange = () => new Promise<void>((resolve) => {
+  const stop = streetsStore.subscribe(() => {
+    stop();
+    resolve();
+  });
+});
+
 test('without network, the streets are said missing until the server answers', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   onAsk = noNetwork;
@@ -144,12 +151,17 @@ test('without network, the streets are said missing until the server answers', a
   await source.getBytes(0, 1);
   assert.equal(streetsStore.get().isReachable, false);
   t.mock.timers.tick(15_000);
-  await new Promise<void>((resolve) => {
-    const stop = streetsStore.subscribe(() => {
-      stop();
-      resolve();
-    });
-  });
+  await nextChange();
   assert.ok(streetsStore.get().isReachable);
   assert.equal(lastCache, 'no-store');
+});
+
+test('a server that replaced the streets is not a server that is gone', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  Object.assign(globalThis, { fetch: async () => Response.json({ error: 'Remplacées.' }, { status: 404 }) });
+  await assert.rejects(new StreetsSource(file(), false).getBytes(0, 1));
+  assert.equal(streetsStore.get().isReachable, false);
+  t.mock.timers.tick(15_000);
+  await nextChange();
+  assert.ok(streetsStore.get().isReachable);
 });
