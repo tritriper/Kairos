@@ -79,16 +79,22 @@ export default defineSource<Race>({
     const sure = dates
       .filter(({ event }) => !/Cancelled|Postponed/.test(event.eventStatus))
       .toSorted((a, b) => (a.event.startDate < b.event.startDate ? -1 : 1));
-    // A series may have a page for the whole season beside one for each date.
-    const single = sure.filter(({ event }) => daysOf(event) <= LONGEST_DAYS);
-    const isSeason = single.length === 0;
-    const kept = isSeason ? sure : single;
-    const first = kept[0]?.event;
+    const first = sure[0]?.event;
     if (!first) return null;
+    const isLong = ({ event }: Race['dates'][number]) => daysOf(event) > LONGEST_DAYS;
+    const ownDays = new Set(dates.filter((date) => !isLong(date)).map(({ event }) => event.startDate));
+    // A series may have a page for its season beside one for each date: only a day without its own page is taken from it.
+    const slots = sure.flatMap((date) => {
+      const { startDate, endDate } = date.event;
+      if (!isLong(date)) return [{ start: startDate, end: endDate }];
+      return [startDate, endDate].filter((day) => !ownDays.has(day)).map((day) => ({ start: day, end: day }));
+    }).toSorted((a, b) => (a.start < b.start ? -1 : 1));
+    if (slots.length === 0) return null;
+    const isSeason = sure.every(isLong);
     const { name, location } = first;
     if (!location.geo) throw new Error('la page ne donne pas la position');
     const region = location.address?.addressRegion?.replace(/ Region$/, '');
-    const labels = kept.flatMap((date) => date.labels);
+    const labels = sure.flatMap((date) => date.labels);
     const textsOf = (kind: string) => [...new Set(labels.filter((label) => label.kind === kind).map(({ text }) => text))];
     const sports = [...new Set(labels.flatMap(({ text }) => SPORTS[text] ?? []))];
     const details: Record<string, string> = {};
@@ -97,7 +103,7 @@ export default defineSource<Race>({
     };
     add('Distances', textsOf('distance').map((text) => DISTANCES[text] ?? text).join(', '));
     add('Discipline', sports.join(', '));
-    if (kept.every((date) => date.labels.some(({ text }) => text === 'Sold out'))) add('Inscription', 'Complet');
+    if (sure.every((date) => date.labels.some(({ text }) => text === 'Sold out'))) add('Inscription', 'Complet');
     if (isSeason) add('À savoir', 'Plusieurs dates entre la première et la dernière : à vérifier');
     const tags: Tag[] = sports.includes('Trail') ? ['official-race', 'trail'] : ['official-race'];
     return {
@@ -106,7 +112,7 @@ export default defineSource<Race>({
       tags,
       name: plainText(name) ?? name,
       // For a series, it speaks of one date only.
-      summary: kept.length === 1 ? plainText(first.description) : null,
+      summary: sure.length === 1 ? plainText(first.description) : null,
       place: {
         name: region && region !== location.name ? `${location.name}, ${region}` : location.name,
         lat: location.geo.latitude,
@@ -115,8 +121,7 @@ export default defineSource<Race>({
       },
       time: {
         kind: 'dated',
-        slots: kept.flatMap(({ event: { startDate, endDate } }) =>
-          isSeason ? [startDate, endDate].map((day) => ({ start: day, end: day })) : [{ start: startDate, end: endDate }]),
+        slots,
       },
       confirmed: !isSeason,
       details,
@@ -137,8 +142,9 @@ async function* readPages({ fetch }: Pick<ReadContext, 'fetch'>) {
     const events = readEvents(html);
     const known = new Set(events.map(({ url }) => url));
     const labels = new Map(cards.map(readCard));
-    // Only a date still « Expected » may be missing from the data. Anything else means that the pages have changed.
-    const isRead = [...labels].every(([url, texts]) => known.has(url) || texts.some(({ text }) => text === 'Expected'));
+    // Only a date that is not sure may be missing from the data. Anything else means that the pages have changed.
+    const isRead = [...labels].every(([url, texts]) =>
+      known.has(url) || texts.some(({ text }) => /^(Expected|Cancelled|Postponed)$/.test(text)));
     const hasNext = new RegExp(String.raw`[?&;]page=${page + 1}\b`).test(html);
     if (cards.length === 0 || !isRead || (page === 1 && cards.length >= CARDS_PER_PAGE && !hasNext)) {
       throw new Error('Page de courses pas comprise : le site a peut-être changé.');

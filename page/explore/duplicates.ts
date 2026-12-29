@@ -165,8 +165,8 @@ function compareNames(a: Trace, b: Trace) {
   const left = [...leftA, ...leftB];
   const areRaces = [a, b].every(({ opportunity }) => opportunity.type === 'race');
   const isOptional = (word: string) => OPTIONAL.has(word) || (areRaces && RACE_WORDS.has(word)
-    // « Pukeko Marathon » is not « Pukeko Half Marathon ».
-    && !(word === 'half' && shared.includes('marathon')));
+    // « Pukeko Marathon » is neither « Pukeko Half Marathon » nor « Pukeko Ultra Marathon ».
+    && !(['half', 'ultra'].includes(word) && shared.includes('marathon')));
   const isDistinctive = (word: string) => ![OPTIONAL, COMMON, REGIONS].some((words) => words.has(word)) && !isLocal(word) && !/^\d+$/.test(word);
   const weigh = (words: string[]) => words.reduce((sum, word) => sum + (isDistinctive(word) ? 1 : 0.3), 0);
   // « Pukeko 100 » is also written « Pukeko100 ».

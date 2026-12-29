@@ -67,6 +67,13 @@ test('the page of a season adds nothing to the dates of its series', async () =>
   assert.deepEqual(o!.time, { kind: 'dated', slots: [{ start: '2030-02-09', end: '2030-02-09' }, { start: '2030-04-27', end: '2030-04-27' }] });
 });
 
+test('the page of a season may be the page of its first race', async () => {
+  const cancelled = { ...event('series/2030-04-27', '2030-04-27'), eventStatus: 'https://schema.org/EventCancelled' };
+  const events = [event('series/2030-02-09', '2030-02-09', '2030-04-27'), event('series/2030-03-09', '2030-03-09'), cancelled];
+  const { opportunities: [o] } = await read([page(events)]);
+  assert.deepEqual(o!.time, { kind: 'dated', slots: [{ start: '2030-02-09', end: '2030-02-09' }, { start: '2030-03-09', end: '2030-03-09' }] });
+});
+
 test('a cancelled race is left out, one without a position is refused', async () => {
   const { opportunities, rejected } = await read([page([
     event('off', '2030-02-09', undefined, { eventStatus: 'https://schema.org/EventCancelled' }),
