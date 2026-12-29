@@ -10,6 +10,7 @@ import { personStore } from '../person.ts';
 import { useNow } from '../use-now.ts';
 import { phoneStore } from './phone.ts';
 import { useIsReady } from './StatusLink.tsx';
+import { StreetsCopy } from './StreetsCopy.tsx';
 import { instantText, sites } from './texts.ts';
 
 /** What is on the phone, how old it is, and what is missing to do without network. */
@@ -67,6 +68,7 @@ export function Status() {
         </button>
         {hasNewPage && <button className="button main" onClick={() => location.reload()}>Ouvrir la nouvelle version</button>}
       </div>
+      <StreetsCopy now={now} />
       <Access />
       <section>
         <h2>{all.length.toLocaleString('fr')} fiches, par site</h2>

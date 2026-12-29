@@ -26,6 +26,12 @@ export function statusText(
 export const isOld = (checkedAt: string | null, instant = Date.now()) =>
   checkedAt === null || instant - Date.parse(checkedAt) > OLD_MS;
 
+/** « 316 Mo ». */
+export const sizeText = (bytes: number) => `${Math.round(bytes / 1e6).toLocaleString('fr')} Mo`;
+
+/** The day of OpenStreetMap that a version of the streets comes from: it starts with « 20310211 ». */
+export const streetsDay = (version: string) => version.replace(/^(\d{4})(\d\d)(\d\d).*$/, '$1-$2-$3');
+
 export interface SiteSummary {
   name: string;
   count: number;

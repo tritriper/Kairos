@@ -2,11 +2,12 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import type { PlaceName } from '../../shared/place-name.ts';
 import type { Tile, Track } from '../../shared/map.ts';
 import { kept } from '../data.tsx';
+import { Icon } from '../Icon.tsx';
 import type { Spot, View } from '../explore/address.ts';
 import type { Range } from '../explore/days.ts';
 import type { Point, Selection } from '../explore/select.ts';
@@ -43,13 +44,15 @@ interface Props {
 /** The same opportunities as the list, on the streets and the relief of the country. Touching a point lists what is there. */
 export function MapView({ all, selection, view: { spot, radius }, center, now, range, onSpot }: Props) {
   const chosen = chosenStore.use();
+  const settings = { pathname: '/reglages', search: useLocation().search };
   const places = kept.places.use().items ?? NO_PLACES;
   const runsSources = useIsMaintainer();
   const tiles = kept.tiles.use();
   const { checkedAt } = kept.opportunities.use();
   const tracks = kept.tracks.use().items ?? NO_TRACKS;
   const { saved, isReachable } = streetsStore.use();
-  const newest = kept.streets.use().items?.[0];
+  const serverStreets = kept.streets.use().items;
+  const newest = serverStreets?.[0];
   const [isAway, setIsAway] = useState(false);
   const [canDraw] = useState(hasWebGl);
 
@@ -101,6 +104,10 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
 
   const area = center ? `${spot === 'here' ? 'here' : `${center.lat},${center.lon}`} ${radius}` : 'country';
   useEffect(() => drawing.current?.show(scene), [scene]);
+  // Newer streets may have replaced the ones this page knows.
+  useEffect(() => {
+    if (!isReachable) void kept.streets.check();
+  }, [isReachable]);
   // Only another area moves the map, never fresher data.
   useEffect(() => {
     const one = drawing.current;
@@ -124,23 +131,23 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
   return (
     <>
       {!canDraw && <p className="notice warn">Ce navigateur ne sait pas dessiner la carte. Essaie avec un autre, à jour.</p>}
-      {runsSources && !saved && newest === undefined && kept.streets.get().items && (
+      {runsSources && !streets && serverStreets && (
         <p className="notice">Pas encore de rues. <Link className="link" to="/sources">Récupérer les rues</Link></p>
       )}
       {!streets && tiles.items === null && <p className="notice">{tiles.failure ? 'Le relief n’est pas arrivé jusqu’ici.' : 'Le relief arrive…'}</p>}
       {streets && !isSaved && !isReachable && (
-        <p className="notice">Rues indisponibles sans réseau. <Link className="link" to="/etat">Les garder sur ce téléphone</Link></p>
+        <p className="notice">Rues indisponibles sans réseau. <Link className="link" to={settings}>Les garder sur ce téléphone</Link></p>
       )}
       <section className="map" aria-label="Carte">
         <div className="canvas" ref={box} />
         <div className="over" ref={over}>
           <div className="map-actions">
             <small>
-              {checkedAt && <><Link to="/etat">Données du {instantText(checkedAt, now)}</Link><br /></>}
+              {checkedAt && <><Link to={settings}>Données du {instantText(checkedAt, now)}</Link><br /></>}
               {streets && <><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>, </>}
               relief LINZ, tracés DOC
             </small>
-            {isAway && <button className="button" onClick={() => drawing.current!.goHome(true)}>Recentrer</button>}
+            {isAway && <button className="button" aria-label="Recentrer" title="Recentrer" onClick={() => drawing.current!.goHome(true)}><Icon name="locate" /></button>}
           </div>
           <Sheet
             chosen={chosen} shown={shown} center={center} now={now} range={range} places={places} onSpot={onSpot}

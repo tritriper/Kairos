@@ -24,9 +24,9 @@
 .map-actions { display: flex; align-items: end; gap: 8px; padding: 8px var(--gutter); pointer-events: none; }
 .map-actions > * { pointer-events: auto; }
 .map-actions small { margin-right: auto; padding: 2px 5px 0; border-radius: 4px; background: color-mix(in srgb, var(--bg) 70%, transparent); font-size: 11px; }
-.map-actions .button:not(.main) { background: var(--bg); }
+.map-actions .button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: var(--bg); }
 .sheet { max-height: 42dvh; overflow-y: auto; background: var(--bg); }
 .sheet .heading { position: sticky; top: 0; background: var(--bg); }
-.sheet .heading .link { padding-right: var(--gutter); outline-offset: -4px; }
+.sheet .heading .icon-button { margin-right: 3px; }
 .sheet h3 { padding: 10px var(--gutter) 6px; border-top: 1px solid var(--line); color: var(--warn); font-size: 13.5px; font-weight: 800; }
 .sheet > .button { margin: 0 var(--gutter) 14px; }

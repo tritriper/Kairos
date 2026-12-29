@@ -43,6 +43,8 @@ export function keepStreets(file: StreetsFile): Promise<void> {
   if (keeping) return keeping.end;
   const stopper = new AbortController();
   change({ progress: 0, error: null });
+  // A screen that sleeps stops everything.
+  const awake = navigator.wakeLock?.request('screen').catch(() => null);
   const end = bring(file, stopper.signal)
     .catch((error: unknown) => {
       if (stopper.signal.aborted) return;
@@ -51,6 +53,7 @@ export function keepStreets(file: StreetsFile): Promise<void> {
     .finally(() => {
       keeping = null;
       change({ progress: null });
+      void awake?.then((lock) => lock?.release());
     });
   keeping = { stopper, end };
   return end;
@@ -79,10 +82,15 @@ async function bring({ version, size }: StreetsFile, signal: AbortSignal): Promi
   }
 }
 
-/** Takes the streets off this phone, to leave or to get the room back. */
-export async function forgetStreets(): Promise<void> {
+/** What came stays, for the next try. */
+export async function stopStreets(): Promise<void> {
   keeping?.stopper.abort();
   await keeping?.end;
+}
+
+/** Takes the streets off this phone, to leave or to get the room back. */
+export async function forgetStreets(): Promise<void> {
+  await stopStreets();
   change(NOTHING);
   await caches.delete(CACHE).catch(() => undefined);
 }

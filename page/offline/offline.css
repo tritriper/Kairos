@@ -13,3 +13,7 @@
 .status li b { text-align: right; white-space: nowrap; }
 .status li small { color: var(--mut); font-size: 13px; }
 .status li small.warn { color: var(--warn); }
+.status .streets { padding-top: 10px; border-top: 1px solid var(--line); }
+.status .streets .actions { padding-bottom: 10px; }
+.status .streets small { display: block; padding-bottom: 14px; color: var(--mut); }
+.status progress { width: 100%; height: 6px; margin-top: 10px; accent-color: var(--ink); }

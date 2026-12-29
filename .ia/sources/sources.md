@@ -101,7 +101,7 @@ Une fois, en contrôle : semaines nationales du DOC (doc.govt.nz/news/events/nat
 ## 6. Fonds de carte
 | ID | Source | Donne | Accès | Hors ligne | État |
 |---|---|---|---|---|---|
-| F1 | Protomaps | Carte vectorielle, extrait NZ | Fichier | Oui, ODbL | ✅ |
+| F1 | Protomaps, build.protomaps.com. **Branché : rues de la carte** ([ADR 0022](../../docs/adr/0022-streets.md)) | Rues, noms, parcs, bâtiments, tirés d'OpenStreetMap | Fichier mondial par jour, gardé une semaine ; on n'en lit que la Nouvelle-Zélande | Oui, ODbL, citer OpenStreetMap ; copier chez soi plutôt que s'y brancher | ✅ |
 | F2 | LINZ Basemaps, linz.govt.nz | Carte topo et photos aériennes | API gratuite, 1 000 tuiles/min sans inscription | À demander | ✅ |
 
 ## 7. Agendas régionaux

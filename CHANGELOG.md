@@ -9,6 +9,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Added
 
 - *Réglages*, the gear at the top of the home page: *Sources*, *Personnes* and what was the *État* page, all in one place.
+- A real map: streets, names, parks and buildings of the whole country, sharp at any zoom, in light and dark. To fetch once, on the *Carte* line of *Sources*.
+- *Garder les rues*, in *Réglages*: the map with its streets works without network, for about 320 MB on the phone.
 
 ### Changed
 
@@ -16,6 +18,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ### Fixed
 
+- The cross of the chosen place no longer covers the number of ideas gathered there on the map.
 - Coming back from *Réglages* or *Sources* keeps the place, the dates and the line of the list you were at.
 
 ## [0.2.1] - 2026-12-29

@@ -40,8 +40,8 @@ const COLOURS = {
 } satisfies Record<string, [light: string, dark: string]>;
 type Colour = keyof typeof COLOURS;
 
-/** Close, the images would be stretched, and the streets say more. */
-export const RELIEF_UNDER_STREETS: Expression = ['interpolate', ['linear'], ['zoom'], 8.5, 1, 11.5, 0];
+/** The mountains need it on the way to a walk. Close, it would only be a blur under the streets. */
+export const RELIEF_UNDER_STREETS: Expression = ['interpolate', ['linear'], ['zoom'], 9, 1, 12.5, 0.6, 14.5, 0];
 
 /** Under these names, `drawing.ts` puts what Kairos draws itself. */
 export const SOURCES = ['radius', 'tracks', 'room', 'names', 'towns'] as const;
@@ -72,7 +72,7 @@ export function mapStyle({ isDark, streets }: Look): StyleSpecification {
   const ground = (id: string, filter: Expression, name: Colour): Layer => ({
     id, type: 'fill', source: 'streets', 'source-layer': 'landuse', filter,
     // Below, the relief says it better.
-    paint: { 'fill-color': colour(name), 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 11.5, 1] },
+    paint: { 'fill-color': colour(name), 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 11.5, 0.7, 14, 1] },
   });
   const roads: Layer[] = ROADS.flatMap(({ id, from, filter, widths }): Layer[] => {
     const base = {

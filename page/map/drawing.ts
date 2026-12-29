@@ -201,13 +201,12 @@ export class Drawing {
       }))]));
     }
     if (scene.pins !== old?.pins) this.#groups = null;
-    if (!old || scene.streets !== old.streets) {
+    // Back after a cut, the library would remember what failed: start afresh.
+    const areBack = old?.areStreetsMissing && !scene.areStreetsMissing;
+    if (!old || scene.streets !== old.streets || areBack) {
       if (scene.streets) streetsProtocol.add(new PMTiles(scene.streets));
       void this.#setStyle();
-    } else if (scene.areStreetsMissing !== old.areStreetsMissing) {
-      this.#showWhatIsMissing();
-      if (!scene.areStreetsMissing && this.#isStyled) this.#map.refreshTiles('streets');
-    }
+    } else if (scene.areStreetsMissing !== old.areStreetsMissing) this.#showWhatIsMissing();
     if (scene.places !== old?.places) this.#fillTowns();
     if (scene.pins !== old?.pins || scene.tracks !== old.tracks || scene.chosen !== old.chosen) this.#fillTracks();
     if (scene.area !== old?.area || scene.chosen !== old?.chosen) this.#drawArea();

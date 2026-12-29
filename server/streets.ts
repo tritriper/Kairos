@@ -13,7 +13,7 @@ const BOXES: Box[] = [
   { west: 166.2, south: -47.5, east: 178.7, north: -34.2 },
   { west: -177.3, south: -44.7, east: -175.8, north: -43.5 },
 ];
-/** All the streets and their names. One more level would double the size, for nothing one can see. */
+/** All the streets and their names. One more level would double the size. */
 const MAX_ZOOM = 14;
 
 const NAME = /^streets-(.+)\.pmtiles$/;
