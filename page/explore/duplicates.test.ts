@@ -61,6 +61,7 @@ test('the weekly run of a club is not a race or an event of that day', () => {
   assert.equal(verdict(club, club), 'same');
   // Another calendar may not say that it is a club.
   const parkrun: Changes = { ...club, name: 'Oamaru parkrun' };
+  assert.notEqual(verdict({ ...club, officialUrl: 'https://example.org/run' }, { name: 'Oamaru Runners', officialUrl: 'https://example.org/run' }), 'different');
   assert.equal(verdict(parkrun, { ...parkrun, type: 'event', tags: [] }), 'same');
 });
 

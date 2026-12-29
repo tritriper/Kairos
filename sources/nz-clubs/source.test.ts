@@ -61,7 +61,8 @@ test('a street number is not a town', async () => {
 
 test('the sheet that gathers all the parkruns is left out', async () => {
   assert.equal(await readClub(club([day('2030-02-09', 'Lake'), day('2030-02-09', 'Hill')])), undefined);
-  const wandering = await readClub(club([day('2030-02-09', 'Lake'), day('2030-02-16', 'Hill')]));
+  // Two groups may leave from one place at the same hour.
+  const wandering = await readClub(club([day('2030-02-09', 'Lake'), day('2030-02-09', 'Lake'), day('2030-02-16', 'Hill')]));
   assert.equal(wandering!.details['Rendez-vous'], 'Lake ; Hill');
 });
 

@@ -76,7 +76,8 @@ export default defineSource<Club>({
     const venues = [...new Set(planned.flatMap(({ venue }) => venue ?? []))];
     // The sheet that gathers all the parkruns, under one false address: a club is never in two places at once.
     const starts = [...new Set(planned.map(({ startDate }) => toNzLocal(startDate)))].toSorted();
-    if (venues.length > 1 && planned.length > starts.length) return null;
+    const meetings = new Set(planned.flatMap(({ startDate, venue }) => (venue ? `${startDate} ${venue}` : [])));
+    if (meetings.size > starts.length) return null;
 
     const region = address.addressRegion ?? null;
     // Some addresses begin at the number of the street.

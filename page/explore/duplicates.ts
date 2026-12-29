@@ -128,7 +128,7 @@ export function compare(a: Trace, b: Trace, isOwnLink: (link: string) => boolean
   const names = compareNames(a, b);
   const hasSameLink = a.links.some((link) => b.links.includes(link) && isOwnLink(link));
   if (!hasSameLink && !names.areClose) return 'different';
-  if (isClubRun(a) !== isClubRun(b) && !names.areIdentical) return 'different';
+  if (isClubRun(a) !== isClubRun(b) && !names.areIdentical && !hasSameLink) return 'different';
   const days = compareDays(a, b);
   if (!days) return 'different';
   if (days.share < ENOUGH_DAYS || days.hourGap > MAX_HOUR_GAP) return names.areClose && days.hourGap <= MAX_HOUR_GAP ? 'maybe' : 'different';
