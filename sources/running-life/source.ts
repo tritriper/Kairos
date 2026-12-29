@@ -81,7 +81,6 @@ export default defineSource<Race>({
       .toSorted((a, b) => (a.event.startDate < b.event.startDate ? -1 : 1));
     const first = sure[0]?.event;
     if (!first) return null;
-    const isLong = ({ event }: Race['dates'][number]) => daysOf(event) > LONGEST_DAYS;
     const ownDays = new Set(dates.filter((date) => !isLong(date)).map(({ event }) => event.startDate));
     // A series may have a page for its season beside one for each date: only a day without its own page is taken from it.
     const slots = sure.flatMap((date) => {
@@ -130,6 +129,7 @@ export default defineSource<Race>({
   },
 });
 
+const isLong = ({ event }: Race['dates'][number]) => daysOf(event) > LONGEST_DAYS;
 const daysOf = ({ startDate, endDate }: SiteEvent) => (Date.parse(endDate) - Date.parse(startDate)) / DAY_MS + 1;
 
 /** « …/event/harbour-series/2030-02-11 »: each date of a series has its page. */
