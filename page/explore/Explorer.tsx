@@ -189,7 +189,7 @@ export function Explorer() {
             )}
             {total === 0 && (
               <p className="notice">
-                {all.length === 0 ? <>Aucune donnée pour l’instant. {runsSources && <Link to="/sources">Active une source ou importe un fichier</Link>}</>
+                {all.length === 0 ? <span>Aucune donnée pour l’instant. {runsSources && <Link to="/sources">Active une source ou importe un fichier</Link>}</span>
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
               </p>

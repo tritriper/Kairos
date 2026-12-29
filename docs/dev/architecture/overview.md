@@ -77,7 +77,7 @@ What a person keeps (notebook, radar) is read and written on the phone, under a 
 | `personal.ts`      | when to do it: opening, return to the page, network back                                |
 | `People.tsx`       | *Personnes* page, where the maintainer gives and takes back the codes                   |
 
-Every page but *Explorer* starts with `Back.tsx`: the page before, or the parent when opened from a link. `Settings.tsx` leads to
+The pages opened from *Explorer* start with `Back.tsx`: the page before, or the parent when opened from a link. `Settings.tsx` leads to
 *Sources* and *Personnes*. The signs of the buttons are drawn in `Icon.tsx`.
 
 The map is in `page/map/`, on the same `Selection`:

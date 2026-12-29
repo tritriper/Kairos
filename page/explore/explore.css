@@ -145,4 +145,4 @@
 .links small { color: var(--mut); font-size: 13px; }
 
 /* The four views: the name stays under the icon, *Horizon* and *Relief* are not known signs. */
-.explorer .displays button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 5px 0 3px; font-size: 12px; line-height: 1.2; }
+.explorer .displays button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 5px 0 3px; line-height: 1.2; }
