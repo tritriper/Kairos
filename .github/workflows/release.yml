@@ -26,6 +26,9 @@ jobs:
             || { echo "::error::Tag $GITHUB_REF_NAME is not on main"; exit 1; }
           grep -q "^## \[$version\]" CHANGELOG.md \
             || { echo "::error::CHANGELOG.md has no '## [$version]' section"; exit 1; }
+          app=$(jq -r .version package.json)
+          [ "$app" = "$version" ] \
+            || { echo "::error::package.json says $app, the tag says $version"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Extract release notes
