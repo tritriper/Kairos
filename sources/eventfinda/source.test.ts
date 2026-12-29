@@ -3,6 +3,7 @@ import { afterEach, beforeEach, mock, test } from 'node:test';
 import { PlaceFinder } from '../../server/place-finder.ts';
 import { readSource } from '../../server/reader.ts';
 import { noRedaction } from '../../server/vault.ts';
+import type { Opportunity } from '../../shared/opportunity.ts';
 import source from './source.ts';
 
 /** Saturday 4 May 2030 in New Zealand. */
@@ -47,12 +48,15 @@ const { signal } = new AbortController();
 const read = (limit?: number, secrets: Record<string, string> = SECRETS) =>
   readSource({ ...source, pauseMs: 0 }, { secrets, redact: noRedaction, places, signal, ...(limit && { limit }) });
 
+/** The API reads a day in UTC: it starts at noon in New Zealand. */
+const inUtc = (local: string) => new Date(Date.parse(`${local.replace(' ', 'T')}Z`) - 43_200_000).toISOString();
+
 /** Answers as the API does: a page of the events, or one event alone with 20 sessions from a day. */
 function site(events: ReturnType<typeof event>[], total = events.length) {
   const queries: URLSearchParams[] = [];
   const cut = (one: ReturnType<typeof event>, from: string) => {
     const matching = one.sessions.sessions as ReturnType<typeof session>[];
-    const left = matching.filter(({ datetime_start: start }) => start.slice(0, 10) >= from);
+    const left = matching.filter(({ datetime_start: start }) => inUtc(start) >= from);
     return { ...one, sessions: list('sessions', left.slice(0, 20), left.length) };
   };
   const call = mock.method(globalThis, 'fetch', async (input: string | URL, _init?: RequestInit) => {
@@ -133,6 +137,7 @@ test('sessions: past, called off and double ones are left out, long ones keep th
       session(7, '2030-06-09 00:00:00', '2030-06-09 23:59:00'),
       session(8, '2030-06-15 09:00:00', '2030-06-16 17:00:00'),
       session(9, '2030-06-20 19:00:00', '2030-06-20 00:00:00'),
+      session(10, '2030-06-21 18:00:00', '2030-06-23 00:00:00'),
     ),
     [
       { start: '2030-05-04T19:30', end: '2030-05-04T22:00' },
@@ -141,6 +146,7 @@ test('sessions: past, called off and double ones are left out, long ones keep th
       { start: '2030-06-09', end: '2030-06-09' },
       { start: '2030-06-15', end: '2030-06-16' },
       { start: '2030-06-20T19:00', end: null },
+      { start: '2030-06-21', end: '2030-06-22' },
     ],
   );
 });
@@ -156,10 +162,10 @@ test('the category gives the tag, the name says a market or a festival', async (
   assert.deepEqual(await tagsOf('Dance Classes'), ['workshop']);
   assert.deepEqual(await tagsOf('Drum & Bass'), ['concert', 'electronic']);
   for (const name of ['Comedy', 'Musicals', 'Dance']) assert.deepEqual(await tagsOf(name), ['theatre'], name);
-  for (const name of ['Classical Music', 'Classic Rock', 'Funk', 'Variety Concerts', 'World']) {
+  for (const name of ['Classical Music', 'Classic Rock', 'Indie', 'Funk', 'Variety Concerts', 'World']) {
     assert.deepEqual(await tagsOf(name), ['concert'], name);
   }
-  for (const name of ['Rock Climbing', 'Cross Country', 'Open House']) assert.deepEqual(await tagsOf(name), [], name);
+  for (const name of ['Rock Climbing', 'Cross Country', 'Open House', 'Pop-up']) assert.deepEqual(await tagsOf(name), [], name);
   assert.deepEqual(await tagsOf('Something New'), []);
   assert.equal((await readOne({ name: 'Invented Night Market' })).type, 'market');
   assert.deepEqual((await readOne({ name: 'Invented Fest' })).tags, ['concert', 'festival']);
@@ -189,36 +195,66 @@ test('reads every page, with the login, one event once', async () => {
   assert.equal(Buffer.from(sent!.replace('Basic ', ''), 'base64').toString(), 'invented-user:invented-pāssword');
 });
 
-test('an event with more than 20 sessions is asked again, up to four months', async () => {
-  const { queries } = site([event({ sessions: list('sessions', daily(50)) })]);
-  const [o] = (await read()).opportunities;
-  assert.equal(o!.time.kind === 'dated' && o!.time.slots.length, 50);
-  assert.ok(!('Autres dates' in o!.details));
-  assert.deepEqual(queries.slice(1).map((query) => query.get('start_date')), ['2030-05-23', '2030-06-11']);
+const isPartial = (o: Opportunity | undefined) => 'Autres dates' in o!.details;
+/** `perDay` sessions a day, one an hour from 9:00 on, starting yesterday. */
+const busy = (days: number, perDay: number) =>
+  Array.from({ length: days * perDay }, (_, i) =>
+    session(i, `${dayAfter('2030-05-03', Math.floor(i / perDay))} ${String((9 + (i % perDay)) % 24).padStart(2, '0')}:00:00`));
+const sessionsOf = async (sessions: unknown[]) => {
+  const { queries } = site([event({ sessions: list('sessions', sessions) })]);
+  const { opportunities: [o], rejected } = await read();
   mock.restoreAll();
+  assert.deepEqual(rejected, []);
+  return { o, count: o?.time.kind === 'dated' ? o.time.slots.length : 0, calls: queries.length - 1 };
+};
 
-  const weekly = site([event({ sessions: list('sessions', daily(60, 7)) })]);
-  const [far] = (await read()).opportunities;
-  assert.equal(weekly.queries.length, 1);
-  assert.match(String(far!.details['Autres dates']), /Il y en a d’autres/);
+test('an event with more than 20 sessions is asked again, up to four months', async () => {
+  const everyDay = await sessionsOf(daily(50));
+  assert.deepEqual([everyDay.count, everyDay.calls, isPartial(everyDay.o)], [50, 2, false]);
+  // Morning sessions belong to the day before, for the API.
+  const mornings = await sessionsOf(busy(20, 3));
+  assert.deepEqual([mornings.count, isPartial(mornings.o)], [57, false]);
+
+  const weekly = await sessionsOf(daily(60, 7));
+  assert.deepEqual([weekly.count, weekly.calls, isPartial(weekly.o)], [20, 0, true]);
 });
 
 test('days with more sessions than the API lists: the next days are still read, within a limit', async () => {
-  const crowded = Array.from({ length: 24 * 30 }, (_, i) =>
-    session(i, `${dayAfter('2030-05-03', Math.floor(i / 24))} ${String(i % 24).padStart(2, '0')}:10:00`));
-  const { queries } = site([event({ sessions: list('sessions', crowded) })]);
-  const [o] = (await read()).opportunities;
-  const slots = o!.time.kind === 'dated' ? o!.time.slots : [];
-  assert.deepEqual([slots[0]!.start, slots.at(-1)!.start], ['2030-05-04T00:10', '2030-05-13T19:10']);
-  assert.match(String(o!.details['Autres dates']), /Il y en a d’autres/);
-  assert.equal(queries.length, 11);
+  const { o, calls } = await sessionsOf(busy(30, 24));
+  const days = o!.time.kind === 'dated' ? new Set(o!.time.slots.map(({ start }) => start.slice(0, 10))) : new Set();
+  assert.ok(days.has('2030-05-04') && days.has('2030-05-10'));
+  assert.deepEqual([calls, isPartial(o)], [10, true]);
 });
 
 test('a full read stops asking for sessions before the time limit', async () => {
-  const busy = Array.from({ length: 400 }, (_, i) => session(i, `${dayAfter('2030-05-04', Math.floor(i / 8))} ${10 + (i % 8)}:00:00`));
-  const { queries } = site(Array.from({ length: 200 }, (_, id) => event({ id, sessions: list('sessions', busy) })));
-  assert.equal((await read()).opportunities.length, 200);
-  assert.equal(queries.length, 10 + 1500);
+  const { queries } = site(Array.from({ length: 200 }, (_, id) => event({ id, sessions: list('sessions', daily(100)) })));
+  const inner = globalThis.fetch;
+  mock.method(globalThis, 'fetch', (...args: Parameters<typeof fetch>) => {
+    mock.timers.setTime(Date.now() + 10_000);
+    return inner(...args);
+  });
+  const { opportunities } = await read();
+  assert.equal(opportunities.length, 200);
+  // 35 minutes at 10 seconds a call, then the pages that remain.
+  assert.ok(queries.length > 200 && queries.length < 225, String(queries.length));
+  assert.ok(isPartial(opportunities.at(-1)));
+});
+
+/** Reads events that all have more sessions to ask for, when those calls fail. */
+function failing(count: number, status: number) {
+  mock.restoreAll();
+  site(Array.from({ length: count }, (_, id) => event({ id, sessions: list('sessions', daily(50)) })));
+  const inner = globalThis.fetch;
+  mock.method(globalThis, 'fetch', async (...args: Parameters<typeof fetch>) =>
+    new URL(String(args[0])).searchParams.has('id') ? new Response('Error', { status }) : inner(...args));
+  return read();
+}
+
+test('an event whose sessions fail keeps the first ones; more failures, or a refused login, stop the read', async () => {
+  const { opportunities } = await failing(5, 500);
+  assert.deepEqual([opportunities.length, isPartial(opportunities[0])], [5, true]);
+  await assert.rejects(failing(6, 500), /HTTP 500/);
+  await assert.rejects(failing(1, 401), /refuse l’identifiant/);
 });
 
 test('a test stays short', async () => {

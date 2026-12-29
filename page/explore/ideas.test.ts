@@ -59,6 +59,14 @@ test('two events of one source stay two, even when a third sheet looks like both
   assert.deepEqual([ideas[0]!.maybe, ideas[1]!.maybe], [['one:2'], ['one:1']]);
 });
 
+test('two names are compared in the order of the list, even when the sources are mixed', () => {
+  const [kea, moa] = [event('two:1', 'Tui Kea'), event('one:2', 'Tui Tuis Moa')];
+  const doubts = (all: Opportunity[]) => toIdeas(all).filter((idea) => idea.maybe).length;
+  assert.deepEqual([doubts([kea, moa]), doubts([moa, kea])], [0, 2]);
+  const first = event('one:1', 'Pukeko');
+  assert.deepEqual([doubts([first, kea, moa]), doubts([first, moa, kea])], [0, 2]);
+});
+
 test('a sheet without hour does not join the matinee and the evening', () => {
   const ideas = toIdeas([
     event('one:1', 'Pukeko', { time: on('2030-02-09T14:00', null) }),
