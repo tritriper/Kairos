@@ -41,7 +41,7 @@ interface ApiEvent {
 
 export interface EventfindaEvent extends Omit<ApiEvent, 'sessions'> {
   sessions: Session[];
-  /** True when the site has later sessions than those. */
+  /** True when the site has more sessions than those. */
   hasMore: boolean;
 }
 
@@ -55,24 +55,38 @@ const PAGE_SIZE = 20;
 /** One call a second: more would not fit in the time of a test. */
 const TEST_EVENTS = 10;
 const TEST_SESSION_CALLS = 5;
+/** A read stops after an hour and keeps nothing: with some 400 pages of events, this many calls fit in it. */
+const SESSION_CALLS = 1500;
+/** One event with sessions all day long must not take them all. */
+const EVENT_CALLS = 10;
 /** Far enough for the sessions of a daily event. The next fetches bring the later ones. */
 const SESSION_DAYS_AHEAD = 120;
 const DAY_MS = 86_400_000;
 
 /** By category of the site; the first that matches. Any other keeps its name in the details, without a tag. */
 const TAGS_BY_CATEGORY: [RegExp, Tag[]][] = [
-  [/class|arts and crafts|workshop/i, ['workshop']],
-  [/music festival/i, ['concert', 'festival']],
-  [/electronica|drum & bass|house|techno/i, ['concert', 'electronic']],
-  [/alternative|bar djs|blues|rock|country|covers|folk|hip hop|jazz|mic|singer|pop|metal|reggae|soul|music|choir/i, ['concert']],
-  [/ballet|cabaret|circus|comedy|dance|drag|musicals|opera|theatre/i, ['theatre']],
-  [/film/i, ['film']],
-  [/contemporary art|object art|fine art|museum|natural history|pacific cultures|photography|sculpture|political history/i, ['exhibition']],
-  [/festival/i, ['festival']],
-  [/food|wine/i, ['food-drink']],
-  [/children|kids/i, ['family']],
-  [/a&p|market|fair|charity|quiz|clubs|multicultural/i, ['community']],
-  [/basketball|cricket|football|hockey|motorsport|netball|rugby/i, ['spectator-sport']],
+  [/\b(class(es)?|arts and crafts|workshops?)\b/i, ['workshop']],
+  [/\bmusic festivals?\b/i, ['concert', 'festival']],
+  [/\b(ballet|cabaret|burlesque|circus|comedy|dance|drag|musicals?|opera|theatre)\b/i, ['theatre']],
+  [/\b(electronica|drum & bass|techno)\b/i, ['concert', 'electronic']],
+  [
+    new RegExp(
+      String.raw`\b(alternative|bar djs|blues|classic rock|concerts?|(?<!cross )country|covers|dub|folk|funk|hip hop|jazz|latin|metal|open mic|` +
+        String.raw`pop|punk|reggae|rock(?! climbing)|singer-songwriter|soul|swing|world|music|choir)\b`,
+      'i',
+    ),
+    ['concert'],
+  ],
+  [/\bfilm\b/i, ['film']],
+  [
+    /\b(contemporary art|object art|fine art|museums?|natural history|pacific cultures|photography|sculpture|political history)\b/i,
+    ['exhibition'],
+  ],
+  [/\bfestivals?\b/i, ['festival']],
+  [/\b(food|wine)\b/i, ['food-drink']],
+  [/\b(children|kids)\b/i, ['family']],
+  [/a&p|\b(markets?|fairs?|charity|quiz|clubs|multicultural)\b/i, ['community']],
+  [/\b(basketball|cricket|football|hockey|motorsport|netball|rugby)\b/i, ['spectator-sport']],
 ];
 /** Nothing for a traveller. */
 const OUT_OF_SCOPE = /business/i;
@@ -123,7 +137,7 @@ export default defineSource<EventfindaEvent>({
   async *read({ fetch, secrets, limit }) {
     const ask = asker(fetch, secrets);
     const size = limit === null ? PAGE_SIZE : Math.min(limit, TEST_EVENTS);
-    let sessionCalls = limit === null ? Infinity : TEST_SESSION_CALLS;
+    let sessionCalls = limit === null ? SESSION_CALLS : TEST_SESSION_CALLS;
     // A day early: the API reads dates in UTC, half a day behind New Zealand.
     const from = dayFromNow(-1);
     const seen = new Set<string>();
@@ -137,18 +151,19 @@ export default defineSource<EventfindaEvent>({
         seen.add(String(event.id));
         const known = new Map((sessions?.sessions ?? []).map((session) => [String(session.id), session]));
         let hasMore = isCut(sessions);
-        while (hasMore && !isLeftOut(event) && sessionCalls > 0) {
-          const lastDay = [...known.values()].map(({ datetime_start: start }) => start.slice(0, 10)).toSorted().at(-1);
-          if (!lastDay || lastDay >= dayFromNow(SESSION_DAYS_AHEAD)) break;
+        let isCrowded = false;
+        for (let day = from, calls = 0; hasMore && !isLeftOut(event) && sessionCalls > 0 && calls < EVENT_CALLS; calls += 1) {
+          const lastDay = [...known.values()].map(({ datetime_start: start }) => start.slice(0, 10)).toSorted().at(-1) ?? day;
+          if (lastDay >= dayFromNow(SESSION_DAYS_AHEAD)) break;
+          // The sessions of the last day come again. When they fill the whole answer, the rest of that day is out of reach.
+          isCrowded ||= lastDay <= day;
+          day = lastDay > day ? lastDay : addDays(day, 1);
           sessionCalls -= 1;
-          const next = (await ask({ id: String(event.id), start_date: lastDay })).events[0]?.sessions;
-          const count = known.size;
+          const next = (await ask({ id: String(event.id), start_date: day })).events[0]?.sessions;
           for (const session of next?.sessions ?? []) known.set(String(session.id), session);
-          // The sessions of the last day come again. Nothing else: one day has more than the API can list.
-          if (known.size === count) break;
           hasMore = isCut(next);
         }
-        yield { ...event, sessions: [...known.values()], hasMore };
+        yield { ...event, sessions: [...known.values()], hasMore: hasMore || isCrowded };
       }
     }
   },
@@ -179,7 +194,7 @@ export default defineSource<EventfindaEvent>({
         ...(address && { Adresse: address }),
         ...(restrictions && { Public: restrictions }),
         ...(!slots.every(({ start }) => start.length > 10) && { Horaires: 'À vérifier sur la page de l’événement' }),
-        ...(event.hasMore && { 'Autres dates': 'Il y en a après celles-ci, sur la page de l’événement' }),
+        ...(event.hasMore && { 'Autres dates': 'Il y en a d’autres, sur la page de l’événement' }),
       },
       url: event.url,
       officialUrl: officialUrlOf(event),
@@ -206,6 +221,8 @@ function asker(fetch: ReadContext['fetch'], { user, password }: Record<string, s
 
 const dayFromNow = (days: number) => toNzLocal(Date.now() + days * DAY_MS).slice(0, 10);
 
+const addDays = (day: string, days: number) => new Date(Date.parse(day) + days * DAY_MS).toISOString().slice(0, 10);
+
 const isYes = (flag: Flag | undefined) => flag === true || flag === 1 || flag === '1' || flag === 'true';
 
 const isCut = (list: ApiEvent['sessions']) => Number(list?.['@attributes']?.count ?? 0) > (list?.sessions?.length ?? 0);
@@ -227,10 +244,12 @@ function slotsOf(event: EventfindaEvent): Slot[] {
 
 function slotOf({ datetime_start, datetime_end }: Pick<Session, 'datetime_start' | 'datetime_end'>): Slot {
   const start = datetime_start.slice(0, 16).replace(' ', 'T');
-  const end = datetime_end?.slice(0, 16).replace(' ', 'T') ?? null;
+  const given = datetime_end?.slice(0, 16).replace(' ', 'T') ?? null;
+  // « 00:00 » of the same day, for a session that ends at midnight or has no end.
+  const end = given && given < start ? null : given;
   const [firstDay, lastDay] = [start.slice(0, 10), (end ?? start).slice(0, 10)];
-  // Over several days, the hours are those of opening and closing, not of one long session.
-  const isLong = Date.parse(lastDay) - Date.parse(firstDay) > DAY_MS;
+  // Over a day or more, the hours are those of opening and closing, not of one long session.
+  const isLong = Date.parse(`${end ?? start}Z`) - Date.parse(`${start}Z`) >= DAY_MS;
   // Midnight to nothing, or to the last minute: no hour was given.
   const isWholeDay = start.endsWith('T00:00') && (end === null || end === start || end.endsWith('T23:59'));
   if (isLong || isWholeDay) return { start: firstDay, end: lastDay };
@@ -246,9 +265,9 @@ function placeOf({ location_summary, address, point }: ApiEvent | EventfindaEven
 
 function priceOf({ is_free, ticket_types }: EventfindaEvent): NonNullable<Draft['price']> {
   const amounts = (ticket_types?.ticket_types ?? []).map(({ price }) => Number(price ?? 0)).filter((price) => price > 0);
-  // A free event may still sell something, such as a meal.
-  if (isYes(is_free)) return { kind: 'free' };
-  return amounts.length > 0 ? { kind: 'paid', min: Math.min(...amounts), max: Math.max(...amounts) } : { kind: 'unknown' };
+  // As in `priceInText`: some tick « free » for a paid event.
+  if (amounts.length > 0) return { kind: 'paid', min: Math.min(...amounts), max: Math.max(...amounts) };
+  return { kind: isYes(is_free) ? 'free' : 'unknown' };
 }
 
 /** The first site that is not Eventfinda itself. */

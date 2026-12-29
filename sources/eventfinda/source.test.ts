@@ -131,18 +131,23 @@ test('sessions: past, called off and double ones are left out, long ones keep th
       session(5, '2030-05-06 21:00:00', '2030-05-07 02:00:00'),
       session(6, '2030-05-08 10:00:00', '2030-06-08 17:00:00'),
       session(7, '2030-06-09 00:00:00', '2030-06-09 23:59:00'),
+      session(8, '2030-06-15 09:00:00', '2030-06-16 17:00:00'),
+      session(9, '2030-06-20 19:00:00', '2030-06-20 00:00:00'),
     ),
     [
       { start: '2030-05-04T19:30', end: '2030-05-04T22:00' },
       { start: '2030-05-06T21:00', end: '2030-05-07T02:00' },
       { start: '2030-05-08', end: '2030-06-08' },
       { start: '2030-06-09', end: '2030-06-09' },
+      { start: '2030-06-15', end: '2030-06-16' },
+      { start: '2030-06-20T19:00', end: null },
     ],
   );
 });
 
 test('free, sold and unknown prices', async () => {
-  assert.deepEqual((await readOne({ is_free: true })).price, { kind: 'free' });
+  assert.deepEqual((await readOne({ is_free: true, ticket_types: undefined })).price, { kind: 'free' });
+  assert.equal((await readOne({ is_free: true })).price.kind, 'paid');
   assert.deepEqual((await readOne({ ticket_types: list('ticket_types', [{ price: '0.00' }]) })).price, { kind: 'unknown' });
 });
 
@@ -150,7 +155,11 @@ test('the category gives the tag, the name says a market or a festival', async (
   const tagsOf = async (name: string) => (await readOne({ category: { name } })).tags;
   assert.deepEqual(await tagsOf('Dance Classes'), ['workshop']);
   assert.deepEqual(await tagsOf('Drum & Bass'), ['concert', 'electronic']);
-  assert.deepEqual(await tagsOf('Comedy'), ['theatre']);
+  for (const name of ['Comedy', 'Musicals', 'Dance']) assert.deepEqual(await tagsOf(name), ['theatre'], name);
+  for (const name of ['Classical Music', 'Classic Rock', 'Funk', 'Variety Concerts', 'World']) {
+    assert.deepEqual(await tagsOf(name), ['concert'], name);
+  }
+  for (const name of ['Rock Climbing', 'Cross Country', 'Open House']) assert.deepEqual(await tagsOf(name), [], name);
   assert.deepEqual(await tagsOf('Something New'), []);
   assert.equal((await readOne({ name: 'Invented Night Market' })).type, 'market');
   assert.deepEqual((await readOne({ name: 'Invented Fest' })).tags, ['concert', 'festival']);
@@ -191,14 +200,25 @@ test('an event with more than 20 sessions is asked again, up to four months', as
   const weekly = site([event({ sessions: list('sessions', daily(60, 7)) })]);
   const [far] = (await read()).opportunities;
   assert.equal(weekly.queries.length, 1);
-  assert.match(String(far!.details['Autres dates']), /après celles-ci/);
+  assert.match(String(far!.details['Autres dates']), /Il y en a d’autres/);
 });
 
-test('a day with more sessions than the API lists does not loop', async () => {
-  const crowded = Array.from({ length: 30 }, (_, i) => session(i, `2030-05-04 ${String(i % 24).padStart(2, '0')}:10:00`));
+test('days with more sessions than the API lists: the next days are still read, within a limit', async () => {
+  const crowded = Array.from({ length: 24 * 30 }, (_, i) =>
+    session(i, `${dayAfter('2030-05-03', Math.floor(i / 24))} ${String(i % 24).padStart(2, '0')}:10:00`));
   const { queries } = site([event({ sessions: list('sessions', crowded) })]);
-  assert.match(String((await read()).opportunities[0]!.details['Autres dates']), /après/);
-  assert.equal(queries.length, 2);
+  const [o] = (await read()).opportunities;
+  const slots = o!.time.kind === 'dated' ? o!.time.slots : [];
+  assert.deepEqual([slots[0]!.start, slots.at(-1)!.start], ['2030-05-04T00:10', '2030-05-13T19:10']);
+  assert.match(String(o!.details['Autres dates']), /Il y en a d’autres/);
+  assert.equal(queries.length, 11);
+});
+
+test('a full read stops asking for sessions before the time limit', async () => {
+  const busy = Array.from({ length: 400 }, (_, i) => session(i, `${dayAfter('2030-05-04', Math.floor(i / 8))} ${10 + (i % 8)}:00:00`));
+  const { queries } = site(Array.from({ length: 200 }, (_, id) => event({ id, sessions: list('sessions', busy) })));
+  assert.equal((await read()).opportunities.length, 200);
+  assert.equal(queries.length, 10 + 1500);
 });
 
 test('a test stays short', async () => {
