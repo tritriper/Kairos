@@ -6,6 +6,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Added
 
 - New source: about 1,300 walks of the Department of Conservation, read from its site every week, with distance, time, grade and seasonal closures.
@@ -67,6 +69,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.1.1...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.2.0...dev
+[0.2.0]: https://github.com/tritriper/Kairos/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/tritriper/Kairos/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tritriper/Kairos/releases/tag/v0.1.0
