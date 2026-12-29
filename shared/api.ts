@@ -9,7 +9,7 @@ export interface SourceDescription {
   id: string;
   /** Name of the site, shown on every opportunity. */
   name: string;
-  /** On the *Sources* page only, when `name` is not clear there or when several sources read the same site. */
+  /** For the *Sources* page and the list of what fails, when `name` is not clear or when several sources read the same site. */
   title?: string;
   /** Home page of the site. */
   site: string;

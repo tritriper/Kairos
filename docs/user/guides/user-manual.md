@@ -152,7 +152,7 @@ Réservée au mainteneur, depuis les Réglages. Une ligne par site d'où viennen
 | Une fois    | tu importes un fichier                                    |
 | Pas réussi  | rien n'a marché ; les essais sont listés                  |
 
-- **Tout activer** allume d'un coup tout ce qui est prêt. Restent éteintes les sources sans token, et celles marquées « accord à
+- **Tout activer** allume d'un coup tout ce qui est prêt, aussi ce que tu avais éteint. Restent éteintes les sources sans token, et celles marquées « accord à
   demander » : leur site doit d'abord dire oui.
 - **L'interrupteur** active la récupération régulière. Désactivée, une source garde ses dernières données.
 - **Tester** fait une petite récupération sans rien enregistrer, et montre un exemple ou l'erreur.

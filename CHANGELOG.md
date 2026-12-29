@@ -14,6 +14,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ### Changed
 
+- Clearer names on the *Sources* page: *DOC, campings* and *DOC, randos* no longer look the same, *Auckland* and *Central Otago* say where they are.
 - Icons replace the texts at the top of each page, and join the names of the four views at the bottom.
 - More buttons are now icons: favourite, done, map, directions, dates, update and leave, which now asks first.
 - What has already begun shows its last day in the list, instead of today for all of them.
@@ -21,7 +22,6 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ### Fixed
 
-- Clearer names on the *Sources* page: *DOC, campings* and *DOC, randos* no longer look the same, *Auckland* and *Central Otago* say where they are.
 - Coming back from *Réglages* or *Sources* keeps the place, the dates and the line of the list you were at.
 
 ## [0.2.1] - 2026-12-29

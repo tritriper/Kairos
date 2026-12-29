@@ -88,6 +88,9 @@ export function Sources() {
   );
 }
 
+const list = new Intl.ListFormat('fr');
+const namesOf = (sources: SourceView[]) => list.format(sources.map(({ name, title }) => title ?? name));
+
 /** Turns on in one touch what would take a dozen. Gone once there is nothing left to turn on. */
 function EnableAll({ sources, onChange, onRefused }: {
   sources: SourceView[];
@@ -97,7 +100,7 @@ function EnableAll({ sources, onChange, onRefused }: {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ready = toEnable(sources);
-  const others = leftOut(sources).map(({ name, title }) => title ?? name);
+  const others = namesOf(leftOut(sources));
   if (ready.length === 0) return null;
 
   async function enable() {
@@ -119,8 +122,9 @@ function EnableAll({ sources, onChange, onRefused }: {
         <Icon name="power" />Tout activer ({ready.length})
       </button>
       <small>
-        Elles se remplissent l’une après l’autre : compte une heure environ.
-        {others.length > 0 && ` Sauf ${others.join(' et ')} : leur accord d’abord.`}
+        {/* Few are left: maybe turned off on purpose, so say which. */}
+        {ready.length <= 3 ? `${namesOf(ready)}.` : 'Elles se remplissent l’une après l’autre : compte une heure environ.'}
+        {others && ` Sauf ${others} : leur accord d’abord.`}
       </small>
       {error && <p className="warn" role="alert">{error}</p>}
     </div>
