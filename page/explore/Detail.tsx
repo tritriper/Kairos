@@ -72,7 +72,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
     found.slot && km !== null && `${o.place.exact ? '' : 'env. '}${distanceText(km)}`,
     priceText(o.price) ?? 'prix inconnu',
   ].filter((fact) => typeof fact === 'string');
-  const keep = (part: Parameters<typeof write>[2]) => notebookStore.set(write(notebookStore.get(), o, part));
+  const keep = (part: Parameters<typeof write>[2]) => notebookStore.set(write(notebookStore.get(), o, part, all));
 
   return (
     <article>

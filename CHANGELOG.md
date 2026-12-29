@@ -6,6 +6,15 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Added
+
+- New source: about 1,300 walks of the Department of Conservation, read from its site every week, with distance, time, grade and seasonal closures.
+- *Petite balade*, a new tag for the radar: walks under 5 km and about an hour and a half.
+
+### Changed
+
+- A walk of the imported file and the same one fetched from its site show as one, with your favourites, your notes and the ratings given by hand.
+
 ## [0.1.1] - 2026-12-29
 
 ### Added

@@ -101,3 +101,56 @@ test('another hour on another site is told', () => {
   ]);
   assert.deepEqual(linksOf(idea!).sources.map(({ conflict }) => conflict), [null, 'hours']);
 });
+
+const PAGE = 'https://walks.example/link/lake.aspx';
+const walk = (id: string, readAt: string, part: Partial<Opportunity> = {}) => {
+  const o = opportunity(id, { name: 'Lake Track', type: 'walk', time: { kind: 'daylight', alertsUrl: null }, ...part });
+  return { ...o, source: { ...o.source, url: PAGE, readAt } };
+};
+
+test('a walk gathered by hand joins the one its page gives, and keeps what a person wrote', () => {
+  const byHand = walk('file:lake', '2030-01-01T00:00:00Z', {
+    tags: ['day-walk', 'beach'], summary: 'Le plus beau lac.', interest: { level: 5, basis: 'rated' }, minutes: { min: 300, max: 300 },
+    details: { 'Distance (km)': 9, 'D+ (m)': 400, 'Durée annoncée': '5 h', 'À savoir sur la durée': 'Doublée' },
+    place: { name: 'Otago', lat: -45, lon: 170, exact: true, island: 'south' },
+  });
+  const fetched = walk('site:1', '2030-02-01T00:00:00Z', {
+    tags: ['short-walk'], summary: 'A lake.', minutes: { min: 60, max: 90 }, details: { 'Distance annoncée': '4 or 5 km', 'Durée annoncée': '1 hr', Chiens: 'No dogs.' },
+    place: { name: 'Lake area, Otago', lat: -45.1, lon: 170.1, exact: false, island: 'south' },
+  });
+  const ideas = toIdeas([byHand, fetched]);
+  assert.deepEqual(ids(ideas), [['site:1', 'file:lake']]);
+  const idea = ideas[0]!;
+  assert.deepEqual([idea.summary, idea.interest, idea.minutes], [byHand.summary, byHand.interest, byHand.minutes]);
+  assert.deepEqual(idea.tags, ['day-walk', 'beach'], 'the tag goes with the duration shown');
+  assert.deepEqual(idea.details, {
+    'D+ (m)': 400, 'Distance annoncée': '4 or 5 km', 'Durée annoncée': '5 h', 'À savoir sur la durée': 'Doublée', Chiens: 'No dogs.',
+  });
+  assert.deepEqual(idea.place, { ...byHand.place, name: 'Lake area, Otago' });
+  assert.deepEqual(linksOf(idea).sources.map(({ readAt }) => readAt), ['2030-02-01T00:00:00Z']);
+});
+
+test('a walk with a hut on the way keeps saying so', () => {
+  const byHand = walk('file:hut', '2030-01-01T00:00:00Z', { tags: ['day-walk', 'multi-day-walk'], interest: { level: 5, basis: 'rated' }, minutes: { min: 840, max: 840 } });
+  const fetched = walk('site:hut', '2030-02-01T00:00:00Z', { tags: ['day-walk'], minutes: { min: 420, max: 840 } });
+  assert.deepEqual(toIdeas([byHand, fetched])[0]!.tags, ['day-walk', 'multi-day-walk']);
+});
+
+test('without a rating by hand, the last one read speaks', () => {
+  const old = walk('file:lake', '2030-01-01T00:00:00Z', { summary: 'Old.', interest: { level: 3, basis: 'estimated' }, minutes: { min: 300, max: 300 } });
+  const fetched = walk('site:1', '2030-02-01T00:00:00Z', { summary: 'New.', minutes: { min: 60, max: 90 } });
+  const [idea] = toIdeas([old, fetched]);
+  assert.deepEqual([idea!.summary, idea!.interest, idea!.minutes], ['New.', old.interest, fetched.minutes]);
+});
+
+test('a duration only known by hand keeps its own explanation', () => {
+  const byHand = walk('file:lake', '2030-01-01T00:00:00Z', { minutes: { min: 300, max: 300 }, details: { 'Durée annoncée': '5 h' } });
+  const fetched = walk('site:1', '2030-02-01T00:00:00Z', { details: { 'Durée annoncée': '5 hr to the hut', 'À savoir sur la durée': 'À vérifier' } });
+  const [idea] = toIdeas([fetched, byHand]);
+  assert.deepEqual([idea!.minutes, idea!.details], [byHand.minutes, { 'Durée annoncée': '5 h' }]);
+});
+
+test('one page for several walks of a source joins nothing', () => {
+  const at = '2030-01-01T00:00:00Z';
+  assert.equal(toIdeas([walk('file:a', at), walk('file:b', at), walk('site:1', at)]).length, 3);
+});

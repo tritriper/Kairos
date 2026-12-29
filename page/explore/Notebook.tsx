@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router';
 import type { Entry } from '../../shared/notebook.ts';
 import { useIdeas } from '../data.tsx';
 import { dayOf, firstMinute } from './days.ts';
+import type { Idea } from './ideas.ts';
 import { pages, write, type Page } from './notebook.ts';
 import { notebookStore, notebookSync } from './notebook-store.ts';
 import { Row } from './Row.tsx';
@@ -35,7 +36,7 @@ export function Notebook() {
             <section key={key}>
               <div className="heading"><h2>{title} <span>{entries.length}</span></h2></div>
               <ol className="list">
-                {lines.toSorted((a, b) => (a.rank < b.rank ? -1 : 1)).map((line) => <Line key={line.id} {...line} now={now} />)}
+                {lines.toSorted((a, b) => (a.rank < b.rank ? -1 : 1)).map((line) => <Line key={line.id} {...line} now={now} all={all} />)}
               </ol>
             </section>
           );
@@ -69,7 +70,7 @@ function toLine({ id, entry, idea: o }: Page, center: Point | null, now: string)
   return { id, entry, found, isOver: when === 'over', rank };
 }
 
-function Line({ id, entry, found, isOver, now }: LineData & { now: string }) {
+function Line({ id, entry, found, isOver, now, all }: LineData & { now: string; all: Idea[] }) {
   const note = entry.note.trim() && <p className="note">{entry.note}</p>;
   if (found) {
     const firstDay = dayOf(isOver ? found.slot!.start : now);
@@ -77,7 +78,7 @@ function Line({ id, entry, found, isOver, now }: LineData & { now: string }) {
   }
   const remove = () => {
     if (note && !window.confirm('Retirer aussi la note ?')) return;
-    notebookStore.set(write(notebookStore.get(), { id, name: entry.name }, { favourite: false, done: false, note: '' }));
+    notebookStore.set(write(notebookStore.get(), { id, name: entry.name }, { favourite: false, done: false, note: '' }, all));
   };
   return (
     <li className="gone">

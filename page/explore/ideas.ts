@@ -1,4 +1,6 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
+import type { Tag } from '../../shared/vocabulary.ts';
+import { WALK_LENGTHS, walkLength } from '../../shared/walk-length.ts';
 import { hasHour } from './days.ts';
 import { compare, linkOf, timeConflict, trace, type Trace } from './duplicates.ts';
 
@@ -10,19 +12,32 @@ export type Idea = Opportunity & {
   maybe?: string[];
 };
 
+/** What stays where it is, whatever the day: compared by its page, not by its dates. */
+const FIXED = new Set<Opportunity['type']>(['walk']);
+const isFixed = ({ type }: Opportunity) => FIXED.has(type);
+/** Details that only make sense together: they come from one source. */
+const DISTANCE = ['Distance (km)', 'Distance annoncée'];
+const DURATION = ['Durée annoncée', 'À savoir sur la durée'];
+
 /** The identifiers under which an idea may have been kept. */
 export const idsOf = (idea: Pick<Idea, 'id' | 'others'>) => [idea.id, ...(idea.others ?? []).map((other) => other.id)];
 
 /** Every page to read about an idea: where each source talks of it, then the official ones, each once. */
 export function linksOf(idea: Idea) {
-  const sources = [idea, ...(idea.others ?? [])];
-  const seen = new Set(sources.map((o) => linkOf(o.source.url)));
-  const official = sources.flatMap(({ officialUrl }) => {
+  const all = [idea, ...(idea.others ?? [])];
+  const seen = new Set<string>();
+  const sources = all.map((o) => ({ ...o.source, conflict: timeConflict(idea, o) })).filter(({ url, conflict }) => {
+    const isKnown = seen.has(linkOf(url));
+    seen.add(linkOf(url));
+    // Two readings of one page: the second one only when it says something else.
+    return !isKnown || conflict !== null;
+  });
+  const official = all.flatMap(({ officialUrl }) => {
     if (!officialUrl || seen.has(linkOf(officialUrl))) return [];
     seen.add(linkOf(officialUrl));
     return [officialUrl];
   });
-  return { sources: sources.map((o) => ({ ...o.source, conflict: timeConflict(idea, o) })), official };
+  return { sources, official };
 }
 
 /** Ideas by the identifier of any of their sources: the one that speaks may change from one fetch to the next. */
@@ -30,10 +45,13 @@ export const byAnyId = (all: Idea[]) => new Map(all.flatMap((idea) => idsOf(idea
 
 /** Puts together what several sources say of the same event. The rest is given back as it is, in the same order. */
 export function toIdeas(all: Opportunity[]): Idea[] {
-  const traces = all.flatMap((o) => trace(o) ?? []);
+  const traces = all.flatMap((o) => (isFixed(o) ? [] : (trace(o) ?? [])));
   const traceOf = new Map(traces.map((one) => [one.opportunity.id, one]));
   const isOwnLink = ownLinks(traces);
   const groups = new Map(all.map((o) => [o.id, [o]]));
+  for (const group of samePages(all.filter(isFixed))) {
+    for (const o of group) groups.set(o.id, group);
+  }
   const doubts: [string, string][] = [];
   for (const [a, b, verdict] of pairs(traces, isOwnLink)) {
     const [groupA, groupB] = [groups.get(a)!, groups.get(b)!];
@@ -56,6 +74,13 @@ export function toIdeas(all: Opportunity[]): Idea[] {
     for (const [one, other] of [[idA, idB], [idB, idA]] as const) maybe.set(one, (maybe.get(one) ?? new Set()).add(other));
   }
   return [...ideas.values()].map((idea) => (maybe.has(idea.id) ? { ...idea, maybe: [...maybe.get(idea.id)!] } : idea));
+}
+
+/** What stays where it is is the same when it has the same page, whatever its name and position. */
+function samePages(all: Opportunity[]): Opportunity[][] {
+  const byPage = Map.groupBy(all, (o) => `${o.type} ${linkOf(o.source.url)}`);
+  // Twice in one source: the page speaks of several things.
+  return [...byPage.values()].filter((group) => group.length > 1 && new Set(group.map((o) => o.source.id)).size === group.length);
 }
 
 /** The sure ones first, so that a doubt never takes the place of a certainty. */
@@ -85,24 +110,67 @@ function ownLinks(traces: Trace[]): (link: string) => boolean {
   return (link) => !common.has(link);
 }
 
+/** What the first source that knows it says. */
+const known = <T>(from: Opportunity[], read: (o: Opportunity) => T | null) => from.map(read).find((value) => value !== null) ?? null;
+
 /** One sheet from several: the most reliable source speaks, the others fill in what it does not say, except about the time. */
 function combine(group: Opportunity[]): Idea {
   if (group.length === 1) return group[0]!;
+  if (isFixed(group[0]!)) return combineFixed(group);
   const [first, ...others] = group.toSorted((a, b) => trust(b, group) - trust(a, group) || (a.id < b.id ? -1 : 1));
   const all = [first!, ...others];
-  const known = <T>(read: (o: Opportunity) => T | null) => all.map(read).find((value) => value !== null) ?? null;
   return {
     ...first!,
     tags: [...new Set(all.flatMap((o) => o.tags))],
     // Without an exact position, « Town hall, Oamaru » still says more than « Oamaru ».
     place: (all.find((o) => o.place.exact) ?? all.find((o) => o.place.name.includes(',')) ?? first!).place,
-    summary: known((o) => o.summary),
-    minutes: known((o) => o.minutes),
-    interest: known((o) => o.interest),
-    closedUntil: known((o) => o.closedUntil),
-    officialUrl: known((o) => o.officialUrl),
+    summary: known(all, (o) => o.summary),
+    minutes: known(all, (o) => o.minutes),
+    interest: known(all, (o) => o.interest),
+    closedUntil: known(all, (o) => o.closedUntil),
+    officialUrl: known(all, (o) => o.officialUrl),
     price: (all.find((o) => o.price.kind !== 'unknown') ?? first!).price,
     details: { ...Object.assign({}, ...others.toReversed().map(({ details: { Date: _date, Horaires: _hours, ...rest } }) => rest)), ...first!.details },
+    others,
+  };
+}
+
+const pick = (labels: string[], o: Opportunity) => Object.fromEntries(labels.map((label) => [label, o.details[label]]));
+
+/** The length of a walk goes with the duration shown. */
+function lengthOf(timed: Opportunity, measured: Opportunity, all: Opportunity[]): Tag[] {
+  const own = [timed, ...all].map((o) => o.tags.filter((tag) => WALK_LENGTHS.has(tag))).find((tags) => tags.length > 0) ?? [];
+  // Hours on foot do not tell that there is a hut to sleep in.
+  if (timed.type !== 'walk' || !timed.minutes || own.includes('multi-day-walk')) return own;
+  const km = measured.details['Distance (km)'];
+  return [walkLength(typeof km === 'number' ? km : null, timed.minutes)!];
+}
+
+/**
+ * The last one read speaks: a closure or a new length must not wait for the next import. For what a person
+ * rated by hand, their words and their duration stay. See ADR 0020.
+ */
+function combineFixed(group: Opportunity[]): Idea {
+  const [first, ...others] = group.toSorted((a, b) => (a.source.readAt > b.source.readAt ? -1 : 1));
+  const all = [first!, ...others];
+  const rated = all.filter((o) => o.interest?.basis === 'rated');
+  const timed = [...rated, ...all].find((o) => o.minutes !== null) ?? all.find((o) => DURATION.some((label) => label in o.details)) ?? first!;
+  const measured = all.find((o) => DISTANCE.some((label) => label in o.details)) ?? first!;
+  const details = { ...Object.assign({}, ...all.toReversed().map((o) => o.details)), ...pick(DISTANCE, measured), ...pick(DURATION, timed) };
+  return {
+    ...first!,
+    tags: [...lengthOf(timed, measured, all), ...new Set(all.flatMap((o) => o.tags.filter((tag) => !WALK_LENGTHS.has(tag))))],
+    place: {
+      ...(all.find((o) => o.place.exact) ?? first!).place,
+      name: (all.find((o) => o.place.name.includes(',')) ?? first!).place.name,
+    },
+    summary: known([...rated, ...all], (o) => o.summary),
+    interest: known([...rated, ...all], (o) => o.interest),
+    minutes: timed.minutes,
+    closedUntil: known(all, (o) => o.closedUntil),
+    officialUrl: known(all, (o) => o.officialUrl),
+    price: (all.find((o) => o.price.kind !== 'unknown') ?? first!).price,
+    details: Object.fromEntries(Object.entries(details).filter(([, value]) => value !== undefined)) as Opportunity['details'],
     others,
   };
 }

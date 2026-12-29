@@ -87,6 +87,9 @@ la page d'où vient l'information, avec la date où elle a été lue.
 - **Favori, Fait et Ma note** s'enregistrent tout de suite, même sans réseau. La liste les rappelle, et le Carnet les réunit.
 - **Plusieurs sites, une seule fiche** : un événement annoncé par plusieurs sites n'apparaît qu'une fois, avec un lien « Voir
   sur… » pour chacun. Si l'un donne une autre heure ou d'autres dates, c'est écrit en orange.
+- **Une rando du fichier importé et la même lue sur le site du DOC** ne font qu'une fiche : les infos sont celles lues en
+  dernier, mais le résumé, la note et la durée des randos notées à la main restent, comme tes favoris. Garde le fichier importé.
+- **La durée d'une rando à sens unique** va de l'aller simple au double, au cas où il faut revenir à pied.
 - **Peut-être le même événement** : quand Kairos n'est pas sûr, il garde deux fiches et les relie. Compare-les toi-même.
 - Pour une rando, vérifie toujours les alertes du DOC avant de partir : le lien est sur la fiche.
 
