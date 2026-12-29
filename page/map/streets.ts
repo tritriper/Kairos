@@ -153,11 +153,10 @@ export class StreetsSource implements Source {
 
   async #fromServer(offset: number, length: number, signal?: AbortSignal): Promise<ArrayBuffer> {
     try {
-      const bytes = await streetBytes(this.#file.version, offset, length, {
+      // Says nothing of the server when it works: the browser may have it from an earlier time.
+      return await streetBytes(this.#file.version, offset, length, {
         signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(READ_TIMEOUT_MS)]),
       });
-      if (!streetsStore.get().isReachable) change({ isReachable: true });
-      return bytes;
     } catch (error) {
       if (error instanceof ApiError && !signal?.aborted && streetsStore.get().isReachable) {
         change({ isReachable: false });
@@ -171,7 +170,7 @@ export class StreetsSource implements Source {
   #waitForServer(): void {
     setTimeout(async () => {
       if (streetsStore.get().isReachable) return;
-      const bytes = await streetBytes(this.#file.version, 0, 1, { signal: AbortSignal.timeout(READ_TIMEOUT_MS) }).catch(() => null);
+      const bytes = await streetBytes(this.#file.version, 0, 1, { signal: AbortSignal.timeout(READ_TIMEOUT_MS), cache: 'no-store' }).catch(() => null);
       if (bytes) change({ isReachable: true });
       else this.#waitForServer();
     }, RETRY_MS);

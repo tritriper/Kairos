@@ -1,6 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useLocation } from 'react-router';
 import type { Opportunity } from '../../shared/opportunity.ts';
@@ -22,6 +22,12 @@ import { StreetsSource, streetsStore } from './streets.ts';
 const NO_PLACES: PlaceName[] = [];
 const NO_TILES: Tile[] = [];
 const NO_TRACKS: Track[] = [];
+
+function watchNetwork(onChange: () => void): () => void {
+  const names = ['online', 'offline'];
+  for (const name of names) window.addEventListener(name, onChange);
+  return () => names.forEach((name) => window.removeEventListener(name, onChange));
+}
 
 /** The library needs it, and fails without. */
 function hasWebGl(): boolean {
@@ -51,6 +57,7 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
   const { checkedAt } = kept.opportunities.use();
   const tracks = kept.tracks.use().items ?? NO_TRACKS;
   const { saved, isReachable } = streetsStore.use();
+  const isOnline = useSyncExternalStore(watchNetwork, () => navigator.onLine);
   const serverStreets = kept.streets.use().items;
   const newest = serverStreets?.[0];
   const [isAway, setIsAway] = useState(false);
@@ -76,8 +83,8 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
     tracks,
     streets,
     // At the opening without network, nothing has failed yet.
-    areStreetsMissing: !isSaved && (!isReachable || !navigator.onLine),
-  }), [center, chosen, isReachable, isSaved, places, radius, shown, streets, tiles.items, tracks]);
+    areStreetsMissing: !isSaved && (!isReachable || !isOnline),
+  }), [center, chosen, isOnline, isReachable, isSaved, places, radius, shown, streets, tiles.items, tracks]);
 
   const box = useRef<HTMLDivElement>(null);
   const drawing = useRef<Drawing>(null);

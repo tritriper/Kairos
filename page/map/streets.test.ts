@@ -11,6 +11,7 @@ const ALL = new Uint8Array(file().size).fill(1).fill(2, PART_BYTES).fill(3, 2 * 
 
 let caches: ReturnType<typeof fakeCaches>;
 let asked: string[];
+let lastCache: RequestInit['cache'];
 /** Called before each answer. */
 let onAsk: (count: number) => void;
 
@@ -20,8 +21,9 @@ beforeEach(async () => {
   onAsk = () => undefined;
   Object.assign(globalThis, {
     caches,
-    fetch: async (url: string) => {
+    fetch: async (url: string, init: RequestInit) => {
       asked.push(url);
+      lastCache = init.cache;
       onAsk(asked.length);
       const params = new URL(url, 'https://kairos.test').searchParams;
       const [from, length] = [Number(params.get('from')), Number(params.get('length'))];
@@ -138,6 +140,9 @@ test('without network, the streets are said missing until the server answers', a
   await assert.rejects(source.getBytes(0, 1));
   assert.equal(streetsStore.get().isReachable, false);
   onAsk = () => undefined;
+  // The browser may still have some bytes: they prove nothing.
+  await source.getBytes(0, 1);
+  assert.equal(streetsStore.get().isReachable, false);
   t.mock.timers.tick(15_000);
   await new Promise<void>((resolve) => {
     const stop = streetsStore.subscribe(() => {
@@ -146,4 +151,5 @@ test('without network, the streets are said missing until the server answers', a
     });
   });
   assert.ok(streetsStore.get().isReachable);
+  assert.equal(lastCache, 'no-store');
 });
