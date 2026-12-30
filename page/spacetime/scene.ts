@@ -15,6 +15,8 @@ export interface Scene {
   /** There every day, and what is only possible tomorrow. */
   always: { found: Found; isLater: boolean }[];
   area: Area;
+  /** Names the area, the same as on the map. */
+  areaKey: string;
   chosen: Set<string>;
   model: Model | null;
 }

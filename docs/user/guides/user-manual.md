@@ -50,7 +50,14 @@ le haut est le nord du pays.
 - **Un jour seul** se lit mieux avec les suivants : touche **Voir 7 jours**. Au plus, 31 jours à la fois.
 
 **Relief** pose les mêmes idées sur une maquette du pays. Le chiffre dans un repère est le jour, plein pour le jour choisi ;
-**×3** réunit trois idées proches. Un doigt tourne la maquette, deux doigts zooment, **le cadre** la remet droite.
+**×3** réunit trois idées proches.
+
+- **Un doigt** déplace la maquette, **deux doigts** la zooment et la tournent. Côte à côte, vers le haut ou le bas, ils l'inclinent.
+- **À la souris** : la molette zoome, le bouton droit tourne et incline.
+- **Le cadre** la remet droite, sur le lieu et le rayon choisis.
+
+**Relief et Carte regardent au même endroit** : zoome sur Wānaka dans l'une, l'autre s'ouvre sur Wānaka. Ton lieu et ta liste ne
+changent pas. Relief s'approche moins : après une rue vue de près, il s'arrête à quelques kilomètres.
 
 Sous les deux vues, **la frise** montre les jours à venir, plus hauts quand il s'y passe plus de choses : glisse-la ou touche un
 jour.

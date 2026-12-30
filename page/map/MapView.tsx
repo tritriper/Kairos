@@ -14,7 +14,7 @@ import type { Point, Selection } from '../explore/select.ts';
 import { instantText } from '../offline/texts.ts';
 import { useIsMaintainer } from '../person.ts';
 import { Drawing, type Scene } from './drawing.ts';
-import { choose, chosenStore, lastView, NOTHING } from './map-store.ts';
+import { areaKey, choose, chosenStore, enterArea, lastView, NOTHING } from './map-store.ts';
 import { Sheet } from './Sheet.tsx';
 import { shownOnMap } from './shown.ts';
 import { StreetsSource, streetsStore } from './streets.ts';
@@ -88,7 +88,6 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
 
   const box = useRef<HTMLDivElement>(null);
   const drawing = useRef<Drawing>(null);
-  const isPlaced = useRef(false);
   const over = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!canDraw) return;
@@ -103,14 +102,13 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
     });
     drawing.current = one;
     return () => {
-      lastView.camera = one.camera;
+      lastView.at = one.viewpoint;
       drawing.current = null;
-      isPlaced.current = false;
       one.remove();
     };
   }, [canDraw]);
 
-  const area = center ? `${spot === 'here' ? 'here' : `${center.lat},${center.lon}`} ${radius}` : 'country';
+  const area = areaKey(spot, center, radius);
   useEffect(() => drawing.current?.show(scene), [scene]);
   // Newer streets may have replaced the ones this page knows.
   useEffect(() => {
@@ -120,15 +118,13 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
   useEffect(() => {
     const one = drawing.current;
     if (!one) return;
-    const { camera } = lastView;
     const { asked } = chosenStore.get();
+    const isAsked = lastView.at === 'asked';
+    const isSame = enterArea(area);
     one.goHome();
-    if (isPlaced.current) chosenStore.set(NOTHING);
-    else if (camera && lastView.area === area) one.camera = camera;
-    else if (!camera && asked) one.goTo(asked, over.current!.offsetHeight);
-    else chosenStore.set(NOTHING);
-    lastView.area = area;
-    isPlaced.current = true;
+    if (isAsked && asked) one.goTo(asked, over.current!.offsetHeight);
+    else if (!isSame) chosenStore.set(NOTHING);
+    else if (typeof lastView.at === 'object') one.viewpoint = lastView.at;
   }, [area]);
   useEffect(() => {
     // The effect above may just have dropped it.

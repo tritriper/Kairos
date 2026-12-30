@@ -9,6 +9,7 @@ import type { PlaceName } from '../../shared/place-name.ts';
 import { idsOf, type Idea } from '../explore/ideas.ts';
 import type { Point } from '../explore/select.ts';
 import { groupClose, type Group } from './groups.ts';
+import type { Viewpoint } from './map-store.ts';
 import type { StreetsSource } from './streets.ts';
 import { mapStyle, RELIEF_UNDER_STREETS, SOURCES } from './style.ts';
 import { decodeLine } from './track.ts';
@@ -76,7 +77,7 @@ export interface Listener {
   onMove: (isAway: boolean) => void;
 }
 
-export interface Camera {
+interface Camera {
   center: LngLat;
   zoom: number;
 }
@@ -117,6 +118,8 @@ export class Drawing {
   #scene: Scene | null = null;
   #groups: { zoom: number; groups: Group<Pin>[] } | null = null;
   #home: Camera | null = null;
+  /** The viewpoint asked, and how far the map could follow it. */
+  #opened: { asked: Viewpoint; got: Camera } | null = null;
   #touch: ReturnType<typeof setTimeout> | undefined;
   /** The style has its sources: they can be filled. */
   #isStyled = false;
@@ -179,12 +182,21 @@ export class Drawing {
     this.#map.getCanvas().focus({ preventScroll: true });
   }
 
-  get camera(): Camera {
-    return { center: this.#map.getCenter(), zoom: this.#map.getZoom() };
+  /** As it was given when nobody moved the map since, even if the map could not go that far. */
+  get viewpoint(): Viewpoint | 'area' {
+    if (!this.#isAway()) return 'area';
+    if (this.#opened && !this.#hasLeft(this.#opened.got)) return this.#opened.asked;
+    const { center, zoom } = this.#camera;
+    return { center: toPoint(center), zoom };
   }
 
-  set camera(camera: Camera) {
-    this.#map.jumpTo(camera);
+  set viewpoint(asked: Viewpoint) {
+    this.#map.jumpTo({ center: toLngLat(asked.center), zoom: asked.zoom });
+    this.#opened = { asked, got: this.#camera };
+  }
+
+  get #camera(): Camera {
+    return { center: this.#map.getCenter(), zoom: this.#map.getZoom() };
   }
 
   show(scene: Scene): void {
@@ -246,7 +258,11 @@ export class Drawing {
     const { pins, chosen } = this.#scene!;
     const place = chosen.point ?? pins.find(({ opportunity }) => chosen.ids.has(opportunity.id))?.opportunity.place;
     if (!place) return;
-    const hidden = this.#map.project(toLngLat(place)).y - (this.#map.getContainer().clientHeight - covered - TOUCH);
+    const { clientWidth, clientHeight } = this.#map.getContainer();
+    const { x, y } = this.#map.project(toLngLat(place));
+    // Out of the screen, it was left there: the map stays where the person looks.
+    if (x < 0 || x > clientWidth || y > clientHeight) return;
+    const hidden = y - (clientHeight - covered - TOUCH);
     if (hidden > 0) this.#map.panBy([0, hidden]);
   }
 
@@ -256,10 +272,13 @@ export class Drawing {
   }
 
   #isAway(): boolean {
-    if (!this.#home) return false;
-    const { center, zoom } = this.#home;
-    const [from, to] = [pixel(center, zoom), pixel(this.#map.getCenter(), zoom)];
-    return Math.abs(this.#map.getZoom() - zoom) > 0.01 || Math.hypot(from.x - to.x, from.y - to.y) > TOUCH;
+    return this.#home !== null && this.#hasLeft(this.#home);
+  }
+
+  #hasLeft({ center, zoom }: Camera): boolean {
+    const now = this.#camera;
+    const [from, to] = [pixel(center, zoom), pixel(now.center, zoom)];
+    return Math.abs(now.zoom - zoom) > 0.01 || Math.hypot(from.x - to.x, from.y - to.y) > STILL;
   }
 
   readonly #setStyle = async (): Promise<void> => {

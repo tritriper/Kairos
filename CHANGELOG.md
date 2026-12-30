@@ -6,6 +6,14 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Added
+
+- *Relief* and *Carte* look at the same place, equally close: move or zoom one, the other opens there. *Relief* stops a few kilometres from the ground.
+
+### Changed
+
+- *Relief* moves like *Carte*: one finger slides the model, two fingers zoom, turn and tilt it. With a mouse, the wheel zooms and the right button turns.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added
