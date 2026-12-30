@@ -10,9 +10,9 @@ export function merge<T extends Dated>(mine: Record<string, T>, other: Record<st
   return newer.length === 0 ? mine : { ...mine, ...Object.fromEntries(newer) };
 }
 
-/** When a change happens: always later than the one it replaces, even when the clock went back. */
+/** When a change happens: always later than the one it replaces, even when the clock went back, or when it was read 1 ms earlier (ADR 0023). */
 export function changeAfter(old: Dated | undefined): string {
-  return new Date(Math.max(Date.now(), old ? Date.parse(old.changedAt) + 1 : 0)).toISOString();
+  return new Date(Math.max(Date.now(), old ? Date.parse(old.changedAt) + 2 : 0)).toISOString();
 }
 
 /** Reads a saved instant. A damaged or missing one gives way to any other. */

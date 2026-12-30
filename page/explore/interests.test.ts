@@ -96,6 +96,20 @@ test('trail says more of a race than official', () => {
   assert.equal(mainAxis(setLevel(DEFAULT, 'official-race', 5), race)?.level, 5);
 });
 
+test('a detail set lower than its family counts, whatever else the thing has', () => {
+  const cases = [
+    ['race', 'trail', thing('race', 'official-race', 'trail')],
+    ['local', 'market', thing('market', 'food-drink')],
+    ['culture', 'museum', thing('museum', 'exhibition')],
+  ] as const;
+  for (const [family, detail, o] of cases) {
+    const set = setLevel(setLevel(DEFAULT, family, 5), detail, 2);
+    assert.deepEqual(mainAxis(set, o), { key: detail, level: 2 });
+  }
+  const food = setLevel(setLevel(DEFAULT, 'market', 2), 'food-drink', 5);
+  assert.deepEqual(mainAxis(food, thing('market', 'food-drink')), { key: 'food-drink', level: 5 });
+});
+
 test('an event stays as long as one of its tags is wanted, a market or a museum has its own switch', () => {
   const noMusic = toggle(DEFAULT, 'music');
   assert.equal(hasWantedTag(noMusic, thing('event', 'concert', 'festival')), false);

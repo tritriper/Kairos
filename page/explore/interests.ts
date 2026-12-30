@@ -124,7 +124,10 @@ export function hasWantedTag(interests: Interests, o: Opportunity): boolean {
 export function mainAxis(interests: Interests, o: Opportunity): Axis | null {
   if (!isOn(interests, o.type) || !hasWantedTag(interests, o)) return null;
   const first = mainKeys(o);
-  const raised = o.tags.filter((tag) => !first.includes(tag) && levelOf(interests, tag) > NEUTRAL);
+  const home = familyOf(first[0]!) ?? first[0];
+  // A level that only comes from the same family says nothing more: it must not hide a detail set lower.
+  const raised = o.tags.filter((tag) =>
+    !first.includes(tag) && levelOf(interests, tag) > NEUTRAL && (familyOf(tag) !== home || isApart(interests, tag)));
   return [...first, ...raised]
     .filter((key) => isOn(interests, key))
     .map((key) => ({ key, level: levelOf(interests, key) }))

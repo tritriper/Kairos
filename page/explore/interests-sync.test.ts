@@ -94,3 +94,13 @@ test('a phone whose old page dropped the families takes them back once updated',
   await updated.sync.now();
   assert.deepEqual([updated.store.get(), kept], [{ radar: whole }, { radar: whole }]);
 });
+
+test('a change to an older radar goes to the server, even when its date is ahead', async () => {
+  const old = { axes: [{ key: 'walk', level: 5 }, { key: 'concert', level: 3 }, { key: 'museum', level: 3 }], off: [], changedAt: '2099-01-01T00:00:00.000Z' };
+  kept = { radar: old } as unknown as SavedInterests;
+  const updated = phone();
+  await updated.sync.now();
+  updated.setWalk(2);
+  await updated.sync.now();
+  assert.deepEqual([walk(kept), updated.sync.state.get()], [2, 'copied']);
+});

@@ -23,7 +23,8 @@ Seven fixed families, each with its details, in `page/explore/families.ts`.
   *Nature* and *Dormir* are the family itself, so they share one switch. An event without a tag is an « autre événement »;
   the *Événements* switch above the list stays apart.
 - **What a thing is comes first.** A walk over several days that is off stays hidden even with a beach on the way, and a concert for
-  families is a concert. Every trail race is an official one, so trail decides. Anything else it has counts only when it was raised above 3.
+  families is a concert. Every trail race is an official one, so trail decides. Anything else it has
+  counts only when it was raised above 3, by itself or with another family.
 - **« Tout » is never saved**, nor in the address. The settings are not touched, « back » does not change it, and the next opening of
   the site starts from the settings.
 - **The saved shape does not change**: `axes` and `off`, with the families as new keys, so the server needs nothing. A radar without
