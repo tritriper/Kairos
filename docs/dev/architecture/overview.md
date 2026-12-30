@@ -92,7 +92,7 @@ The map is in `page/map/`, on the same `Selection`:
 | `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
 | `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
 | `shown.ts`           | what is on the map: the selection or the favourites, and when each one is possible      |
-| `map-store.ts`       | what is chosen and where the map looked, to find both again after the page of an item   |
+| `map-store.ts`       | what is chosen and where one looks, for the map and *Relief*, also after an item's page |
 | `groups.ts`          | points that would overlap become one                                                    |
 | `labels.ts`          | where names find room, for *Horizon* and *Relief*; MapLibre does it for the map         |
 | `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |
@@ -109,6 +109,11 @@ share the sheet of the map, and what is chosen:
 | `relief.ts`, `model.ts`    | what goes over the model of the country, and where a position falls on the screen    |
 | `terrain.ts`               | the only file that knows three.js, loaded when *Relief* opens                        |
 | `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
+
+*Relief* and the map share a `Viewpoint`: the middle of the screen and a zoom of the web maps. Each one writes it only when
+someone moves it, so a view that could not follow all the way gives it back untouched. While nobody has moved, there is none:
+each view shows the whole area its own way. The favourites, spread over the country, always give one: *Relief* does not know
+them. `model.ts` converts it to the scale of the model.
 
 ## Without network
 

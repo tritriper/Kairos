@@ -1,6 +1,6 @@
+import type { View } from '../explore/address.ts';
 import type { Point } from '../explore/select.ts';
 import { createStore } from '../store.ts';
-import type { Camera } from './drawing.ts';
 
 export interface Chosen {
   /** What is at the point that was touched. */
@@ -20,11 +20,40 @@ export const chosenStore = createStore<Chosen>(NOTHING);
 export const choose = (touched: { ids?: string[]; point?: Point }) =>
   chosenStore.set({ ...NOTHING, asked: chosenStore.get().asked, ...touched });
 
-/** Where the map was looking, and for which area. Null `camera`: go to what was asked. */
-export const lastView: { area: string; camera: Camera | null } = { area: '', camera: null };
+/** Where *Carte* and *Relief* look: the middle of the screen, and a zoom of the usual web maps. */
+export interface Viewpoint {
+  center: Point;
+  zoom: number;
+}
+
+/** Shared by both views, for one area: all of it, until someone moves; or what was asked from its page. */
+export const lastView: { area: string; at: Viewpoint | 'area' | 'asked' } = { area: '', at: 'area' };
+
+/** Names an area. The position of the phone may tremble: it stays the same area. */
+export function areaKey({ spot, radius, onlyFavourites }: Pick<View, 'spot' | 'radius' | 'onlyFavourites'>, center: Point | null): string {
+  if (onlyFavourites) return 'favourites';
+  return center ? `${spot === 'here' ? 'here' : `${center.lat},${center.lon}`} ${radius}` : 'country';
+}
+
+/** Another area is first seen whole. Says if it is the same as before. */
+export function enterArea(area: string): boolean {
+  if (lastView.area === area) return true;
+  [lastView.area, lastView.at] = [area, 'area'];
+  return false;
+}
 
 /** For the page of an opportunity: the map will open on it. */
 export function openOn(id: string): void {
   chosenStore.set({ ids: [id], point: null, asked: id });
-  lastView.camera = null;
+  lastView.at = 'asked';
 }
+
+/** What the map has to open on, once: then it moves as usual. */
+export function takeAsked(): string | null {
+  if (lastView.at !== 'asked') return null;
+  lastView.at = 'area';
+  return chosenStore.get().asked;
+}
+
+/** Another area, seen from *Relief*: the map must not bring back what was asked or touched in the previous one. */
+export const forgetAsked = () => chosenStore.set({ ...NOTHING, ids: chosenStore.get().ids });

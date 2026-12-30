@@ -16,7 +16,7 @@ import type { Point, Selection } from '../explore/select.ts';
 import { instantText } from '../offline/texts.ts';
 import { useIsMaintainer } from '../person.ts';
 import { Drawing, type Scene } from './drawing.ts';
-import { choose, chosenStore, lastView, NOTHING } from './map-store.ts';
+import { areaKey, choose, chosenStore, enterArea, lastView, NOTHING, takeAsked } from './map-store.ts';
 import { Sheet } from './Sheet.tsx';
 import { favouritesOnMap, shownOnMap } from './shown.ts';
 import { StreetsSource, streetsStore } from './streets.ts';
@@ -51,7 +51,8 @@ interface Props {
 }
 
 /** The same opportunities as the list, on the streets and the relief of the country. Touching a point lists what is there. */
-export function MapView({ all, selection, view: { spot, radius, onlyFavourites }, center, now, range, onSpot, onOnlyFavourites }: Props) {
+export function MapView({ all, selection, view, center, now, range, onSpot, onOnlyFavourites }: Props) {
+  const { radius, onlyFavourites } = view;
   const chosen = chosenStore.use();
   const settings = { pathname: '/reglages', search: useLocation().search };
   const places = kept.places.use().items ?? NO_PLACES;
@@ -95,7 +96,6 @@ export function MapView({ all, selection, view: { spot, radius, onlyFavourites }
 
   const box = useRef<HTMLDivElement>(null);
   const drawing = useRef<Drawing>(null);
-  const isPlaced = useRef(false);
   const over = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!canDraw) return;
@@ -110,15 +110,13 @@ export function MapView({ all, selection, view: { spot, radius, onlyFavourites }
     });
     drawing.current = one;
     return () => {
-      lastView.camera = one.camera;
+      lastView.at = one.viewpoint;
       drawing.current = null;
-      isPlaced.current = false;
       one.remove();
     };
   }, [canDraw]);
 
-  const around = center ? `${spot === 'here' ? 'here' : `${center.lat},${center.lon}`} ${radius}` : 'country';
-  const area = onlyFavourites ? 'favourites' : around;
+  const area = areaKey(view, center);
   useEffect(() => drawing.current?.show(scene), [scene]);
   // Newer streets may have replaced the ones this page knows.
   useEffect(() => {
@@ -128,15 +126,12 @@ export function MapView({ all, selection, view: { spot, radius, onlyFavourites }
   useEffect(() => {
     const one = drawing.current;
     if (!one) return;
-    const { camera } = lastView;
-    const { asked } = chosenStore.get();
+    const asked = takeAsked();
+    const isSame = enterArea(area);
     one.goHome();
-    if (isPlaced.current) chosenStore.set(NOTHING);
-    else if (camera && lastView.area === area) one.camera = camera;
-    else if (!camera && asked) one.goTo(asked, over.current!.offsetHeight);
-    else chosenStore.set(NOTHING);
-    lastView.area = area;
-    isPlaced.current = true;
+    if (asked) one.goTo(asked, over.current!.offsetHeight);
+    else if (!isSame) chosenStore.set(NOTHING);
+    else if (typeof lastView.at === 'object') one.viewpoint = lastView.at;
   }, [area]);
   useEffect(() => {
     // The effect above may just have dropped it.

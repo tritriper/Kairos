@@ -3,7 +3,7 @@ import {
   Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, Scene, Shape, ShapeGeometry, Vector2, WebGLRenderer,
 } from 'three';
 import type { Model } from '../../shared/map.ts';
-import { vertexOf, type Projection } from './model.ts';
+import { vertexOf, type Projection, type Size } from './model.ts';
 
 const LIGHT = { sea: '#a6dcec', shelves: ['#d3f1f2', '#bde7ef'], cliff: '#c79a5c', ground: ['#4fb3d6', '#a3c86c', '#69a65c', '#c3c76f', '#dcb865', '#ab9887', '#ffffff'], ambient: 0.6, sun: 0.56 };
 const DARK = { sea: '#0c2a3b', shelves: ['#184a5c', '#113a4c'], cliff: '#4b4438', ground: ['#1d7496', '#3f7358', '#2c5f55', '#5b7a5c', '#7d7a59', '#6d7182', '#dfeaf2'], ambient: 0.5, sun: 0.6 };
@@ -86,7 +86,7 @@ export class Terrain {
   }
 
   /** Same projection as the marks drawn over it. */
-  render({ width, height }: { width: number; height: number }, { scale, target: [x, y, z], middle, camera: { turn, tilt } }: Projection): void {
+  render({ width, height }: Size, { middle, camera: { turn, tilt, at: [x, y, z], scale } }: Projection): void {
     const ratio = Math.min(2, devicePixelRatio);
     if (this.#size !== `${width} ${height} ${ratio}`) {
       this.#renderer.setPixelRatio(ratio);

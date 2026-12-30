@@ -1,11 +1,11 @@
-import type { Found } from '../explore/select.ts';
+import type { Found, Point } from '../explore/select.ts';
 import { dayParts, dayText } from '../explore/texts.ts';
 import { groupClose, type Pixel } from '../map/groups.ts';
 import type { Brush } from './brush.ts';
 import { stepOf } from './depth.ts';
 import type { Happening } from './days.ts';
 import { LOOKS } from './look.ts';
-import { toModel, spread, type Position, type Projection } from './model.ts';
+import { toModel, spread, type HeightAt, type Position, type Projection } from './model.ts';
 import { kmText, weightOf, type Scene } from './scene.ts';
 
 /** Beyond, badges that would touch become one. */
@@ -20,17 +20,18 @@ interface Badge extends Pixel {
 }
 
 /** What goes over the model: circles of distance, and each thing with its day written in it. */
-export function drawRelief(brush: Brush, scene: Scene, projection: Projection, heightAt: (x: number, y: number) => number): void {
+export function drawRelief(brush: Brush, scene: Scene, projection: Projection, heightAt: HeightAt): void {
   const { colors } = brush;
   const { area, days } = scene;
   const [today, last] = [days[0]!, days.at(-1)!];
-  const { toScreen, target } = projection;
-  if (area) drawCircles(brush, target, area.radius, projection);
-
-  const where = ({ opportunity: { place } }: Found) => {
-    const [x, y] = toModel(place);
-    return toScreen([x, y, heightAt(x, y)]);
+  const { toScreen } = projection;
+  const onGround = (point: Point): Position => {
+    const [x, y] = toModel(point);
+    return [x, y, heightAt(x, y)];
   };
+  if (area) drawCircles(brush, onGround(area), area.radius, projection);
+
+  const where = ({ opportunity: { place } }: Found) => toScreen(onGround(place));
   const isInView = ({ at: { x, y } }: { at: Pixel }) => x > -10 && x < brush.width + 10 && y > -10 && y < brush.height + 10;
 
   const always = scene.always.map((item) => ({ item, at: where(item.found) })).filter(isInView);
@@ -63,7 +64,7 @@ export function drawRelief(brush: Brush, scene: Scene, projection: Projection, h
     dot(brush, from, 2);
   }
   // Under the marks: many things are placed at the centre of their town.
-  if (area) dot(brush, toScreen(target), 5);
+  if (area) dot(brush, toScreen(onGround(area)), 5);
   for (const badge of badges.toReversed()) drawBadge(brush, badge, today);
   brush.writeNames(area ? 12 : 9);
 }
@@ -90,10 +91,10 @@ function drawBadge(brush: Brush, { x, y, items }: Badge, today: string): void {
   brush.name({ x, y, ids, name: items.length > 1 ? `${name} +${items.length - 1}` : name, tail, gap: r, weight: rank(best, today) });
 }
 
-function drawCircles(brush: Brush, target: Position, radius: number, { toScreen, camera }: Projection): void {
+function drawCircles(brush: Brush, center: Position, radius: number, { toScreen, camera }: Projection): void {
   const { colors } = brush;
   const at = (angle: number, km: number) =>
-    toScreen([target[0] + (Math.cos(angle) * km) / 10, target[1] + (Math.sin(angle) * km) / 10, target[2]]);
+    toScreen([center[0] + (Math.cos(angle) * km) / 10, center[1] + (Math.sin(angle) * km) / 10, center[2]]);
   const step = stepOf(radius);
   const circles = Array.from({ length: Math.floor(radius / step) }, (_, index) => (index + 1) * step);
   if (circles.at(-1) !== radius) circles.push(radius);
