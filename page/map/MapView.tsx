@@ -16,7 +16,7 @@ import type { Point, Selection } from '../explore/select.ts';
 import { instantText } from '../offline/texts.ts';
 import { useIsMaintainer } from '../person.ts';
 import { Drawing, type Scene } from './drawing.ts';
-import { areaKey, choose, chosenStore, enterArea, lastView, NOTHING } from './map-store.ts';
+import { areaKey, choose, chosenStore, enterArea, lastView, NOTHING, takeAsked } from './map-store.ts';
 import { Sheet } from './Sheet.tsx';
 import { favouritesOnMap, shownOnMap } from './shown.ts';
 import { StreetsSource, streetsStore } from './streets.ts';
@@ -126,11 +126,10 @@ export function MapView({ all, selection, view, center, now, range, onSpot, onOn
   useEffect(() => {
     const one = drawing.current;
     if (!one) return;
-    const { asked } = chosenStore.get();
-    const isAsked = lastView.at === 'asked';
+    const asked = takeAsked();
     const isSame = enterArea(area);
     one.goHome();
-    if (isAsked && asked) one.goTo(asked, over.current!.offsetHeight);
+    if (asked) one.goTo(asked, over.current!.offsetHeight);
     else if (!isSame) chosenStore.set(NOTHING);
     else if (typeof lastView.at === 'object') one.viewpoint = lastView.at;
   }, [area]);

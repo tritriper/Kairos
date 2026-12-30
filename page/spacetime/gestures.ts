@@ -39,6 +39,9 @@ export function listen(element: HTMLElement, { onTouch, onDrag, onPinch, onTurn,
     const [x, y] = [b.x - a.x, b.y - a.y];
     return { middle: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, gap: Math.max(1, Math.hypot(x, y)), angle: Math.atan2(y, x) };
   };
+  const startTwo = () => {
+    [starts, doing, turned] = [new Map(fingers), null, 0];
+  };
   const intent = (): typeof doing => {
     const ways = [...fingers].map(([id, { x, y }]) => ({ x: x - starts.get(id)!.x, y: y - starts.get(id)!.y }));
     const lengths = ways.map(({ x, y }) => Math.hypot(x, y));
@@ -69,7 +72,7 @@ export function listen(element: HTMLElement, { onTouch, onDrag, onPinch, onTurn,
     element.setPointerCapture(event.pointerId);
     fingers.set(event.pointerId, at(event));
     if (fingers.size === 1) [start, along] = [at(event), null];
-    if (fingers.size === 2) [starts, doing, turned] = [new Map(fingers), null, 0];
+    if (fingers.size === 2) startTwo();
     isTurning = event.button === 2 || event.ctrlKey;
     isTouch = fingers.size === 1 && event.button !== 2;
   });
@@ -95,7 +98,10 @@ export function listen(element: HTMLElement, { onTouch, onDrag, onPinch, onTurn,
     onDrag(move, along);
   });
   const lift = (event: PointerEvent) => {
-    if (!fingers.delete(event.pointerId) || fingers.size > 0) return;
+    if (!fingers.delete(event.pointerId)) return;
+    // Of three fingers, two others may be left.
+    if (fingers.size === 2) startTwo();
+    if (fingers.size > 0) return;
     if (event.type === 'pointercancel') isTouch = false;
     if (!isTouch) onEnd();
   };

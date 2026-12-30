@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areaKey, chosenStore, enterArea, lastView, openOn } from './map-store.ts';
+import { areaKey, enterArea, lastView, openOn, takeAsked } from './map-store.ts';
 
 const WANAKA = { lat: -44.7, lon: 169.13 };
 
@@ -25,6 +25,7 @@ test('a phone that trembles stays in the same area', () => {
 test('the map opens on what its page asked, not where one looked', () => {
   lastView.at = { center: WANAKA, zoom: 9 };
   openOn('race:1');
-  assert.equal(lastView.at, 'asked');
-  assert.equal(chosenStore.get().asked, 'race:1');
+  assert.equal(takeAsked(), 'race:1');
+  assert.equal(takeAsked(), null, 'only once: the next area is shown whole');
+  assert.equal(lastView.at, 'area');
 });

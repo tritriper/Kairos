@@ -84,3 +84,16 @@ test('the right button of a mouse turns, and touches nothing', () => {
   send('pointerup', 1, [140, 120], { button: 2 });
   assert.deepEqual([asked.turn, asked.drag, asked.touches], [{ x: 40, y: 20 }, { x: 0, y: 0 }, 0]);
 });
+
+test('a finger lifted among three leaves two that still zoom', () => {
+  const { asked, send } = canvas();
+  send('pointerdown', 1, [100, 200]);
+  send('pointerdown', 2, [200, 200]);
+  send('pointerdown', 3, [300, 200]);
+  send('pointerup', 1, [100, 200]);
+  for (let i = 1; i <= 10; i += 1) {
+    send('pointermove', 2, [200 - 5 * i, 200]);
+    send('pointermove', 3, [300 + 5 * i, 200]);
+  }
+  assert.ok(asked.pinches.reduce((all, move) => all * move.factor, 1) > 1.5);
+});

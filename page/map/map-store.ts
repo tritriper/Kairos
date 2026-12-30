@@ -47,3 +47,10 @@ export function openOn(id: string): void {
   chosenStore.set({ ids: [id], point: null, asked: id });
   lastView.at = 'asked';
 }
+
+/** What the map has to open on, once: then it moves as usual. */
+export function takeAsked(): string | null {
+  if (lastView.at !== 'asked') return null;
+  lastView.at = 'area';
+  return chosenStore.get().asked;
+}
