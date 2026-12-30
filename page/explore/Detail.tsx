@@ -12,7 +12,7 @@ import { writeView } from './address.ts';
 import { Credit } from './Credit.tsx';
 import { dayOf, lastMinuteOf, type Slot } from './days.ts';
 import { byAnyId, linksOf, type Idea } from './ideas.ts';
-import { hasWantedTag, isOn, mainAxis } from './interests.ts';
+import { mainAxis } from './interests.ts';
 import { interestsStore } from './interests-store.ts';
 import { Lead } from './Lead.tsx';
 import { geoUrl, mapsUrl } from './links.ts';
@@ -100,7 +100,7 @@ function Sheet({ opportunity: o, all }: { opportunity: Idea; all: Idea[] }) {
           <Icon name="navigate" />
         </a>
       </div>
-      <p className="quiet">{whyText(found, !isOn(interests, o.type) || !hasWantedTag(interests, o))}</p>
+      <p className="quiet">{whyText(found)}</p>
 
       {o.summary && <About text={o.summary} />}
       <When opportunity={o} now={now} />

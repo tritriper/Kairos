@@ -46,7 +46,7 @@ Les tokens sont chiffrés dans la base du serveur. La clé de chiffrement est un
 ## 3. Décisions
 - ✔ Par défaut : position et date/heure actuelles. On peut choisir n'importe quel lieu et n'importe quelle plage de temps.
 - ✔ Rayon de 30 km par défaut, réglable.
-- ✔ Chacun règle l'importance de ses centres d'intérêt sur un **schéma araignée** : niveaux de 1 à 5, 10 tags à la fois au maximum. On essaie, et on revient en arrière si ça ne convient pas.
+- ✔ Chacun règle l'importance de ses centres d'intérêt sur un **schéma araignée** : niveaux de 1 à 5, sept familles fixes dont les détails suivent le niveau, sauf s'ils sont réglés à part, et un bouton « Tout » (décidé le 30/12/2026, [ADR 0023](../../docs/adr/0023-interest-families.md)).
 - ✔ Chaque type s'active ou se désactive d'un geste, depuis la liste.
 - ✔ Aucune limite de quantité : tout ce qui entre dans le lieu et la plage choisis apparaît. Le réglage trie, il ne cache pas, sauf ce qui est coupé ou au niveau 1 (demande du 29/12/2026).
 - ✔ Chaque info affichée porte le nom du site d'où elle vient et le lien vers sa page.
@@ -120,7 +120,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 
 **Sur une semaine** : ✔ on montre d'abord ce qui est intéressant et important pour la personne, pas les jours dans l'ordre. ➜ Le résumé en tête, puis ce qui est daté, trié par score, avec le jour bien visible. Ensuite, une seule fois, ce qui est toujours là (randos, musées).
 
-**L'araignée** : tags plus fins que les types ✔, par exemple course officielle et course sociale. ➜ Au doigt, toucher ou glisser n'importe où dans le secteur d'un tag cale le point sur le niveau le plus proche. ➜ Toucher le nom d'un tag le désactive ou le réactive, son niveau est gardé. ✔ Le niveau 1 le désactive aussi. ➜ La liste se réordonne aussitôt. Souhait du mainteneur : enregistrer plusieurs répartitions (« mode trail », « mode sortie ») ; ➜ une seule dans la première version, les profils juste après.
+**L'araignée** : tags plus fins que les types ✔, par exemple course officielle et course sociale. ➜ Au doigt, toucher ou glisser n'importe où dans le secteur d'une famille cale le point sur le niveau le plus proche. ✔ Toucher le nom d'une famille ouvre ses détails. ➜ Le cercle barré la coupe ou la remet, son niveau est gardé. ✔ Le niveau 1 la coupe aussi. ✔ « Tout » montre tout ; éteint, les réglages sont comme avant. ➜ La liste se réordonne aussitôt. Souhait du mainteneur : enregistrer plusieurs répartitions (« mode trail », « mode sortie ») ; ➜ une seule dans la première version, les profils juste après.
 
 ## 7. Pages et liens ➜
 | Page | Rôle | Mène à |
@@ -128,7 +128,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 | Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, Réglages |
 | Lieu et moment (panneau) | Choisir où et sur quelle plage. Raccourcis : aujourd'hui, demain, ce week-end, cette semaine ; sinon du … au …, avec des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
-| Mes intérêts (panneau) | L'araignée : tags, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
+| Mes intérêts (panneau) | L'araignée : familles, détails, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes. ✔ Export des favoris vers Google My Maps, à la main (30/12/2026) | Fiche, Carte |
 | Réglages | Sources et Personnes pour le mainteneur, puis l'état : prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Sources, Personnes, Explorer |
 | Sources (mainteneur) | Section 2 | Réglages |
@@ -259,7 +259,7 @@ Commun
 8. Un favori survit à un redémarrage et se retrouve après réinstallation.
 9. Le serveur coupé, l'app continue de marcher.
 10. Sans code personnel, aucune donnée n'est accessible. Deux personnes ont chacune leurs favoris et leur araignée.
-11. L'araignée avec 10 tags se règle au doigt sur un téléphone, sans zoomer et sans toucher le mauvais tag.
+11. L'araignée des sept familles se règle au doigt sur un téléphone, sans zoomer et sans toucher la mauvaise famille.
 12. Le nombre d'éléments de la liste correspond au résumé : rien n'est caché.
 13. Sans réseau, je trouve une ville par son nom.
 14. Un même festival venu de deux sources n'apparaît qu'une fois, avec les deux liens.

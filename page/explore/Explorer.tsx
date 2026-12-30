@@ -12,8 +12,8 @@ import { RADIUSES, type Display, type Panel, type View } from './address.ts';
 import { Credit } from './Credit.tsx';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
-import { isOn, toggle } from './interests.ts';
-import { interestsStore } from './interests-store.ts';
+import { DEFAULT_INTERESTS, isOn, toggle, type Interests } from './interests.ts';
+import { everythingStore, interestsStore } from './interests-store.ts';
 import { InterestsPanel } from './InterestsPanel.tsx';
 import { SHORTCUTS, type Shortcut } from './moment.ts';
 import { entryOf, likedKeys } from './notebook.ts';
@@ -44,11 +44,13 @@ const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jou
 /** Home: what there is to do, around a place, during a range. */
 export function Explorer() {
   const all = useIdeas();
-  const interests = interestsStore.use();
+  const mine = interestsStore.use();
   const notebook = notebookStore.use();
   const runsSources = useIsMaintainer();
   const { view, change, here, center, now, range } = useView();
   const { spot, radius, moment } = view;
+  const everything = everythingStore.use();
+  const interests = everything ? DEFAULT_INTERESTS : mine;
   const { search } = useLocation();
 
   const liked = useMemo(() => likedKeys(notebook, all), [notebook, all]);
@@ -80,6 +82,14 @@ export function Explorer() {
     'aria-expanded': view.panel === panel,
     onClick: () => change({ panel: view.panel === panel ? null : panel }),
   });
+
+  // What is touched must be seen at once: it ends « Tout ».
+  const setInterests = (changed: Interests) => {
+    if (changed !== mine) interestsStore.set(changed);
+    everythingStore.set(false);
+  };
+  // With « Tout », each type is shown as on: touching one turns it off, even if it already was.
+  const toggleType = (type: OpportunityType) => setInterests(everything && !isOn(mine, type) ? mine : toggle(mine, type));
 
   const { display } = view;
   const isList = display === 'list';
@@ -173,7 +183,7 @@ export function Explorer() {
                   {types.map((type) => {
                     const count = selection.counts.get(type)!;
                     return (
-                      <button key={type} aria-pressed={isOn(interests, type)} onClick={() => interestsStore.set(toggle(interests, type))}>
+                      <button key={type} aria-pressed={isOn(interests, type)} onClick={() => toggleType(type)}>
                         <b>{count}<TypeIcon type={type} /></b> {typeText(type, count)}
                       </button>
                     );
@@ -184,18 +194,19 @@ export function Explorer() {
                   {...toggler('interests')}
                 >
                   <RadarIcon interests={interests} />
-                  {view.panel === 'interests' ? 'Fermer' : 'Intérêts'}
+                  {view.panel === 'interests' ? 'Fermer' : everything ? 'Tout' : 'Intérêts'}
                 </button>
               </div>
             )}
             {view.panel === 'interests' && !isOnFavourites && (
-              <InterestsPanel interests={interests} onChange={interestsStore.set} />
+              <InterestsPanel interests={mine} onChange={setInterests} everything={everything} onEverything={everythingStore.set} />
             )}
             {total === 0 && !isOnFavourites && (
               <p className="notice">
                 {all.length === 0 ? <span>Aucune donnée pour l’instant. {runsSources && <Link to="/sources">Active une source ou importe un fichier</Link>}</span>
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
+                {hidden > 0 && <button className="link" onClick={() => everythingStore.set(true)}>Tout voir</button>}
                 {wider && (
                   <button className="link" onClick={() => changeFromTitle(wider.radius === null ? { spot: 'country' } : { radius: wider.radius })}>
                     Voir {wider.radius === null ? 'tout le pays' : `à ${wider.radius} km`} ({wider.count.toLocaleString('fr')})

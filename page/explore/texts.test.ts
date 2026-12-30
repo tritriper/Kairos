@@ -53,15 +53,15 @@ test('the reason names the radar, the dates and the distance', () => {
     'Festival 5/5, seulement ces dates, intérêt noté 4/5, à 4,2 km',
   );
   assert.equal(
-    whyText({ ...base, opportunity: thing({ tags: ['beach'] }), axis: null, rarity: 0, km: null, isLiked: true }),
-    'Plage 3/5 par défaut, ressemble à un favori',
+    whyText({ ...base, opportunity: thing({ tags: ['beach'] }), axis: { key: 'beach', level: 3 }, rarity: 0, km: null, isLiked: true }),
+    'Plage 3/5, ressemble à un favori',
   );
   const long = whyText({ ...base, opportunity: festival, axis: null, rarity: 1, km: null });
   assert.match(long, /sur une longue période/);
   const market = thing({ time: { kind: 'recurring', hours: 'Sa 08:00-12:00' } });
   assert.match(whyText({ ...base, opportunity: market, axis: null, rarity: 1, km: null }), /certains jours seulement/);
   const inTown = thing({ place: { exact: false } });
-  assert.equal(whyText({ ...base, opportunity: inTown, axis: null, rarity: 0, km: 2.8 }, true), 'coupé dans tes intérêts, à env. 2,8 km');
+  assert.equal(whyText({ ...base, opportunity: inTown, axis: null, rarity: 0, km: 2.8 }), 'coupé dans tes intérêts, à env. 2,8 km');
 });
 
 test('warnings: an unknown hour, a reopening, but not for what starts with its first session', () => {

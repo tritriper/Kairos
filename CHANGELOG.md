@@ -8,8 +8,15 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ### Added
 
+- *Tout*, beside the radar: shows everything whatever the interests, and gives them back as they were once turned off.
 - *Mes favoris*, the star on the map: only your favourites, wherever they are and whatever the dates and the interests, without network too.
 - *Exporter*, in the *Carnet*: your favourites in a file for Google My Maps, that updates the same map the next times without doubles.
+
+### Changed
+
+- The radar has seven families instead of 10 interests at most. Touch the name of one for its details: each follows its family, unless you set it apart. The levels already set are kept.
+- *Marché*, *Musée* and *Marcher* alone decide for their own: turning *Manger et boire* off no longer hides the farmers' markets.
+- To turn an interest off, slide it to the centre or touch the crossed circle; touching a name now opens its details.
 
 ## [0.3.0] - 2026-12-29
 

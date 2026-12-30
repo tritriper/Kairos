@@ -78,11 +78,18 @@ Pour l'itinéraire, touche **la flèche** de la fiche.
 
 Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
 
-- **Araignée** : pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. À 1, l'intérêt est coupé : ce qui n'a
-  que lui sort de la liste. **Rando** à 1 enlève toutes les randos. Pour les garder en bas de liste, choisis 2.
-- **Toucher un nom** le coupe aussi, en gardant son niveau. Le toucher encore le remet, à 3 s'il était à 1.
-- **Crans** : la même chose avec des boutons.
-- **Choisir** : les intérêts à mettre sur l'araignée, de 3 à 10.
+- **Araignée** : sept familles. Pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. À 1, la famille est
+  coupée : **Marcher** à 1 enlève toutes les randos. Pour les garder en bas de liste, choisis 2.
+- **Toucher un nom** ouvre ses détails. Chacun suit sa famille, sauf si tu lui donnes un autre niveau : par exemple « Musique et
+  fêtes » à 3, mais « Musique électronique » à 5. Un petit rond vide sur l'araignée le rappelle. Pour qu'il suive de nouveau,
+  remets-le au niveau de la famille, ou touche **Tout remettre avec la famille**.
+- **Le cercle barré** coupe une famille ou un détail en gardant son niveau. Le toucher encore le remet. Une famille coupée coupe
+  tous ses détails ; y rallumer un seul détail laisse les autres coupés.
+- **Crans** : la même chose avec des boutons, toutes les familles l'une sous l'autre.
+- **Tout** : montre tout, sans tenir compte de l'araignée. Touche-le encore et tes réglages sont comme avant. Toucher un réglage
+  l'éteint aussi, et il est éteint quand tu rouvres le site.
+
+Un événement reste affiché tant qu'une de ses étiquettes t'intéresse : un festival avec un concert reste là si seul « Concert » est coupé.
 
 L'ordre additionne le niveau de l'intérêt, la rareté, la proximité et la note quand il y en a une. Ce qui ressemble à un
 favori gagne un demi-point. Tes réglages sont copiés sur le serveur,
