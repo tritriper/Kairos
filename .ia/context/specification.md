@@ -129,7 +129,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 | Lieu et moment (panneau) | Choisir où et sur quelle plage. Raccourcis : aujourd'hui, demain, ce week-end, cette semaine ; sinon du … au …, avec des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
 | Mes intérêts (panneau) | L'araignée : tags, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
-| Carnet | Ce que je garde : favoris, faits, notes | Fiche |
+| Carnet | Ce que je garde : favoris, faits, notes. ✔ Export des favoris vers Google My Maps, à la main (30/12/2026) | Fiche, Carte |
 | Réglages | Sources et Personnes pour le mainteneur, puis l'état : prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Sources, Personnes, Explorer |
 | Sources (mainteneur) | Section 2 | Réglages |
 | Personnes (mainteneur) | Donner un code à chacun, le retirer | Réglages |
@@ -137,6 +137,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 - Changer de vue garde le lieu, le moment, les filtres et la sélection.
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.
 - Les vues pas encore construites n'apparaissent pas.
+- ✔ Un filtre « Favoris » sur la carte (30/12/2026). ➜ Il montre tous les favoris, même hors du lieu, des dates ou des intérêts choisis.
 - ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les quatre vues, Personnes, Sources.
 
 Contenu d'Explorer, première version :
