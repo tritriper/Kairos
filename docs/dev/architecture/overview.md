@@ -68,6 +68,7 @@ only draw.
 | `families.ts`      | the seven families of the radar, and where each tag and type goes                       |
 | `interests.ts`     | the levels of the radar and what is turned off                                          |
 | `notebook.ts`      | favourites, done and notes                                                              |
+| `export.ts`        | the favourites as a CSV file for Google My Maps                                         |
 
 What a person keeps (notebook, radar) is read and written on the phone, under a key of their own:
 
@@ -89,7 +90,7 @@ The map is in `page/map/`, on the same `Selection`:
 | `style.ts`           | the colours, the widths and the names of the map, from the ground to the labels         |
 | `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
 | `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
-| `shown.ts`           | what is on the map, and what is too late today or only there because it was asked for   |
+| `shown.ts`           | what is on the map: the selection or the favourites, and when each one is possible      |
 | `map-store.ts`       | what is chosen and where the map looked, to find both again after the page of an item   |
 | `groups.ts`          | points that would overlap become one                                                    |
 | `labels.ts`          | where names find room, for *Horizon* and *Relief*; MapLibre does it for the map         |

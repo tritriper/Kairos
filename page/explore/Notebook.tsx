@@ -4,6 +4,7 @@ import { useIdeas } from '../data.tsx';
 import { Icon, IconButton } from '../Icon.tsx';
 import { Credit } from './Credit.tsx';
 import { dayOf, firstMinute } from './days.ts';
+import { ExportFavourites } from './ExportFavourites.tsx';
 import type { Idea } from './ideas.ts';
 import { pages, write, type Page } from './notebook.ts';
 import { notebookStore, notebookSync } from './notebook-store.ts';
@@ -22,7 +23,7 @@ export function Notebook() {
   const all = useIdeas();
   const notebook = notebookStore.use();
   const isCopied = notebookSync.state.use() === 'copied';
-  const { center, now } = useView();
+  const { view, center, now } = useView();
   const byPage = pages(notebook, all);
   const shown = Object.values(byPage).flat().flatMap(({ idea }) => idea ?? []);
   const isEmpty = Object.values(byPage).every((entries) => entries.length === 0);
@@ -34,6 +35,7 @@ export function Notebook() {
       </header>
       <main className="explorer">
         {isEmpty && <p className="notice">Rien ici pour l’instant. Ouvre une fiche, puis touche l’étoile (favori) ou la coche (fait), ou écris une note.</p>}
+        <ExportFavourites notebook={notebook} all={all} view={view} now={now} />
         {Object.entries(PAGES).map(([key, { title, icon }]) => {
           const entries = byPage[key as keyof typeof PAGES];
           if (entries.length === 0) return null;

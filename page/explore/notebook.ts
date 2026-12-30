@@ -23,7 +23,8 @@ export function readNotebook(saved: unknown): Notebook {
 
 type Kept = Pick<Idea, 'id' | 'name' | 'others'>;
 
-const keptIds = (notebook: Notebook, idea: Kept) => idsOf(idea).filter((id) => notebook[id]);
+/** The identifiers an idea was kept under. */
+export const keptIds = (notebook: Notebook, idea: Kept) => idsOf(idea).filter((id) => notebook[id]);
 
 /** What the person keeps about an idea, whichever of its sources it was kept under. */
 export function entryOf(notebook: Notebook, idea: Kept): Entry | undefined {
@@ -92,7 +93,10 @@ export function pages(notebook: Notebook, all: Idea[]): Record<'favourites' | 'd
 /** What an opportunity is, in one word: its first tag, or its type. */
 export const mainKey = (o: Pick<Opportunity, 'tags' | 'type'>): InterestKey => o.tags[0] ?? o.type;
 
+/** Everything with a star, done or not, that a source still gives. */
+export const favouritesOf = (notebook: Notebook, all: Idea[]) => all.filter((idea) => entryOf(notebook, idea)?.favourite);
+
 /** The main tag of each favourite: what looks like them gets a little bonus. */
 export function likedKeys(notebook: Notebook, all: Idea[]): Set<InterestKey> {
-  return new Set(all.filter((idea) => entryOf(notebook, idea)?.favourite).map(mainKey));
+  return new Set(favouritesOf(notebook, all).map(mainKey));
 }

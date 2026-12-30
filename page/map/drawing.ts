@@ -58,6 +58,8 @@ export interface Scene {
   pins: Pin[];
   /** The place around which to look, and how far. Null: the whole country. */
   area: (Point & { radius: number }) | null;
+  /** What to show first instead of the area. Null: the area. */
+  spread: Point[] | null;
   chosen: { ids: Set<string>; point: Point | null };
   places: PlaceName[];
   tiles: Tile[];
@@ -211,18 +213,24 @@ export class Drawing {
     } else if (scene.areStreetsMissing !== old.areStreetsMissing) this.#showWhatIsMissing();
     if (scene.places !== old?.places) this.#fillTowns();
     if (scene.pins !== old?.pins || scene.tracks !== old.tracks || scene.chosen !== old.chosen) this.#fillTracks();
-    if (scene.area !== old?.area || scene.chosen !== old?.chosen) this.#drawArea();
+    if (scene.area !== old?.area || scene.spread !== old?.spread || scene.chosen !== old?.chosen) this.#drawArea();
     this.#drawMarks();
   }
 
-  /** Shows the whole area. */
+  /** Shows the whole area, or everything that is spread over the country. */
   goHome(isSmooth = false): void {
-    const area = this.#scene?.area;
+    const { area, spread } = this.#scene ?? {};
     this.#map.stop();
-    const camera = this.#map.cameraForBounds(area ? around(area, area.radius) : COUNTRY, { padding: 6 });
+    const bounds = new LngLatBounds();
+    for (const point of spread ?? []) bounds.extend(around(point, SURROUNDINGS.relief));
+    if (bounds.isEmpty()) bounds.extend(area && !spread ? around(area, area.radius) : COUNTRY);
+    const fit = (bottom: number) => this.#map.cameraForBounds(bounds, { padding: { left: 6, top: 6, right: 6, bottom } });
+    // The buttons would hide the southernmost ones, unless the screen is too small to leave them room.
+    const roomy = spread ? fit(60) : undefined;
+    const camera = roomy?.zoom !== undefined && roomy.zoom >= MIN_ZOOM ? roomy : fit(6);
     // No room yet to draw in.
     if (!camera?.center || camera.zoom === undefined) return;
-    this.#home = { center: LngLat.convert(camera.center), zoom: camera.zoom };
+    this.#home = { center: LngLat.convert(camera.center), zoom: Math.max(MIN_ZOOM, camera.zoom) };
     if (isSmooth) this.#map.easeTo({ ...this.#home, duration: 500 });
     else this.#map.jumpTo(this.#home);
     this.#listener.onMove(false);
@@ -317,10 +325,10 @@ export class Drawing {
   }
 
   #drawArea(): void {
-    const { area, chosen } = this.#scene!;
+    const { area, spread, chosen } = this.#scene!;
     for (const mark of this.#areaMarks) mark.remove();
     this.#areaMarks = [];
-    this.#fill('radius', area ? [circle(area, area.radius)] : []);
+    this.#fill('radius', area && !spread ? [circle(area, area.radius)] : []);
     if (area) this.#areaMarks.push(this.#put(toLngLat(area), span('center')));
     if (chosen.point) this.#areaMarks.push(this.#put(toLngLat(chosen.point), span('point')));
   }

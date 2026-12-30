@@ -93,6 +93,8 @@ export function Explorer() {
 
   const { display } = view;
   const isList = display === 'list';
+  /** The favourites leave aside the types and the interests: so does the page. */
+  const isOnFavourites = display === 'map' && view.onlyFavourites;
   const show = (chosen: Display) => {
     change({ display: chosen });
     window.scrollTo(0, 0);
@@ -173,31 +175,33 @@ export function Explorer() {
             {!isSearching && <IconButton icon="refresh" label="Réessayer" onClick={() => locate()} />}
           </p>
         )}
-        {!isSearching && (
+        {(!isSearching || isOnFavourites) && (
           <>
-            <div className="summary-row">
-              <div className="types" role="group" aria-label={`${total} idées, par type`}>
-                {types.map((type) => {
-                  const count = selection.counts.get(type)!;
-                  return (
-                    <button key={type} aria-pressed={isOn(interests, type)} onClick={() => toggleType(type)}>
-                      <b>{count}<TypeIcon type={type} /></b> {typeText(type, count)}
-                    </button>
-                  );
-                })}
+            {!isOnFavourites && (
+              <div className="summary-row">
+                <div className="types" role="group" aria-label={`${total} idées, par type`}>
+                  {types.map((type) => {
+                    const count = selection.counts.get(type)!;
+                    return (
+                      <button key={type} aria-pressed={isOn(interests, type)} onClick={() => toggleType(type)}>
+                        <b>{count}<TypeIcon type={type} /></b> {typeText(type, count)}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  className="open-interests"
+                  {...toggler('interests')}
+                >
+                  <RadarIcon interests={interests} />
+                  {view.panel === 'interests' ? 'Fermer' : everything ? 'Tout' : 'Intérêts'}
+                </button>
               </div>
-              <button
-                className="open-interests"
-                {...toggler('interests')}
-              >
-                <RadarIcon interests={interests} />
-                {view.panel === 'interests' ? 'Fermer' : everything ? 'Tout' : 'Intérêts'}
-              </button>
-            </div>
-            {view.panel === 'interests' && (
+            )}
+            {view.panel === 'interests' && !isOnFavourites && (
               <InterestsPanel interests={mine} onChange={setInterests} everything={everything} onEverything={everythingStore.set} />
             )}
-            {total === 0 && (
+            {total === 0 && !isOnFavourites && (
               <p className="notice">
                 {all.length === 0 ? <span>Aucune donnée pour l’instant. {runsSources && <Link to="/sources">Active une source ou importe un fichier</Link>}</span>
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
@@ -214,6 +218,7 @@ export function Explorer() {
               <MapView
                 all={all} selection={selection} view={view} center={center} now={now} range={range}
                 onSpot={(chosen) => change({ spot: chosen, panel: null })}
+                onOnlyFavourites={(onlyFavourites) => change({ onlyFavourites }, { replace: true })}
               />
             )}
             {(display === 'horizon' || display === 'relief') && (
