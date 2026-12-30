@@ -3,20 +3,22 @@ import './map.css';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useLocation } from 'react-router';
-import type { Opportunity } from '../../shared/opportunity.ts';
 import type { PlaceName } from '../../shared/place-name.ts';
 import type { Tile, Track } from '../../shared/map.ts';
 import { kept } from '../data.tsx';
 import { IconButton } from '../Icon.tsx';
 import type { Spot, View } from '../explore/address.ts';
 import type { Range } from '../explore/days.ts';
+import type { Idea } from '../explore/ideas.ts';
+import { favouritesOf } from '../explore/notebook.ts';
+import { notebookStore } from '../explore/notebook-store.ts';
 import type { Point, Selection } from '../explore/select.ts';
 import { instantText } from '../offline/texts.ts';
 import { useIsMaintainer } from '../person.ts';
 import { Drawing, type Scene } from './drawing.ts';
 import { areaKey, choose, chosenStore, enterArea, lastView, NOTHING } from './map-store.ts';
 import { Sheet } from './Sheet.tsx';
-import { shownOnMap } from './shown.ts';
+import { favouritesOnMap, shownOnMap } from './shown.ts';
 import { StreetsSource, streetsStore } from './streets.ts';
 
 const NO_PLACES: PlaceName[] = [];
@@ -38,17 +40,19 @@ function hasWebGl(): boolean {
 }
 
 interface Props {
-  all: Opportunity[];
+  all: Idea[];
   selection: Selection;
   view: View;
   center: Point | null;
   now: string;
   range: Range;
   onSpot: (spot: Spot) => void;
+  onOnlyFavourites: (isOn: boolean) => void;
 }
 
 /** The same opportunities as the list, on the streets and the relief of the country. Touching a point lists what is there. */
-export function MapView({ all, selection, view: { spot, radius }, center, now, range, onSpot }: Props) {
+export function MapView({ all, selection, view, center, now, range, onSpot, onOnlyFavourites }: Props) {
+  const { radius, onlyFavourites } = view;
   const chosen = chosenStore.use();
   const settings = { pathname: '/reglages', search: useLocation().search };
   const places = kept.places.use().items ?? NO_PLACES;
@@ -70,13 +74,17 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
     [isSaved, size, version],
   );
 
-  const shown = useMemo(
-    () => shownOnMap(selection, all.find((o) => o.id === chosen.asked), { center, range, now }),
-    [all, center, chosen.asked, now, range, selection],
-  );
+  const notebook = notebookStore.use();
+  const favourites = useMemo(() => (onlyFavourites ? favouritesOf(notebook, all) : null), [all, notebook, onlyFavourites]);
+  const shown = useMemo(() => {
+    const asked = all.find((o) => o.id === chosen.asked);
+    const seen = { center, range, now };
+    return favourites ? favouritesOnMap(favourites, asked, seen) : shownOnMap(selection, asked, seen);
+  }, [all, center, chosen.asked, favourites, now, range, selection]);
   const scene = useMemo((): Scene => ({
     pins: shown.map(({ found: { opportunity, rarity }, when }) => ({ opportunity, isDated: rarity > 0, isLater: when !== 'asked' })),
     area: center && { ...center, radius },
+    spread: favourites && favourites.map(({ place }) => place),
     chosen: { ids: new Set(chosen.ids), point: chosen.point },
     places,
     tiles: tiles.items ?? NO_TILES,
@@ -84,7 +92,7 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
     streets,
     // At the opening without network, nothing has failed yet.
     areStreetsMissing: !isSaved && (!isReachable || !isOnline),
-  }), [center, chosen, isOnline, isReachable, isSaved, places, radius, shown, streets, tiles.items, tracks]);
+  }), [center, chosen, favourites, isOnline, isReachable, isSaved, places, radius, shown, streets, tiles.items, tracks]);
 
   const box = useRef<HTMLDivElement>(null);
   const drawing = useRef<Drawing>(null);
@@ -108,7 +116,7 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
     };
   }, [canDraw]);
 
-  const area = areaKey(spot, center, radius);
+  const area = areaKey(view, center);
   useEffect(() => drawing.current?.show(scene), [scene]);
   // Newer streets may have replaced the ones this page knows.
   useEffect(() => {
@@ -142,6 +150,12 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
       {streets && !isSaved && !isReachable && (
         <p className="notice">Rues indisponibles sans réseau. <Link className="link" to={settings}>Les garder sur ce téléphone</Link></p>
       )}
+      {favourites && (
+        <p className="notice" role="status">
+          {favourites.length === 0 ? 'Pas encore de favori. Ouvre une fiche, puis touche l’étoile.'
+            : `${favourites.length} favori${favourites.length > 1 ? 's' : ''}, partout et à toutes les dates`}
+        </p>
+      )}
       <section className="map" aria-label="Carte">
         <div className="canvas" ref={box} />
         <div className="over" ref={over}>
@@ -151,6 +165,7 @@ export function MapView({ all, selection, view: { spot, radius }, center, now, r
               {streets && <><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>, </>}
               relief LINZ, tracés DOC
             </small>
+            <IconButton icon="star" label="Mes favoris" className="boxed" aria-pressed={onlyFavourites} onClick={() => onOnlyFavourites(!onlyFavourites)} />
             {isAway && <IconButton icon="recenter" label="Recentrer" className="boxed" onClick={() => drawing.current!.goHome(true)} />}
           </div>
           <Sheet

@@ -44,7 +44,7 @@ export function SpaceTime({ kind, all, selection, view, center, now, range, inte
   const today = dayOf(now);
   const { radius } = view;
   const area = useMemo((): Area => center && { lat: center.lat, lon: center.lon, radius }, [center, radius]);
-  const key = areaKey(view.spot, center, radius);
+  const key = areaKey(view, center);
   const first = dayOf(range.start);
 
   const wide = useMemo(() => daysAround(range, today), [range, today]);

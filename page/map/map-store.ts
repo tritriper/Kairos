@@ -1,4 +1,4 @@
-import type { Spot } from '../explore/address.ts';
+import type { View } from '../explore/address.ts';
 import type { Point } from '../explore/select.ts';
 import { createStore } from '../store.ts';
 
@@ -30,8 +30,10 @@ export interface Viewpoint {
 export const lastView: { area: string; at: Viewpoint | 'area' | 'asked' } = { area: '', at: 'area' };
 
 /** Names an area. The position of the phone may tremble: it stays the same area. */
-export const areaKey = (spot: Spot, center: Point | null, radius: number) =>
-  center ? `${spot === 'here' ? 'here' : `${center.lat},${center.lon}`} ${radius}` : 'country';
+export function areaKey({ spot, radius, onlyFavourites }: Pick<View, 'spot' | 'radius' | 'onlyFavourites'>, center: Point | null): string {
+  if (onlyFavourites) return 'favourites';
+  return center ? `${spot === 'here' ? 'here' : `${center.lat},${center.lon}`} ${radius}` : 'country';
+}
 
 /** Another area is first seen whole. Says if it is the same as before. */
 export function enterArea(area: string): boolean {

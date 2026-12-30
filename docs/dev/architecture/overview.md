@@ -67,6 +67,7 @@ only draw.
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
 | `interests.ts`     | the levels of the radar and what is turned off                                          |
 | `notebook.ts`      | favourites, done and notes                                                              |
+| `export.ts`        | the favourites as a CSV file for Google My Maps                                         |
 
 What a person keeps (notebook, radar) is read and written on the phone, under a key of their own:
 
@@ -88,7 +89,7 @@ The map is in `page/map/`, on the same `Selection`:
 | `style.ts`           | the colours, the widths and the names of the map, from the ground to the labels         |
 | `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
 | `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
-| `shown.ts`           | what is on the map, and what is too late today or only there because it was asked for   |
+| `shown.ts`           | what is on the map: the selection or the favourites, and when each one is possible      |
 | `map-store.ts`       | what is chosen and where one looks, for the map and *Relief*, also after an item's page |
 | `groups.ts`          | points that would overlap become one                                                    |
 | `labels.ts`          | where names find room, for *Horizon* and *Relief*; MapLibre does it for the map         |
@@ -109,7 +110,8 @@ share the sheet of the map, and what is chosen:
 
 *Relief* and the map share a `Viewpoint`: the middle of the screen and a zoom of the web maps. Each one writes it only when
 someone moves it, so a view that could not follow all the way gives it back untouched. While nobody has moved, there is none:
-each view shows the whole area its own way. `model.ts` converts it to the scale of the model.
+each view shows the whole area its own way. The favourites, spread over the country, always give one: *Relief* does not know
+them. `model.ts` converts it to the scale of the model.
 
 ## Without network
 

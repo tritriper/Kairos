@@ -15,9 +15,11 @@ test('the same area keeps where one looked, another one is first seen whole', ()
 });
 
 test('a phone that trembles stays in the same area', () => {
-  assert.equal(areaKey('here', WANAKA, 30), areaKey('here', { lat: -44.7001, lon: 169.1301 }, 30));
-  assert.notEqual(areaKey('here', WANAKA, 30), areaKey('here', WANAKA, 60));
-  assert.equal(areaKey('here', null, 30), 'country');
+  const view = { spot: 'here', radius: 30, onlyFavourites: false } as const;
+  assert.equal(areaKey(view, WANAKA), areaKey(view, { lat: -44.7001, lon: 169.1301 }));
+  assert.notEqual(areaKey(view, WANAKA), areaKey({ ...view, radius: 60 }, WANAKA));
+  assert.equal(areaKey(view, null), 'country');
+  assert.notEqual(areaKey({ ...view, onlyFavourites: true }, WANAKA), areaKey(view, WANAKA));
 });
 
 test('the map opens on what its page asked, not where one looked', () => {

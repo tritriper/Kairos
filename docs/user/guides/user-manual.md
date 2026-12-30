@@ -71,7 +71,9 @@ les bâtiments quand tu zoomes. Elle suit le mode clair ou sombre du téléphone
   aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
 - **Les lignes** sont les tracés des randos. Zoome pour les voir ; celui de la rando choisie passe en rose.
 - **Touche un endroit vide**, puis « Chercher autour de ce point », pour regarder ailleurs.
-- **Le cadre**, en bas à droite, revient sur le lieu et le rayon choisis.
+- **L'étoile**, en bas à droite, ne montre que tes favoris, faits ou non, partout dans le pays, quels que soient les dates et tes
+  intérêts. Un rond pâle n'est pas possible au moment choisi. Touche-la encore, ou choisis un autre lieu, pour revenir.
+- **Le cadre**, en bas à droite, revient sur le lieu et le rayon choisis, ou sur tous tes favoris.
 - Depuis une fiche, **la carte pliée** ouvre la carte dessus.
 
 **Sans réseau**, les rues marchent si tu les as gardées : Réglages, **Garder les rues**, environ 320 Mo pour tout le pays, en Wi-Fi de
@@ -120,6 +122,23 @@ Tout ce que tu gardes : tes favoris, les prochaines dates d'abord, puis ce que t
   téléphone, avec le même code. Le bas de la page dit si c'est fait.
 - Si tu changes la même fiche sur deux téléphones, le dernier changement l'emporte.
 - Un favori que son site ne publie plus reste dans le Carnet, avec ta note, jusqu'à ce que tu touches **la corbeille**.
+- **Mes favoris sur la carte** ouvre la carte avec eux seulement.
+
+#### Tes favoris dans Google My Maps
+
+**Exporter** enregistre un tableau (CSV) de tes favoris : position, dates, durée, prix, liens et tes notes. Ça marche sans réseau. La
+suite se fait sur un ordinateur, dans [My Maps](https://www.google.com/maps/d/) ; le plus simple est d'y ouvrir aussi Kairos, avec ton
+code, et d'exporter de là. Google ne laisse pas Kairos tenir la carte à jour tout seul.
+
+1. **La première fois** : crée une carte, clique sur « Importer », choisis le fichier, coche Latitude et Longitude, puis Nom pour le
+   titre.
+2. **Les fois suivantes** : dans le menu du calque, « Réimporter et fusionner », « Réimporter », « Mettre à jour les éléments
+   correspondants », puis Identifiant des deux côtés. Les nouveaux favoris s'ajoutent, ceux que tu as retirés s'en vont, et les
+   couleurs que tu as choisies restent, sauf parfois quand un nouveau site annonce le même événement. « Ajouter d'autres éléments »,
+   lui, ferait des doublons.
+
+Un favori que son site ne publie plus n'est pas dans le fichier : Kairos ne sait plus où il est. La colonne « À vérifier » dit quand
+la position ou la date n'est pas sûre.
 
 ## Sans réseau
 
