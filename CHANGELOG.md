@@ -6,6 +6,11 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Added
+
+- *Mes favoris*, the star on the map: only your favourites, wherever they are and whatever the dates and the interests, without network too.
+- *Exporter*, in the *Carnet*: your favourites in a file for Google My Maps, that updates the same map the next times without doubles.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

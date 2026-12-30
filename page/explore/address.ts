@@ -15,6 +15,8 @@ export interface View {
   moment: Moment;
   order: 'interest' | 'day';
   display: Display;
+  /** The map shows the favourites instead, wherever and whenever they are. */
+  onlyFavourites: boolean;
   /** The panel open above the list or another view. */
   panel: Panel | null;
 }
@@ -38,9 +40,14 @@ export function readView(params: URLSearchParams): View {
     moment: readMoment(params),
     order: params.get('ordre') === 'jour' ? 'day' : 'interest',
     display: (Object.keys(DISPLAYS) as Display[]).find((key) => DISPLAYS[key] === params.get('vue')) ?? 'list',
+    onlyFavourites: params.has('favoris'),
     panel: (Object.keys(PANELS) as Panel[]).find((key) => PANELS[key] === params.get('panneau')) ?? null,
   };
 }
+
+/** Another place or distance is about what is around it: back from the favourites. */
+export const changeView = (view: View, part: Partial<View>): View =>
+  ({ ...view, ...(part.spot || part.radius ? { onlyFavourites: false } : {}), ...part });
 
 /** The shortest address for a view: what is usual is left out. */
 export function writeView(view: View): URLSearchParams {
@@ -57,6 +64,7 @@ export function writeView(view: View): URLSearchParams {
   } else if (view.moment !== 'aujourd-hui') params.set('quand', view.moment);
   if (view.order === 'day') params.set('ordre', 'jour');
   if (view.display !== 'list') params.set('vue', DISPLAYS[view.display]);
+  if (view.onlyFavourites) params.set('favoris', 'oui');
   if (view.panel) params.set('panneau', PANELS[view.panel]);
   return params;
 }

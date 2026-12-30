@@ -146,6 +146,12 @@
 .links a { display: inline-flex; align-items: center; gap: 7px; min-height: var(--tap); padding-top: 3px; font-weight: 600; }
 .links small { color: var(--mut); font-size: 13px; }
 
+/* The favourites on the map, or in a file. */
+.export { display: grid; padding: 10px var(--gutter) 0; border-top: 1px solid var(--line); }
+.export a.button { text-decoration: none; }
+.export summary { min-height: var(--tap); padding-top: 12px; color: var(--mut); font-weight: 600; cursor: pointer; }
+.export p { padding-bottom: 10px; font-size: 14px; line-height: 1.4; }
+
 /* The four views: the name stays under the icon, *Horizon* and *Relief* are not known signs. */
 .explorer .displays button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 5px 0 3px; line-height: 1.2; }
 .explorer .displays .icon { width: 22px; height: 22px; }
