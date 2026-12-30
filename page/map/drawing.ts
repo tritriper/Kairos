@@ -9,6 +9,7 @@ import type { PlaceName } from '../../shared/place-name.ts';
 import { idsOf, type Idea } from '../explore/ideas.ts';
 import type { Point } from '../explore/select.ts';
 import { groupClose, type Group } from './groups.ts';
+import type { Viewpoint } from './map-store.ts';
 import type { StreetsSource } from './streets.ts';
 import { mapStyle, RELIEF_UNDER_STREETS, SOURCES } from './style.ts';
 import { decodeLine } from './track.ts';
@@ -58,6 +59,8 @@ export interface Scene {
   pins: Pin[];
   /** The place around which to look, and how far. Null: the whole country. */
   area: (Point & { radius: number }) | null;
+  /** What to show first instead of the area. Null: the area. */
+  spread: Point[] | null;
   chosen: { ids: Set<string>; point: Point | null };
   places: PlaceName[];
   tiles: Tile[];
@@ -76,7 +79,7 @@ export interface Listener {
   onMove: (isAway: boolean) => void;
 }
 
-export interface Camera {
+interface Camera {
   center: LngLat;
   zoom: number;
 }
@@ -117,6 +120,8 @@ export class Drawing {
   #scene: Scene | null = null;
   #groups: { zoom: number; groups: Group<Pin>[] } | null = null;
   #home: Camera | null = null;
+  /** The viewpoint asked, and how far the map could follow it. */
+  #opened: { asked: Viewpoint; got: Camera } | null = null;
   #touch: ReturnType<typeof setTimeout> | undefined;
   /** The style has its sources: they can be filled. */
   #isStyled = false;
@@ -179,12 +184,22 @@ export class Drawing {
     this.#map.getCanvas().focus({ preventScroll: true });
   }
 
-  get camera(): Camera {
-    return { center: this.#map.getCenter(), zoom: this.#map.getZoom() };
+  /** As it was given when nobody moved the map since, even if the map could not go that far. */
+  get viewpoint(): Viewpoint | 'area' {
+    // The favourites are no area: *Relief* would show something else.
+    if (!this.#isAway() && !this.#scene?.spread) return 'area';
+    if (this.#opened && !this.#hasLeft(this.#opened.got)) return this.#opened.asked;
+    const { center, zoom } = this.#camera;
+    return { center: toPoint(center), zoom };
   }
 
-  set camera(camera: Camera) {
-    this.#map.jumpTo(camera);
+  set viewpoint(asked: Viewpoint) {
+    this.#map.jumpTo({ center: toLngLat(asked.center), zoom: asked.zoom });
+    this.#opened = { asked, got: this.#camera };
+  }
+
+  get #camera(): Camera {
+    return { center: this.#map.getCenter(), zoom: this.#map.getZoom() };
   }
 
   show(scene: Scene): void {
@@ -211,18 +226,24 @@ export class Drawing {
     } else if (scene.areStreetsMissing !== old.areStreetsMissing) this.#showWhatIsMissing();
     if (scene.places !== old?.places) this.#fillTowns();
     if (scene.pins !== old?.pins || scene.tracks !== old.tracks || scene.chosen !== old.chosen) this.#fillTracks();
-    if (scene.area !== old?.area || scene.chosen !== old?.chosen) this.#drawArea();
+    if (scene.area !== old?.area || scene.spread !== old?.spread || scene.chosen !== old?.chosen) this.#drawArea();
     this.#drawMarks();
   }
 
-  /** Shows the whole area. */
+  /** Shows the whole area, or everything that is spread over the country. */
   goHome(isSmooth = false): void {
-    const area = this.#scene?.area;
+    const { area, spread } = this.#scene ?? {};
     this.#map.stop();
-    const camera = this.#map.cameraForBounds(area ? around(area, area.radius) : COUNTRY, { padding: 6 });
+    const bounds = new LngLatBounds();
+    for (const point of spread ?? []) bounds.extend(around(point, SURROUNDINGS.relief));
+    if (bounds.isEmpty()) bounds.extend(area && !spread ? around(area, area.radius) : COUNTRY);
+    const fit = (bottom: number) => this.#map.cameraForBounds(bounds, { padding: { left: 6, top: 6, right: 6, bottom } });
+    // The buttons would hide the southernmost ones, unless the screen is too small to leave them room.
+    const roomy = spread ? fit(60) : undefined;
+    const camera = roomy?.zoom !== undefined && roomy.zoom >= MIN_ZOOM ? roomy : fit(6);
     // No room yet to draw in.
     if (!camera?.center || camera.zoom === undefined) return;
-    this.#home = { center: LngLat.convert(camera.center), zoom: camera.zoom };
+    this.#home = { center: LngLat.convert(camera.center), zoom: Math.max(MIN_ZOOM, camera.zoom) };
     if (isSmooth) this.#map.easeTo({ ...this.#home, duration: 500 });
     else this.#map.jumpTo(this.#home);
     this.#listener.onMove(false);
@@ -246,7 +267,11 @@ export class Drawing {
     const { pins, chosen } = this.#scene!;
     const place = chosen.point ?? pins.find(({ opportunity }) => chosen.ids.has(opportunity.id))?.opportunity.place;
     if (!place) return;
-    const hidden = this.#map.project(toLngLat(place)).y - (this.#map.getContainer().clientHeight - covered - TOUCH);
+    const { clientWidth, clientHeight } = this.#map.getContainer();
+    const { x, y } = this.#map.project(toLngLat(place));
+    // Out of the screen, it was left there: the map stays where the person looks.
+    if (x < 0 || x > clientWidth || y > clientHeight) return;
+    const hidden = y - (clientHeight - covered - TOUCH);
     if (hidden > 0) this.#map.panBy([0, hidden]);
   }
 
@@ -256,10 +281,13 @@ export class Drawing {
   }
 
   #isAway(): boolean {
-    if (!this.#home) return false;
-    const { center, zoom } = this.#home;
-    const [from, to] = [pixel(center, zoom), pixel(this.#map.getCenter(), zoom)];
-    return Math.abs(this.#map.getZoom() - zoom) > 0.01 || Math.hypot(from.x - to.x, from.y - to.y) > TOUCH;
+    return this.#home !== null && this.#hasLeft(this.#home);
+  }
+
+  #hasLeft({ center, zoom }: Camera): boolean {
+    const now = this.#camera;
+    const [from, to] = [pixel(center, zoom), pixel(now.center, zoom)];
+    return Math.abs(now.zoom - zoom) > 0.01 || Math.hypot(from.x - to.x, from.y - to.y) > STILL;
   }
 
   readonly #setStyle = async (): Promise<void> => {
@@ -317,10 +345,10 @@ export class Drawing {
   }
 
   #drawArea(): void {
-    const { area, chosen } = this.#scene!;
+    const { area, spread, chosen } = this.#scene!;
     for (const mark of this.#areaMarks) mark.remove();
     this.#areaMarks = [];
-    this.#fill('radius', area ? [circle(area, area.radius)] : []);
+    this.#fill('radius', area && !spread ? [circle(area, area.radius)] : []);
     if (area) this.#areaMarks.push(this.#put(toLngLat(area), span('center')));
     if (chosen.point) this.#areaMarks.push(this.#put(toLngLat(chosen.point), span('point')));
   }

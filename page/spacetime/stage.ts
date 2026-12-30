@@ -1,8 +1,11 @@
 import { addDays, daysBetween } from '../explore/days.ts';
+import { enterArea, forgetAsked, lastView } from '../map/map-store.ts';
 import { Brush, type Colors, type Touch } from './brush.ts';
 import { listen } from './gestures.ts';
 import { drawHorizon, groundOf } from './horizon.ts';
-import { heightFinder, HOME, project, toModel, type Camera, type Position } from './model.ts';
+import {
+  clamp, heightFinder, moved, project, seenFrom, STRAIGHT, toModel, viewpointOf, whole, type Camera, type HeightAt, type Move, type Size,
+} from './model.ts';
 import { drawRelief } from './relief.ts';
 import type { Scene } from './scene.ts';
 import type { Terrain } from './terrain.ts';
@@ -24,8 +27,13 @@ const SETTLE_MS = 200;
 const PINCHED = 1.3;
 const COLORS: (keyof Colors)[] = ['bg', 'ink', 'mut', 'line', 'grid', 'acc', 'on', 'weekend', 'event', 'race', 'walk', 'other'];
 
-/** How the model was looked at, and around which place: found again after the page of an opportunity. */
-const last = { area: '', camera: HOME };
+/** Room kept under what was touched, in pixels. */
+const ROOM = 40;
+/** How much the wheel has to turn to look twice as close. */
+const WHEEL = 300;
+
+/** From where the model was looked at, and for which area: found again after the page of an opportunity. The rest is in `lastView`. */
+const last = { area: '', ...STRAIGHT };
 
 /** Two canvases, one over the other: the model below, marks and names above. Says what is touched. */
 export class Stage {
@@ -39,7 +47,8 @@ export class Stage {
   #scene: Scene | null = null;
   #brush: Brush | null = null;
   #terrain: Terrain | null = null;
-  #heightAt: (x: number, y: number) => number = () => 0;
+  #heightAt: HeightAt = () => 0;
+  #height = 0;
   /** The one loaded, or being loaded. */
   #model: Scene['model'] = null;
   #isGone = false;
@@ -57,9 +66,19 @@ export class Stage {
     this.#stop.push(listen(above, {
       onTouch: (at) => this.#listener.onTouch(this.#brush?.at(at) ?? null),
       onDrag: ({ x, y }, along) => this.#drag(x, y, along),
-      onPinch: (factor, move) => this.#onPinch(factor, move),
+      onPinch: (move) => this.#onPinch(move),
+      onTurn: ({ x, y }) => this.#turn(x, y),
       onEnd: () => this.#end(),
     }));
+    const onWheel = (event: WheelEvent) => {
+      if (this.#scene?.kind !== 'relief') return;
+      event.preventDefault();
+      const at = { x: event.offsetX, y: event.offsetY };
+      const turned = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1);
+      this.#move({ from: at, to: at, factor: 2 ** (-turned / WHEEL) });
+    };
+    above.addEventListener('wheel', onWheel, { passive: false });
+    this.#stop.push(() => above.removeEventListener('wheel', onWheel));
     const repaint = () => {
       this.#colors = null;
       this.#terrain?.paint(this.#isDark.matches);
@@ -70,7 +89,10 @@ export class Stage {
     // A phone may take the model back while the page is hidden.
     below.addEventListener('webglcontextrestored', repaint);
     this.#stop.push(() => below.removeEventListener('webglcontextrestored', repaint));
-    this.#resize = new ResizeObserver(() => this.#draw());
+    this.#resize = new ResizeObserver(() => {
+      this.#reveal();
+      this.#draw();
+    });
     this.#resize.observe(above);
     // Names are measured: they must be again once the font is there.
     void document.fonts.ready.then(() => this.#redraw());
@@ -89,17 +111,17 @@ export class Stage {
     this.#scene = scene;
     if (scene.days[0] !== old?.days[0] || scene.kind !== old?.kind) [this.#slide, this.#settling] = [0, null];
     if (scene.kind === 'relief') {
-      const area = scene.area ? `${scene.area.lat},${scene.area.lon} ${scene.area.radius}` : 'country';
-      if (last.area !== area) this.#look({ ...HOME });
-      last.area = area;
-      this.#listener.onAway(isAway(last.camera));
+      if (!enterArea(scene.areaKey)) forgetAsked();
+      if (last.area !== scene.areaKey) Object.assign(last, STRAIGHT, { area: scene.areaKey });
+      this.#listener.onAway(isAway());
       if (scene.model && scene.model !== this.#model) void this.#load(scene.model);
     }
     this.#draw();
   }
 
   goHome(): void {
-    this.#look({ ...HOME });
+    lastView.at = 'area';
+    this.#look(STRAIGHT);
   }
 
   async #load(model: NonNullable<Scene['model']>): Promise<void> {
@@ -117,17 +139,55 @@ export class Stage {
     }
   }
 
-  #look(camera: Camera): void {
-    last.camera = camera;
-    this.#listener.onAway(isAway(camera));
+  #look({ turn, tilt }: Pick<Camera, 'turn' | 'tilt'>): void {
+    [last.turn, last.tilt] = [turn, tilt];
+    this.#listener.onAway(isAway());
     this.#redraw();
+  }
+
+  get #size(): Size {
+    return { width: this.#above.clientWidth, height: this.#above.clientHeight };
+  }
+
+  /** `lastView` seen by the model. */
+  #camera(size: Size): Camera {
+    const { turn, tilt } = last;
+    const { at } = lastView;
+    return { turn, tilt, ...(typeof at === 'object' ? seenFrom(at, this.#heightAt) : whole(size, this.#scene!.area, this.#heightAt)) };
+  }
+
+  #move(move: Move): void {
+    const size = this.#size;
+    const camera = moved(size, this.#camera(size), move, this.#heightAt);
+    lastView.at = viewpointOf(camera);
+    this.#look(camera);
+  }
+
+  /** Around the middle of the screen, which stays the same. */
+  #turn(x: number, y: number): void {
+    if (this.#scene?.kind === 'relief') this.#look({ turn: last.turn + x * 0.008, tilt: clamp(last.tilt + y * 0.006, 0.2, 1.45) });
+  }
+
+  /** The drawing may just have left its bottom to what was touched there: moves just enough to see it. */
+  #reveal(): void {
+    const [size, before] = [this.#size, this.#height];
+    this.#height = size.height;
+    // The whole area shrinks with its room.
+    if (this.#scene?.kind !== 'relief' || typeof lastView.at !== 'object' || size.height >= before) return;
+    const { chosen, happenings, always } = this.#scene;
+    const place = [...happenings, ...always].find(({ found }) => chosen.has(found.opportunity.id))?.found.opportunity.place;
+    if (!place) return;
+    const [x, y] = toModel(place);
+    const camera = this.#camera(size);
+    const from = project(size, camera).toScreen([x, y, this.#heightAt(x, y)]);
+    const wasInView = from.x >= 0 && from.x <= size.width && from.y <= size.height / 2 + before / 2;
+    if (wasInView && from.y > size.height - ROOM) this.#move({ from, to: { x: from.x, y: size.height - ROOM } });
   }
 
   #drag(x: number, y: number, along: 'x' | 'y'): void {
     if (!this.#scene) return;
     if (this.#scene.kind === 'relief') {
-      const { camera } = last;
-      this.#look({ ...camera, turn: camera.turn + x * 0.008, tilt: clamp(camera.tilt + y * 0.006, 0.2, 1.45) });
+      this.#move({ from: { x: 0, y: 0 }, to: { x, y } });
     } else if (along === 'x') {
       const { days, firstDay, lastDay } = this.#scene;
       const { unit } = groundOf(this.#above.clientWidth, this.#above.clientHeight, days.length);
@@ -137,15 +197,12 @@ export class Stage {
     }
   }
 
-  #onPinch(factor: number, { x, y }: { x: number; y: number }): void {
+  #onPinch(move: Required<Move>): void {
     if (this.#scene?.kind === 'relief') {
-      const { camera } = last;
-      const zoom = clamp(camera.zoom * factor, 0.4, 7);
-      const reach = this.#above.clientWidth * Math.max(0.6, zoom);
-      this.#look({ ...camera, zoom, dx: clamp(camera.dx + x, -reach, reach), dy: clamp(camera.dy + y, -reach, reach) });
+      this.#move(move);
       return;
     }
-    this.#pinch *= factor;
+    this.#pinch *= move.factor;
     if (this.#hasPinched || (this.#pinch < PINCHED && this.#pinch > 1 / PINCHED)) return;
     // One step for each gesture, or the distance runs away.
     this.#hasPinched = true;
@@ -199,17 +256,13 @@ export class Stage {
       drawHorizon(this.#brush, this.#scene, this.#slide);
       return;
     }
-    const { area } = this.#scene;
-    const [x, y] = area ? toModel(area) : [0, 0];
-    const target: Position = [x, y, this.#heightAt(x, y)];
-    const projection = project({ width, height }, last.camera, target, area?.radius ?? null);
+    const projection = project({ width, height }, this.#camera({ width, height }));
     this.#terrain?.render({ width, height }, projection);
     drawRelief(this.#brush, this.#scene, projection, this.#heightAt);
   }
 }
 
-const isAway = (camera: Camera) => (Object.keys(HOME) as (keyof Camera)[]).some((key) => camera[key] !== HOME[key]);
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const isAway = () => typeof lastView.at === 'object' || last.turn !== STRAIGHT.turn || last.tilt !== STRAIGHT.tilt;
 
 /** A canvas does not understand `light-dark()`: the page works the colours out. */
 function readColors(element: HTMLElement): Colors {

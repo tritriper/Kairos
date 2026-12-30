@@ -4,7 +4,7 @@ import type { Opportunity } from '../../shared/opportunity.ts';
 import { opportunity } from '../explore/example.ts';
 import { DEFAULT_INTERESTS } from '../explore/interests.ts';
 import { select } from '../explore/select.ts';
-import { shownOnMap } from './shown.ts';
+import { favouritesOnMap, shownOnMap } from './shown.ts';
 
 const DAY = '2030-02-16';
 const place = (lat: number) => ({ name: 'Taupō', lat, lon: 176.07, exact: true, island: 'north' as const });
@@ -36,4 +36,13 @@ test('the one opened from its page is there whatever its date and place, and onl
   assert.deepEqual(show(next)[0], ['next week', 'later']);
   assert.deepEqual(show(past)[0], ['last week', 'over']);
   assert.equal(show(far).length, 3);
+});
+
+test('the favourites are there whatever their date and place, what is possible first', () => {
+  const ids = (asked?: Opportunity) =>
+    favouritesOnMap([past, next, far], asked, { center, range, now }).map(({ found, when }) => [found.opportunity.id, when]);
+  assert.deepEqual(ids(), [['far lake', 'asked'], ['next week', 'later'], ['last week', 'over']]);
+  assert.deepEqual(ids(next), ids());
+  assert.deepEqual(ids(concert)[0], ['concert', 'asked']);
+  assert.equal(ids(concert).length, 4);
 });

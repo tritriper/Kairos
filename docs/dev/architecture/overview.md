@@ -65,8 +65,11 @@ only draw.
 | `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
+| `holidays.ts`      | the public holidays of a range, and of the region of a place; a year at a time          |
+| `families.ts`      | the seven families of the radar, and where each tag and type goes                       |
 | `interests.ts`     | the levels of the radar and what is turned off                                          |
 | `notebook.ts`      | favourites, done and notes                                                              |
+| `export.ts`        | the favourites as a CSV file for Google My Maps                                         |
 
 What a person keeps (notebook, radar) is read and written on the phone, under a key of their own:
 
@@ -88,8 +91,8 @@ The map is in `page/map/`, on the same `Selection`:
 | `style.ts`           | the colours, the widths and the names of the map, from the ground to the labels         |
 | `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
 | `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
-| `shown.ts`           | what is on the map, and what is too late today or only there because it was asked for   |
-| `map-store.ts`       | what is chosen and where the map looked, to find both again after the page of an item   |
+| `shown.ts`           | what is on the map: the selection or the favourites, and when each one is possible      |
+| `map-store.ts`       | what is chosen and where one looks, for the map and *Relief*, also after an item's page |
 | `groups.ts`          | points that would overlap become one                                                    |
 | `labels.ts`          | where names find room, for *Horizon* and *Relief*; MapLibre does it for the map         |
 | `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |
@@ -106,6 +109,11 @@ share the sheet of the map, and what is chosen:
 | `relief.ts`, `model.ts`    | what goes over the model of the country, and where a position falls on the screen    |
 | `terrain.ts`               | the only file that knows three.js, loaded when *Relief* opens                        |
 | `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
+
+*Relief* and the map share a `Viewpoint`: the middle of the screen and a zoom of the web maps. Each one writes it only when
+someone moves it, so a view that could not follow all the way gives it back untouched. While nobody has moved, there is none:
+each view shows the whole area its own way. The favourites, spread over the country, always give one: *Relief* does not know
+them. `model.ts` converts it to the scale of the model.
 
 ## Without network
 
@@ -156,6 +164,7 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [What stays where it is, from several sources](../../adr/0020-fixed-things/) ·
 [Map](../../adr/0016-map/) ·
 [Streets on the map](../../adr/0022-streets/) ·
+[Interests by families](../../adr/0023-interest-families/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
 [Space-time views](../../adr/0018-space-time/) ·
 [Network volume and backups](../../adr/0019-network-volume-and-backups/)

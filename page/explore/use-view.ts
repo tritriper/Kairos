@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useNow } from '../use-now.ts';
-import { readView, writeView, type View } from './address.ts';
+import { changeView, readView, writeView, type View } from './address.ts';
 import type { Range } from './days.ts';
 import { useHere, type Here } from './here.ts';
 import { rangeOf } from './moment.ts';
@@ -27,7 +27,7 @@ export function useView(): Current {
   const spotPoint = spot === 'here' ? here : spot;
   return {
     view,
-    change: (part, options) => setParams(writeView({ ...view, ...part }), { preventScrollReset: true, ...options }),
+    change: (part, options) => setParams(writeView(changeView(view, part)), { preventScrollReset: true, ...options }),
     here,
     center: typeof spotPoint === 'string' ? null : spotPoint,
     now,

@@ -6,6 +6,27 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+### Added
+
+- *Tout*, beside the radar: shows everything whatever the interests, and gives them back as they were once turned off.
+- *Mes favoris*, the star on the map: only your favourites, wherever they are and whatever the dates and the interests, without network too.
+- *Exporter*, in the *Carnet*: your favourites in a file for Google My Maps, that updates the same map the next times without doubles.
+- *Relief* and *Carte* look at the same place, equally close: move or zoom one, the other opens there. *Relief* stops a few kilometres from the ground.
+- Public holidays: one quiet line on the days concerned, in the four views and without network. Regional ones only show around a place of their region.
+
+### Changed
+
+- *Relief* moves like *Carte*: one finger slides the model, two fingers zoom, turn and tilt it. With a mouse, the wheel zooms and the right button turns.
+- The radar has seven families instead of 10 interests at most. Touch the name of one for its details: each follows its family, unless you set it apart. The levels already set are kept.
+- *Marché*, *Musée* and *Marcher* alone decide for their own: turning *Manger et boire* off no longer hides the farmers' markets.
+- To turn an interest off, slide it to the centre or touch the crossed circle; touching a name now opens its details.
+
+### Removed
+
+- The sheets « Férié : … » that repeated each public holiday for every town. Nothing to import again.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added
@@ -98,7 +119,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.3.0...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.4.0...dev
+[0.4.0]: https://github.com/tritriper/Kairos/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tritriper/Kairos/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/tritriper/Kairos/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/tritriper/Kairos/compare/v0.1.1...v0.2.0

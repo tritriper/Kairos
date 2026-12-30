@@ -1,6 +1,7 @@
 import type { Model } from '../../shared/map.ts';
-import type { Point } from '../explore/select.ts';
+import type { Area, Point } from '../explore/select.ts';
 import type { Pixel } from '../map/groups.ts';
+import type { Viewpoint } from '../map/map-store.ts';
 
 /** East, north, up. One unit is 10 km on the ground. */
 export type Position = [x: number, y: number, z: number];
@@ -17,7 +18,7 @@ export const vertexOf = ({ vertices }: Model, index: number): Position =>
 const CELL = 2;
 
 /** Finds the height of the ground at any position; 0 at sea. */
-export function heightFinder(model: Model): (x: number, y: number) => number {
+export function heightFinder(model: Model): HeightAt {
   const cells = new Map<string, [Position, Position, Position][]>();
   for (let index = 0; index < model.faces.length; index += 4) {
     const face = [0, 1, 2].map((corner) => vertexOf(model, model.faces[index + corner]!)) as [Position, Position, Position];
@@ -41,54 +42,137 @@ export function heightFinder(model: Model): (x: number, y: number) => number {
   };
 }
 
+/** Back from the flat ground of the model. */
+export function toPoint([x, y]: Position): Point {
+  const lat = y / 11.057 - 41.2;
+  const lon = x / (11.132 * Math.cos((lat * Math.PI) / 180)) + 172.6;
+  return { lat, lon: lon > 180 ? lon - 360 : lon };
+}
+
+/** Pixels for one unit, at zoom 0 of the web maps on the equator: the turn of the Earth is 512 pixels. */
+const WORLD_SCALE = 512 / 4007.5;
+
+/** Pixels for one unit when a web map is at this zoom. Such a map swells away from the equator. */
+export const scaleOf = ({ center, zoom }: Viewpoint) => (WORLD_SCALE * 2 ** zoom) / Math.cos((center.lat * Math.PI) / 180);
+export const zoomOf = (scale: number, { lat }: Point) => Math.log2((scale * Math.cos((lat * Math.PI) / 180)) / WORLD_SCALE);
+
+/** From the country in the middle of the sea to a few kilometres: closer, only one facet would fill the screen. */
+const [MIN_SCALE, MAX_SCALE] = [1.5, 600];
+/** Around the country and its islands. */
+const [WEST, EAST, SOUTH, NORTH] = [-80, 110, -100, 110];
+
 /** How the model is looked at. */
 export interface Camera {
   /** In radians: around the vertical, then above the ground. */
   turn: number;
   tilt: number;
-  zoom: number;
-  /** Moved by the fingers, in pixels. */
-  dx: number;
-  dy: number;
-}
-
-export const HOME: Camera = { turn: 0, tilt: 0.85, zoom: 1, dx: 0, dy: 0 };
-
-export interface Projection {
+  /** What is in the middle of the screen. */
+  at: Position;
   /** Pixels for one unit. */
   scale: number;
-  target: Position;
-  /** Where the target is on the screen. */
+}
+
+export const STRAIGHT = { turn: 0, tilt: 0.85 };
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+export type HeightAt = (x: number, y: number) => number;
+
+/** The whole area on the screen, or the whole country. */
+export function whole({ width, height }: Size, area: Area, heightAt: HeightAt): Pick<Camera, 'at' | 'scale'> {
+  if (!area) return { at: [1, 2, 0], scale: Math.min(width / 112, (height * 0.9) / (150 * Math.sin(STRAIGHT.tilt))) };
+  const [x, y] = toModel(area);
+  return { at: [x, y, heightAt(x, y)], scale: Math.min(width * 0.44, height * 0.55) / (area.radius / 10) };
+}
+
+/** What a web map shows in its middle, as close as the model can. */
+export function seenFrom(viewpoint: Viewpoint, heightAt: HeightAt): Pick<Camera, 'at' | 'scale'> {
+  const [x, y] = toModel(viewpoint.center);
+  return { at: [x, y, heightAt(x, y)], scale: clamp(scaleOf(viewpoint), MIN_SCALE, MAX_SCALE) };
+}
+
+export function viewpointOf({ at, scale }: Pick<Camera, 'at' | 'scale'>): Viewpoint {
+  const center = toPoint(at);
+  return { center, zoom: zoomOf(scale, center) };
+}
+
+export interface Projection {
+  /** Where `camera.at` is on the screen. */
   middle: Pixel;
   camera: Camera;
   toScreen: (position: Position) => Pixel;
+  /** The ground seen at a pixel. */
+  toGround: (pixel: Pixel, heightAt: HeightAt) => Position;
 }
 
-/** Without a radius, `target` is ignored: the whole country fills the screen. */
-export function project({ width, height }: { width: number; height: number }, camera: Camera, target: Position, radius: number | null): Projection {
-  const { turn, tilt, zoom, dx, dy } = camera;
+/** Above the highest summit. */
+const SKY = 6;
+const STEPS = 60;
+
+export function project({ width, height }: Size, camera: Camera): Projection {
+  const { turn, tilt, at, scale } = camera;
   const [cosTurn, sinTurn, cosTilt, sinTilt] = [Math.cos(turn), Math.sin(turn), Math.cos(tilt), Math.sin(tilt)];
-  const scale = zoom * (radius ? Math.min(width * 0.44, height * 0.55) / (radius / 10) : Math.min(width / 112, (height * 0.9) / (150 * sinTilt)));
-  const middle = { x: width / 2 + dx, y: height * (radius ? 0.52 : 0.5) + dy };
-  const origin = radius ? target : ([1, 2, 0] as Position);
+  const middle = { x: width / 2, y: height / 2 };
   return {
-    scale, target: origin, middle, camera,
+    middle, camera,
     toScreen([px, py, pz]) {
-      const [x, y] = [px - origin[0], py - origin[1]];
+      const [x, y] = [px - at[0], py - at[1]];
       return {
         x: middle.x + (x * cosTurn - y * sinTurn) * scale,
-        y: middle.y - ((x * sinTurn + y * cosTurn) * sinTilt + (pz - origin[2]) * cosTilt) * scale,
+        y: middle.y - ((x * sinTurn + y * cosTurn) * sinTilt + (pz - at[2]) * cosTilt) * scale,
       };
+    },
+    toGround(pixel, heightAt) {
+      const [right, up] = [(pixel.x - middle.x) / scale, (middle.y - pixel.y) / scale];
+      /** All that is behind this pixel, by height. */
+      const behind = (z: number): Position => {
+        const far = (up - (z - at[2]) * cosTilt) / sinTilt;
+        return [at[0] + right * cosTurn + far * sinTurn, at[1] - right * sinTurn + far * cosTurn, z];
+      };
+      const isUnder = ([x, y, z]: Position) => heightAt(x, y) >= z;
+      // Down from the sky to the first slope met, then closer and closer to it.
+      let step = 0;
+      while (step < STEPS && !isUnder(behind(SKY * (1 - step / STEPS)))) step += 1;
+      let [under, over] = [SKY * (1 - step / STEPS), SKY * (1 - Math.max(0, step - 1) / STEPS)];
+      for (let round = 0; round < 20; round += 1) {
+        const half = (under + over) / 2;
+        if (isUnder(behind(half))) under = half;
+        else over = half;
+      }
+      return behind(under);
     },
   };
 }
 
+/** What the fingers did: moved together, spread, and turned, in radians, clockwise. */
+export interface Move {
+  from: Pixel;
+  to: Pixel;
+  factor?: number;
+  turn?: number;
+}
+
+/** The ground follows the fingers: what was under them stays under them. */
+export function moved(size: Size, camera: Camera, { from, to, factor = 1, turn = 0 }: Move, heightAt: HeightAt): Camera {
+  const { middle, toGround } = project(size, camera);
+  const held = toGround(from, heightAt);
+  const next = { ...camera, turn: camera.turn - turn, scale: clamp(camera.scale * factor, MIN_SCALE, MAX_SCALE) };
+  const [x, y] = project(size, { ...next, at: held }).toGround({ x: 2 * middle.x - to.x, y: 2 * middle.y - to.y }, heightAt);
+  const at = [clamp(x, WEST, EAST), clamp(y, SOUTH, NORTH)] as const;
+  return { ...next, at: [...at, heightAt(...at)] };
+}
+
+export const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+
 /** Pushes apart what overlaps, as little as possible. */
 export function spread(points: Pixel[], gap: number): Pixel[] {
-  const moved = points.map((point) => ({ ...point }));
+  const placed = points.map((point) => ({ ...point }));
   for (let round = 0; round < 40; round += 1) {
-    for (const [index, a] of moved.entries()) {
-      for (const [offset, b] of moved.slice(index + 1).entries()) {
+    for (const [index, a] of placed.entries()) {
+      for (const [offset, b] of placed.slice(index + 1).entries()) {
         let [x, y] = [b.x - a.x, b.y - a.y];
         let far = Math.hypot(x, y);
         if (far >= gap) continue;
@@ -102,5 +186,5 @@ export function spread(points: Pixel[], gap: number): Pixel[] {
       }
     }
   }
-  return moved;
+  return placed;
 }

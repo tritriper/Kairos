@@ -6,11 +6,12 @@ import { kept } from '../data.tsx';
 import { RADIUSES, type View } from '../explore/address.ts';
 import { dayOf, daysBetween, daysOf, type Range } from '../explore/days.ts';
 import type { Idea } from '../explore/ideas.ts';
-import type { InterestKey, Interests } from '../explore/interests.ts';
+import type { InterestKey } from '../explore/families.ts';
+import type { Interests } from '../explore/interests.ts';
 import { select, type Area, type Point, type Selection } from '../explore/select.ts';
 import { dayText } from '../explore/texts.ts';
 import { IconButton } from '../Icon.tsx';
-import { choose, chosenStore } from '../map/map-store.ts';
+import { areaKey, choose, chosenStore } from '../map/map-store.ts';
 import { Sheet } from '../map/Sheet.tsx';
 import { shownOnMap } from '../map/shown.ts';
 import { useIsMaintainer } from '../person.ts';
@@ -44,6 +45,7 @@ export function SpaceTime({ kind, all, selection, view, center, now, range, inte
   const today = dayOf(now);
   const { radius } = view;
   const area = useMemo((): Area => center && { lat: center.lat, lon: center.lon, radius }, [center, radius]);
+  const key = areaKey(view, center);
   const first = dayOf(range.start);
 
   const wide = useMemo(() => daysAround(range, today), [range, today]);
@@ -65,6 +67,7 @@ export function SpaceTime({ kind, all, selection, view, center, now, range, inte
   const model = models?.[0] ?? null;
   const scene = useMemo((): Scene => ({
     kind, happenings: events, area, model,
+    areaKey: key,
     days: daysOf(range).slice(0, MAX_SHOWN),
     firstDay: days[0]!,
     lastDay: days.at(-1)!,
@@ -73,7 +76,7 @@ export function SpaceTime({ kind, all, selection, view, center, now, range, inte
       ...selection.tomorrow.map((found) => ({ found, isLater: true })),
     ],
     chosen: new Set(chosen.ids),
-  }), [kind, events, area, model, range, days, selection, chosen.ids]);
+  }), [kind, events, area, key, model, range, days, selection, chosen.ids]);
 
   const goTo = (day: string) => onChange({ moment: movedTo(day, view.moment, now) }, { replace: true });
   const listener: Listener = {

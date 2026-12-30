@@ -29,6 +29,10 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 - **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
   chiffre dit quand, jusqu'à quand si c'est déjà commencé, ou à quelle distance. La forme et la couleur disent le type, comme
   dans Horizon. Touche une ligne pour ouvrir sa fiche.
+- **Un jour férié** s'annonce sur une ligne, au-dessus de la liste et des autres vues, sauf la carte de tes favoris : ce
+  jour-là, vérifie les horaires. Un férié du week-end est rappelé le jour où il est reporté. L'anniversaire d'une région
+  n'apparaît que si le lieu choisi s'y trouve, pas pour tout le pays. Les dates de 2027 viennent du site du gouvernement ;
+  localement, elles peuvent varier.
 - **Rien ici ?** Un bouton propose la première distance où il y a quelque chose.
 - **Intérêt ou Jour** change l'ordre des événements quand tu regardes plusieurs jours.
 - **Une rando** n'apparaît que si elle tient avant le coucher du soleil, avec une heure de marge. Trop tard pour
@@ -50,7 +54,14 @@ le haut est le nord du pays.
 - **Un jour seul** se lit mieux avec les suivants : touche **Voir 7 jours**. Au plus, 31 jours à la fois.
 
 **Relief** pose les mêmes idées sur une maquette du pays. Le chiffre dans un repère est le jour, plein pour le jour choisi ;
-**×3** réunit trois idées proches. Un doigt tourne la maquette, deux doigts zooment, **le cadre** la remet droite.
+**×3** réunit trois idées proches.
+
+- **Un doigt** déplace la maquette, **deux doigts** la zooment et la tournent. Côte à côte, vers le haut ou le bas, ils l'inclinent.
+- **À la souris** : la molette zoome, le bouton droit tourne et incline.
+- **Le cadre** la remet droite, sur le lieu et le rayon choisis.
+
+**Relief et Carte regardent au même endroit** : zoome sur Wānaka dans l'une, l'autre s'ouvre sur Wānaka. Ton lieu et ta liste ne
+changent pas. Relief s'approche moins : après une rue vue de près, il s'arrête à quelques kilomètres.
 
 Sous les deux vues, **la frise** montre les jours à venir, plus hauts quand il s'y passe plus de choses : glisse-la ou touche un
 jour.
@@ -64,7 +75,9 @@ les bâtiments quand tu zoomes. Elle suit le mode clair ou sombre du téléphone
   aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
 - **Les lignes** sont les tracés des randos. Zoome pour les voir ; celui de la rando choisie passe en rose.
 - **Touche un endroit vide**, puis « Chercher autour de ce point », pour regarder ailleurs.
-- **Le cadre**, en bas à droite, revient sur le lieu et le rayon choisis.
+- **L'étoile**, en bas à droite, ne montre que tes favoris, faits ou non, partout dans le pays, quels que soient les dates et tes
+  intérêts. Un rond pâle n'est pas possible au moment choisi. Touche-la encore, ou choisis un autre lieu, pour revenir.
+- **Le cadre**, en bas à droite, revient sur le lieu et le rayon choisis, ou sur tous tes favoris.
 - Depuis une fiche, **la carte pliée** ouvre la carte dessus.
 
 **Sans réseau**, les rues marchent si tu les as gardées : Réglages, **Garder les rues**, environ 320 Mo pour tout le pays, en Wi-Fi de
@@ -76,11 +89,18 @@ Pour l'itinéraire, touche **la flèche** de la fiche.
 
 Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
 
-- **Araignée** : pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. À 1, l'intérêt est coupé : ce qui n'a
-  que lui sort de la liste. **Rando** à 1 enlève toutes les randos. Pour les garder en bas de liste, choisis 2.
-- **Toucher un nom** le coupe aussi, en gardant son niveau. Le toucher encore le remet, à 3 s'il était à 1.
-- **Crans** : la même chose avec des boutons.
-- **Choisir** : les intérêts à mettre sur l'araignée, de 3 à 10.
+- **Araignée** : sept familles. Pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. À 1, la famille est
+  coupée : **Marcher** à 1 enlève toutes les randos. Pour les garder en bas de liste, choisis 2.
+- **Toucher un nom** ouvre ses détails. Chacun suit sa famille, sauf si tu lui donnes un autre niveau : par exemple « Musique et
+  fêtes » à 3, mais « Musique électronique » à 5. Un petit rond vide sur l'araignée le rappelle. Pour qu'il suive de nouveau,
+  remets-le au niveau de la famille, ou touche **Tout remettre avec la famille**.
+- **Le cercle barré** coupe une famille ou un détail en gardant son niveau. Le toucher encore le remet. Une famille coupée coupe
+  tous ses détails ; y rallumer un seul détail laisse les autres coupés.
+- **Crans** : la même chose avec des boutons, toutes les familles l'une sous l'autre.
+- **Tout** : montre tout, sans tenir compte de l'araignée. Touche-le encore et tes réglages sont comme avant. Toucher un réglage
+  l'éteint aussi, et il est éteint quand tu rouvres le site.
+
+Un événement reste affiché tant qu'une de ses étiquettes t'intéresse : un festival avec un concert reste là si seul « Concert » est coupé.
 
 L'ordre additionne le niveau de l'intérêt, la rareté, la proximité et la note quand il y en a une. Ce qui ressemble à un
 favori gagne un demi-point. Tes réglages sont copiés sur le serveur,
@@ -113,6 +133,23 @@ Tout ce que tu gardes : tes favoris, les prochaines dates d'abord, puis ce que t
   téléphone, avec le même code. Le bas de la page dit si c'est fait.
 - Si tu changes la même fiche sur deux téléphones, le dernier changement l'emporte.
 - Un favori que son site ne publie plus reste dans le Carnet, avec ta note, jusqu'à ce que tu touches **la corbeille**.
+- **Mes favoris sur la carte** ouvre la carte avec eux seulement.
+
+#### Tes favoris dans Google My Maps
+
+**Exporter** enregistre un tableau (CSV) de tes favoris : position, dates, durée, prix, liens et tes notes. Ça marche sans réseau. La
+suite se fait sur un ordinateur, dans [My Maps](https://www.google.com/maps/d/) ; le plus simple est d'y ouvrir aussi Kairos, avec ton
+code, et d'exporter de là. Google ne laisse pas Kairos tenir la carte à jour tout seul.
+
+1. **La première fois** : crée une carte, clique sur « Importer », choisis le fichier, coche Latitude et Longitude, puis Nom pour le
+   titre.
+2. **Les fois suivantes** : dans le menu du calque, « Réimporter et fusionner », « Réimporter », « Mettre à jour les éléments
+   correspondants », puis Identifiant des deux côtés. Les nouveaux favoris s'ajoutent, ceux que tu as retirés s'en vont, et les
+   couleurs que tu as choisies restent, sauf parfois quand un nouveau site annonce le même événement. « Ajouter d'autres éléments »,
+   lui, ferait des doublons.
+
+Un favori que son site ne publie plus n'est pas dans le fichier : Kairos ne sait plus où il est. La colonne « À vérifier » dit quand
+la position ou la date n'est pas sûre.
 
 ## Sans réseau
 

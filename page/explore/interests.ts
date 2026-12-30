@@ -1,9 +1,5 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { readChangedAt, type Dated } from '../../shared/personal.ts';
-import { TAGS, TYPES, type OpportunityType, type Tag } from '../../shared/vocabulary.ts';
-
-/** Something the radar can weigh: a fine tag, or a whole type. */
-export type InterestKey = Tag | OpportunityType;
+import { detailsOf, FAMILY_KEYS, familyOf, isFamily, type Family, type InterestKey } from './families.ts';
 
 export interface Axis {
   key: InterestKey;
@@ -11,100 +7,129 @@ export interface Axis {
   level: number;
 }
 
-/** What the person set. `off` holds types and axes, so that a type has a single switch everywhere. */
+/** What the person set. A detail that is in neither list follows its family. See ADR 0023. */
 export interface Interests {
+  /** The seven families, then the details set apart. */
   axes: Axis[];
+  /** Families, details and types that are off. */
   off: InterestKey[];
 }
 
-export const LABELS: Record<InterestKey, string> = { ...TYPES, ...TAGS };
-export const MAX_AXES = 10;
-/** Fewer would not make a shape. */
-export const MIN_AXES = 3;
 export const NEUTRAL = 3;
 /** At this level an interest is off: nobody asks for the least and expects to see it. */
 export const LOWEST = 1;
 
-const DEFAULT_AXES: InterestKey[] = [
-  'festival', 'concert', 'electronic', 'food-drink', 'market',
-  'official-race', 'social-run', 'walk', 'museum', 'hot-spring',
-];
-
+/** Nothing set: everything shows, and counts the same. */
 export const DEFAULT_INTERESTS: Interests = {
-  axes: DEFAULT_AXES.map((key) => ({ key, level: NEUTRAL })),
+  axes: FAMILY_KEYS.map((key) => ({ key, level: NEUTRAL })),
   off: [],
 };
 
-const isKey = (value: unknown): value is InterestKey => typeof value === 'string' && Object.hasOwn(LABELS, value);
-const clamp = (level: number) => Math.max(LOWEST, Math.min(5, Math.round(level)));
+export const clamp = (level: number) => Math.max(LOWEST, Math.min(5, Math.round(level)));
+const ownLevel = ({ axes }: Interests, key: InterestKey) => axes.find((axis) => axis.key === key)?.level;
 
-/** Reads what was saved on the phone, by this version or an older one. */
-export function readInterests(saved: unknown): Interests {
-  const { axes, off } = (saved ?? {}) as { axes?: unknown; off?: unknown };
-  if (!Array.isArray(axes) || !Array.isArray(off)) return DEFAULT_INTERESTS;
-  const kept = axes
-    .filter((axis) => isKey(axis?.key) && Number.isFinite(axis.level))
-    .map(({ key, level }) => ({ key, level: clamp(level) }));
-  if (kept.length < MIN_AXES || kept.length > MAX_AXES) return DEFAULT_INTERESTS;
-  return { axes: kept, off: off.filter(isKey) };
+/** The level of a family, or of a detail: its own, or else the one of its family. */
+export function levelOf(interests: Interests, key: InterestKey): number {
+  const family = familyOf(key);
+  return ownLevel(interests, key) ?? (family && ownLevel(interests, family)) ?? NEUTRAL;
 }
 
-/** The radar as it is kept. Missing until the person sets something: the default one never replaces a real one. */
-export type SavedInterests = Record<string, Interests & Dated>;
+/** Whether a detail no longer follows its family. */
+export const isApart = (interests: Interests, key: InterestKey) =>
+  familyOf(key) !== null && (interests.off.includes(key) || ownLevel(interests, key) !== undefined);
 
-/** Reads what this phone or the server kept. Older versions kept the radar alone, without a date. */
-export function readSavedInterests(saved: unknown): SavedInterests {
-  const { radar = saved } = (saved ?? {}) as { radar?: unknown };
-  const interests = readInterests(radar);
-  if (interests === DEFAULT_INTERESTS) return {};
-  return { radar: { ...interests, changedAt: readChangedAt((radar as Partial<Dated>).changedAt) } };
+/** Off by itself, whatever its family. */
+const isCut = (interests: Interests, key: InterestKey) => interests.off.includes(key) || ownLevel(interests, key) === LOWEST;
+
+/** A family that is off takes all its details with it, even those set apart. */
+export function isOn(interests: Interests, key: InterestKey): boolean {
+  const family = familyOf(key);
+  return !isCut(interests, key) && (family === null || !isCut(interests, family));
 }
 
-export const isOn = ({ axes, off }: Interests, key: InterestKey) =>
-  !off.includes(key) && !axes.some((axis) => axis.key === key && axis.level === LOWEST);
+/** The same without this key, or with it at another level. Families keep their place. */
+function withLevel(axes: Axis[], key: InterestKey, level: number | null): Axis[] {
+  if (level === null) return axes.filter((axis) => axis.key !== key);
+  if (axes.some((axis) => axis.key === key)) return axes.map((axis) => (axis.key === key ? { key, level } : axis));
+  return [...axes, { key, level }];
+}
 
-/** Turns a type or an axis off, or on again with the level it had, unless that one kept it off. */
+/** Turns a family on again. */
+const wake = ({ axes, off }: Interests, family: InterestKey): Interests => ({
+  axes: axes.map((axis) => (axis.key === family && axis.level === LOWEST ? { key: family, level: NEUTRAL } : axis)),
+  off: off.filter((key) => key !== family),
+});
+
+/** Makes room for one detail to be on. When its whole family was off, the others stay off. */
+function wakeFor(interests: Interests, key: InterestKey): Interests {
+  const family = familyOf(key);
+  if (!family || isOn(interests, family)) return interests;
+  const others = detailsOf(family).filter((detail) => detail !== key && !isCut(interests, detail));
+  const awake = wake(interests, family);
+  return { ...awake, off: [...awake.off, ...others] };
+}
+
+/** Turns anything off, or on again with the level it had, unless that one kept it off. */
 export function toggle(interests: Interests, key: InterestKey): Interests {
   if (isOn(interests, key)) return { ...interests, off: [...interests.off, key] };
+  if (familyOf(key) === null) return wake(interests, key);
+  const { axes, off } = wakeFor(interests, key);
   return {
-    axes: interests.axes.map((axis) => (axis.key === key && axis.level === LOWEST ? { key, level: NEUTRAL } : axis)),
-    off: interests.off.filter((other) => other !== key),
+    axes: axes.filter((axis) => axis.key !== key || axis.level !== LOWEST),
+    off: off.filter((other) => other !== key),
   };
 }
 
-/** Setting a level also turns the axis on, except the lowest one. The same object when nothing changes: a finger moves a lot. */
-export function setLevel(interests: Interests, key: InterestKey, level: number): Interests {
-  const isSame = interests.axes.some((axis) => axis.key === key && axis.level === clamp(level));
-  if (isSame && !interests.off.includes(key)) return interests;
-  return {
-    axes: interests.axes.map((axis) => (axis.key === key ? { key, level: clamp(level) } : axis)),
-    off: interests.off.filter((other) => other !== key),
-  };
+/**
+ * Setting a level also turns on, except the lowest one. A detail set to the level of its family follows it again.
+ * The same object when nothing changes: a finger moves a lot.
+ */
+export function setLevel(interests: Interests, key: InterestKey, asked: number): Interests {
+  const level = clamp(asked);
+  const family = familyOf(key);
+  const awake = level === LOWEST ? interests : wakeFor(interests, key);
+  const own = family && level === levelOf(awake, family) ? null : level;
+  if (awake === interests && !interests.off.includes(key) && (ownLevel(interests, key) ?? null) === own) return interests;
+  return { axes: withLevel(awake.axes, key, own), off: awake.off.filter((other) => other !== key) };
 }
 
-/** Adds an axis, or removes it. Does nothing when that would leave too few or too many. */
-export function toggleAxis(interests: Interests, key: InterestKey): Interests {
-  const without = interests.axes.filter((axis) => axis.key !== key);
-  const isRemoval = without.length < interests.axes.length;
-  if (isRemoval ? without.length < MIN_AXES : without.length >= MAX_AXES) return interests;
-  if (!isRemoval) return { ...interests, axes: [...without, { key, level: NEUTRAL }] };
-  // A type keeps its switch in the list; a tag has no other one, so it cannot stay off.
-  const staysOff = Object.hasOwn(TYPES, key) && !isOn(interests, key);
-  return { axes: without, off: [...interests.off.filter((other) => other !== key), ...(staysOff ? [key] : [])] };
+/** Makes every detail follow its family again. */
+export function follow({ axes, off }: Interests, family: Family): Interests {
+  const isOther = (key: InterestKey) => familyOf(key) !== family;
+  return { axes: axes.filter(({ key }) => isOther(key)), off: off.filter(isOther) };
 }
 
-const axesOf = (interests: Interests, o: Opportunity) =>
-  interests.axes.filter(({ key }) => key === o.type || (o.tags as InterestKey[]).includes(key));
+/** What an opportunity is first: its type when it says enough, or else the tags that make it precise. */
+function mainKeys({ type, tags }: Opportunity): InterestKey[] {
+  if (type === 'event') {
+    // Who it is for does not tell what it is: a concert for families is a concert.
+    const kinds = tags.filter((tag) => tag !== 'family');
+    return [kinds, tags].find((some) => some.length > 0) ?? ['other'];
+  }
+  // Every trail race is also an official one: trail says more.
+  if (type === 'race' && tags.includes('trail')) return ['trail'];
+  const own = isFamily(type) ? tags.filter((tag) => familyOf(tag) === type) : [];
+  return own.length > 0 ? own : [type];
+}
 
-/** False when every tag it has on the radar is off. Its type has its own switch. */
+/** False when all that it is, is off. Its type has its own switch, told apart: see `Selection`. */
 export function hasWantedTag(interests: Interests, o: Opportunity): boolean {
-  const tags = axesOf(interests, o).filter(({ key }) => key !== o.type);
-  return tags.length === 0 || tags.some(({ key }) => isOn(interests, key));
+  return mainKeys(o).some((key) => key === o.type || isOn(interests, key) || (familyOf(key) === o.type && !isCut(interests, key)));
 }
 
-/** The axis that counts for an opportunity: the strongest one that is on. */
+/**
+ * What counts for an opportunity: the strongest of what it is first, or anything else it has that was raised.
+ * Null when it is off.
+ */
 export function mainAxis(interests: Interests, o: Opportunity): Axis | null {
-  return axesOf(interests, o)
-    .filter(({ key }) => isOn(interests, key))
+  if (!isOn(interests, o.type) || !hasWantedTag(interests, o)) return null;
+  const first = mainKeys(o);
+  const homes = new Set(first.map((key) => familyOf(key) ?? key));
+  // A level that only comes from the same family says nothing more: it must not hide a detail set lower.
+  const raised = o.tags.filter((tag) =>
+    !first.includes(tag) && levelOf(interests, tag) > NEUTRAL && (!homes.has(familyOf(tag)!) || isApart(interests, tag)));
+  return [...first, ...raised]
+    .filter((key) => isOn(interests, key))
+    .map((key) => ({ key, level: levelOf(interests, key) }))
     .reduce<Axis | null>((best, axis) => (best && best.level >= axis.level ? best : axis), null);
 }
