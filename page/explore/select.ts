@@ -3,8 +3,9 @@ import type { OpportunityType } from '../../shared/vocabulary.ts';
 import {
   addDays, dayOf, daysBetween, daysOf, firstMinute, isNight, lastMinuteOf, minuteOf, overlaps, type Range, type Slot,
 } from './days.ts';
+import type { InterestKey } from './families.ts';
 import type { Idea } from './ideas.ts';
-import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type InterestKey, type Interests } from './interests.ts';
+import { hasWantedTag, isOn, mainAxis, NEUTRAL, type Axis, type Interests } from './interests.ts';
 import { mainKey } from './notebook.ts';
 import { readHours } from './opening-hours.ts';
 import { sunTimes } from './sun.ts';
@@ -60,7 +61,7 @@ export interface Selection {
   tomorrow: Found[];
   /** For each type around here in this range, how many, even when the type is off. 0: only for tomorrow. */
   counts: Map<OpportunityType, number>;
-  /** How many are possible here, but have all their tags off on the radar. */
+  /** How many are possible here, but have all their tags off in the interests. */
   hiddenByTags: number;
 }
 

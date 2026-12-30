@@ -1,6 +1,6 @@
 import { PersonalSync } from '../personal-sync.ts';
 import type { Store } from '../store.ts';
-import { readSavedInterests, type SavedInterests } from './interests.ts';
+import { readSavedInterests, type SavedInterests } from './interests-saved.ts';
 
 /**
  * Keeps the radar alike on the phone and on the server. `send` exchanges with the server.
