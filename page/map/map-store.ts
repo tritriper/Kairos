@@ -54,3 +54,6 @@ export function takeAsked(): string | null {
   lastView.at = 'area';
   return chosenStore.get().asked;
 }
+
+/** Another area, seen from *Relief*: the map must not bring back what was asked or touched in the previous one. */
+export const forgetAsked = () => chosenStore.set({ ...NOTHING, ids: chosenStore.get().ids });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areaKey, enterArea, lastView, openOn, takeAsked } from './map-store.ts';
+import { areaKey, chosenStore, enterArea, forgetAsked, lastView, openOn, takeAsked } from './map-store.ts';
 
 const WANAKA = { lat: -44.7, lon: 169.13 };
 
@@ -28,4 +28,10 @@ test('the map opens on what its page asked, not where one looked', () => {
   assert.equal(takeAsked(), 'race:1');
   assert.equal(takeAsked(), null, 'only once: the next area is shown whole');
   assert.equal(lastView.at, 'area');
+});
+
+test('what was asked in another area is forgotten, not what is chosen', () => {
+  openOn('race:1');
+  forgetAsked();
+  assert.deepEqual(chosenStore.get(), { ids: ['race:1'], point: null, asked: null });
 });

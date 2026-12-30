@@ -1,5 +1,5 @@
 import { addDays, daysBetween } from '../explore/days.ts';
-import { enterArea, lastView } from '../map/map-store.ts';
+import { enterArea, forgetAsked, lastView } from '../map/map-store.ts';
 import { Brush, type Colors, type Touch } from './brush.ts';
 import { listen } from './gestures.ts';
 import { drawHorizon, groundOf } from './horizon.ts';
@@ -111,7 +111,7 @@ export class Stage {
     this.#scene = scene;
     if (scene.days[0] !== old?.days[0] || scene.kind !== old?.kind) [this.#slide, this.#settling] = [0, null];
     if (scene.kind === 'relief') {
-      enterArea(scene.areaKey);
+      if (!enterArea(scene.areaKey)) forgetAsked();
       if (last.area !== scene.areaKey) Object.assign(last, STRAIGHT, { area: scene.areaKey });
       this.#listener.onAway(isAway());
       if (scene.model && scene.model !== this.#model) void this.#load(scene.model);
