@@ -34,6 +34,7 @@ test('what was off in an old radar stays off, with the level it had', () => {
   const read = old({ walk: 5, concert: 4, festival: 1, museum: 1 }, ['walk', 'concert', 'sleep', 'event']);
   assert.deepEqual(levels(read, 'walk', 'day-walk', 'concert', 'festival', 'museum', 'sleep', 'event'), [0, 0, 0, 0, 0, 0, 0]);
   assert.deepEqual(levels(read, 'electronic', 'exhibition', 'official-race'), [3, 3, 3]);
+  assert.deepEqual(levels(old({}, ['official-race']), 'official-race', 'trail', 'social-run'), [0, 0, 3]);
   assert.deepEqual(levels(toggle(toggle(read, 'walk'), 'concert'), 'walk', 'day-walk', 'concert'), [5, 5, 4]);
   const lowest = old({ walk: 1 });
   assert.deepEqual(levels(lowest, 'walk', 'day-walk'), [0, 0]);

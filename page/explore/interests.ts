@@ -106,6 +106,8 @@ function mainKeys({ type, tags }: Opportunity): InterestKey[] {
     const kinds = tags.filter((tag) => tag !== 'family');
     return [kinds, tags].find((some) => some.length > 0) ?? ['other'];
   }
+  // Every trail race is also an official one: trail says more.
+  if (type === 'race' && tags.includes('trail')) return ['trail'];
   const own = isFamily(type) ? tags.filter((tag) => familyOf(tag) === type) : [];
   return own.length > 0 ? own : [type];
 }

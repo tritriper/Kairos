@@ -38,8 +38,10 @@ export function Radar({ interests, onChange, open, onOpen }: Props) {
     const { left, top } = box.current!.getBoundingClientRect();
     return [event.clientX - left, event.clientY - top] as const;
   }
-  function set(axis: number, [x, y]: readonly [number, number]) {
-    const next = setLevel(interests, FAMILY_KEYS[axis]!, levelAt(shape, axis, x, y));
+  const levelled = (axis: number, [x, y]: readonly [number, number]) =>
+    setLevel(interests, FAMILY_KEYS[axis]!, levelAt(shape, axis, x, y));
+  function slide(axis: number, at: readonly [number, number]) {
+    const next = levelled(axis, at);
     if (next !== interests) onChange(next);
   }
   // Judged by its position, not by what is under it: else the edge of level 5 would open the name next to it.
@@ -50,7 +52,8 @@ export function Radar({ interests, onChange, open, onOpen }: Props) {
     if (axis === null) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     setHeld(axis);
-    set(axis, at);
+    // Even at the level it had: a touch also ends « Tout ».
+    onChange(levelled(axis, at));
   }
   function nudge(event: KeyboardEvent, family: Family) {
     const step = ARROWS[event.key];
@@ -66,7 +69,7 @@ export function Radar({ interests, onChange, open, onOpen }: Props) {
       style={{ height: 2 * radius + 100 }}
       onPointerDown={press}
       // The axis was chosen when the finger landed: sliding only changes its level.
-      onPointerMove={(event) => held !== null && set(held, place(event))}
+      onPointerMove={(event) => held !== null && slide(held, place(event))}
       onPointerUp={() => setHeld(null)}
       onPointerCancel={() => setHeld(null)}
       onClickCapture={(event) => {

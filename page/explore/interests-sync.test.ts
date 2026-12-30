@@ -85,3 +85,12 @@ test('a radar set without network goes to a server that has none, then the lates
   await one.sync.now();
   assert.deepEqual([walk(kept), walk(one.store.get())], [1, 1]);
 });
+
+test('a phone whose old page dropped the families takes them back once updated', async () => {
+  const whole = { ...setLevel(setLevel(DEFAULT_INTERESTS, 'music', 4), 'electronic', 5), changedAt: '2030-01-01T00:00:00.000Z' };
+  kept = { radar: whole };
+  const known = ['race', 'walk', 'nature', 'sleep', 'electronic'];
+  const updated = phone({ radar: { ...whole, axes: whole.axes.filter(({ key }) => known.includes(key)) } });
+  await updated.sync.now();
+  assert.deepEqual([updated.store.get(), kept], [{ radar: whole }, { radar: whole }]);
+});

@@ -13,6 +13,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Changed
 
 - The radar has seven families instead of 10 interests at most. Touch the name of one for its details: each follows its family, unless you set it apart. The levels already set are kept.
+- *Marché*, *Musée* and *Marcher* alone decide for their own: turning *Manger et boire* off no longer hides the farmers' markets.
 - To turn an interest off, slide it to the centre or touch the crossed circle; touching a name now opens its details.
 
 ## [0.3.0] - 2026-12-29

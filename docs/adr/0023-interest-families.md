@@ -23,9 +23,9 @@ Seven fixed families, each with its details, in `page/explore/families.ts`.
   *Nature* and *Dormir* are the family itself, so they share one switch. An event without a tag is an « autre événement »;
   the *Événements* switch above the list stays apart.
 - **What a thing is comes first.** A walk over several days that is off stays hidden even with a beach on the way, and a concert for
-  families is a concert. Anything else it has counts only when it was raised above 3.
-- **« Tout » is in the address**, like the place and the dates, not in the settings. They are never touched, and the next opening
-  of the site starts from them.
+  families is a concert. Every trail race is an official one, so trail decides. Anything else it has counts only when it was raised above 3.
+- **« Tout » is never saved**, nor in the address. The settings are not touched, « back » does not change it, and the next opening of
+  the site starts from the settings.
 - **The saved shape does not change**: `axes` and `off`, with the families as new keys, so the server needs nothing. A radar without
   them is an older one, and is translated each time it is read: a family takes the most common level of its details, the others are set apart.
 
@@ -41,5 +41,8 @@ Seven fixed families, each with its details, in `page/explore/families.ts`.
 ## Consequences
 
 - A new tag must go in a family: the test says so.
-- A page kept from version 0.3 that changes its radar after a newer one did puts the older shape back: the families are then
-  worked out again. It lasts until that phone updates itself.
+- A page kept from version 0.3 drops the families it reads. Once updated, the phone takes them back from the server: a translated
+  radar is dated 1 ms earlier, so that the whole one wins. If the radar is changed on that old page first, that change wins and the
+  families are worked out again from what is left.
+- What was hidden only by a second tag shows again: with *Manger et boire* off, the farmers' markets now follow *Marché*, and with
+  *Source chaude* off, a walk to one follows *Marcher*.

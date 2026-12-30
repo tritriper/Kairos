@@ -13,7 +13,7 @@ import { Credit } from './Credit.tsx';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
 import { DEFAULT_INTERESTS, isOn, toggle, type Interests } from './interests.ts';
-import { interestsStore } from './interests-store.ts';
+import { everythingStore, interestsStore } from './interests-store.ts';
 import { InterestsPanel } from './InterestsPanel.tsx';
 import { SHORTCUTS, type Shortcut } from './moment.ts';
 import { entryOf, likedKeys } from './notebook.ts';
@@ -48,7 +48,8 @@ export function Explorer() {
   const notebook = notebookStore.use();
   const runsSources = useIsMaintainer();
   const { view, change, here, center, now, range } = useView();
-  const { spot, radius, moment, everything } = view;
+  const { spot, radius, moment } = view;
+  const everything = everythingStore.use();
   const interests = everything ? DEFAULT_INTERESTS : mine;
   const { search } = useLocation();
 
@@ -82,11 +83,10 @@ export function Explorer() {
     onClick: () => change({ panel: view.panel === panel ? null : panel }),
   });
 
-  const showEverything = (shows: boolean) => change({ everything: shows }, { replace: true });
   // What is touched must be seen at once: it ends « Tout ».
   const setInterests = (changed: Interests) => {
     if (changed !== mine) interestsStore.set(changed);
-    if (everything) showEverything(false);
+    everythingStore.set(false);
   };
   // With « Tout », each type is shown as on: touching one turns it off, even if it already was.
   const toggleType = (type: OpportunityType) => setInterests(everything && !isOn(mine, type) ? mine : toggle(mine, type));
@@ -195,14 +195,14 @@ export function Explorer() {
               </button>
             </div>
             {view.panel === 'interests' && (
-              <InterestsPanel interests={mine} onChange={setInterests} everything={everything} onEverything={showEverything} />
+              <InterestsPanel interests={mine} onChange={setInterests} everything={everything} onEverything={everythingStore.set} />
             )}
             {total === 0 && (
               <p className="notice">
                 {all.length === 0 ? <span>Aucune donnée pour l’instant. {runsSources && <Link to="/sources">Active une source ou importe un fichier</Link>}</span>
                   : hidden > 0 ? `Tout ce qui est possible ici est coupé par tes réglages (${hidden}).`
                   : 'Rien de connu ici pour ce moment.'}
-                {hidden > 0 && <button className="link" onClick={() => showEverything(true)}>Tout voir</button>}
+                {hidden > 0 && <button className="link" onClick={() => everythingStore.set(true)}>Tout voir</button>}
                 {wider && (
                   <button className="link" onClick={() => changeFromTitle(wider.radius === null ? { spot: 'country' } : { radius: wider.radius })}>
                     Voir {wider.radius === null ? 'tout le pays' : `à ${wider.radius} km`} ({wider.count.toLocaleString('fr')})

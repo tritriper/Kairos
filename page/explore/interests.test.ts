@@ -89,6 +89,13 @@ test('a kind of walk that is off is off whatever else it has', () => {
   assert.equal(mainAxis(setLevel(DEFAULT, 'walk', 1), thing('walk', 'beach')), null);
 });
 
+test('trail says more of a race than official', () => {
+  const race = thing('race', 'official-race', 'trail');
+  assert.equal(mainAxis(setLevel(DEFAULT, 'trail', 1), race), null);
+  assert.equal(mainAxis(setLevel(DEFAULT, 'trail', 2), race)?.level, 2);
+  assert.equal(mainAxis(setLevel(DEFAULT, 'official-race', 5), race)?.level, 5);
+});
+
 test('an event stays as long as one of its tags is wanted, a market or a museum has its own switch', () => {
   const noMusic = toggle(DEFAULT, 'music');
   assert.equal(hasWantedTag(noMusic, thing('event', 'concert', 'festival')), false);
