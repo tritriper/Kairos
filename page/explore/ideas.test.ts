@@ -167,3 +167,9 @@ test('one page for several walks of a source joins nothing', () => {
   const at = '2030-01-01T00:00:00Z';
   assert.equal(toIdeas([walk('file:a', at), walk('file:b', at), walk('site:1', at)]).length, 3);
 });
+
+test('the public holidays of an imported file are no ideas, the event of the same day is', () => {
+  const holiday = event('file:1', 'Férié : Waitangi Day', { type: 'service' });
+  const others = [event('file:2', 'Waitangi Day'), event('file:3', 'Laverie', { type: 'service' })];
+  assert.deepEqual(ids(toIdeas([holiday, ...others])), [['file:2'], ['file:3']]);
+});

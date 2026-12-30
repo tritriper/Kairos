@@ -47,8 +47,12 @@ export function linksOf(idea: Idea) {
 /** Ideas by the identifier of any of their sources: the one that speaks may change from one fetch to the next. */
 export const byAnyId = (all: Idea[]) => new Map(all.flatMap((idea) => idsOf(idea).map((id) => [id, idea])));
 
+/** A public holiday repeated for each town, in files imported before `holidays.ts`: about the day, not something to do. */
+const isHoliday = ({ type, name }: Opportunity) => type === 'service' && name.startsWith('Férié : ');
+
 /** Puts together what several sources say of the same event. The rest is given back as it is, in the same order. */
-export function toIdeas(all: Opportunity[]): Idea[] {
+export function toIdeas(given: Opportunity[]): Idea[] {
+  const all = given.filter((o) => !isHoliday(o));
   const traces = all.flatMap((o) => (isFixed(o) ? [] : (trace(o) ?? [])));
   const traceOf = new Map(traces.map((one) => [one.opportunity.id, one]));
   const isOwnLink = ownLinks(traces);

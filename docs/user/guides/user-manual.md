@@ -29,6 +29,10 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 - **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
   chiffre dit quand, jusqu'à quand si c'est déjà commencé, ou à quelle distance. La forme et la couleur disent le type, comme
   dans Horizon. Touche une ligne pour ouvrir sa fiche.
+- **Un jour férié** s'annonce sur une ligne, au-dessus de la liste et des autres vues, sauf la carte de tes favoris : ce
+  jour-là, vérifie les horaires. Un férié du week-end est rappelé le jour où il est reporté. L'anniversaire d'une région
+  n'apparaît que si le lieu choisi s'y trouve, pas pour tout le pays. Les dates de 2027 viennent du site du gouvernement ;
+  localement, elles peuvent varier.
 - **Rien ici ?** Un bouton propose la première distance où il y a quelque chose.
 - **Intérêt ou Jour** change l'ordre des événements quand tu regardes plusieurs jours.
 - **Une rando** n'apparaît que si elle tient avant le coucher du soleil, avec une heure de marge. Trop tard pour
