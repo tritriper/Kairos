@@ -2,7 +2,8 @@ import { changeAfter } from '../../shared/personal.ts';
 import { api } from '../api.ts';
 import { personalKey, personalPath } from '../person.ts';
 import { createSavedStore } from '../store.ts';
-import { DEFAULT_INTERESTS, readSavedInterests, type Interests, type SavedInterests } from './interests.ts';
+import { DEFAULT_INTERESTS, type Interests } from './interests.ts';
+import { readSavedInterests, type SavedInterests } from './interests-saved.ts';
 import { syncInterests } from './interests-sync.ts';
 
 const savedStore = createSavedStore(personalKey('kairos.interests'), readSavedInterests);

@@ -43,5 +43,5 @@ No weather in the first version.
 |-------------|-----------------------------------------------------------------------------|
 | Opportunity | anything to do or a place to sleep: a place, a time rule, a duration        |
 | Source      | a site, API or file that gives opportunities, and how to fetch it           |
-| Radar       | the spider chart where each person weighs up to 10 interests, from 1 to 5   |
+| Radar       | the spider chart where each person weighs 7 families of interests, 1 to 5   |
 | Range       | the chosen time: part of a day, a day, a week, or any other span            |

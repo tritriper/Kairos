@@ -6,6 +6,15 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Added
+
+- *Tout*, beside the radar: shows everything whatever the interests, and gives them back as they were once turned off.
+
+### Changed
+
+- The radar has seven families instead of 10 interests at most. Touch the name of one for its details: each follows its family, unless you set it apart. The levels already set are kept.
+- To turn an interest off, slide it to the centre or touch the crossed circle; touching a name now opens its details.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

@@ -3,7 +3,8 @@ import { beforeEach, test } from 'node:test';
 import { changeAfter, merge } from '../../shared/personal.ts';
 import { ApiError } from '../api.ts';
 import { createStore } from '../store.ts';
-import { DEFAULT_INTERESTS, readSavedInterests, setLevel, type SavedInterests } from './interests.ts';
+import { DEFAULT_INTERESTS, setLevel } from './interests.ts';
+import { readSavedInterests, type SavedInterests } from './interests-saved.ts';
 import { syncInterests } from './interests-sync.ts';
 
 let kept: SavedInterests;

@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { isOn, LABELS, setLevel, toggle, type Interests } from './interests.ts';
+import { detailsOf, FAMILY_KEYS, LABELS, type Family } from './families.ts';
+import { isApart, isOn, levelOf, LOWEST, setLevel, type Interests } from './interests.ts';
 import { axisAt, levelAt, levelPoint, pointAt, REACH, type Radar as Shape } from './radar.ts';
 
 const LEVELS = [1, 2, 3, 4, 5];
-const NAME_WIDTH = 78;
+const NAME_WIDTH = 84;
+/** Nothing beside the one at the top: on one line, it stays off the radar. */
+const TOP_NAME_WIDTH = 130;
 const EDGE = 4;
 const ARROWS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
 
 interface Props {
   interests: Interests;
   onChange: (interests: Interests) => void;
+  /** The family whose details are open. */
+  open: Family | null;
+  onOpen: (family: Family) => void;
 }
 
-/** The spider chart: touch or slide in a sector to set its level, slide to the centre or touch a name to turn it off. */
-export function Radar({ interests, onChange }: Props) {
+/** The spider chart: touch or slide in a sector to set its family, slide to the centre to turn it off, touch a name for its details. */
+export function Radar({ interests, onChange, open, onOpen }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [held, setHeld] = useState<number | null>(null);
@@ -25,19 +31,18 @@ export function Radar({ interests, onChange }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  const { axes } = interests;
   const radius = Math.max(70, Math.min(125, (width - 150) / 2));
-  const shape: Shape = { x: width / 2, y: radius + 50, radius, axes: axes.length };
+  const shape: Shape = { x: width / 2, y: radius + 50, radius, axes: FAMILY_KEYS.length };
 
   function place(event: PointerEvent) {
     const { left, top } = box.current!.getBoundingClientRect();
     return [event.clientX - left, event.clientY - top] as const;
   }
   function set(axis: number, [x, y]: readonly [number, number]) {
-    const next = setLevel(interests, axes[axis]!.key, levelAt(shape, axis, x, y));
+    const next = setLevel(interests, FAMILY_KEYS[axis]!, levelAt(shape, axis, x, y));
     if (next !== interests) onChange(next);
   }
-  // Judged by its position, not by what is under it: else the edge of level 5 would turn off the name next to it.
+  // Judged by its position, not by what is under it: else the edge of level 5 would open the name next to it.
   function press(event: PointerEvent<HTMLDivElement>) {
     const at = place(event);
     isInside.current = Math.hypot(at[0] - shape.x, at[1] - shape.y) <= radius + REACH;
@@ -47,12 +52,11 @@ export function Radar({ interests, onChange }: Props) {
     setHeld(axis);
     set(axis, at);
   }
-  function nudge(event: KeyboardEvent, axis: number) {
+  function nudge(event: KeyboardEvent, family: Family) {
     const step = ARROWS[event.key];
     if (!step) return;
     event.preventDefault();
-    const { key, level } = axes[axis]!;
-    onChange(setLevel(interests, key, level + step));
+    onChange(setLevel(interests, family, levelOf(interests, family) + step));
   }
 
   return (
@@ -75,29 +79,41 @@ export function Radar({ interests, onChange }: Props) {
         <>
           <svg width={width} height={2 * radius + 100} aria-hidden="true">
             <Web shape={shape} interests={interests} />
-            {axes.map((axis, i) => {
+            {FAMILY_KEYS.map((family, i) => {
               // Under the finger it stays, even at the level that turns it off.
-              if (!isOn(interests, axis.key) && i !== held) return null;
-              const [cx, cy] = levelPoint(shape, i, axis.level);
-              return <circle key={axis.key} cx={cx} cy={cy} r={i === held ? 9 : 5.5} className={i === held ? 'held' : ''} />;
+              if (!isOn(interests, family) && i !== held) return null;
+              const [cx, cy] = levelPoint(shape, i, levelOf(interests, family));
+              return (
+                <g key={family}>
+                  {apartLevels(interests, family).map((level) => {
+                    const [x, y] = levelPoint(shape, i, level);
+                    return <circle key={level} cx={x} cy={y} r="4.5" className="apart" />;
+                  })}
+                  <circle cx={cx} cy={cy} r={i === held ? 9 : 5.5} className={i === held ? 'held' : ''} />
+                </g>
+              );
             })}
           </svg>
-          {axes.map(({ key, level }, i) => {
+          {FAMILY_KEYS.map((family, i) => {
             const [x, y] = pointAt(shape, i, radius + 24);
             const side = ((x - shape.x) / (radius + 24)) * 20;
-            const left = Math.max(NAME_WIDTH / 2 + EDGE, Math.min(width - NAME_WIDTH / 2 - EDGE, x + side));
-            const on = isOn(interests, key);
+            const nameWidth = i === 0 ? TOP_NAME_WIDTH : NAME_WIDTH;
+            const left = Math.max(nameWidth / 2 + EDGE, Math.min(width - nameWidth / 2 - EDGE, x + side));
+            const on = isOn(interests, family);
+            const level = levelOf(interests, family);
+            const apart = detailsOf(family).filter((detail) => isApart(interests, detail)).length;
+            const state = `${on ? `niveau ${level} sur 5` : 'coupé'}${apart > 0 ? `, ${apart} à part` : ''}`;
             return (
               <button
-                key={key}
+                key={family}
                 className={`name ${on ? '' : 'off'} ${i === held ? 'held' : ''}`}
-                style={{ left, top: y, width: NAME_WIDTH }}
-                aria-pressed={on}
-                aria-label={`${LABELS[key]}, ${on ? `niveau ${level} sur 5` : 'coupé'}. Flèches pour changer le niveau.`}
-                onClick={() => onChange(toggle(interests, key))}
-                onKeyDown={(event) => nudge(event, i)}
+                style={{ left, top: y, width: nameWidth }}
+                aria-expanded={open === family}
+                aria-label={`${LABELS[family]}, ${state}. Flèches pour changer le niveau.`}
+                onClick={() => onOpen(family)}
+                onKeyDown={(event) => nudge(event, family)}
               >
-                {LABELS[key]} <b>{level}</b>
+                <span>{LABELS[family]}</span> <b className="opens">{on ? level : 'coupé'}</b>
               </button>
             );
           })}
@@ -111,28 +127,34 @@ export function Radar({ interests, onChange }: Props) {
   );
 }
 
+/** Where the details set apart are, each level once. */
+function apartLevels(interests: Interests, family: Family): number[] {
+  const apart = detailsOf(family).filter((detail) => isApart(interests, detail));
+  return [...new Set(apart.map((detail) => (isOn(interests, detail) ? levelOf(interests, detail) : LOWEST)))];
+}
+
 /** The radar as a small picture, for the button that opens it. */
 export function RadarIcon({ interests }: { interests: Interests }) {
   return (
     <svg className="radar-icon" width="30" height="30" viewBox="0 0 120 120" aria-hidden="true">
-      <Web shape={{ x: 60, y: 60, radius: 54, axes: interests.axes.length }} interests={interests} isSmall />
+      <Web shape={{ x: 60, y: 60, radius: 54, axes: FAMILY_KEYS.length }} interests={interests} isSmall />
     </svg>
   );
 }
 
 function Web({ shape, interests, isSmall = false }: { shape: Shape; interests: Interests; isSmall?: boolean }) {
-  const ring = (level: number) => interests.axes.map((_, i) => levelPoint(shape, i, level).join()).join(' ');
-  const area = interests.axes
-    .map(({ key, level }, i) => (isOn(interests, key) ? levelPoint(shape, i, level) : [shape.x, shape.y]).join())
+  const ring = (level: number) => FAMILY_KEYS.map((_, i) => levelPoint(shape, i, level).join()).join(' ');
+  const area = FAMILY_KEYS
+    .map((family, i) => (isOn(interests, family) ? levelPoint(shape, i, levelOf(interests, family)) : [shape.x, shape.y]).join())
     .join(' ');
   return (
     <>
       {LEVELS.filter((level) => !isSmall || level === 5).map((level) => (
         <polygon key={level} points={ring(level)} className={`ring ${level === 3 ? 'middle' : ''}`} />
       ))}
-      {!isSmall && interests.axes.map(({ key }, i) => {
+      {!isSmall && FAMILY_KEYS.map((family, i) => {
         const [x2, y2] = levelPoint(shape, i, 5);
-        return <line key={key} x1={shape.x} y1={shape.y} x2={x2} y2={y2} />;
+        return <line key={family} x1={shape.x} y1={shape.y} x2={x2} y2={y2} />;
       })}
       <polygon points={area} className="area" />
     </>

@@ -65,6 +65,7 @@ only draw.
 | `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
+| `families.ts`      | the seven families of the radar, and where each tag and type goes                       |
 | `interests.ts`     | the levels of the radar and what is turned off                                          |
 | `notebook.ts`      | favourites, done and notes                                                              |
 
@@ -156,6 +157,7 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [What stays where it is, from several sources](../../adr/0020-fixed-things/) ·
 [Map](../../adr/0016-map/) ·
 [Streets on the map](../../adr/0022-streets/) ·
+[Interests by families](../../adr/0023-interest-families/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
 [Space-time views](../../adr/0018-space-time/) ·
 [Network volume and backups](../../adr/0019-network-volume-and-backups/)

@@ -83,20 +83,30 @@
 .radar .name { position: absolute; min-height: var(--tap); translate: -50% -50%; font-size: 13px; font-weight: 600; line-height: 1.1; }
 .radar .name b { display: block; font-weight: 800; }
 .radar .name.held { color: var(--acc); font-weight: 800; }
-.off { color: var(--mut); text-decoration: line-through; }
-.radar .off b { visibility: hidden; }
+/* A detail set apart: a ring on the branch of its family. */
+.radar circle.apart { fill: var(--bg); stroke: var(--ink); }
+.off { color: var(--mut); }
+.off > span, span.off { text-decoration: line-through; }
+/* While everything shows, the settings rest. */
+.asleep .radar, .asleep .branch { opacity: 0.5; }
+.everything { margin-left: auto; }
+.everything::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 1.5px solid var(--mut); border-radius: 50%; }
+.tabs .everything[aria-checked='true'] { color: var(--ink); font-weight: 800; }
+.everything[aria-checked='true']::before { background: var(--ink); border-color: var(--ink); }
 
 .steps { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, 40px); align-items: center; padding: 0 var(--gutter); border-top: 1px solid var(--line); }
 .steps > button { min-height: var(--tap); text-align: left; font-weight: 600; }
 .steps .step { display: grid; place-items: center; color: var(--mut); font-size: 13px; }
 .step span { display: grid; place-items: center; width: 30px; height: 24px; padding-top: 2px; border: 1px solid var(--line); border-radius: 5px; }
+.step .icon { width: 14px; height: 14px; margin-top: -2px; }
 .step[aria-pressed='true'] span { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 800; }
-
-.choice { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 4px var(--gutter) 8px; }
-.choice button { min-height: var(--tap); padding: 0 2px; }
-.choice button::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 1.5px solid var(--mut); border-radius: 50%; }
-.choice [aria-pressed='true'] { font-weight: 800; }
-.choice [aria-pressed='true']::before { background: var(--ink); border-color: var(--ink); }
+/* It has no level of its own: the one of its family, in outline. */
+.step.follows[aria-pressed='true'] span { background: var(--web); border-color: var(--mut); color: var(--ink); }
+/* Above the bar of the four views. */
+.branch { scroll-margin-bottom: 64px; }
+.detail-steps { padding-left: calc(var(--gutter) + 14px); }
+.detail-steps > span { padding-top: 3px; line-height: 1.15; }
+.interests .link { white-space: normal; text-align: left; text-decoration: underline; }
 
 /* The type, by its sign and its name. */
 .facts .type-icon { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; }

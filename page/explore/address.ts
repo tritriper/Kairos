@@ -15,6 +15,8 @@ export interface View {
   moment: Moment;
   order: 'interest' | 'day';
   display: Display;
+  /** Shows everything, whatever the interests, which stay as they were set. */
+  everything: boolean;
   /** The panel open above the list or another view. */
   panel: Panel | null;
 }
@@ -38,6 +40,7 @@ export function readView(params: URLSearchParams): View {
     moment: readMoment(params),
     order: params.get('ordre') === 'jour' ? 'day' : 'interest',
     display: (Object.keys(DISPLAYS) as Display[]).find((key) => DISPLAYS[key] === params.get('vue')) ?? 'list',
+    everything: params.get('tout') === 'oui',
     panel: (Object.keys(PANELS) as Panel[]).find((key) => PANELS[key] === params.get('panneau')) ?? null,
   };
 }
@@ -57,6 +60,7 @@ export function writeView(view: View): URLSearchParams {
   } else if (view.moment !== 'aujourd-hui') params.set('quand', view.moment);
   if (view.order === 'day') params.set('ordre', 'jour');
   if (view.display !== 'list') params.set('vue', DISPLAYS[view.display]);
+  if (view.everything) params.set('tout', 'oui');
   if (view.panel) params.set('panneau', PANELS[view.panel]);
   return params;
 }

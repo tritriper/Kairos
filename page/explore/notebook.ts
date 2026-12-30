@@ -2,7 +2,7 @@ import type { Entry, Notebook } from '../../shared/notebook.ts';
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { changeAfter, readChangedAt } from '../../shared/personal.ts';
 import { byAnyId, idsOf, type Idea } from './ideas.ts';
-import type { InterestKey } from './interests.ts';
+import type { InterestKey } from './families.ts';
 
 /** Reads what was saved, and leaves out what is damaged. */
 export function readNotebook(saved: unknown): Notebook {
