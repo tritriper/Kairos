@@ -76,7 +76,7 @@ Météo (C1 à C3) : pas dans la première version.
 | E20 | Songkick | Concerts | Pages par ville `songkick.com/metro-areas/<id>` | Automatique | API refusée aux particuliers ; conditions : robots interdits |
 | E21 | Tixel | Grosses dates | Pages `tixel.com/nz/discover/<ville>?page=N` | Automatique | Revente : sert à contrôler une date, pas un prix |
 | E22 | AllEvents | Agrégateur | Pages `allevents.in/<ville>` | Automatique | Beaucoup de doublons ; conditions : collecte automatique interdite |
-| E23 | Jours fériés | Nationaux et régionaux | Page employment.govt.nz, « public holidays and anniversary dates » | Automatique | Une lecture par an |
+| E23 | Jours fériés | Nationaux et régionaux | Page employment.govt.nz, « public holidays and anniversary dates » | Une fois par an, à la main | **Dans la page**, pas une source : `page/explore/holidays.ts`, 2027 en entier, relevé le 30/12/2026. Ajouter 2028 quand le site la publie. Le site écrit « Saturday 25 April » pour ANZAC 2027 : c'est un dimanche. Les régions sont les anciennes provinces ; communes d'aujourd'hui d'après Wikipédia et RNZ (Tararua suit Wellington). Ruapehu et Kaikōura : incertain, les deux possibles sont affichés |
 | E24 | iTICKET, TryBooking, Live Nation | Billetteries | Fiches lisibles, listes en erreur ou vides | À retester depuis le site | — |
 
 Conditions pas citées dans une ligne : pas trouvées ou pas lues, ce qui ne veut pas dire « permis ».

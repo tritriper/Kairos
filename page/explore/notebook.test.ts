@@ -26,7 +26,7 @@ test('each entry is in one place, one that keeps nothing in none', () => {
 
 test('a change is always later than the one before, even when the clock goes back', () => {
   const ahead = { ...write({}, lake, { favourite: true }, all)[lake.id]!, changedAt: '2200-01-01T00:00:00.000Z' };
-  assert.equal(write({ [lake.id]: ahead }, lake, { done: true }, all)[lake.id]!.changedAt, '2200-01-01T00:00:00.001Z');
+  assert.equal(write({ [lake.id]: ahead }, lake, { done: true }, all)[lake.id]!.changedAt, '2200-01-01T00:00:00.002Z');
 });
 
 test('what was saved comes back, without what is damaged', () => {

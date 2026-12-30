@@ -1,8 +1,7 @@
 import type { Opportunity } from '../../shared/opportunity.ts';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { dayOf, daysBetween, hasHour, isNight, type Range, type Slot } from './days.ts';
-import { LABELS, NEUTRAL } from './interests.ts';
-import { mainKey } from './notebook.ts';
+import { LABELS } from './families.ts';
 import { readHours, withoutReasons } from './opening-hours.ts';
 import type { Doubt, Found } from './select.ts';
 
@@ -143,9 +142,9 @@ function warningsOf({ opportunity: o, slot, doubts }: Doubtful, { firstDay, isOn
 }
 
 /** Why it is ranked there, with the words of the radar: « Festival 5/5, seulement ces dates, à 4 km ». */
-export function whyText({ axis, rarity, isLiked, km, opportunity: o }: Omit<Found, 'points'>, isOff = false): string {
+export function whyText({ axis, rarity, isLiked, km, opportunity: o }: Omit<Found, 'points'>): string {
   const texts = [
-    isOff ? 'coupé dans tes intérêts' : axis ? `${LABELS[axis.key]} ${axis.level}/5` : `${LABELS[mainKey(o)]} ${NEUTRAL}/5 par défaut`,
+    axis ? `${LABELS[axis.key]} ${axis.level}/5` : 'coupé dans tes intérêts',
     rarity === 2 && 'seulement ces dates',
     rarity === 1 && (o.time.kind === 'dated' ? 'sur une longue période' : 'certains jours seulement'),
     isLiked && 'ressemble à un favori',
