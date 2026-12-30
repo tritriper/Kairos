@@ -10,6 +10,11 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 - *Mes favoris*, the star on the map: only your favourites, wherever they are and whatever the dates and the interests, without network too.
 - *Exporter*, in the *Carnet*: your favourites in a file for Google My Maps, that updates the same map the next times without doubles.
+- Public holidays: one quiet line on the days concerned, in the four views and without network. Regional ones only show around a place of their region.
+
+### Removed
+
+- The sheets « Férié : … » that repeated each public holiday for every town. Nothing to import again.
 
 ## [0.3.0] - 2026-12-29
 

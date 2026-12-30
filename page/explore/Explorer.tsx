@@ -12,6 +12,7 @@ import { RADIUSES, type Display, type Panel, type View } from './address.ts';
 import { Credit } from './Credit.tsx';
 import { dayOf } from './days.ts';
 import { locate, type Here } from './here.ts';
+import { Holidays } from './Holidays.tsx';
 import { isOn, toggle } from './interests.ts';
 import { interestsStore } from './interests-store.ts';
 import { InterestsPanel } from './InterestsPanel.tsx';
@@ -191,6 +192,7 @@ export function Explorer() {
             {view.panel === 'interests' && !isOnFavourites && (
               <InterestsPanel interests={interests} onChange={interestsStore.set} />
             )}
+            {!isOnFavourites && <Holidays range={range} center={center} now={now} />}
             {total === 0 && !isOnFavourites && (
               <p className="notice">
                 {all.length === 0 ? <span>Aucune donnée pour l’instant. {runsSources && <Link to="/sources">Active une source ou importe un fichier</Link>}</span>

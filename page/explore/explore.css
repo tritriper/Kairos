@@ -53,6 +53,13 @@
 .heading h2 span { margin-left: 4px; color: var(--mut); font-weight: 600; }
 .hint { padding: 2px var(--gutter) 10px; color: var(--mut); font-size: 13px; }
 .explorer .notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); border-top: 1px solid var(--line); color: var(--mut); }
+/* One quiet line about the day itself, whatever the view. */
+.holidays { padding: 7px var(--gutter) 5px; border-top: 1px solid var(--line); color: var(--mut); font-size: 13px; }
+.holidays summary { display: flex; align-items: center; min-height: var(--tap); margin: -7px 0 -5px; cursor: pointer; list-style: none; }
+.holidays summary::-webkit-details-marker { display: none; }
+.holidays[open] summary::after { margin-bottom: -2px; rotate: 225deg; }
+.holidays li { padding: 3px 0; }
+.holidays li::first-letter { text-transform: uppercase; }
 .explorer footer { padding: 16px var(--gutter); border-top: 1px solid var(--line); color: var(--mut); font-size: 13px; }
 
 .list { list-style: none; }

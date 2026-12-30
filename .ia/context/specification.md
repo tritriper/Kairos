@@ -156,7 +156,7 @@ Contenu d'Explorer, première version :
 | Courses | 37, de 10 à 40 km | dates, lieu, lien | prix inconnu pour 24 ; heures de départ absentes ; prix à relever de nouveau avant le départ |
 | Musées | 55 | lieu, type, points forts | aucun horaire ; beaucoup de prix à vérifier |
 | Grands événements | une vingtaine | dates, site officiel pour la plupart | positions, événements marqués 🟡 à confirmer |
-| Jours fériés | 7 | dates | dates régionales à confirmer |
+| Jours fériés | 2027 entière | dates nationales et régionales, dans la page (`holidays.ts`) | 2028, quand elle sera publiée |
 | Lieux | 669 | nom, position | à compléter par la liste officielle |
 | Fond de carte | relief du pays, 14 Mo | déjà découpé pour le hors ligne | pas de rues |
 

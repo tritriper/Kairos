@@ -65,6 +65,7 @@ only draw.
 | `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
+| `holidays.ts`      | the public holidays of a range, and of the region of a place; a year at a time          |
 | `interests.ts`     | the levels of the radar and what is turned off                                          |
 | `notebook.ts`      | favourites, done and notes                                                              |
 | `export.ts`        | the favourites as a CSV file for Google My Maps                                         |
