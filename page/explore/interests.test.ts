@@ -106,6 +106,10 @@ test('a detail set lower than its family counts, whatever else the thing has', (
     const set = setLevel(setLevel(DEFAULT, family, 5), detail, 2);
     assert.deepEqual(mainAxis(set, o), { key: detail, level: 2 });
   }
+  const workshop = setLevel(setLevel(DEFAULT, 'local', 5), 'workshop', 2);
+  for (const tags of [['concert', 'workshop', 'family'], ['workshop', 'concert', 'family']] as const) {
+    assert.deepEqual(mainAxis(workshop, thing('event', ...tags)), { key: 'concert', level: 3 });
+  }
   const food = setLevel(setLevel(DEFAULT, 'market', 2), 'food-drink', 5);
   assert.deepEqual(mainAxis(food, thing('market', 'food-drink')), { key: 'food-drink', level: 5 });
 });
