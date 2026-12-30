@@ -18,11 +18,11 @@ export function Holidays({ range, center, now }: { range: Range; center: Point |
   const isOneDay = dayOf(range.start) === dayOf(range.end);
   const texts = holidays.map(({ day, name }) => (isOneDay ? name : `${name} (${dayText(day, now).replaceAll(' ', '\u00a0')})`));
   if (texts.length <= MAX_IN_LINE) {
-    return <p className="holidays">{texts.length > 1 ? 'Fériés' : 'Férié'} : {texts.join(', ')}. Horaires à vérifier</p>;
+    return <p className="holidays">{texts.length > 1 ? 'Fériés' : 'Férié'} : {texts.join(' et ')}. Horaires à vérifier</p>;
   }
   return (
     <details className="holidays">
-      <summary className="opens">{texts.length} jours fériés, horaires à vérifier</summary>
+      <summary className="opens">Plusieurs jours fériés, horaires à vérifier</summary>
       <ul>{texts.map((text) => <li key={text}>{text}</li>)}</ul>
     </details>
   );
