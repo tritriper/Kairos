@@ -127,7 +127,8 @@ code, et d'exporter de là. Google ne laisse pas Kairos tenir la carte à jour t
    titre.
 2. **Les fois suivantes** : dans le menu du calque, « Réimporter et fusionner », « Réimporter », « Mettre à jour les éléments
    correspondants », puis Identifiant des deux côtés. Les nouveaux favoris s'ajoutent, ceux que tu as retirés s'en vont, et les
-   couleurs que tu as choisies restent. « Ajouter d'autres éléments », lui, ferait des doublons.
+   couleurs que tu as choisies restent, sauf parfois quand un nouveau site annonce le même événement. « Ajouter d'autres éléments »,
+   lui, ferait des doublons.
 
 Un favori que son site ne publie plus n'est pas dans le fichier : Kairos ne sait plus où il est. La colonne « À vérifier » dit quand
 la position ou la date n'est pas sûre.

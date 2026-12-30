@@ -224,11 +224,13 @@ export class Drawing {
     const bounds = new LngLatBounds();
     for (const point of spread ?? []) bounds.extend(around(point, SURROUNDINGS.relief));
     if (bounds.isEmpty()) bounds.extend(area && !spread ? around(area, area.radius) : COUNTRY);
-    // The buttons would hide the southernmost ones.
-    const camera = this.#map.cameraForBounds(bounds, { padding: { left: 6, top: 6, right: 6, bottom: spread ? 60 : 6 } });
+    const fit = (bottom: number) => this.#map.cameraForBounds(bounds, { padding: { left: 6, top: 6, right: 6, bottom } });
+    // The buttons would hide the southernmost ones, unless the screen is too small to leave them room.
+    const roomy = spread ? fit(60) : undefined;
+    const camera = roomy?.zoom !== undefined && roomy.zoom >= MIN_ZOOM ? roomy : fit(6);
     // No room yet to draw in.
     if (!camera?.center || camera.zoom === undefined) return;
-    this.#home = { center: LngLat.convert(camera.center), zoom: camera.zoom };
+    this.#home = { center: LngLat.convert(camera.center), zoom: Math.max(MIN_ZOOM, camera.zoom) };
     if (isSmooth) this.#map.easeTo({ ...this.#home, duration: 500 });
     else this.#map.jumpTo(this.#home);
     this.#listener.onMove(false);

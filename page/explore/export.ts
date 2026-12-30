@@ -1,6 +1,6 @@
 import type { Notebook } from '../../shared/notebook.ts';
 import { TYPES } from '../../shared/vocabulary.ts';
-import { dayOf, lastMinuteOf } from './days.ts';
+import { addDays, dayOf, lastMinuteOf } from './days.ts';
 import type { Idea } from './ideas.ts';
 import { mapsUrl } from './links.ts';
 import { entryOf, favouritesOf, keptIds } from './notebook.ts';
@@ -14,10 +14,12 @@ const DATES = 5;
  * to update a layer, and « Identifiant » is what tells it which places it already has.
  */
 export function favouritesCsv(notebook: Notebook, all: Idea[], now: string): string {
+  // The file is kept: what is too long for the rest of today does not matter.
+  const tomorrow = addDays(dayOf(now), 1);
+  const wholeDay = { start: `${tomorrow}T00:00`, end: `${tomorrow}T23:59` };
   const rows = favouritesOf(notebook, all).map((o) => {
     const { done, note } = entryOf(notebook, o)!;
-    const today = { start: now, end: `${dayOf(now)}T23:59` };
-    const checks = warningTexts(lookUp(o, null, today, now), { firstDay: dayOf(now), isOneDay: false });
+    const checks = warningTexts(lookUp(o, null, wholeDay, now), { firstDay: dayOf(now), isOneDay: false });
     return {
       Nom: o.name,
       Latitude: o.place.lat,
@@ -32,7 +34,7 @@ export function favouritesCsv(notebook: Notebook, all: Idea[], now: string): str
       'À vérifier': [...checks, ...(o.place.exact ? [] : ['position approximative'])].join(', '),
       Site: o.officialUrl ?? o.source.url,
       Itinéraire: mapsUrl(o),
-      // The source that speaks may change from one fetch to the next, not the first of those it was kept under.
+      // Not `o.id`: the source that speaks may change at each fetch. This one only changes when a source joins or leaves.
       Identifiant: keptIds(notebook, o).toSorted()[0]!,
     };
   });

@@ -47,3 +47,11 @@ test('the identifier stays the same when another source of the same event speaks
   const ids = [{ ...lake, others: [twin] }, { ...twin, others: [lake] }].map((idea) => read(favouritesCsv(notebook, [idea], NOW))[0]!.Identifiant);
   assert.deepEqual(ids, ['doc:lake', 'doc:lake']);
 });
+
+test('what has to be checked does not depend on the hour of the export', () => {
+  const walk = { ...lake, minutes: { min: 180, max: 300 } };
+  const notebook = write({}, walk, { favourite: true }, all);
+  for (const hour of ['09:00', '15:30', '22:00']) {
+    assert.equal(read(favouritesCsv(notebook, [walk], `2030-02-10T${hour}`))[0]!['À vérifier'], '', hour);
+  }
+});

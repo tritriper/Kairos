@@ -165,7 +165,7 @@ export function Explorer() {
             {!isSearching && <IconButton icon="refresh" label="Réessayer" onClick={() => locate()} />}
           </p>
         )}
-        {!isSearching && (
+        {(!isSearching || isOnFavourites) && (
           <>
             {!isOnFavourites && (
               <div className="summary-row">
