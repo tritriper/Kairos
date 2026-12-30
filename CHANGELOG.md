@@ -6,6 +6,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 
 - *Tout*, beside the radar: shows everything whatever the interests, and gives them back as they were once turned off.
@@ -117,7 +119,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.3.0...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.4.0...dev
+[0.4.0]: https://github.com/tritriper/Kairos/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tritriper/Kairos/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/tritriper/Kairos/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/tritriper/Kairos/compare/v0.1.1...v0.2.0
