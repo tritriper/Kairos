@@ -179,6 +179,10 @@ export class Drawing {
     // Asked by what a previous style was still drawing.
     this.#map.setMissingStyleImageResolver(() => this.#addRoom());
     this.#map.on('style.load', () => this.#fillStyle());
+    // A phone that sleeps may take the drawing back. The library loads the style again once it has it.
+    this.#map.on('webglcontextlost', () => {
+      this.#isStyled = false;
+    });
     this.#map.on('moveend', () => {
       if (this.#going?.part === 1) this.#arrived = this.#camera;
       this.#going = null;

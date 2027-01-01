@@ -167,7 +167,9 @@ export class TimeLayer implements CustomLayerInterface {
       if (one.isLong) single.push(mark);
       else {
         const slice = Math.round(part * SLICES);
-        slices.set(slice, [...(slices.get(slice) ?? []), { item: mark, at }]);
+        const same = slices.get(slice);
+        if (same) same.push({ item: mark, at });
+        else slices.set(slice, [{ item: mark, at }]);
       }
     }
     const grouped = [...slices.values()].flatMap((slice) => {
