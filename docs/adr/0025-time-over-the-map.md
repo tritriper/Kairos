@@ -29,12 +29,12 @@ among mock-ups how to pick the time: a calendar when the map is flat, a thin lin
 
 ## Alternatives
 
-| Option                                       | Why not                                                                        |
-|----------------------------------------------|--------------------------------------------------------------------------------|
-| A period of fixed length, apart from the dates | two times to understand, one for the list and one for the map                 |
-| « Soon », without a period                   | tried by the maintainer, not kept                                              |
-| A slider on the flat map too                 | everything of the period is already there: it takes room and says nothing      |
-| The marks in three.js or as map symbols      | neither lays out names; the brush of *Horizon* already does                    |
+| Option                                         | Why not                                                                   |
+|------------------------------------------------|---------------------------------------------------------------------------|
+| A period of fixed length, apart from the dates | two times to understand, one for the list and one for the map             |
+| « Soon », without a period                     | tried by the maintainer, not kept                                         |
+| A slider on the flat map too                   | everything of the period is already there: it takes room and says nothing |
+| The marks in three.js or as map symbols        | neither lays out names; the brush of *Horizon* already does               |
 
 ## Consequences
 

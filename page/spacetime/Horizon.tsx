@@ -80,7 +80,7 @@ export function Horizon({ all, selection, view, center, now, range, interests, l
   useEffect(() => stage.current!.show(scene), [scene]);
 
   const places = kept.places.use().items ?? NO_PLACES;
-  const shown = useMemo(() => shownOnMap(selection, undefined, { center: area, range, now }), [selection, area, range, now]);
+  const shown = useMemo(() => shownOnMap(selection, [], { center: area, range, now }), [selection, area, range, now]);
   return (
     <>
       <p className="hint legend">

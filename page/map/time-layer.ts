@@ -85,9 +85,9 @@ export class TimeLayer implements CustomLayerInterface {
     return touch && 'ids' in touch ? touch.ids : null;
   }
 
-  /** Where the one that is chosen stands, when it is drawn. */
-  get chosen(): Pixel | null {
-    return this.#brush?.chosenMark ?? null;
+  /** Where these stand on the screen, perhaps several evenings. */
+  marksOf(ids: Set<string>): Pixel[] {
+    return this.#brush?.marksOf(ids) ?? [];
   }
 
   render(_gl: WebGL2RenderingContext, { defaultProjectionData }: CustomRenderMethodInput): void {

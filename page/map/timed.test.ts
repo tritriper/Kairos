@@ -20,6 +20,8 @@ test('the span starts now when its first day is today, and keeps the hours that 
   assert.deepEqual(exactSpan({ from: 2.5, to: 9.5 }, 'semaine', NOW), { from: 2.5, to: 9.5 });
   const late = exactSpan({ from: 2, to: 3 }, { from: '2030-02-15T18:00', to: '2030-02-15T21:59' }, NOW);
   assert.deepEqual([late.from, Math.round(late.to * 24)], [2.75, 2 * 24 + 22]);
+  const night = { from: '2030-02-15T18:00', to: '2030-02-16T09:00' };
+  assert.deepEqual(exactSpan({ from: 2, to: 3 }, night, NOW), { from: 2.75, to: 3 });
   // All of it is past: nothing to leave out.
   assert.deepEqual(exactSpan({ from: -3, to: -1 }, { from: '2030-02-10', to: '2030-02-11' }, NOW), { from: -3, to: -1 });
 });

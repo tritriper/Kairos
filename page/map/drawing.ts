@@ -343,7 +343,8 @@ export class Drawing {
   /** Moves the map just enough to see what is chosen above what hides its bottom. */
   reveal(covered: number): void {
     const { pins, chosen } = this.#scene!;
-    const mark = this.#time.chosen;
+    // One evening in sight is enough.
+    const mark = this.#time.marksOf(chosen.ids).toSorted((a, b) => a.y - b.y).find(({ y }) => y > 0);
     const place = chosen.point ?? pins.find(({ opportunity }) => chosen.ids.has(opportunity.id))?.opportunity.place;
     if (!mark && !place) return;
     const { clientWidth, clientHeight } = this.#map.getContainer();

@@ -16,7 +16,7 @@ const event = (...slots: [start: string, end: string | null][]) =>
   found(opportunity('event', { time: { kind: 'dated', slots: slots.map(([start, end]) => ({ start, end })) } }));
 const spans = (list: ReturnType<typeof happenings>) => list.map(({ from, to }) => [from, to]);
 
-test('the strip starts today and always goes further than the range', () => {
+test('the days to slide to start today and always go further than the range', () => {
   assert.deepEqual(WIDE, { start: '2030-02-13T00:00', end: '2030-04-14T23:59' });
   const late = daysAround({ start: '2030-06-01T00:00', end: '2030-06-02T23:59' }, '2030-02-13');
   assert.equal(late.end, '2030-07-03T23:59');

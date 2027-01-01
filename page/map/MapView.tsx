@@ -88,11 +88,13 @@ export function MapView({ all, selection, view, center, now, range, interests, l
 
   const notebook = notebookStore.use();
   const favourites = useMemo(() => (onlyFavourites ? favouritesOf(notebook, all) : null), [all, notebook, onlyFavourites]);
+  // While the time slides, one may touch what the dates of the address do not have yet.
+  const touched = isTilted ? chosen.ids : null;
   const shown = useMemo(() => {
-    const asked = all.find((o) => o.id === chosen.asked);
+    const asked = all.filter(({ id }) => id === chosen.asked || touched?.includes(id));
     const seen = { center, range, now };
     return favourites ? favouritesOnMap(favourites, asked, seen) : shownOnMap(selection, asked, seen);
-  }, [all, center, chosen.asked, favourites, now, range, selection]);
+  }, [all, center, chosen.asked, favourites, now, range, selection, touched]);
   const scene = useMemo((): Scene => ({
     pins: shown.map(({ found: { opportunity, rarity }, when }) => ({ opportunity, isDated: rarity > 0, isLater: when !== 'asked' })),
     area: center && { ...center, radius },

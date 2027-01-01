@@ -1,6 +1,6 @@
 import type { Span } from '../map/timed.ts';
-import { addDays } from './days.ts';
-import { MAX_DAYS } from './moment.ts';
+import { addDays, dayOf } from './days.ts';
+import { datesOf, MAX_DAYS, momentOf, type Moment } from './moment.ts';
 import { dayParts } from './texts.ts';
 
 /** Room at both ends of the line, for the handles. */
@@ -65,6 +65,14 @@ export function pulled({ from, to }: Span, held: Held, by: number, { first, last
 export function settled({ from, to }: Span, held: Held): Span {
   const start = Math.round(from);
   return { from: start, to: held === 'period' ? start + Math.round(to - from) : Math.max(start + 1, Math.round(to)) };
+}
+
+/** What the address becomes once the days have slid: the hours stay, except the Friday evening of « week-end » on another day. */
+export function slidMoment(to: Span, chosen: Span, moment: Moment, now: string): Moment {
+  const today = dayOf(now);
+  const dates = datesOf(moment, now);
+  const isStartKept = moment !== 'week-end' || to.from === chosen.from;
+  return momentOf([addDays(today, to.from), addDays(today, to.to - 1)], [isStartKept ? dates.from.slice(11) : '', dates.to.slice(11)], now);
 }
 
 /** The days written over the line. The name of the month takes the place of the weekday on the first one that is seen. */

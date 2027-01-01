@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { IconButton } from '../Icon.tsx';
-import { slidStore } from '../map/map-store.ts';
+import { chosenStore, slidStore } from '../map/map-store.ts';
 import { daysIn, type Span } from '../map/timed.ts';
 import { daysAround } from '../spacetime/days.ts';
 import { addDays, dayOf, type Range } from './days.ts';
-import { datesOf, momentOf, type Moment } from './moment.ts';
-import { heldAt, labelsOf, pulled, settled, sightOf, toDay, toPixel, type Held, type Sight } from './slider.ts';
+import type { Moment } from './moment.ts';
+import { heldAt, labelsOf, pulled, settled, sightOf, slidMoment, toDay, toPixel, type Held, type Sight } from './slider.ts';
 import { shortRangeText } from './texts.ts';
 
 const HEIGHT = 50;
@@ -26,6 +26,7 @@ interface Props {
 }
 
 interface Drag {
+  pointer: number;
   held: Held;
   /** Where the finger went down, and is now. */
   from: number;
@@ -60,14 +61,16 @@ export function Slider({ moment, range, now, onChange }: Props) {
   const sight = kept?.key === key ? kept.sight : sightOf(chosen, width, limits, kept?.sight);
   const keep = (next: Sight) => setKept({ key, sight: next });
 
-  const [isPlaying, setIsPlaying] = useState(false);
+  /** The dates that the time started to play from: others chosen elsewhere stop it. */
+  const [playing, setPlaying] = useState<string | null>(null);
+  const isPlaying = playing === asked;
   const drag = useRef<Drag | null>(null);
   const goal = useRef<Span | null>(null);
   const frame = useRef(0);
   const stop = () => {
     cancelAnimationFrame(frame.current);
     goal.current = null;
-    setIsPlaying(false);
+    setPlaying(null);
   };
   /** Calls back at each frame with the seconds since the last one, until it says that it is over. */
   const run = (step: (seconds: number) => boolean) => {
@@ -81,13 +84,6 @@ export function Slider({ moment, range, now, onChange }: Props) {
     frame.current = requestAnimationFrame(next);
   };
 
-  // The address has caught up with the finger.
-  const known = useRef(asked);
-  useEffect(() => {
-    if (known.current === asked) return;
-    known.current = asked;
-    slidStore.set(null);
-  }, [asked]);
   useEffect(() => () => {
     cancelAnimationFrame(frame.current);
     slidStore.set(null);
@@ -108,15 +104,24 @@ export function Slider({ moment, range, now, onChange }: Props) {
       if (part < 1) return true;
       goal.current = null;
       if (to.from === chosen.from && to.to === chosen.to) slidStore.set(null);
-      else {
-        const { from: start, to: last } = datesOf(moment, now);
-        // The Friday evening of « week-end » means nothing on other days.
-        const hours: [string, string] = moment === 'week-end' ? ['', ''] : [start.slice(11), last.slice(11)];
-        onChange(momentOf([addDays(today, to.from), addDays(today, to.to - 1)], hours, now));
-      }
+      else onChange(slidMoment(to, chosen, moment, now));
       return false;
     });
   };
+
+  // The address has caught up with the finger, or other dates were chosen elsewhere.
+  const known = useRef(asked);
+  useEffect(() => {
+    if (known.current === asked) return;
+    known.current = asked;
+    cancelAnimationFrame(frame.current);
+    goal.current = null;
+    slidStore.set(null);
+  });
+  // What is touched while the time plays stays where it is.
+  useEffect(() => chosenStore.subscribe(() => {
+    if (isPlaying) glide(settled(span, 'period'), span, sight);
+  }));
 
   const play = () => {
     if (isPlaying) {
@@ -124,7 +129,7 @@ export function Slider({ moment, range, now, onChange }: Props) {
       return;
     }
     stop();
-    setIsPlaying(true);
+    setPlaying(asked);
     const length = span.to - span.from;
     let from = span.to >= limits.last - 0.05 ? 0 : span.from;
     let { first } = sight;
@@ -155,7 +160,7 @@ export function Slider({ moment, range, now, onChange }: Props) {
     event.currentTarget.setPointerCapture(event.pointerId);
     stop();
     const x = xOf(event);
-    const finger: Drag = { held: heldAt(x, span, sight), from: x, x, span, sight, seen: sight, hasMoved: false };
+    const finger: Drag = { pointer: event.pointerId, held: heldAt(x, span, sight), from: x, x, span, sight, seen: sight, hasMoved: false };
     drag.current = finger;
     keep(sight);
     run((seconds) => {
@@ -170,18 +175,22 @@ export function Slider({ moment, range, now, onChange }: Props) {
   };
   const onPointerMove = (event: PointerEvent) => {
     const finger = drag.current;
-    if (!finger) return;
+    if (finger?.pointer !== event.pointerId) return;
     finger.x = xOf(event);
     finger.hasMoved ||= Math.abs(finger.x - finger.from) > STILL;
     if (finger.hasMoved) follow(finger);
   };
-  const onPointerEnd = ({ type }: PointerEvent) => {
+  const onPointerEnd = ({ type, pointerId }: PointerEvent) => {
     const finger = drag.current;
-    if (!finger) return;
+    if (finger?.pointer !== pointerId) return;
     drag.current = null;
     stop();
     if (finger.held === 'days') {
-      if (finger.hasMoved || type === 'pointercancel') return;
+      if (finger.hasMoved || type === 'pointercancel') {
+        // Taken while the period was still moving.
+        if (slidStore.get()) glide(settled(span, 'period'), span, sight);
+        return;
+      }
       // A day that is touched becomes the first one.
       const day = Math.floor(toDay(finger.from, finger.sight));
       const from = Math.max(limits.first, Math.min(day, limits.last - 1));

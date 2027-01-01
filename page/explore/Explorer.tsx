@@ -243,7 +243,7 @@ export function Explorer() {
           <WhenBar
             moment={moment} range={range} now={now} isOpen={view.panel === 'when'} isTilted={isTilted}
             onOpen={(isOpen) => change({ panel: isOpen ? 'when' : null })}
-            onChange={(chosen, isDone) => change({ moment: chosen, panel: isDone ? null : 'when' }, { replace: true })}
+            onChange={(chosen, isDone) => change({ moment: chosen, ...(!isDone ? { panel: 'when' } : view.panel === 'when' ? { panel: null } : {}) }, { replace: true })}
           />
           <nav className="tabs displays" aria-label="Vue">
             {(Object.keys(DISPLAYS) as Display[]).map((key) => (

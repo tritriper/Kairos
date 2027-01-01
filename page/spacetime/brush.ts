@@ -121,9 +121,9 @@ export class Brush {
     this.c.stroke();
   }
 
-  /** Where the one that is chosen was drawn. */
-  get chosenMark(): Pixel | null {
-    return this.#marks.find(({ ids }) => this.isChosen(ids)) ?? null;
+  /** Where some of these were drawn. */
+  marksOf(wanted: Set<string>): Pixel[] {
+    return this.#marks.filter(({ ids }) => ids.some((id) => wanted.has(id)));
   }
 
   /** Asks for a name beside a mark. The heaviest ones choose their room first. */

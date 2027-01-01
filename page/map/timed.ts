@@ -28,7 +28,9 @@ export function exactSpan({ from, to }: Span, moment: Moment, now: string): Span
   const dates = datesOf(moment, now);
   const start = hasHour(dates.from) ? from + minuteOf(dates.from) / MINUTES : from;
   // The last minute is part of it.
-  const end = hasHour(dates.to) ? to - 1 + (minuteOf(dates.to) + 1) / MINUTES : to;
+  const asked = hasHour(dates.to) ? to - 1 + (minuteOf(dates.to) + 1) / MINUTES : to;
+  // Pulled down to one day, an end before the start is left out, as in `momentOf`.
+  const end = asked > start ? asked : to;
   const present = numberOf(now, today);
   return { from: start < present && present < end ? present : start, to: end };
 }

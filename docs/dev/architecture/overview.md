@@ -94,9 +94,10 @@ The map is in `page/map/`, on the same `Selection`:
 | `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
 | `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
 | `shown.ts`           | what is on the map: the selection or the favourites, and when each one is possible      |
-| `map-store.ts`       | what is chosen and where one looks, found again after a page; if it is tilted, and the days being slid |
+| `map-store.ts`       | what is chosen, where one looks, if the map is tilted, and the days being slid          |
 | `time-layer.ts`      | tilted, what has a date over its place, on a canvas drawn with each frame of the map    |
-| `timed.ts`, `rise.ts`| when each thing stands between the ground and the top; where that is on the screen       |
+| `timed.ts`           | when each thing stands between the ground and the top                                   |
+| `rise.ts`            | where a place and a height are on the screen                                            |
 | `groups.ts`          | points that would overlap become one                                                    |
 | `labels.ts`          | where names find room, for what `brush.ts` draws; MapLibre does it for the map          |
 | `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |

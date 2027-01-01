@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { heldAt, labelsOf, pulled, settled, sightOf, toDay, toPixel } from './slider.ts';
+import { heldAt, labelsOf, pulled, settled, sightOf, slidMoment, toDay, toPixel } from './slider.ts';
 
 const LIMITS = { first: 0, last: 60 };
 const PERIOD = { from: 7, to: 12 };
@@ -54,4 +54,15 @@ test('the month is named once, over its first day in sight', () => {
 test('narrow days are not all written', () => {
   const labels = labelsOf({ first: 0, unit: 10 }, 340, LIMITS, '2030-02-25');
   assert.deepEqual(labels.map(({ day }) => day).slice(0, 3), [0, 3, 6]);
+});
+
+test('the hours stay with the days that slid, the Friday evening only on its day', () => {
+  /** A Wednesday. */
+  const now = '2030-02-13T12:00';
+  const evenings = { from: '2030-02-13T18:00', to: '2030-02-14T22:00' };
+  assert.deepEqual(slidMoment({ from: 1, to: 3 }, { from: 0, to: 2 }, evenings, now), { from: '2030-02-14T18:00', to: '2030-02-15T22:00' });
+  const weekend = { from: 2, to: 5 };
+  assert.deepEqual(slidMoment({ from: 2, to: 4 }, weekend, 'week-end', now), { from: '2030-02-15T17:00', to: '2030-02-16' });
+  assert.deepEqual(slidMoment({ from: 3, to: 6 }, weekend, 'week-end', now), { from: '2030-02-16', to: '2030-02-18' });
+  assert.equal(slidMoment({ from: 0, to: 1 }, weekend, 'week-end', now), 'aujourd-hui');
 });
