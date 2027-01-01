@@ -8,6 +8,8 @@ import { dayText, monthText } from './texts.ts';
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const ARROWS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
+const later = (a: string, b: string) => (a > b ? a : b);
+
 interface Props {
   moment: Moment;
   now: string;
@@ -21,24 +23,26 @@ export function Calendar({ moment, now, onChange }: Props) {
   const [from, to] = [dayOf(dates.from), dayOf(dates.to)];
   const [month, setMonth] = useState(() => monthOf(from < today ? today : from));
   const [first, setFirst] = useState<string | null>(null);
-  const [hours, setHours] = useState<[string, string]>([dates.from.slice(11), dates.to.slice(11)]);
+  // The Friday evening of « week-end » means nothing on other days.
+  const [hours, setHours] = useState<[string, string]>(moment === 'week-end' ? ['', ''] : [dates.from.slice(11), dates.to.slice(11)]);
   const [hasHours, setHasHours] = useState(hours.some(Boolean));
   const grid = useRef<HTMLDivElement>(null);
   /** The day that the arrows have just reached, perhaps in another month. */
-  const [reached, setReached] = useState<string | null>(null);
+  const [reached, setReached] = useState<{ day: string } | null>(null);
   useEffect(() => {
-    if (reached) grid.current!.querySelector<HTMLElement>(`[data-day="${reached}"]`)?.focus();
+    if (reached) grid.current!.querySelector<HTMLElement>(`[data-day="${reached.day}"]`)?.focus();
   }, [reached]);
 
   const lastDay = addDays(first ?? today, first ? MAX_DAYS : 2 * MAX_DAYS);
-  const isOpen = (day: string) => day >= today && day <= lastDay;
+  const firstDay = later(today, addDays(first ?? today, -MAX_DAYS));
+  const isOpen = (day: string) => day >= firstDay && day <= lastDay;
   const cells = cellsOf(month);
-  const selectable = cells.filter((day) => day !== null && isOpen(day));
+  const selectable = cells.flatMap((day) => (day && isOpen(day) ? [day] : []));
   /** One stop for the Tab key, then the arrows. */
-  const stop = [reached, from].find((day) => selectable.includes(day)) ?? selectable[0];
+  const stop = [reached?.day, from].find((day) => day && selectable.includes(day)) ?? selectable[0];
 
   const touch = (day: string) => {
-    onChange(momentOf([first ?? day, day], moment, now), first !== null);
+    onChange(momentOf([first ?? day, day], hours, now), first !== null);
     setFirst(first === null ? day : null);
   };
   const changeHours = (changed: [string, string]) => {
@@ -54,14 +58,14 @@ export function Calendar({ moment, now, onChange }: Props) {
     const next = addDays(day, step);
     if (!isOpen(next)) return;
     setMonth(monthOf(next));
-    setReached(next);
+    setReached({ day: next });
   };
   const asked = withHours(dates, hours, now);
-  const isBackwards = typeof asked !== 'string' && !isPossible(asked);
+  const isBackwards = !first && typeof asked !== 'string' && !isPossible(asked);
   return (
     <section className="calendar" aria-label="Choisir les dates">
       <div className="month">
-        <IconButton icon="next" className="before" label="Mois précédent" disabled={month <= monthOf(today)} onClick={() => setMonth(addMonths(month, -1))} />
+        <IconButton icon="next" className="before" label="Mois précédent" disabled={month <= monthOf(firstDay)} onClick={() => setMonth(addMonths(month, -1))} />
         <b aria-live="polite">{monthText(month, today)}</b>
         <IconButton icon="next" label="Mois suivant" disabled={month >= monthOf(lastDay)} onClick={() => setMonth(addMonths(month, 1))} />
       </div>

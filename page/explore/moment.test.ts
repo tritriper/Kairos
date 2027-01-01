@@ -44,16 +44,20 @@ test('finer dates start from the shortcut in use', () => {
   assert.deepEqual(datesOf('week-end', NOW), { from: '2030-02-15T17:00', to: '2030-02-17' });
 });
 
-test('two days touched in any order keep the hours already chosen', () => {
-  const afternoons = { from: '2030-02-15T14:00', to: '2030-02-16T18:00' };
-  assert.deepEqual(momentOf(['2030-02-22', '2030-02-20'], 'semaine', NOW), { from: '2030-02-20', to: '2030-02-22' });
-  assert.deepEqual(momentOf(['2030-02-20', '2030-02-20'], afternoons, NOW), { from: '2030-02-20T14:00', to: '2030-02-20T18:00' });
-  assert.deepEqual(momentOf(['2030-02-20', '2030-02-20'], 'week-end', NOW), { from: '2030-02-20', to: '2030-02-20' });
+test('two days touched in any order keep the hours', () => {
+  assert.deepEqual(momentOf(['2030-02-22', '2030-02-20'], ['', ''], NOW), { from: '2030-02-20', to: '2030-02-22' });
+  assert.deepEqual(momentOf(['2030-02-20', '2030-02-20'], ['14:00', '18:00'], NOW), { from: '2030-02-20T14:00', to: '2030-02-20T18:00' });
+});
+
+test('from an evening to a later morning: the first touch is already possible, the second one keeps both hours', () => {
+  const hours: [string, string] = ['18:00', '10:00'];
+  assert.deepEqual(momentOf(['2030-02-15', '2030-02-15'], hours, NOW), { from: '2030-02-15T18:00', to: '2030-02-15' });
+  assert.deepEqual(momentOf(['2030-02-15', '2030-02-17'], hours, NOW), { from: '2030-02-15T18:00', to: '2030-02-17T10:00' });
 });
 
 test('today alone stays « today », even read tomorrow', () => {
-  assert.equal(momentOf([TODAY, TODAY], 'semaine', NOW), 'aujourd-hui');
-  assert.deepEqual(momentOf([TODAY, '2030-02-15'], 'aujourd-hui', NOW), { from: TODAY, to: '2030-02-15' });
+  assert.equal(momentOf([TODAY, TODAY], ['', ''], NOW), 'aujourd-hui');
+  assert.deepEqual(momentOf([TODAY, '2030-02-15'], ['', ''], NOW), { from: TODAY, to: '2030-02-15' });
 });
 
 test('hours come and go on the same days', () => {

@@ -1,15 +1,10 @@
 import { addDays, dayOf, daysBetween, firstMinute, lastMinute, weekdayOf, type Range } from './days.ts';
 
 /** Read from the addresses kept from before the calendar, and « today » by default. They stay relative: « demain » read again tomorrow is another day. */
-export const SHORTCUTS = {
-  'aujourd-hui': 'Aujourd’hui',
-  demain: 'Demain',
-  'week-end': 'Week-end',
-  semaine: '7 jours',
-} as const;
+export const SHORTCUTS = ['aujourd-hui', 'demain', 'week-end', 'semaine'] as const;
 
-export type Shortcut = keyof typeof SHORTCUTS;
-/** What the person chose: a shortcut, or two days or times of their own. */
+export type Shortcut = (typeof SHORTCUTS)[number];
+/** What the address asks: a shortcut, or two days or times. */
 export type Moment = Shortcut | Dates;
 /** Each a day, or a day and an hour. */
 export interface Dates {
@@ -55,12 +50,11 @@ export function datesOf(moment: Moment, now: string): Dates {
   return { from: start === now || start.endsWith('T00:00') ? dayOf(start) : start, to: dayOf(end) };
 }
 
-/** Two days touched in any order, with the hours already chosen. Today alone stays relative: read tomorrow, it is another day. */
-export function momentOf(days: [string, string], inUse: Moment, now: string): Moment {
+/** Two days touched in any order, with their hours. On one day alone, an end before the start is left out: the other day may come next. */
+export function momentOf(days: [string, string], hours: [string, string], now: string): Moment {
   const [from, to] = days.toSorted() as [string, string];
-  // The Friday evening of « week-end » means nothing on another day.
-  const { from: start, to: end } = inUse === 'week-end' ? { from, to } : datesOf(inUse, now);
-  return withHours({ from, to }, [start.slice(11), end.slice(11)], now);
+  const asked = withHours({ from, to }, hours, now);
+  return typeof asked === 'string' || isPossible(asked) ? asked : withHours({ from, to }, [hours[0], ''], now);
 }
 
 /** The same days with other hours, `HH:MM` or nothing. */
