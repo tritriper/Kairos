@@ -1,4 +1,4 @@
-import { isPossible, SHORTCUTS, type Moment, type Shortcut } from './moment.ts';
+import { isPossible, SHORTCUTS, type Moment } from './moment.ts';
 import type { Point } from './select.ts';
 
 export const DEFAULT_RADIUS = 30;
@@ -82,6 +82,5 @@ function readSpot(params: URLSearchParams): Spot {
 function readMoment(params: URLSearchParams): Moment {
   const [from, to] = [params.get('du'), params.get('au')];
   if (isTime(from) && isTime(to) && isPossible({ from, to })) return { from, to };
-  const shortcut = params.get('quand') ?? '';
-  return Object.hasOwn(SHORTCUTS, shortcut) ? (shortcut as Shortcut) : 'aujourd-hui';
+  return SHORTCUTS.find((shortcut) => shortcut === params.get('quand')) ?? 'aujourd-hui';
 }
