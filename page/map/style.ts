@@ -51,7 +51,10 @@ export function foldedOpacity(zoom: number): number {
   return left * left * (3 - 2 * left);
 }
 
-/** Its heights are made for the whole country. Closer, the mountains keep their size on the screen and lie down. */
+/**
+ * Its heights are made for the whole country. Closer, they keep their size on the screen: high mountains would hide what is
+ * behind, and the map draws nothing much deeper than its ground.
+ */
 const WHOLE_COUNTRY_ZOOM = 5;
 export const foldedHeight = (zoom: number) => Math.min(1, 2 ** (WHOLE_COUNTRY_ZOOM - zoom));
 

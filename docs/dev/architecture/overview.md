@@ -111,7 +111,8 @@ share the sheet of the map, and what is chosen:
 | `terrain.ts`               | the model in three.js, loaded when *Relief* or the map opens                         |
 | `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
 
-*Relief* and the map share a `Viewpoint`: the middle of the screen and a zoom of the web maps. Each one writes it only when
+*Relief* and the map share a `Viewpoint`: the middle of the screen and a zoom of the web maps, plus how the map is turned and
+tilted, which *Relief* ignores. Each one writes it only when
 someone moves it, so a view that could not follow all the way gives it back untouched. While nobody has moved, there is none:
 each view shows the whole area its own way. The favourites, spread over the country, always give one: *Relief* does not know
 them. `model.ts` converts it to the scale of the model.

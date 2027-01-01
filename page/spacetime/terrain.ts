@@ -1,5 +1,5 @@
 import {
-  AmbientLight, BufferAttribute, BufferGeometry, Color, ColorManagement, DirectionalLight, DoubleSide, LinearSRGBColorSpace,
+  AmbientLight, BufferAttribute, BufferGeometry, Color, ColorManagement, DirectionalLight, DoubleSide, Group, LinearSRGBColorSpace,
   Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, Scene, Shape, ShapeGeometry, Vector2, WebGLRenderer, type WebGLRendererParameters,
 } from 'three';
 import type { Model } from '../../shared/map.ts';
@@ -17,6 +17,7 @@ ColorManagement.enabled = false;
 /** The country folded like paper, lit from the west. */
 export class Country {
   readonly scene = new Scene();
+  readonly #ground = new Group();
   readonly #ambient = new AmbientLight(0xffffff);
   readonly #sun = new DirectionalLight(0xffffff);
   readonly #land: Mesh<BufferGeometry, MeshLambertMaterial>;
@@ -57,7 +58,10 @@ export class Country {
       shelf.position.z = CLIFF + 0.03 - 0.06 * index;
       return shelf;
     });
-    this.scene.add(this.#ambient, this.#sun, this.#land, this.#cliff, ...this.#shelves);
+    this.#ground.add(...this.#meshes);
+    // From the top down: once the model fades, what it hides must stay hidden.
+    for (const [order, mesh] of this.#meshes.entries()) mesh.renderOrder = order;
+    this.scene.add(this.#ambient, this.#sun, this.#ground);
   }
 
   get #meshes() {
@@ -84,16 +88,21 @@ export class Country {
 
   /** From 0, invisible, to 1. */
   set opacity(opacity: number) {
-    for (const { material } of this.#meshes) Object.assign(material, { opacity, transparent: opacity < 1 });
+    const transparent = opacity < 1;
+    for (const { material } of this.#meshes) {
+      // three.js fixes « opaque » in the program it builds: without another one, the model would never fade.
+      if (material.transparent !== transparent) material.needsUpdate = true;
+      Object.assign(material, { opacity, transparent });
+    }
   }
 
-  /** How high the mountains stand, 1 as in the model. */
+  /** How high the mountains stand and how deep the cliffs go, 1 as in the model. */
   get height(): number {
-    return this.#land.scale.z;
+    return this.#ground.scale.z;
   }
 
   set height(height: number) {
-    this.#land.scale.z = height;
+    this.#ground.scale.z = height;
   }
 
   remove(): void {

@@ -23,7 +23,8 @@ trying a mock-up. How the time is chosen is still open, and not decided here.
 - **The same model** as *Relief* ([ADR 0018](../0018-space-time/)): `toWebMap` moves its vertices to the projection of the web maps when it
   opens. Nothing to import again.
 - **The map turns and tilts**, up to 60°. *Recentrer* also puts it straight.
-- The mountains keep their size on the screen while zooming: at full height, they would hide what is behind them.
+- The mountains keep their size on the screen while zooming: at full height, they would hide what is behind them. The cliffs too:
+  MapLibre draws nothing much deeper than its ground.
 
 ## Alternatives
 

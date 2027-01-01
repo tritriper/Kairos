@@ -48,7 +48,7 @@ export interface Angles {
 
 const RADIAN = Math.PI / 180;
 
-/** Where pixels of a straight map go once it is turned and tilted: near enough to know which points would touch. */
+/** Where pixels of a straight map go once it is turned and tilted, without the perspective: far away, some points may still touch. */
 export function seen({ x, y }: Pixel, { bearing, pitch }: Angles): Pixel {
   const [cos, sin] = [Math.cos(bearing * RADIAN), Math.sin(bearing * RADIAN)];
   return { x: x * cos + y * sin, y: (y * cos - x * sin) * Math.cos(pitch * RADIAN) };
