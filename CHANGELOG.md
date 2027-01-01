@@ -6,6 +6,14 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Added
+
+- *Carte* turns and tilts with two fingers, or the right button of a mouse. *Recentrer* puts it straight again.
+
+### Changed
+
+- *Carte* shows the folded model of the country from afar, and the streets when you come closer. Nothing to import again.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added

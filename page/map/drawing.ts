@@ -4,11 +4,12 @@ import {
 } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { PMTiles, Protocol } from 'pmtiles';
-import type { Tile, Track } from '../../shared/map.ts';
+import type { Model, Tile, Track } from '../../shared/map.ts';
 import type { PlaceName } from '../../shared/place-name.ts';
 import { idsOf, type Idea } from '../explore/ideas.ts';
 import type { Point } from '../explore/select.ts';
-import { groupClose, type Group } from './groups.ts';
+import type { Folded } from './folded.ts';
+import { groupClose, seen, unseen, type Group } from './groups.ts';
 import type { Viewpoint } from './map-store.ts';
 import type { StreetsSource } from './streets.ts';
 import { mapStyle, RELIEF_UNDER_STREETS, SOURCES } from './style.ts';
@@ -18,6 +19,10 @@ setWorkerUrl(workerUrl);
 
 const MIN_ZOOM = 4;
 const MAX_ZOOM = 18;
+/** In degrees. Further down, the horizon would take half of the screen. */
+const MAX_PITCH = 60;
+/** In degrees: less is a finger that trembled. */
+const TURNED = 1;
 const NAME_ZOOM = 8;
 /** How far to show around an opportunity without a track, in kilometres: with the streets, and with only the relief. */
 const SURROUNDINGS = { streets: 1, relief: 10 };
@@ -65,6 +70,8 @@ export interface Scene {
   places: PlaceName[];
   tiles: Tile[];
   tracks: Track[];
+  /** The country as a folded model, seen from afar. Null: the relief of the tiles does it. */
+  model: Model | null;
   /** Null: the server has none. */
   streets: StreetsSource | null;
   /** The streets cannot be read now: the relief and the names of the page do what they can. */
@@ -82,7 +89,13 @@ export interface Listener {
 interface Camera {
   center: LngLat;
   zoom: number;
+  /** In degrees. */
+  bearing: number;
+  pitch: number;
 }
+
+/** North up, seen from above. */
+const STRAIGHT = { bearing: 0, pitch: 0 };
 
 /** East of 180°, the Chatham Islands follow the rest of the country instead of being at the other end of the world. */
 const toLngLat = ({ lat, lon }: Point) => new LngLat(lon < 0 ? lon + 360 : lon, lat);
@@ -118,7 +131,8 @@ export class Drawing {
   #marks: Marker[] = [];
   #tracks = new Map<string, [number, number][][]>();
   #scene: Scene | null = null;
-  #groups: { zoom: number; groups: Group<Pin>[] } | null = null;
+  #groups: { from: string; groups: Group<Pin>[] } | null = null;
+  #folded: Folded | null = null;
   #home: Camera | null = null;
   /** The viewpoint asked, and how far the map could follow it. */
   #opened: { asked: Viewpoint; got: Camera } | null = null;
@@ -137,16 +151,12 @@ export class Drawing {
       maxZoom: MAX_ZOOM,
       bounds: COUNTRY,
       maxBounds: [[156, -54], [192, -29]],
-      dragRotate: false,
-      pitchWithRotate: false,
-      touchPitch: false,
+      maxPitch: MAX_PITCH,
       // Done below, to keep the area on the screen.
       trackResize: false,
       fadeDuration: 150,
       locale: { 'Map.Title': 'Carte' },
     });
-    this.#map.touchZoomRotate.disableRotation();
-    this.#map.keyboard.disableRotation();
     // A tile that did not come is not a fault of the page: `areStreetsMissing` says it.
     this.#map.on('error', () => undefined);
     // Asked by what a previous style was still drawing.
@@ -177,6 +187,7 @@ export class Drawing {
     clearTimeout(this.#touch);
     this.#scheme.removeEventListener('change', this.#setStyle);
     this.#resize.disconnect();
+    this.#folded?.remove();
     this.#map.remove();
   }
 
@@ -189,17 +200,17 @@ export class Drawing {
     // The favourites are no area: *Relief* would show something else.
     if (!this.#isAway() && !this.#scene?.spread) return 'area';
     if (this.#opened && !this.#hasLeft(this.#opened.got)) return this.#opened.asked;
-    const { center, zoom } = this.#camera;
-    return { center: toPoint(center), zoom };
+    const { center, ...camera } = this.#camera;
+    return { center: toPoint(center), ...camera };
   }
 
   set viewpoint(asked: Viewpoint) {
-    this.#map.jumpTo({ center: toLngLat(asked.center), zoom: asked.zoom });
+    this.#map.jumpTo({ ...STRAIGHT, ...asked, center: toLngLat(asked.center) });
     this.#opened = { asked, got: this.#camera };
   }
 
   get #camera(): Camera {
-    return { center: this.#map.getCenter(), zoom: this.#map.getZoom() };
+    return { center: this.#map.getCenter(), zoom: this.#map.getZoom(), bearing: this.#map.getBearing(), pitch: this.#map.getPitch() };
   }
 
   show(scene: Scene): void {
@@ -217,6 +228,7 @@ export class Drawing {
         return [lng, lat];
       }))]));
     }
+    if (scene.model && scene.model !== old?.model) void this.#fold(scene.model);
     if (scene.pins !== old?.pins) this.#groups = null;
     // Back after a cut, the library would remember what failed: start afresh.
     const areBack = old?.areStreetsMissing && !scene.areStreetsMissing;
@@ -237,13 +249,13 @@ export class Drawing {
     const bounds = new LngLatBounds();
     for (const point of spread ?? []) bounds.extend(around(point, SURROUNDINGS.relief));
     if (bounds.isEmpty()) bounds.extend(area && !spread ? around(area, area.radius) : COUNTRY);
-    const fit = (bottom: number) => this.#map.cameraForBounds(bounds, { padding: { left: 6, top: 6, right: 6, bottom } });
+    const fit = (bottom: number) => this.#map.cameraForBounds(bounds, { bearing: 0, padding: { left: 6, top: 6, right: 6, bottom } });
     // The buttons would hide the southernmost ones, unless the screen is too small to leave them room.
     const roomy = spread ? fit(60) : undefined;
     const camera = roomy?.zoom !== undefined && roomy.zoom >= MIN_ZOOM ? roomy : fit(6);
     // No room yet to draw in.
     if (!camera?.center || camera.zoom === undefined) return;
-    this.#home = { center: LngLat.convert(camera.center), zoom: Math.max(MIN_ZOOM, camera.zoom) };
+    this.#home = { center: LngLat.convert(camera.center), zoom: Math.max(MIN_ZOOM, camera.zoom), ...STRAIGHT };
     if (isSmooth) this.#map.easeTo({ ...this.#home, duration: 500 });
     else this.#map.jumpTo(this.#home);
     this.#listener.onMove(false);
@@ -284,8 +296,9 @@ export class Drawing {
     return this.#home !== null && this.#hasLeft(this.#home);
   }
 
-  #hasLeft({ center, zoom }: Camera): boolean {
+  #hasLeft({ center, zoom, bearing, pitch }: Camera): boolean {
     const now = this.#camera;
+    if (Math.abs(now.bearing - bearing) > TURNED || Math.abs(now.pitch - pitch) > TURNED) return true;
     const [from, to] = [pixel(center, zoom), pixel(now.center, zoom)];
     return Math.abs(now.zoom - zoom) > 0.01 || Math.hypot(from.x - to.x, from.y - to.y) > STILL;
   }
@@ -304,12 +317,33 @@ export class Drawing {
   #fillStyle(): void {
     this.#isStyled = true;
     this.#addRoom();
+    this.#addFolded();
     if (!this.#scene) return;
     this.#showWhatIsMissing();
     this.#fillTowns();
     this.#fillTracks();
     this.#drawArea();
     this.#drawMarks();
+  }
+
+  async #fold(model: Model): Promise<void> {
+    try {
+      const { Folded: Loaded } = await import('./folded.ts');
+      if (this.#isGone || this.#scene?.model !== model) return;
+      if (this.#folded && this.#map.getLayer(this.#folded.id)) this.#map.removeLayer(this.#folded.id);
+      this.#folded?.remove();
+      this.#folded = new Loaded(model);
+      if (this.#isStyled) this.#addFolded();
+    } catch {
+      // Without it, the relief of the tiles stays.
+    }
+  }
+
+  /** Over the ground and the streets, under what Kairos draws and the names. */
+  #addFolded(): void {
+    if (!this.#folded) return;
+    this.#folded.paint(this.#scheme.matches);
+    this.#map.addLayer(this.#folded, 'radius');
   }
 
   #addRoom(): void {
@@ -358,10 +392,13 @@ export class Drawing {
     const { pins, area, chosen } = this.#scene;
     for (const mark of this.#marks) mark.remove();
     this.#marks = [];
-    const zoom = this.#map.getZoom();
-    if (this.#groups?.zoom !== zoom) {
-      const items = pins.map((pin) => ({ item: pin, at: pixel(toLngLat(pin.opportunity.place), zoom) }));
-      this.#groups = { zoom, groups: groupClose(items, GAP) };
+    const camera = this.#camera;
+    const { zoom, bearing, pitch } = camera;
+    const from = `${zoom} ${bearing} ${pitch}`;
+    if (this.#groups?.from !== from) {
+      const items = pins.map((pin) => ({ item: pin, at: seen(pixel(toLngLat(pin.opportunity.place), zoom), camera) }));
+      const groups = groupClose(items, GAP).map((group) => ({ ...group, ...unseen(group, camera) }));
+      this.#groups = { from, groups };
     }
     const bounds = this.#map.getBounds();
     const [min, max] = [pixel(bounds.getNorthWest(), zoom), pixel(bounds.getSouthEast(), zoom)];

@@ -24,6 +24,9 @@ export const choose = (touched: { ids?: string[]; point?: Point }) =>
 export interface Viewpoint {
   center: Point;
   zoom: number;
+  /** In degrees, and only for *Carte*: *Relief* turns and tilts its own way. */
+  bearing?: number;
+  pitch?: number;
 }
 
 /** Shared by both views, for one area: all of it, until someone moves; or what was asked from its page. */

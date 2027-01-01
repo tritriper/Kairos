@@ -88,12 +88,13 @@ The map is in `page/map/`, on the same `Selection`:
 | Where in `page/map/` | Does                                                                                    |
 |----------------------|-----------------------------------------------------------------------------------------|
 | `drawing.ts`         | the only file that runs MapLibre: draws a scene, says what was touched                  |
+| `folded.ts`          | the folded model of the country as a layer of the map, seen from afar                   |
 | `style.ts`           | the colours, the widths and the names of the map, from the ground to the labels         |
 | `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
 | `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
 | `shown.ts`           | what is on the map: the selection or the favourites, and when each one is possible      |
 | `map-store.ts`       | what is chosen and where one looks, for the map and *Relief*, also after an item's page |
-| `groups.ts`          | points that would overlap become one                                                    |
+| `groups.ts`          | points that would overlap become one, also on a turned or tilted map                    |
 | `labels.ts`          | where names find room, for *Horizon* and *Relief*; MapLibre does it for the map         |
 | `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |
 
@@ -107,7 +108,7 @@ share the sheet of the map, and what is chosen:
 | `stage.ts`                 | the two canvases, the fingers (`gestures.ts`) and what they change                   |
 | `horizon.ts`, `depth.ts`   | days side by side, distance towards the back; latitude without a place               |
 | `relief.ts`, `model.ts`    | what goes over the model of the country, and where a position falls on the screen    |
-| `terrain.ts`               | the only file that knows three.js, loaded when *Relief* opens                        |
+| `terrain.ts`               | the model in three.js, loaded when *Relief* or the map opens                         |
 | `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
 
 *Relief* and the map share a `Viewpoint`: the middle of the screen and a zoom of the web maps. Each one writes it only when
@@ -164,6 +165,7 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [What stays where it is, from several sources](../../adr/0020-fixed-things/) ·
 [Map](../../adr/0016-map/) ·
 [Streets on the map](../../adr/0022-streets/) ·
+[Folded model on the map](../../adr/0024-folded-model-on-the-map/) ·
 [Interests by families](../../adr/0023-interest-families/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
 [Space-time views](../../adr/0018-space-time/) ·
