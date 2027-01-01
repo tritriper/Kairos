@@ -90,14 +90,16 @@ jobs:
         run: |
           if [ -z "$DEPLOY_HOOK_URL" ]; then
             echo "::warning::No DEPLOY_HOOK_URL secret: production is not updated"
-          else
-            curl -fsS --retry 3 -o /dev/null -X POST "$DEPLOY_HOOK_URL"
+            exit 0
           fi
+          # Silent: an error of curl would name the host in a public log.
+          code=$(curl -s --retry 3 -o /dev/null -w '%{http_code}' -X POST "$DEPLOY_HOOK_URL") || true
+          [ "$code" = 201 ] || { echo "::error::The infra repository was not told (HTTP $code)"; exit 1; }
+          echo "Production installs ${GITHUB_REF_NAME} in a few minutes." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Next step
         run: |
           {
             echo "### ${GITHUB_REF_NAME} released"
-            echo "Production installs it in a few minutes."
-            echo "Then back-merge \`main\` into \`dev\` (merge commit)."
+            echo "Back-merge \`main\` into \`dev\` (merge commit)."
           } >> "$GITHUB_STEP_SUMMARY"

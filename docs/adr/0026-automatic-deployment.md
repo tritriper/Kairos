@@ -5,7 +5,7 @@ description: The release tells the infra repository, which bumps the version; Ar
 
 | Status   | Date       | Deciders   |
 |----------|------------|------------|
-| Proposed | 2027-01-01 | @tritriper |
+| Accepted | 2027-01-01 | @tritriper |
 
 Supersedes [0005](../0005-deployment/).
 
