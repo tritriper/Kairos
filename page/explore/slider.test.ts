@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { heldAt, labelsOf, pulled, settled, sightOf, slidMoment, toDay, toPixel } from './slider.ts';
+import { heldAt, labelsOf, pulled, settled, settledAround, sightOf, slidMoment, toDay, toPixel } from './slider.ts';
 
 const LIMITS = { first: 0, last: 60 };
 const PERIOD = { from: 7, to: 12 };
@@ -65,4 +65,11 @@ test('the hours stay with the days that slid, the Friday evening only on its day
   assert.deepEqual(slidMoment({ from: 2, to: 4 }, weekend, 'week-end', now), { from: '2030-02-15T17:00', to: '2030-02-16' });
   assert.deepEqual(slidMoment({ from: 3, to: 6 }, weekend, 'week-end', now), { from: '2030-02-16', to: '2030-02-18' });
   assert.equal(slidMoment({ from: 0, to: 1 }, weekend, 'week-end', now), 'aujourd-hui');
+});
+
+test('the time stops on the day of what was touched, even when another one is closer', () => {
+  assert.deepEqual(settledAround({ from: 12.6, to: 13.6 }, 12.8), { from: 12, to: 13 });
+  assert.deepEqual(settledAround({ from: 12.4, to: 13.4 }, 13.2), { from: 13, to: 14 });
+  assert.deepEqual(settledAround({ from: 12.4, to: 13.4 }, 12.8), { from: 12, to: 13 });
+  assert.deepEqual(settledAround({ from: 12.6, to: 13.6 }, null), { from: 13, to: 14 });
 });

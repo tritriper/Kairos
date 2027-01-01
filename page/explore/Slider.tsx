@@ -5,7 +5,7 @@ import { daysIn, type Span } from '../map/timed.ts';
 import { daysAround } from '../spacetime/days.ts';
 import { addDays, dayOf, type Range } from './days.ts';
 import type { Moment } from './moment.ts';
-import { heldAt, labelsOf, pulled, settled, sightOf, slidMoment, toDay, toPixel, type Held, type Sight } from './slider.ts';
+import { heldAt, labelsOf, pulled, settled, settledAround, sightOf, slidMoment, toDay, toPixel, type Held, type Sight } from './slider.ts';
 import { shortRangeText } from './texts.ts';
 
 const HEIGHT = 50;
@@ -118,9 +118,9 @@ export function Slider({ moment, range, now, onChange }: Props) {
     goal.current = null;
     slidStore.set(null);
   });
-  // What is touched while the time plays stays where it is.
+  // What is touched while the time plays stops it, and stays in sight.
   useEffect(() => chosenStore.subscribe(() => {
-    if (isPlaying) glide(settled(span, 'period'), span, sight);
+    if (isPlaying) glide(settledAround(span, chosenStore.get().at), span, sight);
   }));
 
   const play = () => {

@@ -127,8 +127,8 @@ export function MapView({ all, selection, view, center, now, range, interests, l
   useEffect(() => {
     if (!canDraw) return;
     const one = new Drawing(box.current!, {
-      onPins: (ids, isKey) => {
-        flushSync(() => choose({ ids }));
+      onPins: (ids, isKey, at) => {
+        flushSync(() => choose({ ids, at }));
         if (isKey) over.current!.querySelector<HTMLElement>('.sheet button')?.focus();
       },
       // A second touch beside the points closes what the first one opened.
@@ -160,12 +160,15 @@ export function MapView({ all, selection, view, center, now, range, interests, l
   useEffect(() => {
     if (!isReachable) void kept.streets.check();
   }, [isReachable]);
+  /** The map has just been put back as it was left. */
+  const isBack = useRef(false);
   // Only another area moves the map, never fresher data.
   useEffect(() => {
     const one = drawing.current;
     if (!one) return;
     const asked = takeAsked();
     const isSame = enterArea(key);
+    isBack.current = isSame && !asked;
     one.goHome(isSame ? { isTilted: lastView.at === 'tilted area' } : {});
     if (asked) one.goTo(asked, over.current!.offsetHeight);
     else if (!isSame) chosenStore.set(NOTHING);
@@ -174,6 +177,10 @@ export function MapView({ all, selection, view, center, now, range, interests, l
   useEffect(() => {
     // The effect above may just have dropped it.
     if (chosen !== chosenStore.get()) return;
+    if (isBack.current) {
+      isBack.current = false;
+      return;
+    }
     if (chosen.ids.length > 0 || chosen.point) drawing.current?.reveal(over.current!.offsetHeight);
   }, [chosen]);
 

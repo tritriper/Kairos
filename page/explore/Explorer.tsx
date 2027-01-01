@@ -240,7 +240,9 @@ export function Explorer() {
         )}
         <Credit ideas={all} />
         <div className="foot">
+          {/* Another place starts afresh: the time no longer plays. */}
           <WhenBar
+            key={typeof spot === 'string' ? spot : `${spot.lat},${spot.lon}`}
             moment={moment} range={range} now={now} isOpen={view.panel === 'when'} isTilted={isTilted}
             onOpen={(isOpen) => change({ panel: isOpen ? 'when' : null })}
             onChange={(chosen, isDone) => change({ moment: chosen, ...(!isDone ? { panel: 'when' } : view.panel === 'when' ? { panel: null } : {}) }, { replace: true })}

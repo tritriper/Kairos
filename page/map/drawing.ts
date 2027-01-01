@@ -86,8 +86,8 @@ export interface Scene {
 }
 
 export interface Listener {
-  /** `isKey`: with the keyboard, which has to follow to what opens. */
-  onPins: (ids: string[], isKey: boolean) => void;
+  /** `isKey`: with the keyboard, which has to follow to what opens. `at`: when it stands on the tilted map, in days since today began. */
+  onPins: (ids: string[], isKey: boolean, at: number | null) => void;
   onPoint: (point: Point) => void;
   /** The map no longer shows the area as it did at first. */
   onMove: (isAway: boolean) => void;
@@ -188,7 +188,7 @@ export class Drawing {
       clearTimeout(this.#touch);
       const ids = this.#time.at(point);
       if (ids) {
-        this.#listener.onPins(ids, false);
+        this.#listener.onPins(ids, false, this.#time.timeOf(ids));
         return;
       }
       this.#touch = setTimeout(() => this.#listener.onPoint(toPoint(lngLat)), DOUBLE_TOUCH_MS);
@@ -530,7 +530,7 @@ export class Drawing {
       const { left, top } = this.#map.getContainer().getBoundingClientRect();
       // The time stands in front of the ground.
       const timed = isKey ? null : this.#time.at({ x: clientX - left, y: clientY - top });
-      this.#listener.onPins(timed ?? ids, isKey);
+      this.#listener.onPins(timed ?? ids, isKey, timed && this.#time.timeOf(timed));
     });
     return button;
   }

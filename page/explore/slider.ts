@@ -67,6 +67,13 @@ export function settled({ from, to }: Span, held: Held): Span {
   return { from: start, to: held === 'period' ? start + Math.round(to - from) : Math.max(start + 1, Math.round(to)) };
 }
 
+/** Whole days that still have the moment that was touched, whichever way it rounds. */
+export function settledAround(span: Span, at: number | null): Span {
+  const near = settled(span, 'period');
+  const by = at === null ? 0 : at < near.from ? Math.floor(span.from) - near.from : at >= near.to ? Math.ceil(span.from) - near.from : 0;
+  return { from: near.from + by, to: near.to + by };
+}
+
 /** What the address becomes once the days have slid: the hours stay, except the Friday evening of « week-end » on another day. */
 export function slidMoment(to: Span, chosen: Span, moment: Moment, now: string): Moment {
   const today = dayOf(now);

@@ -38,6 +38,11 @@ test('the one opened from its page is there whatever its date and place, and onl
   assert.equal(show(far).length, 3);
 });
 
+test('what is touched while the time slides is added once each', () => {
+  const ids = shownOnMap(selection, [next, concert, past], { center, range, now }).map(({ found }) => found.opportunity.id);
+  assert.deepEqual(ids, ['next week', 'last week', 'concert', 'long walk']);
+});
+
 test('the favourites are there whatever their date and place, what is possible first', () => {
   const ids = (asked?: Opportunity) =>
     favouritesOnMap([past, next, far], asked ? [asked] : [], { center, range, now }).map(({ found, when }) => [found.opportunity.id, when]);

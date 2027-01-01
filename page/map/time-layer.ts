@@ -85,6 +85,13 @@ export class TimeLayer implements CustomLayerInterface {
     return touch && 'ids' in touch ? touch.ids : null;
   }
 
+  /** When the first of these is, among what is shown. */
+  timeOf(ids: string[]): number | null {
+    const { items, span } = this.#scene ?? { items: [], span: { from: 0, to: 0 } };
+    const times = items.filter((one) => ids.includes(one.found.opportunity.id) && isDuring(one, span)).map(({ from }) => Math.max(from, span.from));
+    return times.length > 0 ? Math.min(...times) : null;
+  }
+
   /** Where these stand on the screen, perhaps several evenings. */
   marksOf(ids: Set<string>): Pixel[] {
     return this.#brush?.marksOf(ids) ?? [];

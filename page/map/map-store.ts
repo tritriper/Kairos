@@ -10,15 +10,17 @@ export interface Chosen {
   point: Point | null;
   /** Opened from its page: stays on the map even when it matches neither the place, the range nor the interests. */
   asked: string | null;
+  /** When it stands on the tilted map, in days since today began: the time that plays stops around it. */
+  at: number | null;
 }
 
-export const NOTHING: Chosen = { ids: [], point: null, asked: null };
+export const NOTHING: Chosen = { ids: [], point: null, asked: null, at: null };
 
 /** Outlives the map, to find it as it was when coming back from the page of an opportunity. */
 export const chosenStore = createStore<Chosen>(NOTHING);
 
 /** Changes what was touched. What was opened from its page stays. */
-export const choose = (touched: { ids?: string[]; point?: Point }) =>
+export const choose = (touched: { ids?: string[]; point?: Point; at?: number | null }) =>
   chosenStore.set({ ...NOTHING, asked: chosenStore.get().asked, ...touched });
 
 /** The map is tilted: the time rises, and the dates become a slider. */
@@ -54,7 +56,7 @@ export function enterArea(area: string): boolean {
 
 /** For the page of an opportunity: the map will open on it. */
 export function openOn(id: string): void {
-  chosenStore.set({ ids: [id], point: null, asked: id });
+  chosenStore.set({ ...NOTHING, ids: [id], asked: id });
   lastView.at = 'asked';
 }
 
