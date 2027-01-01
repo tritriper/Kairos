@@ -8,7 +8,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ### Added
 
-- *Voir le temps*, on *Carte*: the map tilts, and what has a date rises over its place, the later the higher. The dates become a line to slide: pull the period, one of its ends, or let the time play.
+- *Voir le temps*, on *Carte*: the map tilts, and what has a date rises over its place, the later the higher. The dates become a line to slide: the days pass under the period, which stays in place. Pull one of its ends to change its length, or let the time play.
 - *Carte* turns and tilts with two fingers, or the right button of a mouse.
 
 ### Changed

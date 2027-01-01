@@ -7,8 +7,12 @@ import { dayParts } from './texts.ts';
 export const EDGE = 12;
 /** How much of a handle answers to a finger, inside the period and outside. */
 const [INSIDE, OUTSIDE] = [16, 24];
-/** The widest day, in pixels, and how many days to keep in sight beside the period. */
-const [WIDE, BESIDE] = [34, 3.5];
+/** The widest day, in pixels, and how many days to keep in sight after the period. */
+const [WIDE, AFTER] = [34, 2];
+/** Where the period always starts on the line, in pixels: a day fits before it. */
+export const START = EDGE + WIDE;
+/** The round end of the period, with a margin. */
+const ROUND = 8;
 /** Two numbers closer than this would touch. */
 const APART = 25;
 
@@ -27,49 +31,61 @@ export interface Limits {
 export const toPixel = (at: number, { first, unit }: Sight) => EDGE + (at - first) * unit;
 export const toDay = (x: number, { first, unit }: Sight) => first + (x - EDGE) / unit;
 
-/** Keeps the period in sight with some days around it, and moves no more than needed. */
-export function sightOf({ from, to }: Span, width: number, { first, last }: Limits, before?: Sight): Sight {
-  const room = Math.max(1, width - 2 * EDGE);
-  const unit = Math.min(WIDE, room / (to - from + BESIDE));
-  const count = room / unit;
-  const isSeen = before && Math.abs(before.unit - unit) < 0.5 && from >= before.first + 0.4 && to <= before.first + count - 0.4;
-  const left = isSeen ? before.first : from - (count - (to - from)) / 2;
-  return { first: clamp(left, first, Math.max(first, last - count)), unit };
+/** The period always starts at the same place, whole, with some days after it: the days are what moves. */
+export function sightOf({ from, to }: Span, width: number): Sight {
+  const unit = Math.min(WIDE, Math.max(1, width - START - EDGE) / (to - from + AFTER));
+  return { first: from - WIDE / unit, unit };
 }
 
-export type Held = 'from' | 'to' | 'period' | 'days';
+export type Held = 'from' | 'to' | 'days';
 
-/** What a finger takes: an end of the period, the whole period, or the days beside it. */
+/** What a finger takes: an end of the period, or the days. */
 export function heldAt(x: number, { from, to }: Span, sight: Sight): Held {
   const [left, right] = [toPixel(from, sight), toPixel(to, sight)];
   const inside = Math.min(INSIDE, (right - left) * 0.3);
   if (x > left - OUTSIDE && x < left + inside) return 'from';
   if (x > right - inside && x < right + OUTSIDE) return 'to';
-  return x >= left && x <= right ? 'period' : 'days';
+  return 'days';
 }
 
-/** The period once what is held has moved by `by` days. At least one day, always within the limits. */
+/** The period once what is held has moved by `by` days: an end, or all of it when the days slide. At least one day, always within the limits. */
 export function pulled({ from, to }: Span, held: Held, by: number, { first, last }: Limits): Span {
   switch (held) {
     case 'from': return { from: clamp(from + by, Math.max(first, to - MAX_DAYS), to - 1), to };
     case 'to': return { from, to: clamp(to + by, from + 1, Math.min(last, from + MAX_DAYS)) };
-    case 'period': {
+    case 'days': {
       const moved = clamp(from + by, first, last - (to - from));
       return { from: moved, to: moved + to - from };
     }
-    case 'days': return { from, to };
   }
 }
 
-/** Whole days, as long as before when the whole period moved. */
+/** Thrown, the days go on for this long. */
+export const THROW_MS = 650;
+
+/** How many days go on passing once thrown, from the speed of the finger in pixels a millisecond. */
+export function thrown(speed: number, { unit }: Sight): number {
+  // The glide slows down from three times its mean speed: it starts as fast as the finger left.
+  const by = (-speed * THROW_MS) / 3 / unit;
+  return Math.abs(by) > 0.5 ? by : 0;
+}
+
+/** How far the day that is touched is from the start. None for a day of the period, nor for the round end of its line. */
+export function touched(x: number, { from, to }: Span, sight: Sight): number {
+  const day = Math.floor(toDay(x, sight));
+  const isOnEnd = [from, to].some((end) => Math.abs(x - toPixel(end, sight)) <= ROUND);
+  return isOnEnd || (day >= from && day < to) ? 0 : day - from;
+}
+
+/** Whole days, as long as before when the days slid. */
 export function settled({ from, to }: Span, held: Held): Span {
   const start = Math.round(from);
-  return { from: start, to: held === 'period' ? start + Math.round(to - from) : Math.max(start + 1, Math.round(to)) };
+  return { from: start, to: held === 'days' ? start + Math.round(to - from) : Math.max(start + 1, Math.round(to)) };
 }
 
 /** Whole days that still have the moment that was touched, whichever way it rounds. */
 export function settledAround(span: Span, at: number | null): Span {
-  const near = settled(span, 'period');
+  const near = settled(span, 'days');
   const by = at === null ? 0 : at < near.from ? Math.floor(span.from) - near.from : at >= near.to ? Math.ceil(span.from) - near.from : 0;
   return { from: near.from + by, to: near.to + by };
 }

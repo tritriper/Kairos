@@ -72,8 +72,8 @@ c'est tard**. Le sol est le début de la période, le haut de l'écran est la fi
   moment approche. Sur un ou deux jours, un signe vide avec **?** :
   le site ne donne pas l'heure.
 - **Ce qui est toujours là** reste au sol, plus pâle.
-- **Les dates deviennent une ligne à glisser**, au même endroit. Tire le trait rose pour décaler la période, un bout pour l'allonger ou la
-  raccourcir, les jours à côté pour voir plus loin. Touche un jour pour commencer ce jour-là.
+- **Les dates deviennent une ligne à glisser**, au même endroit. Fais glisser les jours : ils passent sous le trait rose, qui reste en
+  place. Lance-les pour aller plus loin. Tire un bout du trait pour allonger ou raccourcir la période, touche un jour pour commencer ce jour-là.
 - **Le triangle**, à gauche, fait défiler le temps. Touche encore pour arrêter.
 - **À plat** revient à la carte simple. La période que tu as choisie reste la même dans les trois vues.
 
