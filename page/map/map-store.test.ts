@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areaKey, enterArea, lastView, openOn, takeAsked } from './map-store.ts';
+import { areaKey, areCreditsOpen, enterArea, lastView, openOn, takeAsked } from './map-store.ts';
 
 const WANAKA = { lat: -44.7, lon: 169.13 };
 
@@ -28,4 +28,9 @@ test('the map opens on what its page asked, not where one looked', () => {
   assert.equal(takeAsked(), 'race:1');
   assert.equal(takeAsked(), null, 'only once: the next area is shown whole');
   assert.equal(lastView.at, 'area');
+});
+
+test('who the map comes from shows by itself once, and again when the streets arrive', () => {
+  assert.ok(areCreditsOpen(null, false) && areCreditsOpen('relief', true) && areCreditsOpen('asked', true));
+  assert.ok(!areCreditsOpen('relief', false) && !areCreditsOpen('streets', true) && !areCreditsOpen('streets', false));
 });

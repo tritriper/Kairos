@@ -137,8 +137,8 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 - Changer de vue garde le lieu, le moment, les filtres et la sélection.
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.
 - Les vues pas encore construites n'apparaissent pas.
-- ✔ Un filtre « Favoris » sur la carte (30/12/2026). ➜ Il montre tous les favoris, même hors du lieu, des dates ou des intérêts choisis.
-- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les trois vues, Personnes, Sources.
+- ✔ Un filtre « Favoris » sur la carte (30/12/2026), dans le volet des intérêts (01/01/2027). ➜ Il montre tous les favoris, même hors du lieu, des dates ou des intérêts choisis.
+- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les trois vues, Personnes, Sources. ✔ Sauf « Voir le temps », une icône discrète sur la carte (demande du 01/01/2027).
 
 Contenu d'Explorer, première version :
 - ✔ En haut, une seule ligne : chercher un lieu, l'araignée, le Carnet, les Réglages. En bas : les dates. Le reste de l'écran est à la carte (demande du 01/01/2027).
@@ -220,7 +220,7 @@ Aller à fond, le plus loin possible, sans se restreindre. L'agent ne juge pas l
 - La page, la carte et toutes les données s'ouvrent en mode avion, après un redémarrage.
 - L'app demande le stockage persistant et affiche s'il est accordé. Chrome décide seul ; une fois accordé, seule une suppression manuelle efface les données.
 - MapLibre, three.js et les polices sont embarqués, rien ne vient d'un autre site.
-- La date des données est toujours visible. Avant une rando, l'app rappelle de vérifier les alertes DOC.
+- La date des données est dans les Réglages et en bas de la liste. Ailleurs, seulement quand elles sont vieilles ou que la mise à jour a raté (demande du 01/01/2027). Avant une rando, l'app rappelle de vérifier les alertes DOC.
 - Google Maps hors ligne ne guide pas à pied : proposer aussi l'ouverture dans une app de rando comme Organic Maps.
 
 ## 11. Style

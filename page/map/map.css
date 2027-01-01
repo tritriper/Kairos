@@ -38,9 +38,20 @@
 .over > * { pointer-events: auto; }
 .map-actions { display: flex; align-items: end; gap: 8px; padding: 8px var(--gutter); pointer-events: none; }
 .map-actions > * { pointer-events: auto; }
-.map-actions .sources-of { margin-right: auto; padding: 2px 5px 0; border-radius: 4px; background: color-mix(in srgb, var(--bg) 70%, transparent); font-size: 11px; line-height: 1.35; }
-.map-actions .boxed:not([aria-pressed='true']) { background: var(--bg); }
-.map-actions .tilts { min-height: var(--tap); padding: 3px 14px 0; border: 1px solid var(--mut); border-radius: 7px; background: var(--bg); font-weight: 600; white-space: nowrap; }
+.map-actions .credits { display: flex; align-items: center; min-width: 0; margin: 0 auto 0 -11px; font-size: 11px; line-height: 1.35; }
+.credits .icon-button { margin: 0; color: light-dark(#12303acc, #e9f3f5cc); }
+.credits .icon { width: 18px; height: 18px; }
+/* There, it would stand on the first day of the tilted map. */
+.over:has(.sheet) .credits .icon-button { visibility: hidden; }
+.credits p, .credits a { border-radius: 4px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.credits p { padding: 2px 5px 0; }
+.credits p a { background: none; }
+/* Straight on the map, with a halo to be seen on any ground. */
+.map-actions > .icon-button { margin: 0; color: var(--ink); filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 2px var(--bg)); }
+.map-actions > .icon-button .icon { width: 30px; height: 30px; }
+.map-actions > .icon-button .icon-recenter { width: 26px; height: 26px; }
+.map-actions > .icon-button[aria-pressed='true'] { background: none; color: var(--acc); }
+.map-actions > .icon-button:last-child { margin-right: -7px; }
 .sheet { max-height: 42dvh; overflow-y: auto; background: var(--bg); }
 .sheet .heading { position: sticky; top: 0; background: var(--bg); }
 .sheet .heading .icon-button { margin-right: 3px; }
@@ -55,8 +66,8 @@
 .sheet.alone .what { gap: 5px; }
 .sheet.alone .what strong { padding-right: 40px; font-size: 21px; }
 .sheet .about { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 15px; white-space: normal; }
-.sources-of .credit { padding: 0; border: 0; font-size: inherit; }
-.sources-of .credit a { min-height: 0; padding: 0; }
+.credits p.credit { width: fit-content; padding: 2px 5px 0; border: 0; font-size: inherit; }
+.credits .credit a { min-height: 0; padding: 0; }
 /* A word about the days, without taking a row from the map. */
 .map > .holidays { position: absolute; top: 6px; right: 6px; left: auto; z-index: 1; max-width: calc(100% - 12px); padding: 4px 8px 2px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--bg) 85%, transparent); font-size: 12.5px; }
 .map > .holidays summary { margin: -4px 0 -2px; }

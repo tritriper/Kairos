@@ -6,6 +6,9 @@ const PATHS = {
   next: 'm9 5.5 6.5 6.5L9 18.5',
   close: 'M6 6l12 12M18 6 6 18',
   search: 'M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13ZM15.2 15.2 20.5 20.5',
+  // A clock over the tilted map.
+  time: 'M12 2.5a5.5 5.5 0 1 1 0 11a5.5 5.5 0 1 1 0-11ZM12 5v3.2l2.2 1.3M6.3 14.5 2.5 21h19l-3.8-6.5M12 13.5v4',
+  info: 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17ZM12 11v5.5M12 7.6v.2',
   locate: 'M12 5.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13ZM12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M12 11.9v.2',
   // Not a bookmark: on the page of one opportunity, it would look like « keep this one ».
   notebook: 'M6.5 3.5H19v17H6.5ZM4 8h5M4 12h5M4 16h5M12.5 8.5h3.5M12.5 12h3.5',
@@ -51,7 +54,7 @@ interface ButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'aria-
   label: string;
 }
 
-/** A button that is only an icon. For a sign that everybody knows: any other keeps its name in words. */
+/** A button that is only an icon. For a sign that everybody knows: any other keeps its name in words, but for the time on the map, which has to stay discreet. */
 export function IconButton({ icon, label, className = '', ...rest }: ButtonProps) {
   return <button className={`icon-button ${className}`} aria-label={label} title={label} {...rest}><Icon name={icon} /></button>;
 }

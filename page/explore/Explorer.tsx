@@ -179,6 +179,11 @@ export function Explorer() {
         )}
         {view.panel === 'interests' && (
           <Drop onClose={close}>
+            {isMap && (
+              <button className="only" aria-pressed={isOnFavourites} onClick={() => changeFromTitle({ onlyFavourites: !isOnFavourites, panel: null }, { replace: true })}>
+                <Icon name="star" />Seulement mes favoris
+              </button>
+            )}
             {isOnFavourites ? <Legend types={TYPE_KEYS.filter((type) => favourites.some((one) => one.type === type))} /> : (
               <InterestsPanel
                 interests={mine} onChange={setInterests} everything={everything} onEverything={everythingStore.set}
@@ -215,7 +220,7 @@ export function Explorer() {
                 all={all} selection={selection} view={view} center={center} now={now} range={range}
                 interests={interests} liked={liked} note={!isOnFavourites && holidays}
                 onSpot={(chosen) => change({ spot: chosen, panel: null })}
-                onOnlyFavourites={(onlyFavourites) => change({ onlyFavourites }, { replace: true })}
+                onEverything={() => changeFromTitle({ onlyFavourites: false }, { replace: true })}
               />
             )}
             {display === 'horizon' && (

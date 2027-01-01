@@ -8,7 +8,6 @@ import type { Tile, Track } from '../../shared/map.ts';
 import { kept } from '../data.tsx';
 import { IconButton } from '../Icon.tsx';
 import type { Spot, View } from '../explore/address.ts';
-import { Credit } from '../explore/Credit.tsx';
 import { dayOf, type Range } from '../explore/days.ts';
 import type { InterestKey } from '../explore/families.ts';
 import type { Idea } from '../explore/ideas.ts';
@@ -16,10 +15,10 @@ import type { Interests } from '../explore/interests.ts';
 import { favouritesOf } from '../explore/notebook.ts';
 import { notebookStore } from '../explore/notebook-store.ts';
 import { lookUp, type Area, type Point, type Selection } from '../explore/select.ts';
-import { instantText } from '../offline/texts.ts';
 import { useIsMaintainer } from '../person.ts';
 import { daysAround, happenings } from '../spacetime/days.ts';
 import { useHappenings } from '../spacetime/use-happenings.ts';
+import { Credits } from './Credits.tsx';
 import { Drawing, type Scene } from './drawing.ts';
 import { areaKey, askedStore, choose, chosenStore, enterArea, lastView, NOTHING, slidStore, takeAsked, tiltedStore } from './map-store.ts';
 import { Sheet } from './Sheet.tsx';
@@ -57,14 +56,15 @@ interface Props {
   /** About the days, over the top of the map. */
   note: ReactNode;
   onSpot: (spot: Spot) => void;
-  onOnlyFavourites: (isOn: boolean) => void;
+  /** Back to all the ideas. */
+  onEverything: () => void;
 }
 
 /**
  * The same opportunities as the list, on the streets and the relief of the country. Tilted, what has a date rises to its time.
  * Touching a point lists what is there.
  */
-export function MapView({ all, selection, view, center, now, range, interests, liked, note, onSpot, onOnlyFavourites }: Props) {
+export function MapView({ all, selection, view, center, now, range, interests, liked, note, onSpot, onEverything }: Props) {
   const { radius, onlyFavourites, moment } = view;
   const isTilted = tiltedStore.use();
   const chosen = chosenStore.use();
@@ -72,7 +72,6 @@ export function MapView({ all, selection, view, center, now, range, interests, l
   const places = kept.places.use().items ?? NO_PLACES;
   const runsSources = useIsMaintainer();
   const tiles = kept.tiles.use();
-  const { checkedAt } = kept.opportunities.use();
   const model = kept.model.use().items?.[0] ?? null;
   const tracks = kept.tracks.use().items ?? NO_TRACKS;
   const { saved, isReachable } = streetsStore.use();
@@ -202,6 +201,7 @@ export function MapView({ all, selection, view, center, now, range, interests, l
         <p className="notice" role="status">
           {favourites.length === 0 ? 'Pas encore de favori. Ouvre une fiche, puis touche l’étoile.'
             : `${favourites.length} favori${favourites.length > 1 ? 's' : ''}, partout${isTilted ? '' : ' et à toutes les dates'}`}
+          <IconButton icon="close" label="Quitter mes favoris" onClick={onEverything} />
         </p>
       )}
       <section className="map" aria-label="Carte">
@@ -209,15 +209,9 @@ export function MapView({ all, selection, view, center, now, range, interests, l
         {note}
         <div className="over" ref={over}>
           <div className="map-actions">
-            <div className="sources-of">
-              {checkedAt && <><Link to={settings}>Données du {instantText(checkedAt, now)}</Link><br /></>}
-              {streets && <><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>, </>}
-              relief LINZ, tracés DOC
-              <Credit ideas={all} />
-            </div>
-            <IconButton icon="star" label="Mes favoris" className="boxed" aria-pressed={onlyFavourites} onClick={() => onOnlyFavourites(!onlyFavourites)} />
-            {isAway && <IconButton icon="recenter" label="Recentrer" className="boxed" onClick={() => drawing.current!.goHome({ isSmooth: true })} />}
-            {canDraw && <button className="tilts" onClick={() => drawing.current!.tilt(!isTilted)}>{isTilted ? 'À plat' : 'Voir le temps'}</button>}
+            <Credits hasStreets={streets !== null} ideas={all} />
+            {isAway && <IconButton icon="recenter" label="Recentrer" onClick={() => drawing.current!.goHome({ isSmooth: true })} />}
+            {canDraw && <IconButton icon="time" label="Voir le temps" aria-pressed={isTilted} onClick={() => drawing.current!.tilt(!isTilted)} />}
           </div>
           <Sheet
             chosen={chosen} shown={shown} center={center} now={now} range={range} places={places} onSpot={onSpot}
