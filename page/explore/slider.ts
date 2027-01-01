@@ -11,6 +11,8 @@ const [INSIDE, OUTSIDE] = [16, 24];
 const [WIDE, AFTER] = [34, 2];
 /** Where the period always starts on the line, in pixels: a day fits before it. */
 export const START = EDGE + WIDE;
+/** The round end of the period, with a margin. */
+const ROUND = 8;
 /** Two numbers closer than this would touch. */
 const APART = 25;
 
@@ -56,6 +58,23 @@ export function pulled({ from, to }: Span, held: Held, by: number, { first, last
       return { from: moved, to: moved + to - from };
     }
   }
+}
+
+/** Thrown, the days go on for this long. */
+export const THROW_MS = 650;
+
+/** How many days go on passing once thrown, from the speed of the finger in pixels a millisecond. */
+export function thrown(speed: number, { unit }: Sight): number {
+  // The glide slows down from three times its mean speed: it starts as fast as the finger left.
+  const by = (-speed * THROW_MS) / 3 / unit;
+  return Math.abs(by) > 0.5 ? by : 0;
+}
+
+/** How far the day that is touched is from the start. None for a day of the period, nor for the round end of its line. */
+export function touched(x: number, { from, to }: Span, sight: Sight): number {
+  const day = Math.floor(toDay(x, sight));
+  const isOnEnd = [from, to].some((end) => Math.abs(x - toPixel(end, sight)) <= ROUND);
+  return isOnEnd || (day >= from && day < to) ? 0 : day - from;
 }
 
 /** Whole days, as long as before when the days slid. */

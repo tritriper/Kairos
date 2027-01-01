@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { START, heldAt, labelsOf, pulled, settled, settledAround, sightOf, slidMoment, toDay, toPixel } from './slider.ts';
+import { START, heldAt, labelsOf, pulled, settled, settledAround, sightOf, slidMoment, thrown, toDay, toPixel, touched } from './slider.ts';
 
 const LIMITS = { first: 0, last: 60 };
 const PERIOD = { from: 7, to: 12 };
@@ -31,6 +31,20 @@ test('what is pulled stays within the limits, at least one day long', () => {
   assert.deepEqual(pulled(PERIOD, 'from', -9, LIMITS), { from: 0, to: 12 });
   assert.deepEqual(pulled(PERIOD, 'to', -9, LIMITS), { from: 7, to: 8 });
   assert.deepEqual(pulled(PERIOD, 'days', 90, LIMITS), { from: 55, to: 60 });
+});
+
+test('thrown, the days go on the way of the finger, unless it was slow', () => {
+  const sight = { first: 0, unit: 34 };
+  assert.ok(thrown(-1, sight) > 6 && thrown(-1, sight) < 7);
+  assert.equal(thrown(1, sight), -thrown(-1, sight));
+  assert.equal(thrown(-0.05, sight), 0);
+});
+
+test('a touched day becomes the first one, even beside an end', () => {
+  const sight = sightOf(PERIOD, 340);
+  const at = (day: number) => touched(toPixel(day, sight), PERIOD, sight);
+  assert.deepEqual([at(6.5), at(9.5), at(12.5), at(14.5)], [-1, 0, 5, 7]);
+  assert.deepEqual([at(6.9), at(12.1)], [0, 0]);
 });
 
 test('let go, it settles on whole days', () => {
