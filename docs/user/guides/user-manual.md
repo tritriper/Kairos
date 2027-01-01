@@ -55,8 +55,8 @@ zoomes. Elle suit le mode clair ou sombre du téléphone.
 - **Les lignes** sont les tracés des randos. Zoome pour les voir ; celui de la rando choisie passe en rose.
 - **Touche un signe** : sa description s'ouvre en bas, sous la carte. Touche-la pour ouvrir la fiche.
 - **Touche un endroit vide**, à plat, puis « Chercher autour de ce point », pour regarder ailleurs.
-- **L'étoile**, en bas à droite, ne montre que tes favoris, faits ou non, partout dans le pays, quels que soient les dates et tes
-  intérêts. Un signe pâle n'est pas possible au moment choisi. Touche-la encore, ou choisis un autre lieu, pour revenir.
+- **Seulement mes favoris**, dans le volet de l'araignée, ne montre que tes favoris, faits ou non, partout dans le pays, quels que soient les dates et tes
+  intérêts. Un signe pâle n'est pas possible au moment choisi. La croix, en haut de la carte, ou un autre lieu te ramène à tout.
 - **Deux doigts** la zooment et la tournent. Côte à côte, vers le haut, ils l'inclinent. À la souris, c'est le bouton droit.
 - **Le cadre**, en bas à droite, revient sur le lieu choisi, ou sur tous tes favoris.
 - **Le petit i**, en bas à gauche, dit d'où viennent la carte et les tracés. C'est écrit à l'ouverture, puis ça s'efface. La date des
@@ -70,7 +70,7 @@ Pour l'itinéraire, touche **la flèche** de la fiche.
 
 ### Le temps sur la carte
 
-Touche **Voir le temps**, ou incline la carte avec deux doigts. Ce qui a une date monte au-dessus de son lieu : **plus c'est haut, plus
+Touche **l'horloge posée sur une carte**, en bas à droite, ou incline la carte avec deux doigts. Ce qui a une date monte au-dessus de son lieu : **plus c'est haut, plus
 c'est tard**. Le sol est le début de la période, le haut de l'écran est la fin. L'échelle des jours est à gauche.
 
 - **Un signe** est une sortie, **une barre** dure plusieurs jours. Un trait le relie à son lieu, et l'anneau au sol se referme quand le
@@ -80,7 +80,7 @@ c'est tard**. Le sol est le début de la période, le haut de l'écran est la fi
 - **Les dates deviennent une ligne à glisser**, au même endroit. Fais glisser les jours : ils passent sous le trait rose, qui reste en
   place. Lance-les pour aller plus loin. Tire un bout du trait pour allonger ou raccourcir la période, touche un jour pour commencer ce jour-là.
 - **Le triangle**, à gauche, fait défiler le temps. Touche encore pour arrêter.
-- **À plat** revient à la carte simple. La période que tu as choisie reste la même dans les trois vues.
+- **La même horloge**, rose quand le temps est affiché, revient à la carte à plat. La période que tu as choisie reste la même dans les trois vues.
 
 ### Horizon
 

@@ -85,6 +85,10 @@
 .tabs [aria-pressed='true'] { color: var(--ink); font-weight: 800; box-shadow: inset 0 -2px var(--acc); }
 .heading .tabs, .interests .tabs { gap: 14px; }
 
+/* Another filter, over the types: the favourites alone. */
+.only { display: flex; align-items: center; gap: 7px; width: 100%; min-height: var(--tap); padding: 3px var(--gutter) 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.only .icon { width: 19px; height: 19px; margin: -3px -1px 0; }
+.only[aria-pressed='true'] .icon { fill: var(--acc); color: var(--acc); }
 /* The legend is also the row of switches. */
 .types { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 2px var(--gutter); border-bottom: 1px solid var(--line); }
 .types button, .types li { display: flex; align-items: center; gap: 7px; min-height: var(--tap); padding-top: 3px; font-weight: 600; }

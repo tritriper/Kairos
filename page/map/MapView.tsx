@@ -56,14 +56,15 @@ interface Props {
   /** About the days, over the top of the map. */
   note: ReactNode;
   onSpot: (spot: Spot) => void;
-  onOnlyFavourites: (isOn: boolean) => void;
+  /** Back to all the ideas. */
+  onEverything: () => void;
 }
 
 /**
  * The same opportunities as the list, on the streets and the relief of the country. Tilted, what has a date rises to its time.
  * Touching a point lists what is there.
  */
-export function MapView({ all, selection, view, center, now, range, interests, liked, note, onSpot, onOnlyFavourites }: Props) {
+export function MapView({ all, selection, view, center, now, range, interests, liked, note, onSpot, onEverything }: Props) {
   const { radius, onlyFavourites, moment } = view;
   const isTilted = tiltedStore.use();
   const chosen = chosenStore.use();
@@ -200,6 +201,7 @@ export function MapView({ all, selection, view, center, now, range, interests, l
         <p className="notice" role="status">
           {favourites.length === 0 ? 'Pas encore de favori. Ouvre une fiche, puis touche l’étoile.'
             : `${favourites.length} favori${favourites.length > 1 ? 's' : ''}, partout${isTilted ? '' : ' et à toutes les dates'}`}
+          <IconButton icon="close" label="Quitter mes favoris" onClick={onEverything} />
         </p>
       )}
       <section className="map" aria-label="Carte">
@@ -208,9 +210,8 @@ export function MapView({ all, selection, view, center, now, range, interests, l
         <div className="over" ref={over}>
           <div className="map-actions">
             <Credits hasStreets={streets !== null} ideas={all} />
-            <IconButton icon="star" label="Mes favoris" className="boxed" aria-pressed={onlyFavourites} onClick={() => onOnlyFavourites(!onlyFavourites)} />
-            {isAway && <IconButton icon="recenter" label="Recentrer" className="boxed" onClick={() => drawing.current!.goHome({ isSmooth: true })} />}
-            {canDraw && <button className="tilts" onClick={() => drawing.current!.tilt(!isTilted)}>{isTilted ? 'À plat' : 'Voir le temps'}</button>}
+            {isAway && <IconButton icon="recenter" label="Recentrer" onClick={() => drawing.current!.goHome({ isSmooth: true })} />}
+            {canDraw && <IconButton icon="time" label="Voir le temps" aria-pressed={isTilted} onClick={() => drawing.current!.tilt(!isTilted)} />}
           </div>
           <Sheet
             chosen={chosen} shown={shown} center={center} now={now} range={range} places={places} onSpot={onSpot}

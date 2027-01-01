@@ -41,6 +41,14 @@ export interface Viewpoint {
 /** Found again after another view or a page, for one area: all of it, until someone moves; or what was asked from its page. */
 export const lastView: { area: string; at: Viewpoint | 'area' | 'tilted area' | 'asked' } = { area: '', at: 'area' };
 
+/** Who the map comes from, once closed: with the streets or not yet. `asked`: opened by hand. */
+export type Closed = 'relief' | 'streets' | 'asked' | null;
+export const creditsStore = createStore<Closed>(null);
+
+/** What was never seen shows by itself, such as the credit of the streets that arrive later. */
+export const areCreditsOpen = (closed: Closed, hasStreets: boolean) =>
+  closed === null || closed === 'asked' || (closed === 'relief' && hasStreets);
+
 /** Counts the times a place was asked for: even the same one again brings the map back to it. */
 export const askedStore = createStore(0);
 

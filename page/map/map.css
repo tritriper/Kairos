@@ -46,8 +46,12 @@
 .credits p, .credits a { border-radius: 4px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .credits p { padding: 2px 5px 0; }
 .credits p a { background: none; }
-.map-actions .boxed:not([aria-pressed='true']) { background: var(--bg); }
-.map-actions .tilts { min-height: var(--tap); padding: 3px 14px 0; border: 1px solid var(--mut); border-radius: 7px; background: var(--bg); font-weight: 600; white-space: nowrap; }
+/* Straight on the map, with a halo to be seen on any ground. */
+.map-actions > .icon-button { margin: 0; color: var(--ink); filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 2px var(--bg)); }
+.map-actions > .icon-button .icon { width: 30px; height: 30px; }
+.map-actions > .icon-button .icon-recenter { width: 26px; height: 26px; }
+.map-actions > .icon-button[aria-pressed='true'] { background: none; color: var(--acc); }
+.map-actions > .icon-button:last-child { margin-right: -7px; }
 .sheet { max-height: 42dvh; overflow-y: auto; background: var(--bg); }
 .sheet .heading { position: sticky; top: 0; background: var(--bg); }
 .sheet .heading .icon-button { margin-right: 3px; }
