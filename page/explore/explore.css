@@ -1,10 +1,23 @@
 .bar h1 { flex: 1; min-width: 0; }
-.bar h1 button { display: flex; align-items: center; max-width: 100%; min-height: var(--tap); padding: 3px 12px 0 0; font-weight: 800; white-space: nowrap; }
+.bar .search {
+  display: flex; align-items: center; gap: 8px; width: 100%; max-width: 300px; height: var(--tap); padding: 0 12px 0 9px;
+  border: 4px solid transparent; border-width: 4px 0; border-radius: 22px; background: color-mix(in srgb, var(--line) 45%, transparent) padding-box;
+  font-size: 15px; font-weight: 600; white-space: nowrap;
+}
+.bar .search .icon { width: 18px; height: 18px; color: var(--mut); }
+.bar .search span, .bar .search small { padding-top: 3px; }
 .bar h1 span { overflow: hidden; text-overflow: ellipsis; }
-.bar h1 small { margin-left: 8px; color: var(--mut); font-size: 13px; font-weight: 600; }
+.bar h1 small { color: var(--mut); font-size: 13px; font-weight: 600; }
+/* The icons take the room: the name of the place matters most. */
+@media (max-width: 359px) { .bar h1 small { display: none; } }
 /* A small arrow: there is more to choose. */
 .opens::after { content: ''; flex: none; display: inline-block; width: 6px; height: 6px; margin: 0 2px 4px 8px; border: solid; border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
 .opens[aria-expanded='true']::after { margin-bottom: -2px; rotate: 225deg; }
+
+/* What the bar opens, over the page. */
+.drop { position: fixed; inset: 46px 0 0; z-index: 3; }
+.drop .beside { background: #0003; }
+.dropped { position: relative; max-width: 720px; max-height: calc(100% - 60px); margin: 0 auto; overflow-y: auto; background: var(--bg); box-shadow: 0 10px 24px #0000001a; }
 
 /* Choosing the place or the dates. */
 .chooser { display: grid; gap: 6px; padding: 4px 0 6px; border-top: 1px solid var(--line); }
@@ -27,7 +40,8 @@
   position: absolute; bottom: 100%; left: 0; width: 100%; max-width: 420px; max-height: calc(100dvh - 160px); overflow-y: auto;
   padding: 4px var(--gutter) 2px; border-top: 1px solid var(--line); background: var(--bg); box-shadow: 0 -10px 24px #0000001a;
 }
-.beside { position: fixed; inset: 0; }
+.when .beside { position: fixed; inset: 0; }
+.drop .beside { position: absolute; inset: 0; }
 /* On the tilted map, a line to slide instead, at the same place and height. */
 .slider { display: flex; height: 50px; }
 .slider .icon-button { height: 50px; color: var(--acc); }
@@ -71,17 +85,12 @@
 .tabs [aria-pressed='true'] { color: var(--ink); font-weight: 800; box-shadow: inset 0 -2px var(--acc); }
 .heading .tabs, .interests .tabs { gap: 14px; }
 
-/* The summary is also the row of switches: one number per type. */
-.summary-row { display: flex; border-top: 1px solid var(--line); }
-.types {
-  flex: 1; display: flex; gap: 18px; overflow-x: auto; padding: 6px var(--gutter) 8px; scrollbar-width: none;
-  mask: linear-gradient(90deg, #000 calc(100% - 24px), #0000);
-}
-.types button { flex: none; min-height: var(--tap); text-align: left; color: var(--mut); font-size: 12.5px; font-weight: 600; line-height: 1.1; }
-.types b { display: block; color: var(--ink); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; padding-top: 4px; }
-.types [aria-pressed='false'], .types [aria-pressed='false'] b { color: var(--mut); text-decoration: line-through; font-weight: 400; }
-
-.open-interests { flex: none; padding: 6px var(--gutter) 8px 10px; font-size: 12.5px; font-weight: 600; line-height: 1.1; }
+/* The legend is also the row of switches. */
+.types { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 2px var(--gutter); border-bottom: 1px solid var(--line); }
+.types button, .types li { display: flex; align-items: center; gap: 7px; min-height: var(--tap); padding-top: 3px; font-weight: 600; }
+.types .type-icon { width: 17px; height: 17px; margin-top: -3px; }
+.types [aria-pressed='false'] { color: var(--mut); text-decoration: line-through; font-weight: 400; }
+.types [aria-pressed='false'] .type-icon { opacity: 0.4; }
 .radar-icon { display: block; margin: 0 auto 1px; }
 
 .heading { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); border-top: 1px solid var(--line); }
@@ -157,7 +166,6 @@
 .facts .mark { color: var(--ink); }
 .mark .icon { width: 15px; height: 15px; margin-right: 3px; vertical-align: -2px; stroke-width: 2.2; }
 .mark .icon-star { fill: currentColor; }
-.types .type-icon { margin-left: 4px; }
 
 /* Asked by a source, small and always in the same place. */
 .credit { padding: 0 var(--gutter); border-top: 1px solid var(--line); font-size: 12.5px; }

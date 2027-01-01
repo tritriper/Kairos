@@ -1,6 +1,6 @@
 /* The map, or another view, takes what is left of the screen. */
 .explorer { display: flex; flex-direction: column; min-height: calc(100dvh - 46px); padding-bottom: 0; }
-.map { position: relative; flex: 1; display: flex; min-height: 380px; border-top: 1px solid var(--line); overflow: hidden; }
+.map { position: relative; isolation: isolate; flex: 1; display: flex; min-height: 380px; border-top: 1px solid var(--line); overflow: hidden; }
 .map .canvas { flex: 1; z-index: 0; background: light-dark(#aacbe0, #0a2536); font: inherit; }
 .map .canvas:has(:focus-visible) { outline: 3px solid var(--acc); outline-offset: -3px; }
 /* Always under the thumb: when, then the views. */
@@ -18,10 +18,19 @@
 .map .touch { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; touch-action: none; }
 .map .pin { display: grid; place-items: center; width: 13px; height: 13px; border: 2px solid var(--ink); border-radius: 50%; background: var(--bg); color: var(--ink); }
 .map .pin.many { width: auto; min-width: 24px; height: 24px; padding: 3px 4px 0; border-radius: 12px; font-size: 12px; font-weight: 800; line-height: 1; }
+/* Alone, it has the sign of its type: full at some dates only, empty when always there. */
+.map .pin:not(.many) { width: 24px; height: 24px; border: 0; background: none; box-shadow: none; }
+.pin svg { --of: var(--other); width: 24px; height: 24px; fill: var(--bg); stroke: var(--of); stroke-width: 2.6; stroke-linejoin: round; overflow: visible; }
+.pin.later svg { opacity: 0.6; }
+.pin svg.event { --of: var(--event); }
+.pin svg.race { --of: var(--race); }
+.pin svg.walk { --of: var(--walk); }
+.pin.dated svg { fill: var(--of); stroke: var(--bg); stroke-width: 1.8; filter: drop-shadow(0 0 1px var(--ink)); }
+.pin.chosen svg { fill: var(--acc); stroke: var(--bg); stroke-width: 1.8; scale: 1.2; }
 .map .pin.later { border-color: var(--mut); color: var(--mut); font-weight: 600; opacity: 0.85; }
-.map .pin.dated { border-color: var(--bg); background: var(--ink); color: var(--bg); box-shadow: 0 0 0 1px var(--ink); }
-.map .pin.dated.later:not(.chosen) { background: var(--mut); box-shadow: 0 0 0 1px var(--mut); }
-.map .pin.chosen { border-color: var(--bg); background: var(--acc); color: var(--bg); box-shadow: 0 0 0 1.5px var(--acc); }
+.map .pin.many.dated { border-color: var(--bg); background: var(--ink); color: var(--bg); box-shadow: 0 0 0 1px var(--ink); }
+.map .pin.many.dated.later:not(.chosen) { background: var(--mut); box-shadow: 0 0 0 1px var(--mut); }
+.map .pin.many.chosen { border-color: var(--bg); background: var(--acc); color: var(--bg); box-shadow: 0 0 0 1.5px var(--acc); }
 .map .point { width: 14px; height: 14px; border: 3px solid var(--acc); border-radius: 50%; }
 .map .center { width: 14px; height: 14px; background: linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat; }
 
@@ -29,7 +38,7 @@
 .over > * { pointer-events: auto; }
 .map-actions { display: flex; align-items: end; gap: 8px; padding: 8px var(--gutter); pointer-events: none; }
 .map-actions > * { pointer-events: auto; }
-.map-actions small { margin-right: auto; padding: 2px 5px 0; border-radius: 4px; background: color-mix(in srgb, var(--bg) 70%, transparent); font-size: 11px; }
+.map-actions .sources-of { margin-right: auto; padding: 2px 5px 0; border-radius: 4px; background: color-mix(in srgb, var(--bg) 70%, transparent); font-size: 11px; line-height: 1.35; }
 .map-actions .boxed:not([aria-pressed='true']) { background: var(--bg); }
 .map-actions .tilts { min-height: var(--tap); padding: 3px 14px 0; border: 1px solid var(--mut); border-radius: 7px; background: var(--bg); font-weight: 600; white-space: nowrap; }
 .sheet { max-height: 42dvh; overflow-y: auto; background: var(--bg); }
@@ -37,3 +46,17 @@
 .sheet .heading .icon-button { margin-right: 3px; }
 .sheet h3 { padding: 10px var(--gutter) 6px; border-top: 1px solid var(--line); color: var(--warn); font-size: 13.5px; font-weight: 800; }
 .sheet > .button { margin: 0 var(--gutter) 14px; }
+/* One alone is a card: read at arm's length. */
+.sheet.alone { position: relative; max-height: 46dvh; }
+.sheet.alone > .icon-button { position: absolute; top: 2px; right: 3px; z-index: 1; margin: 0; }
+.sheet .found { padding-block: 12px; }
+.sheet .what strong { font-size: 18px; }
+.sheet .what small { font-size: 15px; }
+.sheet.alone .what { gap: 5px; }
+.sheet.alone .what strong { padding-right: 40px; font-size: 21px; }
+.sheet .about { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 15px; white-space: normal; }
+.sources-of .credit { padding: 0; border: 0; font-size: inherit; }
+.sources-of .credit a { min-height: 0; padding: 0; }
+/* A word about the days, without taking a row from the map. */
+.map > .holidays { position: absolute; top: 6px; right: 6px; left: auto; z-index: 1; max-width: calc(100% - 12px); padding: 4px 8px 2px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--bg) 85%, transparent); font-size: 12.5px; }
+.map > .holidays summary { margin: -4px 0 -2px; }

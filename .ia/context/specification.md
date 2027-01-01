@@ -111,7 +111,7 @@ Données personnelles, à part : favori, fait, note. Gardées sur le téléphone
 
 ## 6. Choix et tri ➜
 On garde ce qui remplit ces conditions, sans limite de nombre :
-1. Dans le rayon choisi, à vol d'oiseau.
+1. Dans le rayon choisi, à vol d'oiseau. ➜ Sauf sur la carte, qui montre tout : on s'y déplace.
 2. Possible pendant la plage choisie, même en partie : un festival de 15 h à 22 h apparaît pour « 14 h à 18 h ».
 3. Pour une rando : elle tient dans la plage et avant le coucher du soleil, avec une marge. Aujourd'hui, si c'est trop tard, elle passe en « pour demain ».
 4. Son type est activé.
@@ -128,7 +128,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 | Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Carte (par défaut ; inclinée, elle montre le temps), Horizon, Liste | Lieu et moment, Fiche, Carnet, Réglages |
 | Lieu et moment (panneau) | Choisir où et sur quelle plage. ✔ Les dates sont un seul bouton, en bas, qui ouvre un calendrier : premier jour, dernier jour ; pas de raccourcis (demande du 01/01/2027). ➜ Des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
-| Mes intérêts (panneau) | L'araignée : familles, détails, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
+| Mes intérêts (panneau) | ✔ La légende des formes et des couleurs, qui coupe aussi un type, puis l'araignée : familles, détails, niveaux, puis profils (demande du 01/01/2027). Ouverte par-dessus la page | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes. ✔ Export des favoris vers Google My Maps, à la main (30/12/2026) | Fiche, Carte |
 | Réglages | Sources et Personnes pour le mainteneur, puis l'état : prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Sources, Personnes, Explorer |
 | Sources (mainteneur) | Section 2 | Réglages |
@@ -141,8 +141,9 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 - ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les trois vues, Personnes, Sources.
 
 Contenu d'Explorer, première version :
-- En haut : le lieu. En bas : les dates. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».
-- Le résumé : « 3 événements, 1 course, 12 randos, 2 musées ». C'est aussi la rangée de types : toucher un chiffre active ou désactive ce type. À côté, l'accès à l'araignée.
+- ✔ En haut, une seule ligne : chercher un lieu, l'araignée, le Carnet, les Réglages. En bas : les dates. Le reste de l'écran est à la carte (demande du 01/01/2027).
+- ➜ Sur la carte, chercher un lieu y emmène, et rien n'est caché ailleurs. Horizon et Liste gardent le lieu et le rayon.
+- ➜ Ce qu'on touche s'ouvre en bas, sous la carte : près du pouce, et le haut de la carte inclinée reste libre pour le temps.
 - La liste, très visible ; la carte simple avec les mêmes points.
 - Dans la fiche : infos, source et date, favori, note, « Ouvrir dans Maps ».
 - En bas, discret : « Prêt hors ligne, stockage protégé, données du … ».
