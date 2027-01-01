@@ -60,9 +60,10 @@ export function Slider({ moment, range, now, onChange }: Props) {
   }, []);
 
   const asked = `${chosen.from} ${chosen.to}`;
-  /** The days in sight while an end is pulled, and until the period is back in its place. */
-  const [kept, keep] = useState<Sight | null>(null);
-  const sight = kept ?? sightOf(span, width);
+  /** The days in sight while an end is pulled, and until the period is back in its place or other dates are chosen. */
+  const [kept, setKept] = useState<{ asked: string; sight: Sight } | null>(null);
+  const sight = kept?.asked === asked ? kept.sight : sightOf(span, width);
+  const keep = (next: Sight) => setKept({ asked, sight: next });
 
   /** The dates that the time started to play from: others chosen elsewhere stop it. */
   const [playing, setPlaying] = useState<string | null>(null);
@@ -106,7 +107,7 @@ export function Slider({ moment, range, now, onChange }: Props) {
       keep({ first: mix(seen.first, end.first), unit: mix(seen.unit, end.unit) });
       if (part < 1) return true;
       goal.current = null;
-      keep(null);
+      setKept(null);
       if (to.from === chosen.from && to.to === chosen.to) slidStore.set(null);
       else onChange(slidMoment(to, chosen, moment, now));
       return false;
@@ -120,7 +121,6 @@ export function Slider({ moment, range, now, onChange }: Props) {
     known.current = asked;
     cancelAnimationFrame(frame.current);
     goal.current = null;
-    keep(null);
     slidStore.set(null);
   });
   // What is touched while the time plays stops it, and stays in sight.
@@ -134,7 +134,7 @@ export function Slider({ moment, range, now, onChange }: Props) {
       return;
     }
     stop();
-    keep(null);
+    setKept(null);
     setPlaying(asked);
     const length = span.to - span.from;
     let from = span.to >= limits.last - 0.05 ? 0 : span.from;
