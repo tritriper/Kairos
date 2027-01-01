@@ -41,6 +41,9 @@ export interface Viewpoint {
 /** Found again after another view or a page, for one area: all of it, until someone moves; or what was asked from its page. */
 export const lastView: { area: string; at: Viewpoint | 'area' | 'tilted area' | 'asked' } = { area: '', at: 'area' };
 
+/** Counts the times a place was asked for: even the same one again brings the map back to it. */
+export const askedStore = createStore(0);
+
 /** Names an area. The position of the phone may tremble: it stays the same area. */
 export function areaKey({ spot, radius, onlyFavourites }: Pick<View, 'spot' | 'radius' | 'onlyFavourites'>, center: Point | null): string {
   if (onlyFavourites) return 'favourites';

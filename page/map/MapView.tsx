@@ -21,7 +21,7 @@ import { useIsMaintainer } from '../person.ts';
 import { daysAround, happenings } from '../spacetime/days.ts';
 import { useHappenings } from '../spacetime/use-happenings.ts';
 import { Drawing, type Scene } from './drawing.ts';
-import { areaKey, choose, chosenStore, enterArea, lastView, NOTHING, slidStore, takeAsked, tiltedStore } from './map-store.ts';
+import { areaKey, askedStore, choose, chosenStore, enterArea, lastView, NOTHING, slidStore, takeAsked, tiltedStore } from './map-store.ts';
 import { Sheet } from './Sheet.tsx';
 import { favouritesOnMap, shownOnMap } from './shown.ts';
 import { StreetsSource, streetsStore } from './streets.ts';
@@ -149,6 +149,7 @@ export function MapView({ all, selection, view, center, now, range, interests, l
   }, [canDraw]);
 
   const key = areaKey(view, center);
+  useEffect(() => askedStore.subscribe(() => drawing.current?.goHome({ isSmooth: true })), []);
   useEffect(() => drawing.current?.show(scene), [scene]);
   // Not through the page: the time follows the finger on the slider.
   useEffect(() => {

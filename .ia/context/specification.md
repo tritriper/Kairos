@@ -111,7 +111,7 @@ Données personnelles, à part : favori, fait, note. Gardées sur le téléphone
 
 ## 6. Choix et tri ➜
 On garde ce qui remplit ces conditions, sans limite de nombre :
-1. Dans le rayon choisi, à vol d'oiseau.
+1. Dans le rayon choisi, à vol d'oiseau. ➜ Sauf sur la carte, qui montre tout : on s'y déplace.
 2. Possible pendant la plage choisie, même en partie : un festival de 15 h à 22 h apparaît pour « 14 h à 18 h ».
 3. Pour une rando : elle tient dans la plage et avant le coucher du soleil, avec une marge. Aujourd'hui, si c'est trop tard, elle passe en « pour demain ».
 4. Son type est activé.

@@ -26,7 +26,7 @@ maintenant. Sans position, ou hors de Nouvelle-Zélande, elle montre tout le pay
   **Liste**, elle dit le lieu choisi : touche-la aussi pour changer le rayon, 30 km au départ.
 - **L'araignée**, à côté, dit ce que veulent dire les formes et les couleurs, et règle tes intérêts. Touche un type pour le couper
   ou le remettre. Touche à côté du volet pour le fermer.
-- **La cible**, en haut d'**Horizon** et de **Liste**, apparaît quand tu regardes ailleurs : elle revient ici, aujourd'hui. L'adresse de la page garde ton
+- **La cible**, en haut, apparaît quand tu regardes ailleurs : elle revient ici, aujourd'hui. L'adresse de la page garde ton
   choix : tu peux l'envoyer.
 - **Le cahier** ouvre le Carnet, **la roue dentée** les réglages. Sur les autres pages, **la flèche** revient en arrière.
 - **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
@@ -177,7 +177,7 @@ Sources demandent du réseau.
 La roue dentée, en haut de la page d'accueil. On y trouve **Sources** et **Personnes**, pour le mainteneur seulement, puis ce que
 le téléphone garde pour marcher sans réseau, la version de Kairos et la porte pour **sortir**.
 
-L'araignée n'y est pas : elle reste au-dessus de la liste, pour la voir se réordonner.
+L'araignée n'y est pas : elle reste à côté, en haut de la page d'accueil, pour la régler en un geste.
 
 ## La page Personnes
 

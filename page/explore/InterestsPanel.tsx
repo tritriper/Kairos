@@ -24,6 +24,13 @@ interface Props {
   onType: (type: OpportunityType) => void;
 }
 
+/** What the signs mean, where nothing can be turned off. */
+export const Legend = ({ types }: Pick<Props, 'types'>) => (
+  <ul className="types" aria-label="Légende">
+    {types.map((type) => <li key={type}><TypeIcon type={type} />{typeText(type, 2)}</li>)}
+  </ul>
+);
+
 /** What the signs mean, and what each interest is worth. The page below follows at once. */
 export function InterestsPanel({ interests, onChange, everything, onEverything, types, onType }: Props) {
   const [mode, setMode] = useState<keyof typeof MODES>('radar');

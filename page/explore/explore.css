@@ -87,7 +87,7 @@
 
 /* The legend is also the row of switches. */
 .types { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 2px var(--gutter); border-bottom: 1px solid var(--line); }
-.types button { display: flex; align-items: center; gap: 7px; min-height: var(--tap); padding-top: 3px; font-weight: 600; }
+.types button, .types li { display: flex; align-items: center; gap: 7px; min-height: var(--tap); padding-top: 3px; font-weight: 600; }
 .types .type-icon { width: 17px; height: 17px; margin-top: -3px; }
 .types [aria-pressed='false'] { color: var(--mut); text-decoration: line-through; font-weight: 400; }
 .types [aria-pressed='false'] .type-icon { opacity: 0.4; }

@@ -1,6 +1,6 @@
 /* The map, or another view, takes what is left of the screen. */
 .explorer { display: flex; flex-direction: column; min-height: calc(100dvh - 46px); padding-bottom: 0; }
-.map { position: relative; flex: 1; display: flex; min-height: 380px; border-top: 1px solid var(--line); overflow: hidden; }
+.map { position: relative; isolation: isolate; flex: 1; display: flex; min-height: 380px; border-top: 1px solid var(--line); overflow: hidden; }
 .map .canvas { flex: 1; z-index: 0; background: light-dark(#aacbe0, #0a2536); font: inherit; }
 .map .canvas:has(:focus-visible) { outline: 3px solid var(--acc); outline-offset: -3px; }
 /* Always under the thumb: when, then the views. */

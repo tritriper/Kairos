@@ -1,14 +1,14 @@
-import { useMemo, useRef, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useIdeas } from '../data.tsx';
 import { Icon, IconButton, type IconName } from '../Icon.tsx';
-import { tiltedStore } from '../map/map-store.ts';
+import { askedStore, tiltedStore } from '../map/map-store.ts';
 import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
 import { useIsMaintainer } from '../person.ts';
 import { Horizon } from '../spacetime/Horizon.tsx';
-import { RADIUSES, type Display, type Panel, type View } from './address.ts';
+import { RADIUSES, type Display, type Panel, type Spot, type View } from './address.ts';
 import { Credit } from './Credit.tsx';
 import { dayOf } from './days.ts';
 import { Drop } from './Drop.tsx';
@@ -16,8 +16,8 @@ import { locate, type Here } from './here.ts';
 import { Holidays } from './Holidays.tsx';
 import { DEFAULT_INTERESTS, isOn, toggle, type Interests } from './interests.ts';
 import { everythingStore, interestsStore } from './interests-store.ts';
-import { InterestsPanel } from './InterestsPanel.tsx';
-import { entryOf, likedKeys } from './notebook.ts';
+import { InterestsPanel, Legend } from './InterestsPanel.tsx';
+import { entryOf, favouritesOf, likedKeys } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
 import { RadarIcon } from './Radar.tsx';
 import { Row } from './Row.tsx';
@@ -39,6 +39,7 @@ const DISPLAYS: Record<Display, { label: string; icon: IconName }> = {
   horizon: { label: 'Horizon', icon: 'horizon' },
   list: { label: 'Liste', icon: 'list' },
 };
+const TYPE_KEYS = Object.keys(TYPES) as OpportunityType[];
 const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jour' };
 
 /** Home: what there is to do, around a place, during a range. */
@@ -47,7 +48,7 @@ export function Explorer() {
   const mine = interestsStore.use();
   const notebook = notebookStore.use();
   const runsSources = useIsMaintainer();
-  const { view, change, here, center, now, range } = useView();
+  const { view, change, open, here, center, now, range } = useView();
   const { spot, radius, moment, display } = view;
   const isMap = display === 'map';
   const everything = everythingStore.use();
@@ -68,21 +69,28 @@ export function Explorer() {
   const firstDay = dayOf(range.start);
   const isOneDay = firstDay === dayOf(range.end);
   const dated = view.order === 'day' ? selection.dated.toSorted(byDay(range)) : selection.dated;
-  const types = (Object.keys(TYPES) as OpportunityType[]).filter((type) => selection.counts.has(type));
+  const types = TYPE_KEYS.filter((type) => selection.counts.has(type));
   const total = countOf(selection);
   const hidden = hiddenOf(selection);
   const place = center ? (spot === 'here' ? 'Autour de moi' : (spot as { name: string }).name) : 'Nouvelle-Zélande';
 
   const titleButton = useRef<HTMLButtonElement>(null);
-  // The title stays in sight while the list scrolls: its panel and the new list start at the top.
+  // The title stays in sight while the list scrolls: the new list starts at the top.
   const changeFromTitle = (part: Partial<View>, options?: { replace: boolean }) => {
     change(part, options);
     titleButton.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   };
+  /** Said on the map only to who asks: it shows the whole country anyway. */
+  const [hasAskedHere, setHasAskedHere] = useState(false);
+  const goTo = (chosen: Spot, part: Partial<View> = {}, options?: { replace: boolean }) => {
+    changeFromTitle({ spot: chosen, panel: null, ...part }, options);
+    setHasAskedHere(chosen === 'here');
+    askedStore.set(askedStore.get() + 1);
+  };
   const toggler = (panel: Panel) => ({
     'aria-expanded': view.panel === panel,
-    onClick: () => change({ panel: view.panel === panel ? null : panel }),
+    onClick: () => open(view.panel === panel ? null : panel),
   });
 
   // What is touched must be seen at once: it ends « Tout ».
@@ -97,12 +105,13 @@ export function Explorer() {
   const isList = display === 'list';
   /** The favourites leave aside the types and the interests: so does the page. */
   const isOnFavourites = isMap && view.onlyFavourites;
+  const favourites = isOnFavourites ? favouritesOf(notebook, all) : [];
   const show = (chosen: Display) => {
     change({ display: chosen });
     window.scrollTo(0, 0);
   };
 
-  const close = () => change({ panel: null });
+  const close = () => open(null);
   const holidays = <Holidays range={range} center={center} now={now} />;
   const orders = (
     <div className="tabs" role="group" aria-label="Ordre">
@@ -138,23 +147,20 @@ export function Explorer() {
           <button
             ref={titleButton}
             className="search"
-            aria-expanded={view.panel === 'where'}
-            onClick={() => changeFromTitle({ panel: view.panel === 'where' ? null : 'where' })}
+            {...toggler('where')}
           >
             <Icon name="search" />
             {/* The map shows where it is. */}
             {isMap ? <span>Chercher un lieu</span> : <><span>{place}</span>{center && <small>{radius} km</small>}</>}
           </button>
         </h1>
-        {!isOnFavourites && (
-          <button className="icon-button" aria-label="Intérêts et légende" title="Intérêts et légende" {...toggler('interests')}>
-            <RadarIcon interests={interests} />
-          </button>
-        )}
-        {!isMap && (spot !== 'here' || !isToday) && (
+        <button className="icon-button" aria-label="Intérêts et légende" title="Intérêts et légende" {...toggler('interests')}>
+          <RadarIcon interests={interests} />
+        </button>
+        {(spot !== 'here' || !isToday) && (
           <IconButton
             icon="locate" label="Ici, aujourd’hui"
-            onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}
+            onClick={() => goTo('here', { moment: 'aujourd-hui' })}
           />
         )}
         <Link className="icon-button" to={{ pathname: '/carnet', search }} aria-label="Carnet" title="Carnet"><Icon name="notebook" /></Link>
@@ -166,21 +172,23 @@ export function Explorer() {
             <WherePanel
               spot={spot}
               radius={isMap ? null : radius}
-              onSpot={(chosen) => changeFromTitle({ spot: chosen, panel: null }, { replace: true })}
+              onSpot={(chosen) => goTo(chosen, {}, { replace: true })}
               onRadius={(km) => change({ radius: km }, { replace: true })}
             />
           </Drop>
         )}
-        {view.panel === 'interests' && !isOnFavourites && (
+        {view.panel === 'interests' && (
           <Drop onClose={close}>
-            <InterestsPanel
-              interests={mine} onChange={setInterests} everything={everything} onEverything={everythingStore.set}
-              types={types} onType={toggleType}
-            />
+            {isOnFavourites ? <Legend types={TYPE_KEYS.filter((type) => favourites.some((one) => one.type === type))} /> : (
+              <InterestsPanel
+                interests={mine} onChange={setInterests} everything={everything} onEverything={everythingStore.set}
+                types={types} onType={toggleType}
+              />
+            )}
           </Drop>
         )}
         <OldDataNotice now={now} />
-        {spot === 'here' && typeof here === 'string' && !(isMap && here === 'outside') && (
+        {spot === 'here' && typeof here === 'string' && !(isMap && here === 'outside' && !hasAskedHere) && (
           <p className="notice" role="status">
             {NO_POSITION[here]}
             {!isSearching && <IconButton icon="refresh" label="Réessayer" onClick={() => locate()} />}
@@ -240,7 +248,7 @@ export function Explorer() {
           <WhenBar
             key={typeof spot === 'string' ? spot : `${spot.lat},${spot.lon}`}
             moment={moment} range={range} now={now} isOpen={view.panel === 'when'} isTilted={isTilted}
-            onOpen={(isOpen) => change({ panel: isOpen ? 'when' : null })}
+            onOpen={(isOpen) => open(isOpen ? 'when' : null)}
             onChange={(chosen, isDone) => change({ moment: chosen, ...(!isDone ? { panel: 'when' } : view.panel === 'when' ? { panel: null } : {}) }, { replace: true })}
           />
           <nav className="tabs displays" aria-label="Vue">
