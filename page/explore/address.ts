@@ -22,7 +22,7 @@ export interface View {
 }
 
 /** The ways to show the same ideas, with their name in the address. */
-const DISPLAYS = { list: 'liste', horizon: 'horizon', relief: 'relief', map: 'carte' } as const;
+const DISPLAYS = { map: 'carte', horizon: 'horizon', list: 'liste' } as const;
 export type Display = keyof typeof DISPLAYS;
 
 const PANELS = { interests: 'interets', where: 'lieu', when: 'dates' } as const;
@@ -39,7 +39,7 @@ export function readView(params: URLSearchParams): View {
     radius: radius > 0 && radius <= 2000 ? radius : DEFAULT_RADIUS,
     moment: readMoment(params),
     order: params.get('ordre') === 'jour' ? 'day' : 'interest',
-    display: (Object.keys(DISPLAYS) as Display[]).find((key) => DISPLAYS[key] === params.get('vue')) ?? 'list',
+    display: (Object.keys(DISPLAYS) as Display[]).find((key) => DISPLAYS[key] === params.get('vue')) ?? 'map',
     onlyFavourites: params.has('favoris'),
     panel: (Object.keys(PANELS) as Panel[]).find((key) => PANELS[key] === params.get('panneau')) ?? null,
   };
@@ -63,7 +63,7 @@ export function writeView(view: View): URLSearchParams {
     params.set('au', view.moment.to);
   } else if (view.moment !== 'aujourd-hui') params.set('quand', view.moment);
   if (view.order === 'day') params.set('ordre', 'jour');
-  if (view.display !== 'list') params.set('vue', DISPLAYS[view.display]);
+  if (view.display !== 'map') params.set('vue', DISPLAYS[view.display]);
   if (view.onlyFavourites) params.set('favoris', 'oui');
   if (view.panel) params.set('panneau', PANELS[view.panel]);
   return params;

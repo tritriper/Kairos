@@ -1,6 +1,7 @@
 import type { View } from '../explore/address.ts';
 import type { Point } from '../explore/select.ts';
 import { createStore } from '../store.ts';
+import type { Span } from './timed.ts';
 
 export interface Chosen {
   /** What is at the point that was touched. */
@@ -20,17 +21,23 @@ export const chosenStore = createStore<Chosen>(NOTHING);
 export const choose = (touched: { ids?: string[]; point?: Point }) =>
   chosenStore.set({ ...NOTHING, asked: chosenStore.get().asked, ...touched });
 
-/** Where *Carte* and *Relief* look: the middle of the screen, and a zoom of the usual web maps. */
+/** The map is tilted: the time rises, and the dates become a slider. */
+export const tiltedStore = createStore(false);
+
+/** The days being slid, in days since today began, until the address has them. Null: those of the address. */
+export const slidStore = createStore<Span | null>(null);
+
+/** Where the map looks: the middle of the screen, and a zoom of the usual web maps. */
 export interface Viewpoint {
   center: Point;
   zoom: number;
-  /** In degrees, and only for *Carte*: *Relief* turns and tilts its own way. */
-  bearing?: number;
-  pitch?: number;
+  /** In degrees. */
+  bearing: number;
+  pitch: number;
 }
 
-/** Shared by both views, for one area: all of it, until someone moves; or what was asked from its page. */
-export const lastView: { area: string; at: Viewpoint | 'area' | 'asked' } = { area: '', at: 'area' };
+/** Found again after another view or a page, for one area: all of it, until someone moves; or what was asked from its page. */
+export const lastView: { area: string; at: Viewpoint | 'area' | 'tilted area' | 'asked' } = { area: '', at: 'area' };
 
 /** Names an area. The position of the phone may tremble: it stays the same area. */
 export function areaKey({ spot, radius, onlyFavourites }: Pick<View, 'spot' | 'radius' | 'onlyFavourites'>, center: Point | null): string {
@@ -57,6 +64,3 @@ export function takeAsked(): string | null {
   lastView.at = 'area';
   return chosenStore.get().asked;
 }
-
-/** Another area, seen from *Relief*: the map must not bring back what was asked or touched in the previous one. */
-export const forgetAsked = () => chosenStore.set({ ...NOTHING, ids: chosenStore.get().ids });

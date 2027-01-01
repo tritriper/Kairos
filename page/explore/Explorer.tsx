@@ -3,10 +3,11 @@ import { Link, useLocation } from 'react-router';
 import { TYPES, type OpportunityType } from '../../shared/vocabulary.ts';
 import { useIdeas } from '../data.tsx';
 import { Icon, IconButton, type IconName } from '../Icon.tsx';
+import { tiltedStore } from '../map/map-store.ts';
 import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
 import { useIsMaintainer } from '../person.ts';
-import { SpaceTime } from '../spacetime/SpaceTime.tsx';
+import { Horizon } from '../spacetime/Horizon.tsx';
 import { TypeIcon } from '../spacetime/TypeIcon.tsx';
 import { RADIUSES, type Display, type Panel, type View } from './address.ts';
 import { Credit } from './Credit.tsx';
@@ -34,10 +35,9 @@ const NO_POSITION: Record<Extract<Here, string>, string> = {
 };
 
 const DISPLAYS: Record<Display, { label: string; icon: IconName }> = {
-  list: { label: 'Liste', icon: 'list' },
-  horizon: { label: 'Horizon', icon: 'horizon' },
-  relief: { label: 'Relief', icon: 'relief' },
   map: { label: 'Carte', icon: 'map' },
+  horizon: { label: 'Horizon', icon: 'horizon' },
+  list: { label: 'Liste', icon: 'list' },
 };
 const ORDERS: Record<View['order'], string> = { interest: 'Intérêt', day: 'Jour' };
 
@@ -92,6 +92,7 @@ export function Explorer() {
   const toggleType = (type: OpportunityType) => setInterests(everything && !isOn(mine, type) ? mine : toggle(mine, type));
 
   const { display } = view;
+  const isTilted = tiltedStore.use();
   const isList = display === 'list';
   /** The favourites leave aside the types and the interests: so does the page. */
   const isOnFavourites = display === 'map' && view.onlyFavourites;
@@ -208,13 +209,14 @@ export function Explorer() {
             {display === 'map' && (
               <MapView
                 all={all} selection={selection} view={view} center={center} now={now} range={range}
+                interests={interests} liked={liked}
                 onSpot={(chosen) => change({ spot: chosen, panel: null })}
                 onOnlyFavourites={(onlyFavourites) => change({ onlyFavourites }, { replace: true })}
               />
             )}
-            {(display === 'horizon' || display === 'relief') && (
-              <SpaceTime
-                kind={display} all={all} selection={selection} view={view} center={center} now={now} range={range}
+            {display === 'horizon' && (
+              <Horizon
+                all={all} selection={selection} view={view} center={center} now={now} range={range}
                 interests={interests} liked={liked} onChange={change}
               />
             )}
@@ -239,7 +241,7 @@ export function Explorer() {
         <Credit ideas={all} />
         <div className="foot">
           <WhenBar
-            moment={moment} range={range} now={now} isOpen={view.panel === 'when'}
+            moment={moment} range={range} now={now} isOpen={view.panel === 'when'} isTilted={isTilted}
             onOpen={(isOpen) => change({ panel: isOpen ? 'when' : null })}
             onChange={(chosen, isDone) => change({ moment: chosen, panel: isDone ? null : 'when' }, { replace: true })}
           />

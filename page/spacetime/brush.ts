@@ -26,6 +26,7 @@ interface Written {
   height: number;
 }
 
+const COLORS: (keyof Colors)[] = ['bg', 'ink', 'mut', 'line', 'grid', 'acc', 'on', 'weekend', 'event', 'race', 'walk', 'other'];
 const FONT = "'Overpass Variable', sans-serif";
 const MAX_NAME = 200;
 /** A finger is not exact. */
@@ -94,15 +95,15 @@ export class Brush {
   }
 
   /** Full: only some days. Hollow: always there. */
-  mark(found: Found, { x, y }: Pixel, r: number, { isFull = true, alpha = 1, fill = null as string | null } = {}): void {
+  mark(found: Found, { x, y }: Pixel, r: number, { isFull = true, alpha = 1 } = {}): void {
     const { opportunity: { id, type } } = found;
     const { shape, color } = LOOKS[type];
     const path = pathOf(shape, x, y, r);
     const { c } = this;
     c.globalAlpha = alpha;
-    c.fillStyle = fill ?? (isFull ? this.colors[color] : this.colors.bg);
+    c.fillStyle = isFull ? this.colors[color] : this.colors.bg;
     c.fill(path);
-    c.lineWidth = isFull ? 1.5 : fill ? 3 : 1.6;
+    c.lineWidth = isFull ? 1.5 : 1.6;
     c.strokeStyle = isFull ? this.colors.bg : this.colors[color];
     c.stroke(path);
     c.globalAlpha = 1;
@@ -118,6 +119,11 @@ export class Brush {
     this.c.lineWidth = 3;
     this.c.strokeStyle = this.colors.acc;
     this.c.stroke();
+  }
+
+  /** Where the one that is chosen was drawn. */
+  get chosenMark(): Pixel | null {
+    return this.#marks.find(({ ids }) => this.isChosen(ids)) ?? null;
   }
 
   /** Asks for a name beside a mark. The heaviest ones choose their room first. */
@@ -185,6 +191,17 @@ export class Brush {
     const closest = this.#marks.filter((mark) => far(mark) < FAR).toSorted((a, b) => far(a) - far(b))[0];
     return closest ? { ids: closest.ids } : null;
   }
+}
+
+/** A canvas does not understand `light-dark()`: the page works the colours out. */
+export function readColors(element: HTMLElement): Colors {
+  const probe = element.appendChild(document.createElement('i'));
+  const colors = Object.fromEntries(COLORS.map((name) => {
+    probe.style.color = `var(--${name})`;
+    return [name, getComputedStyle(probe).color];
+  })) as Colors;
+  probe.remove();
+  return colors;
 }
 
 /** The same outline as the icons, for a canvas. */

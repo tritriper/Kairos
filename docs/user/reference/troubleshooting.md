@@ -21,9 +21,9 @@ téléphone. En navigation privée, rien n'est gardé.
 Il manque les rues. Si la carte dit **Pas encore de rues**, le mainteneur les récupère dans la page Sources, sur la ligne **Carte**. Sinon c'est le
 réseau : elles reviennent avec lui, ou restent toujours là si tu les gardes sur le téléphone, dans les **Réglages**.
 
-## Pas de relief, ou « Pas encore de maquette »
+## Pas de relief
 
-Le fichier de la carte n'est pas encore importé, ou date d'avant la maquette. Il s'importe dans la page Sources, sur la ligne **Carte**. Les points
+Le fichier de la carte n'est pas encore importé, ou date d'avant la maquette en relief. Il s'importe dans la page Sources, sur la ligne **Carte**. Les points
 s'affichent même sans lui.
 
 ## « Stockage non protégé »

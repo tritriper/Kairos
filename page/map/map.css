@@ -9,6 +9,10 @@
 .explorer .displays button { min-width: 64px; }
 .explorer .displays [aria-pressed='true'] { box-shadow: inset 0 2px var(--acc); }
 
+/* The time, over the tilted map: see time-layer.ts. */
+.map .time { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map .tilted .pin:not(.chosen) { opacity: 0.6; scale: 0.85; }
+
 /* Everything put at a position is centred on it. */
 .map .mark { display: grid; place-items: center; }
 .map .touch { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; touch-action: none; }
@@ -27,6 +31,7 @@
 .map-actions > * { pointer-events: auto; }
 .map-actions small { margin-right: auto; padding: 2px 5px 0; border-radius: 4px; background: color-mix(in srgb, var(--bg) 70%, transparent); font-size: 11px; }
 .map-actions .boxed:not([aria-pressed='true']) { background: var(--bg); }
+.map-actions .tilts { min-height: var(--tap); padding: 3px 14px 0; border: 1px solid var(--mut); border-radius: 7px; background: var(--bg); font-weight: 600; white-space: nowrap; }
 .sheet { max-height: 42dvh; overflow-y: auto; background: var(--bg); }
 .sheet .heading { position: sticky; top: 0; background: var(--bg); }
 .sheet .heading .icon-button { margin-right: 3px; }

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areaKey, chosenStore, enterArea, forgetAsked, lastView, openOn, takeAsked } from './map-store.ts';
+import { areaKey, enterArea, lastView, openOn, takeAsked } from './map-store.ts';
 
 const WANAKA = { lat: -44.7, lon: 169.13 };
 
 test('the same area keeps where one looked, another one is first seen whole', () => {
   enterArea('one 30');
-  const at = { center: WANAKA, zoom: 9 };
+  const at = { center: WANAKA, zoom: 9, bearing: 0, pitch: 0 };
   lastView.at = at;
   assert.equal(enterArea('one 30'), true);
   assert.equal(lastView.at, at);
@@ -23,15 +23,9 @@ test('a phone that trembles stays in the same area', () => {
 });
 
 test('the map opens on what its page asked, not where one looked', () => {
-  lastView.at = { center: WANAKA, zoom: 9 };
+  lastView.at = { center: WANAKA, zoom: 9, bearing: 0, pitch: 0 };
   openOn('race:1');
   assert.equal(takeAsked(), 'race:1');
   assert.equal(takeAsked(), null, 'only once: the next area is shown whole');
   assert.equal(lastView.at, 'area');
-});
-
-test('what was asked in another area is forgotten, not what is chosen', () => {
-  openOn('race:1');
-  forgetAsked();
-  assert.deepEqual(chosenStore.get(), { ids: ['race:1'], point: null, asked: null });
 });

@@ -55,7 +55,7 @@ Les tokens sont chiffrés dans la base du serveur. La clé de chiffrement est un
 - ✔ Hybride : données fraîches avec du réseau, tout reste consultable sans réseau.
 - ✔ Ne pas spammer les sites : le serveur garde les réponses en cache.
 - ✔ App web installée sur le téléphone (PWA), pas d'APK, tant que le test hors ligne est bon.
-- ✔ Quatre vues à terme : isométrique, carte réelle, latitude/temps, et la vue espace-temps 3D, la plus importante pour absorber les données (section 15).
+- ✔ Trois vues : Carte, qui s'ouvre en premier, Horizon et Liste (demande du 01/01/2027). La carte réunit la maquette, les rues et l'espace-temps : inclinée, le temps monte, et la période choisie est la hauteur. Un radar viendra peut-être plus tard.
 - ✔ Carte réelle nette à tous les zooms, avec les rues et les noms, « comme Maps » (demande du 29/12/2026) ; ouvrir Maps pour l'itinéraire.
 - ✔ Rester simple : récupérer, stocker, afficher.
 - ✔ Le code est écrit par Claude (« vibe code ») : le plus simple et le plus maintenable l'emporte sur le goût du langage.
@@ -125,7 +125,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 ## 7. Pages et liens ➜
 | Page | Rôle | Mène à |
 |---|---|---|
-| Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, Réglages |
+| Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Carte (par défaut ; inclinée, elle montre le temps), Horizon, Liste | Lieu et moment, Fiche, Carnet, Réglages |
 | Lieu et moment (panneau) | Choisir où et sur quelle plage. ✔ Les dates sont un seul bouton, en bas, qui ouvre un calendrier : premier jour, dernier jour ; pas de raccourcis (demande du 01/01/2027). ➜ Des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
 | Mes intérêts (panneau) | L'araignée : familles, détails, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
@@ -138,7 +138,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.
 - Les vues pas encore construites n'apparaissent pas.
 - ✔ Un filtre « Favoris » sur la carte (30/12/2026). ➜ Il montre tous les favoris, même hors du lieu, des dates ou des intérêts choisis.
-- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les quatre vues, Personnes, Sources.
+- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les trois vues, Personnes, Sources.
 
 Contenu d'Explorer, première version :
 - En haut : le lieu. En bas : les dates. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».

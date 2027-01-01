@@ -3,9 +3,9 @@ title: "0018: The space-time views"
 description: What Horizon and Relief show, where the model of the country comes from, and what draws them.
 ---
 
-| Status   | Date       | Deciders   |
-|----------|------------|------------|
-| Accepted | 2026-12-26 | @tritriper |
+| Status                               | Date       | Deciders   |
+|--------------------------------------|------------|------------|
+| Accepted, superseded in part by 0025 | 2026-12-26 | @tritriper |
 
 ## Context
 
