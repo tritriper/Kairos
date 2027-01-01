@@ -1,20 +1,19 @@
 import {
   AmbientLight, BufferAttribute, BufferGeometry, Color, ColorManagement, DirectionalLight, DoubleSide, Group, LinearSRGBColorSpace,
-  Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, Scene, Shape, ShapeGeometry, Vector2, WebGLRenderer, type WebGLRendererParameters,
+  Mesh, MeshBasicMaterial, MeshLambertMaterial, Scene, Shape, ShapeGeometry, Vector2, WebGLRenderer, type WebGLRendererParameters,
 } from 'three';
 import type { Model } from '../../shared/map.ts';
-import { vertexOf, type Position, type Projection, type Size } from './model.ts';
+import { toWebMap, vertexOf } from './model.ts';
 
-const LIGHT = { sea: '#a6dcec', shelves: ['#d3f1f2', '#bde7ef'], cliff: '#c79a5c', ground: ['#4fb3d6', '#a3c86c', '#69a65c', '#c3c76f', '#dcb865', '#ab9887', '#ffffff'], ambient: 0.6, sun: 0.56 };
-const DARK = { sea: '#0c2a3b', shelves: ['#184a5c', '#113a4c'], cliff: '#4b4438', ground: ['#1d7496', '#3f7358', '#2c5f55', '#5b7a5c', '#7d7a59', '#6d7182', '#dfeaf2'], ambient: 0.5, sun: 0.6 };
+const LIGHT = { shelves: ['#d3f1f2', '#bde7ef'], cliff: '#c79a5c', ground: ['#4fb3d6', '#a3c86c', '#69a65c', '#c3c76f', '#dcb865', '#ab9887', '#ffffff'], ambient: 0.6, sun: 0.56 };
+const DARK = { shelves: ['#184a5c', '#113a4c'], cliff: '#4b4438', ground: ['#1d7496', '#3f7358', '#2c5f55', '#5b7a5c', '#7d7a59', '#6d7182', '#dfeaf2'], ambient: 0.5, sun: 0.6 };
 /** Depth of the slice under the coast. */
 const CLIFF = -0.75;
-const DISTANCE = 400;
 
 // The colours of the design system are meant to be shown as they are.
 ColorManagement.enabled = false;
 
-/** The country folded like paper, lit from the west. */
+/** The country folded like paper, lit from the west, as large as on the web maps. */
 export class Country {
   readonly scene = new Scene();
   readonly #ground = new Group();
@@ -25,8 +24,7 @@ export class Country {
   readonly #shelves: Mesh<ShapeGeometry, MeshBasicMaterial>[];
   readonly #faces: number[];
 
-  /** `place`: where a position of the model goes, when what shows it has another projection. */
-  constructor(model: Model, place = (position: Position): Position => position) {
+  constructor(model: Model) {
     this.#sun.position.set(-110, -25, 95);
     this.#sun.castShadow = true;
     Object.assign(this.#sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 1, far: 320 });
@@ -34,7 +32,7 @@ export class Country {
     this.#sun.shadow.bias = -0.0012;
     this.#sun.shadow.normalBias = 0.04;
 
-    const vertices = Array.from({ length: model.vertices.length / 3 }, (_, index) => place(vertexOf(model, index)));
+    const vertices = Array.from({ length: model.vertices.length / 3 }, (_, index) => toWebMap(vertexOf(model, index)));
     this.#faces = model.faces;
     const count = model.faces.length / 4;
     const land = geometry(Array.from({ length: count }, (_, face) => [0, 1, 2].flatMap((corner) => vertices[model.faces[face * 4 + corner]!]!)).flat());
@@ -51,7 +49,7 @@ export class Country {
     this.#cliff = new Mesh(geometry(cliff), new MeshLambertMaterial({ side: DoubleSide }));
     this.#shelves = model.shelves.map((outlines, index) => {
       const shapes = outlines.map((flat) => new Shape(Array.from({ length: flat.length / 2 }, (_, point) => {
-        const [x, y] = place([flat[point * 2]!, flat[point * 2 + 1]!, 0]);
+        const [x, y] = toWebMap([flat[point * 2]!, flat[point * 2 + 1]!, 0]);
         return new Vector2(x, y);
       })));
       const shelf = new Mesh(new ShapeGeometry(shapes), new MeshBasicMaterial());
@@ -121,51 +119,6 @@ export function rendererFor(parameters: WebGLRendererParameters): WebGLRenderer 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   return renderer;
-}
-
-/** The model alone, seen by *Relief*. */
-export class Terrain {
-  readonly #renderer: WebGLRenderer;
-  readonly #country: Country;
-  readonly #camera = new OrthographicCamera(-1, 1, 1, -1, 1, 900);
-  #size = '';
-
-  /** Throws when the phone has no WebGL. */
-  constructor(canvas: HTMLCanvasElement, model: Model) {
-    this.#renderer = rendererFor({ canvas, antialias: true });
-    this.#country = new Country(model);
-    this.#camera.up.set(0, 0, 1);
-  }
-
-  paint(isDark: boolean): void {
-    this.#country.scene.background = new Color((isDark ? DARK : LIGHT).sea);
-    this.#country.paint(isDark);
-    this.#renderer.shadowMap.needsUpdate = true;
-  }
-
-  /** Same projection as the marks drawn over it. */
-  render({ width, height }: Size, { middle, camera: { turn, tilt, at: [x, y, z], scale } }: Projection): void {
-    const ratio = Math.min(2, devicePixelRatio);
-    if (this.#size !== `${width} ${height} ${ratio}`) {
-      this.#renderer.setPixelRatio(ratio);
-      this.#renderer.setSize(width, height, false);
-      this.#size = `${width} ${height} ${ratio}`;
-    }
-    this.#camera.left = -middle.x / scale;
-    this.#camera.right = (width - middle.x) / scale;
-    this.#camera.top = middle.y / scale;
-    this.#camera.bottom = (middle.y - height) / scale;
-    const flat = Math.cos(tilt) * DISTANCE;
-    this.#camera.position.set(x - Math.sin(turn) * flat, y - Math.cos(turn) * flat, z + Math.sin(tilt) * DISTANCE);
-    this.#camera.lookAt(x, y, z);
-    this.#camera.updateProjectionMatrix();
-    this.#renderer.render(this.#country.scene, this.#camera);
-  }
-
-  remove(): void {
-    this.#country.remove();
-    this.#renderer.dispose();
-  }
 }
 
 function geometry(positions: number[]): BufferGeometry {

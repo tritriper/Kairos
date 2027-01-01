@@ -8,15 +8,18 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ### Added
 
-- *Carte* turns and tilts with two fingers, or the right button of a mouse. *Recentrer* puts it straight again.
+- *Voir le temps*, on *Carte*: the map tilts, and what has a date rises over its place, the later the higher. The dates become a line to slide: pull the period, one of its ends, or let the time play.
+- *Carte* turns and tilts with two fingers, or the right button of a mouse.
 
 ### Changed
 
+- *Carte* opens first, then *Horizon* and *Liste*. Touching a day in *Horizon* opens it on *Carte*.
 - The dates are one button at the bottom of every view. It opens a calendar: touch the first day, then the last one. Hours are still there, under it.
 - *Carte* shows the folded model of the country from afar, and the streets when you come closer. Nothing to import again.
 
 ### Removed
 
+- *Relief*, now part of *Carte*, and the row of days under *Horizon*. Addresses kept with it open *Carte*.
 - The buttons *Aujourd'hui*, *Demain*, *Week-end* and *7 jours*, replaced by the calendar. Addresses kept with them still work.
 
 ## [0.4.0] - 2026-12-30

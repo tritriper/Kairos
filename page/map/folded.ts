@@ -1,7 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as Canvas } from 'maplibre-gl';
 import { Camera, Matrix4, Vector3, type WebGLRenderer } from 'three';
 import type { Model } from '../../shared/map.ts';
-import { toWebMap, WEB_ORIGIN, WEB_UNIT } from '../spacetime/model.ts';
+import { WEB_ORIGIN, WEB_UNIT } from '../spacetime/model.ts';
 import { Country, rendererFor } from '../spacetime/terrain.ts';
 import { foldedHeight, foldedOpacity } from './style.ts';
 
@@ -20,7 +20,7 @@ export class Folded implements CustomLayerInterface {
   #renderer: WebGLRenderer | null = null;
 
   constructor(model: Model) {
-    this.#country = new Country(model, toWebMap);
+    this.#country = new Country(model);
   }
 
   paint(isDark: boolean): void {

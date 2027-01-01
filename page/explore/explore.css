@@ -28,6 +28,20 @@
   padding: 4px var(--gutter) 2px; border-top: 1px solid var(--line); background: var(--bg); box-shadow: 0 -10px 24px #0000001a;
 }
 .beside { position: fixed; inset: 0; }
+/* On the tilted map, a line to slide instead, at the same place and height. */
+.slider { display: flex; height: 50px; }
+.slider .icon-button { height: 50px; color: var(--acc); }
+.slider .icon { width: 19px; height: 19px; fill: currentColor; }
+.slider svg[role] { flex: 1; min-width: 0; touch-action: none; user-select: none; cursor: grab; outline-offset: -3px; }
+/* A touch is no keyboard. */
+.slider [role]:focus:not(:focus-visible) { outline: none; }
+.slider text { fill: var(--mut); font-size: 11px; text-anchor: middle; }
+.slider .number { font-size: 15px; }
+.slider .in text { fill: var(--ink); }
+.slider .in .number { font-weight: 600; }
+.slider [role] path { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.slider [role] .period { stroke: var(--acc); stroke-width: 3; }
+.slider circle { fill: var(--acc); }
 .month .before { rotate: 180deg; }
 .month { display: flex; align-items: center; justify-content: space-between; }
 .month b { padding-top: 3px; font-weight: 800; }
@@ -132,7 +146,7 @@
 .step[aria-pressed='true'] span { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 800; }
 /* It has no level of its own: the one of its family, in outline. */
 .step.follows[aria-pressed='true'] span { background: var(--web); border-color: var(--mut); color: var(--ink); }
-/* Above the dates and the four views. */
+/* Above the dates and the views. */
 .branch { scroll-margin-bottom: 112px; }
 .detail-steps { padding-left: calc(var(--gutter) + 14px); }
 .detail-steps > span { padding-top: 3px; line-height: 1.15; }
@@ -192,6 +206,6 @@
 .export summary { min-height: var(--tap); padding-top: 12px; color: var(--mut); font-weight: 600; cursor: pointer; }
 .export p { padding-bottom: 10px; font-size: 14px; line-height: 1.4; }
 
-/* The four views: the name stays under the icon, *Horizon* and *Relief* are not known signs. */
+/* The views: the name stays under the icon, *Horizon* is not a known sign. */
 .explorer .displays button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 5px 0 3px; line-height: 1.2; }
 .explorer .displays .icon { width: 22px; height: 22px; }

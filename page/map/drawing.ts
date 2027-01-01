@@ -9,10 +9,12 @@ import type { PlaceName } from '../../shared/place-name.ts';
 import { idsOf, type Idea } from '../explore/ideas.ts';
 import type { Point } from '../explore/select.ts';
 import type { Folded } from './folded.ts';
-import { groupClose, seen, unseen, type Group } from './groups.ts';
+import { groupClose, type Group } from './groups.ts';
 import type { Viewpoint } from './map-store.ts';
+import { FOOT, TILT, TILTED } from './rise.ts';
 import type { StreetsSource } from './streets.ts';
 import { mapStyle, RELIEF_UNDER_STREETS, SOURCES } from './style.ts';
+import { TimeLayer, type TimeScene } from './time-layer.ts';
 import { decodeLine } from './track.ts';
 
 setWorkerUrl(workerUrl);
@@ -34,6 +36,11 @@ const WORLD = 512;
 const GAP = 30;
 /** Room of a point, and of the finger that touches it. */
 const TOUCH = 40;
+const TILT_MS = 700;
+/** How much further the tilted map looks at the whole country, in zooms: its south would be under the screen. */
+const STEP_BACK = 0.7;
+/** And how far to the right, in pixels: the scale of the time stands at the left. */
+const ASIDE = 24;
 /** A mouse that moved more than this between down and up was moving the map. */
 const STILL = 4;
 /** A second touch within this time zooms, and chooses nothing. */
@@ -79,11 +86,13 @@ export interface Scene {
 }
 
 export interface Listener {
-  /** `isKey`: with the keyboard, which has to follow to what opens. */
-  onPins: (ids: string[], isKey: boolean) => void;
+  /** `isKey`: with the keyboard, which has to follow to what opens. `at`: when it stands on the tilted map, in days since today began. */
+  onPins: (ids: string[], isKey: boolean, at: number | null) => void;
   onPoint: (point: Point) => void;
   /** The map no longer shows the area as it did at first. */
   onMove: (isAway: boolean) => void;
+  /** With the button or with two fingers. */
+  onTilt: (isTilted: boolean) => void;
 }
 
 interface Camera {
@@ -93,9 +102,6 @@ interface Camera {
   bearing: number;
   pitch: number;
 }
-
-/** North up, seen from above. */
-const STRAIGHT = { bearing: 0, pitch: 0 };
 
 /** East of 180°, the Chatham Islands follow the rest of the country instead of being at the other end of the world. */
 const toLngLat = ({ lat, lon }: Point) => new LngLat(lon < 0 ? lon + 360 : lon, lat);
@@ -131,9 +137,17 @@ export class Drawing {
   #marks: Marker[] = [];
   #tracks = new Map<string, [number, number][][]>();
   #scene: Scene | null = null;
-  #groups: { from: string; groups: Group<Pin>[] } | null = null;
+  #groups: { zoom: number; groups: Group<Pin>[] } | null = null;
   #folded: Folded | null = null;
-  #home: Camera | null = null;
+  readonly #time: TimeLayer;
+  /** What the time shows, and the ground leaves to it. */
+  #timed = new Set<string>();
+  #isTilted = false;
+  #home: { center: LngLat; zoom: number; isCountry: boolean } | null = null;
+  /** As the map was once it had shown the home: it may not go as far as asked. */
+  #arrived: Camera | null = null;
+  /** On its way home. Stopped before 1, it did not arrive. */
+  #going: { part: number } | null = null;
   /** The viewpoint asked, and how far the map could follow it. */
   #opened: { asked: Viewpoint; got: Camera } | null = null;
   #touch: ReturnType<typeof setTimeout> | undefined;
@@ -157,17 +171,26 @@ export class Drawing {
       fadeDuration: 150,
       locale: { 'Map.Title': 'Carte' },
     });
+    this.#time = new TimeLayer(this.#map);
     // A tile that did not come is not a fault of the page: `areStreetsMissing` says it.
     this.#map.on('error', () => undefined);
     // Asked by what a previous style was still drawing.
     this.#map.setMissingStyleImageResolver(() => this.#addRoom());
     this.#map.on('style.load', () => this.#fillStyle());
     this.#map.on('moveend', () => {
+      if (this.#going?.part === 1) this.#arrived = this.#camera;
+      this.#going = null;
       this.#drawMarks();
       this.#listener.onMove(this.#isAway());
     });
-    this.#map.on('click', ({ lngLat }) => {
+    this.#map.on('pitch', () => this.#followTilt());
+    this.#map.on('click', ({ lngLat, point }) => {
       clearTimeout(this.#touch);
+      const ids = this.#time.at(point);
+      if (ids) {
+        this.#listener.onPins(ids, false, this.#time.timeOf(ids));
+        return;
+      }
       this.#touch = setTimeout(() => this.#listener.onPoint(toPoint(lngLat)), DOUBLE_TOUCH_MS);
     });
     // On a touch screen, the second touch says nothing else.
@@ -196,21 +219,65 @@ export class Drawing {
   }
 
   /** As it was given when nobody moved the map since, even if the map could not go that far. */
-  get viewpoint(): Viewpoint | 'area' {
-    // The favourites are no area: *Relief* would show something else.
-    if (!this.#isAway() && !this.#scene?.spread) return 'area';
+  get viewpoint(): Viewpoint | 'area' | 'tilted area' {
+    if (!this.#isAway()) return this.#isTilted ? 'tilted area' : 'area';
     if (this.#opened && !this.#hasLeft(this.#opened.got)) return this.#opened.asked;
     const { center, ...camera } = this.#camera;
     return { center: toPoint(center), ...camera };
   }
 
   set viewpoint(asked: Viewpoint) {
-    this.#map.jumpTo({ ...STRAIGHT, ...asked, center: toLngLat(asked.center) });
+    this.#map.jumpTo({ ...asked, center: toLngLat(asked.center) });
     this.#opened = { asked, got: this.#camera };
   }
 
   get #camera(): Camera {
     return { center: this.#map.getCenter(), zoom: this.#map.getZoom(), bearing: this.#map.getBearing(), pitch: this.#map.getPitch() };
+  }
+
+  /** What happens, over its place on the tilted map. Null: flat, the marks on the ground say it. */
+  showTime(scene: TimeScene | null): void {
+    const old = this.#timed;
+    this.#timed = scene?.ids ?? new Set();
+    this.#time.show(scene);
+    if (old !== this.#timed) this.#drawMarks();
+  }
+
+  /** Lays the map down for the time to rise over it, or straightens it up. What was in the middle stays at its foot. */
+  tilt(isTilted: boolean): void {
+    const { clientWidth, clientHeight } = this.#map.getContainer();
+    this.#map.stop();
+    if (!this.#isAway()) this.#lookHome(isTilted, TILT_MS);
+    else if (isTilted) this.#map.easeTo({ center: this.#map.getCenter(), pitch: TILT, offset: this.#foot, duration: TILT_MS });
+    else this.#map.easeTo({ center: this.#map.unproject([clientWidth / 2, clientHeight * FOOT]), pitch: 0, bearing: 0, duration: TILT_MS });
+  }
+
+  #lookHome(isTilted: boolean, duration: number): void {
+    const { center, zoom, isCountry } = this.#home!;
+    const going = { part: 1 };
+    this.#going = going;
+    const [x, y] = this.#foot;
+    this.#map.easeTo({
+      center, bearing: 0, duration,
+      easing: (part) => {
+        going.part = part;
+        return part * part * (3 - 2 * part);
+      },
+      ...(isTilted ? { zoom: isCountry ? Math.max(MIN_ZOOM, zoom - STEP_BACK) : zoom, pitch: TILT, offset: [isCountry ? x + ASIDE : x, y] } : { zoom, pitch: 0 }),
+    });
+  }
+
+  /** From the middle of the screen. */
+  get #foot(): [number, number] {
+    return [0, this.#map.getContainer().clientHeight * (FOOT - 0.5)];
+  }
+
+  #followTilt(): void {
+    const isTilted = this.#map.getPitch() >= TILTED;
+    if (isTilted === this.#isTilted) return;
+    this.#isTilted = isTilted;
+    this.#map.getContainer().classList.toggle('tilted', isTilted);
+    this.#listener.onTilt(isTilted);
   }
 
   show(scene: Scene): void {
@@ -242,8 +309,8 @@ export class Drawing {
     this.#drawMarks();
   }
 
-  /** Shows the whole area, or everything that is spread over the country. */
-  goHome(isSmooth = false): void {
+  /** Shows the whole area, or everything that is spread over the country, tilted or not. */
+  goHome({ isSmooth = false, isTilted = this.#isTilted } = {}): void {
     const { area, spread } = this.#scene ?? {};
     this.#map.stop();
     const bounds = new LngLatBounds();
@@ -255,9 +322,8 @@ export class Drawing {
     const camera = roomy?.zoom !== undefined && roomy.zoom >= MIN_ZOOM ? roomy : fit(6);
     // No room yet to draw in.
     if (!camera?.center || camera.zoom === undefined) return;
-    this.#home = { center: LngLat.convert(camera.center), zoom: Math.max(MIN_ZOOM, camera.zoom), ...STRAIGHT };
-    if (isSmooth) this.#map.easeTo({ ...this.#home, duration: 500 });
-    else this.#map.jumpTo(this.#home);
+    this.#home = { center: LngLat.convert(camera.center), zoom: Math.max(MIN_ZOOM, camera.zoom), isCountry: !area || spread !== null };
+    this.#lookHome(isTilted, isSmooth ? 500 : 0);
     this.#listener.onMove(false);
   }
 
@@ -277,10 +343,12 @@ export class Drawing {
   /** Moves the map just enough to see what is chosen above what hides its bottom. */
   reveal(covered: number): void {
     const { pins, chosen } = this.#scene!;
+    // One evening in sight is enough.
+    const mark = this.#time.marksOf(chosen.ids).toSorted((a, b) => a.y - b.y).find(({ y }) => y > 0);
     const place = chosen.point ?? pins.find(({ opportunity }) => chosen.ids.has(opportunity.id))?.opportunity.place;
-    if (!place) return;
+    if (!mark && !place) return;
     const { clientWidth, clientHeight } = this.#map.getContainer();
-    const { x, y } = this.#map.project(toLngLat(place));
+    const { x, y } = mark ?? this.#map.project(toLngLat(place!));
     // Out of the screen, it was left there: the map stays where the person looks.
     if (x < 0 || x > clientWidth || y > clientHeight) return;
     const hidden = y - (clientHeight - covered - TOUCH);
@@ -293,7 +361,10 @@ export class Drawing {
   }
 
   #isAway(): boolean {
-    return this.#home !== null && this.#hasLeft(this.#home);
+    if (!this.#arrived) return false;
+    const { pitch } = this.#camera;
+    // Tilted with two fingers, it still shows the same.
+    return this.#hasLeft(this.#isTilted ? { ...this.#arrived, pitch } : this.#arrived);
   }
 
   #hasLeft({ center, zoom, bearing, pitch }: Camera): boolean {
@@ -307,6 +378,7 @@ export class Drawing {
     this.#isStyled = false;
     await fontReady;
     if (this.#isGone) return;
+    this.#time.repaint();
     const streets = this.#scene?.streets;
     this.#map.setStyle(
       mapStyle({ isDark: this.#scheme.matches, streets: streets ? `pmtiles://${streets.getKey()}/{z}/{x}/{y}` : null }), { diff: false },
@@ -318,6 +390,7 @@ export class Drawing {
     this.#isStyled = true;
     this.#addRoom();
     this.#addFolded();
+    this.#map.addLayer(this.#time);
     if (!this.#scene) return;
     this.#showWhatIsMissing();
     this.#fillTowns();
@@ -392,36 +465,52 @@ export class Drawing {
     const { pins, area, chosen } = this.#scene;
     for (const mark of this.#marks) mark.remove();
     this.#marks = [];
-    const camera = this.#camera;
-    const { zoom, bearing, pitch } = camera;
-    const from = `${zoom} ${bearing} ${pitch}`;
-    if (this.#groups?.from !== from) {
-      const items = pins.map((pin) => ({ item: pin, at: seen(pixel(toLngLat(pin.opportunity.place), zoom), camera) }));
-      const groups = groupClose(items, GAP).map((group) => ({ ...group, ...unseen(group, camera) }));
-      this.#groups = { from, groups };
-    }
-    const bounds = this.#map.getBounds();
-    const [min, max] = [pixel(bounds.getNorthWest(), zoom), pixel(bounds.getSouthEast(), zoom)];
-    const isInView = ({ x, y }: { x: number; y: number }) => x > min.x && x < max.x && y > min.y && y < max.y;
-
+    const zoom = this.#map.getZoom();
+    const isInView = this.#inView(zoom);
     const rooms: Feature[] = area ? [room(toLngLat(area), 14)] : [];
     const names: Feature[] = [];
-    for (const [rank, group] of this.#groups.groups.entries()) {
+    for (const [rank, group] of this.#groupPins(pins, zoom).entries()) {
       if (!isInView(group)) continue;
       const count = group.items.length;
       const ids = group.items.map((pin) => pin.opportunity.id);
       const isChosen = ids.some((id) => chosen.ids.has(id));
       const pin = span(['pin', group.items.some((one) => one.isDated) && 'dated', count > 1 && 'many', group.items.every((one) => one.isLater) && 'later', isChosen && 'chosen']);
       if (count > 1) pin.textContent = String(count);
-      const best = group.items[0]!.opportunity.name;
-      const size = WORLD * 2 ** zoom;
-      const at = new MercatorCoordinate(group.x / size, group.y / size).toLngLat();
+      const { name: best, place } = group.items[0]!.opportunity;
+      const at = toLngLat(place);
       this.#marks.push(this.#put(at, this.#button(pin, count === 1 ? best : `${count} idées, dont ${best}`, ids), isChosen ? 2 : 1));
       rooms.push(room(at, count === 1 ? 13 : count < 100 ? 24 : 30));
-      if (count === 1 && zoom >= NAME_ZOOM) names.push(dot(at, { name: best, rank }));
+      if (count === 1 && zoom >= NAME_ZOOM && !this.#isTilted) names.push(dot(at, { name: best, rank }));
     }
     this.#fill('room', rooms);
     this.#fill('names', names);
+  }
+
+  /** Flat, the groups stay the same wherever the map moves. Tilted, what is far is closer together. */
+  #groupPins(pins: Pin[], zoom: number): Group<Pin>[] {
+    if (this.#map.getPitch() > TURNED) {
+      const bounds = this.#map.getBounds();
+      const items = pins.flatMap((pin) => {
+        const at = toLngLat(pin.opportunity.place);
+        return !this.#timed.has(pin.opportunity.id) && bounds.contains(at) ? [{ item: pin, at: this.#map.project(at) }] : [];
+      });
+      return groupClose(items, GAP);
+    }
+    if (this.#groups?.zoom !== zoom) {
+      this.#groups = { zoom, groups: groupClose(pins.map((pin) => ({ item: pin, at: pixel(toLngLat(pin.opportunity.place), zoom) })), GAP) };
+    }
+    return this.#groups.groups;
+  }
+
+  /** Whether a group can be seen. */
+  #inView(zoom: number): (at: { x: number; y: number }) => boolean {
+    if (this.#map.getPitch() > TURNED) {
+      const { clientWidth, clientHeight } = this.#map.getContainer();
+      return ({ x, y }) => x > 0 && x < clientWidth && y > 0 && y < clientHeight;
+    }
+    const bounds = this.#map.getBounds();
+    const [min, max] = [pixel(bounds.getNorthWest(), zoom), pixel(bounds.getSouthEast(), zoom)];
+    return ({ x, y }) => x > min.x && x < max.x && y > min.y && y < max.y;
   }
 
   #button(pin: HTMLElement, label: string, ids: string[]): HTMLElement {
@@ -438,7 +527,10 @@ export class Drawing {
     button.addEventListener('click', ({ detail, clientX, clientY }) => {
       const isKey = detail === 0;
       if (!isKey && Math.hypot(clientX - down.x, clientY - down.y) > STILL) return;
-      this.#listener.onPins(ids, isKey);
+      const { left, top } = this.#map.getContainer().getBoundingClientRect();
+      // The time stands in front of the ground.
+      const timed = isKey ? null : this.#time.at({ x: clientX - left, y: clientY - top });
+      this.#listener.onPins(timed ?? ids, isKey, timed && this.#time.timeOf(timed));
     });
     return button;
   }

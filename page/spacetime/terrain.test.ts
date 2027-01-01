@@ -29,12 +29,3 @@ test('the whole model fades, and is built again only when it starts or ends', ()
   country.opacity = 1;
   assert.ok(materials.every(({ version, transparent }, index) => version > fading[index]! && !transparent));
 });
-
-test('another projection moves the whole model', () => {
-  const country = new Country(MODEL, ([x, y, z]) => [x + 100, y, z]);
-  country.scene.traverse((one) => {
-    if (!(one instanceof Mesh)) return;
-    one.geometry.computeBoundingBox();
-    assert.ok(one.geometry.boundingBox.min.x >= 100);
-  });
-});

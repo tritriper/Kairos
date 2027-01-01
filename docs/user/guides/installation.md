@@ -13,6 +13,6 @@ Kairos est un site : l'installer lui donne une icône, l'ouvre en plein écran e
 2. Ouvre Kairos depuis sa nouvelle icône et saisis ton code. Sur iPhone, il est redemandé même si tu l'avais déjà saisi
    dans Safari.
 3. Accepte la position.
-4. Attends la liste, descends tout en bas et vérifie que la ligne dit **Prêt hors ligne**.
+4. Touche **Liste**, attends qu'elle arrive, descends tout en bas et vérifie que la ligne dit **Prêt hors ligne**.
 
 Pour essayer : passe en mode avion, ferme Kairos, rouvre-le.

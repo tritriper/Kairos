@@ -24,7 +24,7 @@ const selection = select(all, {
   area: { ...center, radius: 30 }, range, interests: DEFAULT_INTERESTS, liked: new Set<never>(), isToday: true,
 });
 const show = (asked?: Opportunity) =>
-  shownOnMap(selection, asked, { center, range, now }).map(({ found, when }) => [found.opportunity.id, when]);
+  shownOnMap(selection, asked ? [asked] : [], { center, range, now }).map(({ found, when }) => [found.opportunity.id, when]);
 
 test('the map has the opportunities of the list, and knows which ones are too late today', () => {
   assert.deepEqual(show(), [['concert', 'asked'], ['long walk', 'tomorrow']]);
@@ -38,9 +38,14 @@ test('the one opened from its page is there whatever its date and place, and onl
   assert.equal(show(far).length, 3);
 });
 
+test('what is touched while the time slides is added once each', () => {
+  const ids = shownOnMap(selection, [next, concert, past], { center, range, now }).map(({ found }) => found.opportunity.id);
+  assert.deepEqual(ids, ['next week', 'last week', 'concert', 'long walk']);
+});
+
 test('the favourites are there whatever their date and place, what is possible first', () => {
   const ids = (asked?: Opportunity) =>
-    favouritesOnMap([past, next, far], asked, { center, range, now }).map(({ found, when }) => [found.opportunity.id, when]);
+    favouritesOnMap([past, next, far], asked ? [asked] : [], { center, range, now }).map(({ found, when }) => [found.opportunity.id, when]);
   assert.deepEqual(ids(), [['far lake', 'asked'], ['next week', 'later'], ['last week', 'over']]);
   assert.deepEqual(ids(next), ids());
   assert.deepEqual(ids(concert)[0], ['concert', 'asked']);

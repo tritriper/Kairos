@@ -9,7 +9,7 @@ export interface Track {
 }
 
 /**
- * The country as a small folded model, for the Relief view. One unit is 10 km, from the origin of `toModel` in
+ * The country as a small folded model, under the map seen from afar. One unit is 10 km, from the origin of `toModel` in
  * `page/spacetime/model.ts`; heights are exaggerated.
  */
 export interface Model {

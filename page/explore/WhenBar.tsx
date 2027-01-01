@@ -3,6 +3,7 @@ import { Icon } from '../Icon.tsx';
 import { Calendar } from './Calendar.tsx';
 import type { Range } from './days.ts';
 import type { Moment } from './moment.ts';
+import { Slider } from './Slider.tsx';
 import { shortRangeText } from './texts.ts';
 
 interface Props {
@@ -10,14 +11,17 @@ interface Props {
   range: Range;
   now: string;
   isOpen: boolean;
+  /** The map is tilted: the dates are the height of what it shows, and are slid. */
+  isTilted: boolean;
   onOpen: (isOpen: boolean) => void;
   /** `isDone`: both days are chosen, the calendar can close. */
   onChange: (moment: Moment, isDone: boolean) => void;
 }
 
-/** When: the dates in use, as one button that opens a calendar over the page. */
-export function WhenBar({ moment, range, now, isOpen, onOpen, onChange }: Props) {
+/** When: the dates in use, as one button that opens a calendar over the page, or as a slider in its place. */
+export function WhenBar({ moment, range, now, isOpen, isTilted, onOpen, onChange }: Props) {
   const button = useRef<HTMLButtonElement>(null);
+  if (isTilted) return <div className="when"><Slider moment={moment} range={range} now={now} onChange={(slid) => onChange(slid, true)} /></div>;
   const text = shortRangeText(range, now);
   return (
     <div

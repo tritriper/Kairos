@@ -66,7 +66,7 @@ export function MapRow({ onRefused }: { onRefused: () => void }) {
       <div className="row">
         <button className="title" aria-expanded={isOpen} aria-controls={panelId} onClick={() => setIsOpen(!isOpen)}>
           <strong>Carte</strong>
-          <small>Les rues, le relief du pays, sa maquette et les tracés des randos, pour les vues Carte et Relief.</small>
+          <small>Les rues, le relief du pays, sa maquette et les tracés des randos, pour la vue Carte.</small>
           {map && (
             <small className="facts">
               <span>Une fois</span>
