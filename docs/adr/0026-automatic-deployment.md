@@ -1,6 +1,6 @@
 ---
 title: "0026: Production follows the published release"
-description: A scheduled job bumps the version in the infra repository, Argo CD applies it, and the database is copied first.
+description: The release tells the infra repository, which bumps the version; Argo CD applies it, and the database is copied first.
 ---
 
 | Status   | Date       | Deciders   |
@@ -17,9 +17,10 @@ on GitHub, with nothing else to touch.
 
 ## Decision
 
-- **The infra repository asks, nobody tells it.** Once an hour a scheduled GitLab job reads the latest GitHub release. When it is
-  newer and its image is on GHCR, the job commits the new version. GitHub knows nothing of the infra repository, and no token
-  has to be made or kept: the job pushes with the one GitLab gives it for its own repository.
+- **The release tells the infra repository.** Once the image and the GitHub Release are there, the last step of `release.yml`
+  calls the address kept in the secret `DEPLOY_HOOK_URL`, which starts a GitLab job. The call carries no version: the job reads
+  the latest release itself, checks that its image is on GHCR, and commits the new version. The address starts jobs in the
+  infra repository: it lives in that secret only. The job pushes with the token GitLab gives it for its own repository.
 - **Argo CD applies the commit by itself**, for Kairos only.
 - **The database is copied before the new version opens it.** The pod starts with the new image in an init container: the old
   server has stopped, so the lock of [ADR 0019](../0019-network-volume-and-backups/) is free. When the version differs from the last one that
@@ -29,14 +30,16 @@ on GitHub, with nothing else to touch.
 
 ## Alternatives
 
-| Option                                  | Why not                                                                                |
-|-----------------------------------------|----------------------------------------------------------------------------------------|
-| Argo CD Image Updater, planned in 0005  | one more service in the cluster; without a write token, the version is no longer in Git |
-| The release workflow calls GitLab       | immediate, but a token to make, keep and renew in a public repository                  |
-| Argo CD follows the tags of this repository | the tag exists minutes before the image: the site would be down meanwhile           |
+| Option                                      | Why not                                                                                 |
+|---------------------------------------------|-----------------------------------------------------------------------------------------|
+| Argo CD Image Updater, planned in 0005      | one more service in the cluster; without a write token, the version is no longer in Git |
+| A GitLab job that looks every hour          | no secret, but it runs all day for a few releases a month, and deploys late             |
+| A GitHub webhook on releases                | sent when the release is published, minutes before its image is ready                   |
+| Argo CD follows the tags of this repository | the tag exists minutes before the image: the site would be down meanwhile               |
 
 ## Consequences
 
-Publishing a release **is** deploying it, within the hour: the checks come before the tag. The site stops for about a minute.
+Publishing a release **is** deploying it, minutes later: the checks come before the tag. The site stops for about a minute.
+If the call fails, the workflow fails and the job can be started by hand in GitLab.
 A bad version is not undone by itself: revert its commit in the infra repository, and delete the pod if it is stuck.
 Migrations stay append-only, and the previous version must still open the database.

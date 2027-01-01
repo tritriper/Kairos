@@ -1,5 +1,5 @@
 # On a vX.Y.Z tag: check it, build and push the image to GHCR, create the GitHub Release.
-# Production then installs it by itself (docs/adr/0026-automatic-deployment.md).
+# Then tell the infra repository, which installs it (docs/adr/0026-automatic-deployment.md).
 name: Release
 
 on:
@@ -84,10 +84,20 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
           fi
 
+      # The secret is the whole address, token included. The infra repository reads the version by itself.
+      - name: Deploy
+        env: { DEPLOY_HOOK_URL: '${{ secrets.DEPLOY_HOOK_URL }}' }
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::warning::No DEPLOY_HOOK_URL secret: production is not updated"
+          else
+            curl -fsS --retry 3 -o /dev/null -X POST "$DEPLOY_HOOK_URL"
+          fi
+
       - name: Next step
         run: |
           {
             echo "### ${GITHUB_REF_NAME} released"
-            echo "Production installs it by itself within the hour."
+            echo "Production installs it in a few minutes."
             echo "Then back-merge \`main\` into \`dev\` (merge commit)."
           } >> "$GITHUB_STEP_SUMMARY"
