@@ -1,47 +1,40 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { heldAt, labelsOf, pulled, settled, settledAround, sightOf, slidMoment, toDay, toPixel } from './slider.ts';
+import { START, heldAt, labelsOf, pulled, settled, settledAround, sightOf, slidMoment, toDay, toPixel } from './slider.ts';
 
 const LIMITS = { first: 0, last: 60 };
 const PERIOD = { from: 7, to: 12 };
 
-test('the period is seen with days around it, and never before today', () => {
-  const sight = sightOf(PERIOD, 340, LIMITS);
-  assert.ok(toPixel(7, sight) > 34 && toPixel(12, sight) < 340 - 34);
-  assert.equal(sightOf({ from: 0, to: 2 }, 340, LIMITS).first, 0);
+test('the period always starts at the same place: the days move under it', () => {
+  for (const from of [0, 7, 7.4, 55]) assert.ok(Math.abs(toPixel(from, sightOf({ from, to: from + 5 }, 340)) - START) < 1e-9);
+  const sight = sightOf(PERIOD, 340);
   assert.ok(Math.abs(toDay(toPixel(9.3, sight), sight) - 9.3) < 1e-9);
 });
 
 test('a long period shrinks the days to stay whole', () => {
-  const sight = sightOf({ from: 0, to: 40 }, 340, LIMITS);
-  assert.ok(toPixel(40, sight) < 340);
+  const sight = sightOf({ from: 0, to: 40 }, 340);
+  assert.equal(toPixel(0, sight), START);
+  assert.ok(toPixel(40, sight) < 340 - 12);
 });
 
-test('the days only move when the period would leave', () => {
-  const before = sightOf(PERIOD, 340, LIMITS);
-  assert.equal(sightOf({ from: 8, to: 13 }, 340, LIMITS, before).first, before.first);
-  assert.notEqual(sightOf({ from: 20, to: 25 }, 340, LIMITS, before).first, before.first);
-});
-
-test('a finger takes an end, the period or the days beside it', () => {
-  const sight = sightOf(PERIOD, 340, LIMITS);
+test('a finger takes an end or the days', () => {
+  const sight = sightOf(PERIOD, 340);
   const at = (day: number, aside = 0) => heldAt(toPixel(day, sight) + aside, PERIOD, sight);
-  assert.deepEqual([at(7, -10), at(7, 5), at(9.5), at(12, 10), at(12, 40)], ['from', 'from', 'period', 'to', 'days']);
-  // One day alone keeps some room to slide it.
+  assert.deepEqual([at(7, -10), at(7, 5), at(9.5), at(12, 10), at(12, 40)], ['from', 'from', 'days', 'to', 'days']);
+  // One day alone keeps some room to slide the days.
   const day = { from: 7, to: 8 };
-  assert.equal(heldAt(toPixel(7.5, sightOf(day, 340, LIMITS)), day, sightOf(day, 340, LIMITS)), 'period');
+  assert.equal(heldAt(toPixel(7.5, sightOf(day, 340)), day, sightOf(day, 340)), 'days');
 });
 
 test('what is pulled stays within the limits, at least one day long', () => {
   assert.deepEqual(pulled(PERIOD, 'from', 9, LIMITS), { from: 11, to: 12 });
   assert.deepEqual(pulled(PERIOD, 'from', -9, LIMITS), { from: 0, to: 12 });
   assert.deepEqual(pulled(PERIOD, 'to', -9, LIMITS), { from: 7, to: 8 });
-  assert.deepEqual(pulled(PERIOD, 'period', 90, LIMITS), { from: 55, to: 60 });
-  assert.deepEqual(pulled(PERIOD, 'days', 5, LIMITS), PERIOD);
+  assert.deepEqual(pulled(PERIOD, 'days', 90, LIMITS), { from: 55, to: 60 });
 });
 
 test('let go, it settles on whole days', () => {
-  assert.deepEqual(settled({ from: 7.4, to: 12.4 }, 'period'), { from: 7, to: 12 });
+  assert.deepEqual(settled({ from: 7.4, to: 12.4 }, 'days'), { from: 7, to: 12 });
   assert.deepEqual(settled({ from: 7, to: 7.3 }, 'to'), { from: 7, to: 8 });
 });
 
