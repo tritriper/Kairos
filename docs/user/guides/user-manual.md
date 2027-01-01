@@ -68,8 +68,8 @@ jour.
 
 ### La carte
 
-**Carte**, en bas de l'écran, montre les mêmes idées sur une carte du pays : le relief de loin, puis les rues, les noms, les parcs et
-les bâtiments quand tu zoomes. Elle suit le mode clair ou sombre du téléphone.
+**Carte**, en bas de l'écran, montre les mêmes idées sur une carte du pays : la maquette en relief de loin, puis les rues, les noms, les
+parcs et les bâtiments quand tu zoomes. Elle suit le mode clair ou sombre du téléphone.
 
 - **Un rond plein** n'a lieu qu'à certaines dates, un rond vide est toujours là, un rond pâle n'est plus possible
   aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
@@ -77,7 +77,8 @@ les bâtiments quand tu zoomes. Elle suit le mode clair ou sombre du téléphone
 - **Touche un endroit vide**, puis « Chercher autour de ce point », pour regarder ailleurs.
 - **L'étoile**, en bas à droite, ne montre que tes favoris, faits ou non, partout dans le pays, quels que soient les dates et tes
   intérêts. Un rond pâle n'est pas possible au moment choisi. Touche-la encore, ou choisis un autre lieu, pour revenir.
-- **Le cadre**, en bas à droite, revient sur le lieu et le rayon choisis, ou sur tous tes favoris.
+- **Deux doigts** la zooment et la tournent. Côte à côte, vers le haut ou le bas, ils l'inclinent. À la souris, c'est le bouton droit.
+- **Le cadre**, en bas à droite, la remet droite et revient sur le lieu et le rayon choisis, ou sur tous tes favoris.
 - Depuis une fiche, **la carte pliée** ouvre la carte dessus.
 
 **Sans réseau**, les rues marchent si tu les as gardées : Réglages, **Garder les rues**, environ 320 Mo pour tout le pays, en Wi-Fi de

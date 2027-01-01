@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { groupClose } from './groups.ts';
+import { groupClose, seen, unseen } from './groups.ts';
 
 const at = (item: string, x: number, y = 0) => ({ item, at: { x, y } });
 
@@ -24,4 +24,21 @@ test('nothing is lost, wherever it is', () => {
   for (const [n, a] of groups.entries()) {
     for (const b of groups.slice(n + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 30);
   }
+});
+
+test('on a tilted map, points one behind the other come closer', () => {
+  const tilted = { bearing: 0, pitch: 60 };
+  const near = seen({ x: 10, y: 40 }, tilted);
+  assert.ok(Math.abs(near.x - 10) < 1e-9 && Math.abs(near.y - 20) < 1e-9);
+});
+
+test('with the east up, what is east is above', () => {
+  const { x, y } = seen({ x: 10, y: 0 }, { bearing: 90, pitch: 0 });
+  assert.ok(Math.abs(x) < 1e-9 && y === -10);
+});
+
+test('a turned and tilted map goes back to the straight one', () => {
+  const angles = { bearing: -70, pitch: 50 };
+  const { x, y } = unseen(seen({ x: 1234, y: -567 }, angles), angles);
+  assert.ok(Math.abs(x - 1234) < 1e-6 && Math.abs(y + 567) < 1e-6);
 });

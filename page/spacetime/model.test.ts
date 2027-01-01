@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  heightFinder, moved, project, scaleOf, seenFrom, spread, STRAIGHT, toModel, toPoint, viewpointOf, whole, type Camera, type Position,
+  heightFinder, moved, project, scaleOf, seenFrom, spread, STRAIGHT, toModel, toPoint, toWebMap, viewpointOf, WEB_ORIGIN, WEB_UNIT, whole, type Camera, type Position,
 } from './model.ts';
 
 const SIZE = { width: 390, height: 480 };
@@ -27,6 +27,23 @@ test('a position goes to the model and back, also across the date line', () => {
     const back = toPoint(toModel(point));
     assert.ok(Math.abs(back.lat - point.lat) < 1e-9 && Math.abs(back.lon - point.lon) < 1e-9);
   }
+});
+
+test('on a web map, the model is where the usual formula puts each place, also across the date line', () => {
+  for (const { lat, lon } of [{ lat: -36.85, lon: 174.76 }, { lat: -46.6, lon: 168.35 }, { lat: -43.95, lon: 183.45 }]) {
+    const [x, y] = toWebMap(toModel({ lat, lon }));
+    const sin = Math.sin((lat * Math.PI) / 180);
+    const expected = [(lon + 180) / 360, 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)] as const;
+    assert.ok(Math.abs(WEB_ORIGIN[0] + x * WEB_UNIT - expected[0]) < 1e-9);
+    assert.ok(Math.abs(WEB_ORIGIN[1] - y * WEB_UNIT - expected[1]) < 1e-9);
+  }
+});
+
+test('on a web map, heights swell like the ground around them', () => {
+  const [, , origin] = toWebMap([0, 0, 2]);
+  assert.ok(Math.abs(origin - 2) < 1e-9);
+  const [south, north] = [toWebMap([0, -50, 2]), toWebMap([0, 50, 2])];
+  assert.ok(south[2] > 2 && north[2] < 2);
 });
 
 const FLAT = () => 0;

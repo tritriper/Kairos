@@ -39,3 +39,24 @@ export function groupClose<T>(items: { item: T; at: Pixel }[], gap: number): Gro
   }
   return groups;
 }
+
+/** How a map is turned and tilted, in degrees. */
+export interface Angles {
+  bearing: number;
+  pitch: number;
+}
+
+const RADIAN = Math.PI / 180;
+
+/** Where pixels of a straight map go once it is turned and tilted, without the perspective: far away, some points may still touch. */
+export function seen({ x, y }: Pixel, { bearing, pitch }: Angles): Pixel {
+  const [cos, sin] = [Math.cos(bearing * RADIAN), Math.sin(bearing * RADIAN)];
+  return { x: x * cos + y * sin, y: (y * cos - x * sin) * Math.cos(pitch * RADIAN) };
+}
+
+/** Back to the straight map. */
+export function unseen({ x, y }: Pixel, { bearing, pitch }: Angles): Pixel {
+  const [cos, sin] = [Math.cos(bearing * RADIAN), Math.sin(bearing * RADIAN)];
+  const far = y / Math.cos(pitch * RADIAN);
+  return { x: x * cos - far * sin, y: x * sin + far * cos };
+}

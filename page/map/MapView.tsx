@@ -59,6 +59,7 @@ export function MapView({ all, selection, view, center, now, range, onSpot, onOn
   const runsSources = useIsMaintainer();
   const tiles = kept.tiles.use();
   const { checkedAt } = kept.opportunities.use();
+  const model = kept.model.use().items?.[0] ?? null;
   const tracks = kept.tracks.use().items ?? NO_TRACKS;
   const { saved, isReachable } = streetsStore.use();
   const isOnline = useSyncExternalStore(watchNetwork, () => navigator.onLine);
@@ -89,10 +90,11 @@ export function MapView({ all, selection, view, center, now, range, onSpot, onOn
     places,
     tiles: tiles.items ?? NO_TILES,
     tracks,
+    model,
     streets,
     // At the opening without network, nothing has failed yet.
     areStreetsMissing: !isSaved && (!isReachable || !isOnline),
-  }), [center, chosen, favourites, isOnline, isReachable, isSaved, places, radius, shown, streets, tiles.items, tracks]);
+  }), [center, chosen, favourites, isOnline, isReachable, isSaved, model, places, radius, shown, streets, tiles.items, tracks]);
 
   const box = useRef<HTMLDivElement>(null);
   const drawing = useRef<Drawing>(null);
