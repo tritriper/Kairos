@@ -6,6 +6,34 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
+### Added
+
+- *Voir le temps*, on *Carte*: the map tilts, and what has a date rises over its place, the later the higher. The dates become a line to slide: the days pass under the period, which stays in place. Pull one of its ends to change its length, or let the time play.
+- *Carte* turns and tilts with two fingers, or the right button of a mouse.
+
+### Changed
+
+- *Carte* takes almost the whole screen. The numbers by type leave their row: the signs and their colours are explained with the interests, in one panel over the page.
+- The date of the data leaves *Carte*: it is in the settings. Who the map comes from is written at first, then behind a small « i ».
+- *Voir le temps* is an icon on the map, a clock over a tilted map, pink while the time shows.
+- The favourites alone are a filter in the panel of the interests, no longer a star on the map.
+- The place is now a search. *Carte* goes there, and always shows the whole country; *Horizon* and *Liste* still keep to a distance.
+- What is touched on the map is easier to read, with a few words about it. Alone, a point has the sign and the colour of its type.
+- *Carte* opens first, then *Horizon* and *Liste*. Touching a day in *Horizon* opens it on *Carte*.
+- The dates are one button at the bottom of every view. It opens a calendar: touch the first day, then the last one. Hours are still there, under it.
+- *Carte* shows the folded model of the country from afar, and the streets when you come closer. Nothing to import again.
+
+### Removed
+
+- *Relief*, now part of *Carte*, and the row of days under *Horizon*. Addresses kept with it open *Carte*.
+- The buttons *Aujourd'hui*, *Demain*, *Week-end* and *7 jours*, replaced by the calendar. Addresses kept with them still work.
+
+### Fixed
+
+- *Carte* no longer stops with an error when the phone took its drawing back, for instance after a sleep.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added
@@ -119,7 +147,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.4.0...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.5.0...dev
+[0.5.0]: https://github.com/tritriper/Kairos/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/tritriper/Kairos/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tritriper/Kairos/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/tritriper/Kairos/compare/v0.2.0...v0.2.1

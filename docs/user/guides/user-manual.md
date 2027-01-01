@@ -16,20 +16,23 @@ la porte (**Sortir**), puis l'autre code. Rien ne se mélange, et chacun retrouv
 ## Explorer
 
 La page d'accueil répond à une question : que faire ici, à ce moment ? Elle part de la position du téléphone et de
-maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande, elle montre tout le pays.
+maintenant. Sans position, ou hors de Nouvelle-Zélande, elle montre tout le pays.
 
-- **Aujourd'hui, Demain, Week-end, 7 jours** : le week-end commence le vendredi à 17 h.
-- **Le calendrier** : du … au …, avec des heures si besoin, par exemple samedi de 14 h à 18 h. Sans heure, la journée entière.
-- **Le nom du lieu**, tout en haut : touche-le pour en chercher un autre, voir tout le pays ou changer le rayon. La
-  recherche accepte les fautes et les accents oubliés : « wanka » trouve Wānaka.
+- **Les dates**, en bas : touche-les pour ouvrir le calendrier, puis touche le premier jour et le dernier. Un seul jour ? Un
+  toucher suffit, ferme en touchant à côté. Elles valent pour toutes les vues.
+- **Avec des heures**, sous le calendrier : par exemple samedi de 14 h à 18 h. Sans heure, la journée entière.
+- **La loupe**, tout en haut, cherche une ville, un quartier ou une île. Elle accepte les fautes et les accents oubliés :
+  « wanka » trouve Wānaka. Sur **Carte**, elle t'y emmène, et la carte montre toujours tout le pays. Sur **Horizon** et
+  **Liste**, elle dit le lieu choisi : touche-la aussi pour changer le rayon, 30 km au départ.
+- **L'araignée**, à côté, dit ce que veulent dire les formes et les couleurs, et règle tes intérêts. Touche un type pour le couper
+  ou le remettre. Touche à côté du volet pour le fermer.
 - **La cible**, en haut, apparaît quand tu regardes ailleurs : elle revient ici, aujourd'hui. L'adresse de la page garde ton
   choix : tu peux l'envoyer.
 - **Le cahier** ouvre le Carnet, **la roue dentée** les réglages. Sur les autres pages, **la flèche** revient en arrière.
-- **Les chiffres** comptent ce qu'il y a, par type. Touche un type pour le couper ou le remettre.
 - **La liste** montre d'abord ce qui n'a lieu qu'à certaines dates, puis ce qui est toujours là, puis où dormir. Le gros
   chiffre dit quand, jusqu'à quand si c'est déjà commencé, ou à quelle distance. La forme et la couleur disent le type, comme
   dans Horizon. Touche une ligne pour ouvrir sa fiche.
-- **Un jour férié** s'annonce sur une ligne, au-dessus de la liste et des autres vues, sauf la carte de tes favoris : ce
+- **Un jour férié** s'annonce sur une ligne, au-dessus de la liste et d'Horizon, et sur la carte, sauf celle de tes favoris : ce
   jour-là, vérifie les horaires. Un férié du week-end est rappelé le jour où il est reporté. L'anniversaire d'une région
   n'apparaît que si le lieu choisi s'y trouve, pas pour tout le pays. Les dates de 2027 viennent du site du gouvernement ;
   localement, elles peuvent varier.
@@ -40,44 +43,24 @@ maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande,
 - **En orange**, ce qu'il faut vérifier parce que le site ne le dit pas : « heure ? », « horaires ? », « durée ? », date. Rien
   n'est deviné. Aussi le jour où un lieu fermé rouvre.
 
-### Horizon et Relief
-
-En bas de l'écran, **Liste**, **Horizon**, **Relief** et **Carte** montrent les mêmes idées de quatre façons.
-
-**Horizon** met les jours côte à côte et la distance en profondeur : plus c'est haut, plus c'est loin. Sans lieu choisi,
-le haut est le nord du pays.
-
-- **Un signe plein** n'a lieu que ces jours-là ; une barre dit qu'il dure. Un contour vide est toujours là.
-- **La forme et la couleur** disent le type : elles sont à côté des chiffres, en haut. Plus c'est gros, plus ça te ressemble.
-- **Glisse** d'un côté à l'autre pour changer de jour, écarte deux doigts pour regarder plus près.
-- **Touche un signe** pour voir ce que c'est, ou **un jour**, en bas, pour l'ouvrir dans Relief.
-- **Un jour seul** se lit mieux avec les suivants : touche **Voir 7 jours**. Au plus, 31 jours à la fois.
-
-**Relief** pose les mêmes idées sur une maquette du pays. Le chiffre dans un repère est le jour, plein pour le jour choisi ;
-**×3** réunit trois idées proches.
-
-- **Un doigt** déplace la maquette, **deux doigts** la zooment et la tournent. Côte à côte, vers le haut ou le bas, ils l'inclinent.
-- **À la souris** : la molette zoome, le bouton droit tourne et incline.
-- **Le cadre** la remet droite, sur le lieu et le rayon choisis.
-
-**Relief et Carte regardent au même endroit** : zoome sur Wānaka dans l'une, l'autre s'ouvre sur Wānaka. Ton lieu et ta liste ne
-changent pas. Relief s'approche moins : après une rue vue de près, il s'arrête à quelques kilomètres.
-
-Sous les deux vues, **la frise** montre les jours à venir, plus hauts quand il s'y passe plus de choses : glisse-la ou touche un
-jour.
+En bas de l'écran, **Carte**, **Horizon** et **Liste** montrent les mêmes idées de trois façons.
 
 ### La carte
 
-**Carte**, en bas de l'écran, montre les mêmes idées sur une carte du pays : le relief de loin, puis les rues, les noms, les parcs et
-les bâtiments quand tu zoomes. Elle suit le mode clair ou sombre du téléphone.
+**Carte** s'ouvre en premier : la maquette du pays en relief de loin, puis les rues, les noms, les parcs et les bâtiments quand tu
+zoomes. Elle suit le mode clair ou sombre du téléphone.
 
-- **Un rond plein** n'a lieu qu'à certaines dates, un rond vide est toujours là, un rond pâle n'est plus possible
-  aujourd'hui. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
+- **Un signe plein** n'a lieu qu'à certaines dates, un signe vide est toujours là, un signe pâle n'est plus possible
+  aujourd'hui. Sa forme et sa couleur disent le type. **Un nombre** réunit plusieurs idées proches : zoome pour les séparer, ou touche-le pour les voir toutes.
 - **Les lignes** sont les tracés des randos. Zoome pour les voir ; celui de la rando choisie passe en rose.
-- **Touche un endroit vide**, puis « Chercher autour de ce point », pour regarder ailleurs.
-- **L'étoile**, en bas à droite, ne montre que tes favoris, faits ou non, partout dans le pays, quels que soient les dates et tes
-  intérêts. Un rond pâle n'est pas possible au moment choisi. Touche-la encore, ou choisis un autre lieu, pour revenir.
-- **Le cadre**, en bas à droite, revient sur le lieu et le rayon choisis, ou sur tous tes favoris.
+- **Touche un signe** : sa description s'ouvre en bas, sous la carte. Touche-la pour ouvrir la fiche.
+- **Touche un endroit vide**, à plat, puis « Chercher autour de ce point », pour regarder ailleurs.
+- **Seulement mes favoris**, dans le volet de l'araignée, ne montre que tes favoris, faits ou non, partout dans le pays, quels que soient les dates et tes
+  intérêts. Un signe pâle n'est pas possible au moment choisi. La croix, en haut de la carte, ou un autre lieu te ramène à tout.
+- **Deux doigts** la zooment et la tournent. Côte à côte, vers le haut, ils l'inclinent. À la souris, c'est le bouton droit.
+- **Le cadre**, en bas à droite, revient sur le lieu choisi, ou sur tous tes favoris.
+- **Le petit i**, en bas à gauche, dit d'où viennent la carte et les tracés. C'est écrit à l'ouverture, puis ça s'efface. La date des
+  données est dans les Réglages.
 - Depuis une fiche, **la carte pliée** ouvre la carte dessus.
 
 **Sans réseau**, les rues marchent si tu les as gardées : Réglages, **Garder les rues**, environ 320 Mo pour tout le pays, en Wi-Fi de
@@ -85,9 +68,34 @@ préférence. Si ça coupe, touche encore : ça reprend où ça s'était arrêt�
 
 Pour l'itinéraire, touche **la flèche** de la fiche.
 
+### Le temps sur la carte
+
+Touche **l'horloge posée sur une carte**, en bas à droite, ou incline la carte avec deux doigts. Ce qui a une date monte au-dessus de son lieu : **plus c'est haut, plus
+c'est tard**. Le sol est le début de la période, le haut de l'écran est la fin. L'échelle des jours est à gauche.
+
+- **Un signe** est une sortie, **une barre** dure plusieurs jours. Un trait le relie à son lieu, et l'anneau au sol se referme quand le
+  moment approche. Sur un ou deux jours, un signe vide avec **?** :
+  le site ne donne pas l'heure.
+- **Ce qui est toujours là** reste au sol, plus pâle.
+- **Les dates deviennent une ligne à glisser**, au même endroit. Fais glisser les jours : ils passent sous le trait rose, qui reste en
+  place. Lance-les pour aller plus loin. Tire un bout du trait pour allonger ou raccourcir la période, touche un jour pour commencer ce jour-là.
+- **Le triangle**, à gauche, fait défiler le temps. Touche encore pour arrêter.
+- **La même horloge**, rose quand le temps est affiché, revient à la carte à plat. La période que tu as choisie reste la même dans les trois vues.
+
+### Horizon
+
+**Horizon** met les jours côte à côte et la distance en profondeur : plus c'est haut, plus c'est loin. Sans lieu choisi,
+le haut est le nord du pays.
+
+- **Un signe plein** n'a lieu que ces jours-là ; une barre dit qu'il dure. Un contour vide est toujours là.
+- **La forme et la couleur** disent le type : touche l'araignée, en haut, pour savoir lequel. Plus c'est gros, plus ça te ressemble.
+- **Glisse** d'un côté à l'autre pour changer de jour, écarte deux doigts pour regarder plus près.
+- **Touche un signe** pour voir ce que c'est, ou **un jour**, en bas, pour l'ouvrir sur la carte.
+- **Un jour seul** se lit mieux avec les suivants : touche **Voir 7 jours**. Au plus, 31 jours à la fois.
+
 ### Mes intérêts
 
-Touche **Intérêts** pour ouvrir l'araignée. La liste se réordonne aussitôt.
+Touche **l'araignée**, en haut, pour l'ouvrir. La page suit aussitôt.
 
 - **Araignée** : sept familles. Pose le doigt dans un secteur et glisse, de 1 au centre à 5 au bord. À 1, la famille est
   coupée : **Marcher** à 1 enlève toutes les randos. Pour les garder en bas de liste, choisis 2.
@@ -153,7 +161,7 @@ la position ou la date n'est pas sûre.
 
 ## Sans réseau
 
-Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : les quatre vues, les fiches,
+Une fois ouvert avec du réseau, Kairos garde tout sur le téléphone et marche ensuite en mode avion : les trois vues, les fiches,
 la recherche d'une ville, l'araignée, les favoris, le Carnet et la position GPS. Seuls les liens vers les autres sites et la page
 Sources demandent du réseau.
 
@@ -171,7 +179,7 @@ Sources demandent du réseau.
 La roue dentée, en haut de la page d'accueil. On y trouve **Sources** et **Personnes**, pour le mainteneur seulement, puis ce que
 le téléphone garde pour marcher sans réseau, la version de Kairos et la porte pour **sortir**.
 
-L'araignée n'y est pas : elle reste au-dessus de la liste, pour la voir se réordonner.
+L'araignée n'y est pas : elle reste à côté, en haut de la page d'accueil, pour la régler en un geste.
 
 ## La page Personnes
 

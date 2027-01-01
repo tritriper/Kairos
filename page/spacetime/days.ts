@@ -4,7 +4,7 @@ import { sessionsOf, type Found } from '../explore/select.ts';
 
 /** Beyond, a day would be too narrow to read or to touch. */
 export const MAX_SHOWN = 31;
-/** How many days the strip goes after today. */
+/** How many days one can slide to after today. */
 const AHEAD = 60;
 
 /** Something that only happens some days, over consecutive days. The same opportunity may come back several times. */

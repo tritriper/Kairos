@@ -23,6 +23,10 @@ export function dayText(day: string, from = day): string {
   return `${weekday} ${number} ${month}`;
 }
 
+/** « Février », with the year when it is not the one it is seen from. */
+export const monthText = (month: string, from: string) =>
+  capital(new Date(month).toLocaleDateString('fr', { timeZone: 'UTC', month: 'long', ...(month.slice(0, 4) === from.slice(0, 4) ? {} : { year: 'numeric' }) }));
+
 /** « 15 h » or « 19 h 30 ». */
 export function hourText(time: string): string {
   const minutes = time.slice(14, 16);
@@ -81,6 +85,25 @@ export function rangeText(range: Range, now: string): string {
   const end = isWholeEnd ? dayText(to, now) : `${dayText(to, now)} ${hourText(range.end)}`;
   return `Du ${start} au ${end}`;
 }
+
+/** The same in as few words as possible, for the button of the dates: « 11 – 17 févr. ». */
+export function shortRangeText(range: Range, now: string): string {
+  const [from, to] = [dayOf(range.start), dayOf(range.end)];
+  const [first, last] = [dayParts(from, now), dayParts(to, now)];
+  const isWholeStart = range.start.endsWith('T00:00') || range.start === now;
+  const isWholeEnd = range.end.endsWith('T23:59');
+  const hours = [!isWholeStart && hourText(range.start), !isWholeEnd && hourText(range.end)] as const;
+  if (from === to) {
+    const day = from === dayOf(now) ? 'Aujourd’hui' : capital(dayText(from, now));
+    if (isWholeStart) return isWholeEnd ? day : `${day}, jusqu’à ${hours[1]}`;
+    return isWholeEnd ? `${day}, dès ${hours[0]}` : `${day}, ${hours[0]} – ${hours[1]}`;
+  }
+  const start = [ordinal(first.number), (first.month !== last.month || hours[0]) && first.month, hours[0]];
+  const end = [ordinal(last.number), last.month, hours[1]];
+  return [start, end].map((words) => words.filter(Boolean).join(' ')).join(' – ');
+}
+
+const ordinal = (number: string) => (number === '1' ? '1er' : number);
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 

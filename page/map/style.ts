@@ -43,8 +43,23 @@ type Colour = keyof typeof COLOURS;
 /** The mountains need it on the way to a walk. Close, it would only be a blur under the streets. */
 export const RELIEF_UNDER_STREETS: Expression = ['interpolate', ['linear'], ['zoom'], 9, 1, 12.5, 0.6, 14.5, 0];
 
+/** The folded model: whole when a phone shows some 300 km, gone at 180. */
+const FOLDED_ZOOMS = { whole: 6.3, gone: 7 };
+export function foldedOpacity(zoom: number): number {
+  const { whole, gone } = FOLDED_ZOOMS;
+  const left = Math.max(0, Math.min(1, (gone - zoom) / (gone - whole)));
+  return left * left * (3 - 2 * left);
+}
+
+/**
+ * Its heights are made for the whole country. Closer, they keep their size on the screen: high mountains would hide what is
+ * behind, and the map draws nothing much deeper than its ground.
+ */
+const WHOLE_COUNTRY_ZOOM = 5;
+export const foldedHeight = (zoom: number) => Math.min(1, 2 ** (WHOLE_COUNTRY_ZOOM - zoom));
+
 /** Under these names, `drawing.ts` puts what Kairos draws itself. */
-export const SOURCES = ['radius', 'tracks', 'room', 'names', 'towns'] as const;
+export const SOURCES = ['tracks', 'room', 'names', 'towns'] as const;
 
 const kind = (...kinds: string[]): Expression => ['in', ['get', 'kind'], ['literal', kinds]];
 const detail = (...kinds: string[]): Expression => ['in', ['coalesce', ['get', 'kind_detail'], ''], ['literal', kinds]];
@@ -223,7 +238,6 @@ export function mapStyle({ isDark, streets }: Look): StyleSpecification {
         },
       },
       ...(streets ? streetsOver : []),
-      { id: 'radius', type: 'line', source: 'radius', paint: { 'line-color': colour('ink'), 'line-width': 1.4, 'line-dasharray': [4, 4] } },
       {
         id: 'tracks', type: 'line', source: 'tracks', minzoom: 8, filter: ['!', ['get', 'isChosen']], layout: { 'line-join': 'round' },
         paint: { 'line-color': colour('ink'), 'line-width': 1.8, 'line-opacity': 0.75 },

@@ -5,6 +5,10 @@ const PATHS = {
   back: 'M20 12H4.5M11 5.5 4.5 12l6.5 6.5',
   next: 'm9 5.5 6.5 6.5L9 18.5',
   close: 'M6 6l12 12M18 6 6 18',
+  search: 'M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13ZM15.2 15.2 20.5 20.5',
+  // A clock over the tilted map.
+  time: 'M12 2.5a5.5 5.5 0 1 1 0 11a5.5 5.5 0 1 1 0-11ZM12 5v3.2l2.2 1.3M6.3 14.5 2.5 21h19l-3.8-6.5M12 13.5v4',
+  info: 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17ZM12 11v5.5M12 7.6v.2',
   locate: 'M12 5.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13ZM12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M12 11.9v.2',
   // Not a bookmark: on the page of one opportunity, it would look like « keep this one ».
   notebook: 'M6.5 3.5H19v17H6.5ZM4 8h5M4 12h5M4 16h5M12.5 8.5h3.5M12.5 12h3.5',
@@ -13,7 +17,6 @@ const PATHS = {
   people: 'M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7ZM2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5M15.5 4.8a3.4 3.4 0 0 1 0 6.4M18 14.9c2.1.8 3.5 2.6 3.5 5.1',
   list: 'M9 6h11.5M9 12h11.5M9 18h11.5M4 6h.5M4 12h.5M4 18h.5',
   horizon: 'M2 16.5h20M6.5 16.5a5.5 5.5 0 0 1 11 0M12 7V4M5.3 9.8 3.4 7.9M18.7 9.8l1.9-1.9M6.5 20.5h11',
-  relief: 'M2 19.5 9 6l4.5 8.5M11.5 19.5 16.5 10 22 19.5ZM2 19.5h9.5',
   map: 'M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5ZM9 4v13.5M15 6.5V20',
   star: 'm12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z',
   check: 'm4.5 12.5 5 5L19.5 7',
@@ -31,6 +34,7 @@ const PATHS = {
   ban: 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17ZM6 6l12 12',
   power: 'M12 3v8M7.5 6.2a7.5 7.5 0 1 0 9 0',
   try: 'M7 4.5 19 12 7 19.5Z',
+  pause: 'M7 5h3v14H7ZM14 5h3v14h-3Z',
   import: 'M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 15v5h15v-5',
   export: 'M12 4v11.5M7.5 11l4.5 4.5 4.5-4.5M4.5 15v5h15v-5',
   trash: 'M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20h10l1-13.5M10 10.5v5.5M14 10.5v5.5',
@@ -50,7 +54,7 @@ interface ButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'aria-
   label: string;
 }
 
-/** A button that is only an icon. For a sign that everybody knows: any other keeps its name in words. */
+/** A button that is only an icon. For a sign that everybody knows: any other keeps its name in words, but for the time on the map, which has to stay discreet. */
 export function IconButton({ icon, label, className = '', ...rest }: ButtonProps) {
   return <button className={`icon-button ${className}`} aria-label={label} title={label} {...rest}><Icon name={icon} /></button>;
 }

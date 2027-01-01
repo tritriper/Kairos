@@ -15,11 +15,13 @@ interface Props {
   isOneDay: boolean;
   firstDay: string;
   isOver?: boolean;
+  /** Alone on the map: there is room for what it is about. */
+  isAlone?: boolean;
   children?: ReactNode;
 }
 
 /** One opportunity in the list. Opens its page. */
-export function Row({ found, entry, isOneDay, firstDay, isOver = false, children }: Props) {
+export function Row({ found, entry, isOneDay, firstDay, isOver = false, isAlone = false, children }: Props) {
   const { search } = useLocation();
   const { opportunity: o, km, slot, otherDays } = found;
   const facts = [
@@ -53,6 +55,7 @@ export function Row({ found, entry, isOneDay, firstDay, isOver = false, children
             {questions.map((question) => <span key={question} className="warn">{question}</span>)}
             {[...new Set(facts)].map((fact) => <span key={fact}>{fact}</span>)}
           </small>
+          {isAlone && o.summary && <span className="about">{o.summary}</span>}
           {warnings.length > 0 && <small className="warn">{warnings.join(', ')}</small>}
         </span>
       </Link>

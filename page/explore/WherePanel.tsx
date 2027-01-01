@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { PlaceName } from '../../shared/place-name.ts';
 import { IconButton } from '../Icon.tsx';
 import { RADIUSES, type Spot } from './address.ts';
@@ -7,7 +7,8 @@ import { loadPlaces } from './places.ts';
 
 interface Props {
   spot: Spot;
-  radius: number;
+  /** Null: it does not matter, as on the map. */
+  radius: number | null;
   onSpot: (spot: Spot) => void;
   onRadius: (radius: number) => void;
 }
@@ -20,6 +21,9 @@ export function WherePanel({ spot, radius, onSpot, onRadius }: Props) {
 
   const load = () => void loadPlaces().then((found) => setSearch(() => found), (error: Error) => setProblem(error.message));
   useEffect(load, []);
+  // Opened to look for a place: one can type at once.
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current!.focus(), []);
   const retry = () => {
     setProblem(null);
     load();
@@ -38,7 +42,7 @@ export function WherePanel({ spot, radius, onSpot, onRadius }: Props) {
       <form className="field" role="search" onSubmit={submit}>
         <label htmlFor="place">Ville, quartier ou île</label>
         <input
-          id="place" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
+          ref={input} id="place" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
           value={text} onChange={(event) => setText(event.target.value)}
         />
       </form>
@@ -63,7 +67,7 @@ export function WherePanel({ spot, radius, onSpot, onRadius }: Props) {
           <button aria-pressed={spot === 'country'} onClick={() => onSpot('country')}>Toute la Nouvelle-Zélande</button>
         </div>
       )}
-      {!isAsked && spot !== 'country' && (
+      {!isAsked && radius !== null && spot !== 'country' && (
         <div className="tabs radius" role="group" aria-label="Rayon">
           <span>Rayon</span>
           {RADIUSES.map((km) => (

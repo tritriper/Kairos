@@ -15,10 +15,10 @@ interface Seen {
   now: string;
 }
 
-/** The same opportunities as the list, best first, and the one opened from its page if it is not among them. */
+/** The same opportunities as the list, best first, and those opened from their page or touched on the tilted map if they are not among them. */
 export function shownOnMap(
   selection: Selection,
-  asked: Idea | undefined,
+  asked: Idea[],
   seen: Seen,
 ): Shown[] {
   return withAsked([
@@ -28,14 +28,15 @@ export function shownOnMap(
 }
 
 /** The favourites, whatever their place, their dates and the interests: what is possible in the range first. */
-export function favouritesOnMap(favourites: Idea[], asked: Idea | undefined, seen: Seen): Shown[] {
+export function favouritesOnMap(favourites: Idea[], asked: Idea[], seen: Seen): Shown[] {
   const shown = favourites.map((idea) => lookAt(idea, seen));
   const byWhen = (['asked', 'later', 'over'] as const).flatMap((when) => shown.filter((one) => one.when === when));
   return withAsked(byWhen, asked, seen);
 }
 
-function withAsked(shown: Shown[], asked: Idea | undefined, seen: Seen): Shown[] {
-  return !asked || shown.some(({ found }) => found.opportunity.id === asked.id) ? shown : [lookAt(asked, seen), ...shown];
+function withAsked(shown: Shown[], asked: Idea[], seen: Seen): Shown[] {
+  const missing = asked.filter(({ id }) => shown.every(({ found }) => found.opportunity.id !== id));
+  return missing.length === 0 ? shown : [...missing.map((idea) => lookAt(idea, seen)), ...shown];
 }
 
 function lookAt(idea: Idea, { center, range, now }: Seen): Shown {

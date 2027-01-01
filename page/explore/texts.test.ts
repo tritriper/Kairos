@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Opportunity } from '../../shared/opportunity.ts';
-import { dayText, distanceText, durationText, endOfOngoing, hoursText, priceText, rangeText, shortWarnings, slotText, warningTexts, whyText } from './texts.ts';
+import { dayText, distanceText, durationText, endOfOngoing, hoursText, monthText, priceText, rangeText, shortRangeText, shortWarnings, slotText, warningTexts, whyText } from './texts.ts';
 
 const DAY = '2030-02-13';
 
@@ -12,6 +12,25 @@ test('a range is told shortly', () => {
   assert.equal(rangeText({ start: now, end: '2030-02-19T23:59' }, now), 'Du mer. 13 au mar. 19 févr.');
   assert.equal(rangeText({ start: '2030-02-27T00:00', end: '2030-03-02T18:30' }, now), 'Du mer. 27 févr. au sam. 2 mars 18 h 30');
   assert.equal(rangeText({ start: '2031-02-13T00:00', end: '2031-02-13T23:59' }, now), 'Jeu. 13 févr. 2031');
+});
+
+test('the button of the dates says the range in a few words', () => {
+  const now = `${DAY}T17:05`;
+  const text = (start: string, end: string) => shortRangeText({ start, end }, now);
+  assert.equal(text(now, `${DAY}T23:59`), 'Aujourd’hui');
+  assert.equal(text(now, `${DAY}T18:00`), 'Aujourd’hui, jusqu’à 18 h');
+  assert.equal(text('2030-02-16T00:00', '2030-02-16T23:59'), 'Sam. 16 févr.');
+  assert.equal(text('2030-02-16T14:00', '2030-02-16T18:00'), 'Sam. 16 févr., 14 h – 18 h');
+  assert.equal(text('2030-02-16T14:00', '2030-02-16T23:59'), 'Sam. 16 févr., dès 14 h');
+  assert.equal(text(now, '2030-02-19T23:59'), '13 – 19 févr.');
+  assert.equal(text('2030-02-27T00:00', '2030-03-01T23:59'), '27 févr. – 1er mars');
+  assert.equal(text('2030-02-15T17:00', '2030-02-17T23:59'), '15 févr. 17 h – 17 févr.');
+  assert.equal(text('2031-02-13T00:00', '2031-02-14T23:59'), '13 – 14 févr. 2031');
+});
+
+test('a month says its year when it is another one', () => {
+  assert.equal(monthText('2030-02-01', DAY), 'Février');
+  assert.equal(monthText('2031-01-01', DAY), 'Janvier 2031');
 });
 
 test('a session says what is known, and only that', () => {

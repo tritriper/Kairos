@@ -1,10 +1,23 @@
 .bar h1 { flex: 1; min-width: 0; }
-.bar h1 button { display: flex; align-items: center; max-width: 100%; min-height: var(--tap); padding: 3px 12px 0 0; font-weight: 800; white-space: nowrap; }
+.bar .search {
+  display: flex; align-items: center; gap: 8px; width: 100%; max-width: 300px; height: var(--tap); padding: 0 12px 0 9px;
+  border: 4px solid transparent; border-width: 4px 0; border-radius: 22px; background: color-mix(in srgb, var(--line) 45%, transparent) padding-box;
+  font-size: 15px; font-weight: 600; white-space: nowrap;
+}
+.bar .search .icon { width: 18px; height: 18px; color: var(--mut); }
+.bar .search span, .bar .search small { padding-top: 3px; }
 .bar h1 span { overflow: hidden; text-overflow: ellipsis; }
-.bar h1 small { margin-left: 8px; color: var(--mut); font-size: 13px; font-weight: 600; }
+.bar h1 small { color: var(--mut); font-size: 13px; font-weight: 600; }
+/* The icons take the room: the name of the place matters most. */
+@media (max-width: 359px) { .bar h1 small { display: none; } }
 /* A small arrow: there is more to choose. */
 .opens::after { content: ''; flex: none; display: inline-block; width: 6px; height: 6px; margin: 0 2px 4px 8px; border: solid; border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
 .opens[aria-expanded='true']::after { margin-bottom: -2px; rotate: 225deg; }
+
+/* What the bar opens, over the page. */
+.drop { position: fixed; inset: 46px 0 0; z-index: 3; }
+.drop .beside { background: #0003; }
+.dropped { position: relative; max-width: 720px; max-height: calc(100% - 60px); margin: 0 auto; overflow-y: auto; background: var(--bg); box-shadow: 0 10px 24px #0000001a; }
 
 /* Choosing the place or the dates. */
 .chooser { display: grid; gap: 6px; padding: 4px 0 6px; border-top: 1px solid var(--line); }
@@ -17,34 +30,71 @@
 .places button { width: 100%; min-height: var(--tap); padding: 3px var(--gutter) 0; text-align: left; }
 .places b { font-size: 15.5px; font-weight: 800; }
 .places small { margin-left: 6px; color: var(--mut); font-size: 13px; }
-.when { display: grid; grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 8px; padding: 0 var(--gutter); font-weight: 600; }
-.when input {
-  min-width: 0; min-height: var(--tap); padding: 3px 8px 0; border: 1px solid var(--mut); border-radius: 7px;
-  background: var(--bg); font-size: 16px; font-weight: 400;
+
+/* The dates: one button, and the calendar it opens over the page. */
+.when { position: relative; border-top: 1px solid var(--line); }
+.dates { display: flex; align-items: center; gap: 9px; width: 100%; height: 50px; padding: 0 var(--gutter); font-size: 16px; font-weight: 600; outline-offset: -3px; }
+.dates span { padding-top: 3px; }
+.dates .icon { width: 20px; height: 20px; }
+.calendar {
+  position: absolute; bottom: 100%; left: 0; width: 100%; max-width: 420px; max-height: calc(100dvh - 160px); overflow-y: auto;
+  padding: 4px var(--gutter) 2px; border-top: 1px solid var(--line); background: var(--bg); box-shadow: 0 -10px 24px #0000001a;
 }
+.when .beside { position: fixed; inset: 0; }
+.drop .beside { position: absolute; inset: 0; }
+/* On the tilted map, a line to slide instead, at the same place and height. */
+.slider { display: flex; height: 50px; }
+.slider .icon-button { height: 50px; color: var(--acc); }
+.slider .icon { width: 19px; height: 19px; fill: currentColor; }
+.slider svg[role] { flex: 1; min-width: 0; touch-action: none; user-select: none; cursor: grab; outline-offset: -3px; }
+/* A touch is no keyboard. */
+.slider [role]:focus:not(:focus-visible) { outline: none; }
+.slider text { fill: var(--mut); font-size: 11px; text-anchor: middle; }
+.slider .number { font-size: 15px; }
+.slider .in text { fill: var(--ink); }
+.slider .in .number { font-weight: 600; }
+.slider [role] path { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.slider [role] .period { stroke: var(--acc); stroke-width: 3; }
+.slider circle { fill: var(--acc); }
+.month .before { rotate: 180deg; }
+.month { display: flex; align-items: center; justify-content: space-between; }
+.month b { padding-top: 3px; font-weight: 800; }
+.month .icon { width: 18px; height: 18px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.days i { height: 20px; color: var(--mut); font-size: 12px; font-style: normal; text-align: center; }
+.days button { position: relative; height: 42px; outline-offset: -3px; }
+.days b { position: relative; display: grid; place-items: center; width: 36px; height: 36px; margin: auto; padding-top: 3px; border-radius: 50%; font-weight: 600; line-height: 1; }
+.days button:disabled b { font-weight: 400; }
+/* The band from the first day to the last one, under round ends. */
+.days .in::before { content: ''; position: absolute; inset: 3px 0; background: color-mix(in srgb, var(--acc) 13%, transparent); }
+.days .first::before { left: calc(50% - 18px); border-radius: 18px 0 0 18px; }
+.days .last::before { right: calc(50% - 18px); border-radius: 0 18px 18px 0; }
+.days .first.last::before { border-radius: 18px; }
+.days .first b, .days .last b { background: var(--acc); color: var(--bg); }
+.days .today:not(.first, .last) b { box-shadow: inset 0 0 0 1px var(--mut); }
+.hours { display: flex; gap: 16px; padding-top: 4px; }
+.hours label { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.hours input { flex: 1; min-width: 0; min-height: var(--tap); padding: 3px 8px 0; border: 1px solid var(--mut); border-radius: 7px; background: var(--bg); font-size: 16px; font-weight: 400; }
+.calendar p { display: flex; align-items: center; justify-content: space-between; color: var(--mut); font-size: 13px; }
+.calendar p.warn { color: var(--warn); }
 
 /* Tabs: the magenta line says « here ». */
 .tabs { display: flex; gap: clamp(12px, 4.5vw, 24px); padding: 0 var(--gutter); }
 .tabs button { min-height: var(--tap); padding-top: 3px; color: var(--mut); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tabs .icon { width: 19px; height: 19px; vertical-align: -4px; }
 .tabs [aria-pressed='true'] { color: var(--ink); font-weight: 800; box-shadow: inset 0 -2px var(--acc); }
-/* Five of them, down to 320 px wide. */
-.explorer nav.tabs { gap: clamp(6px, 11.5vw - 31px, 24px); overflow-x: auto; scrollbar-width: none; }
-.explorer nav.tabs button { font-size: clamp(13px, 3.9vw, 14px); }
-.explorer nav .opens::after { margin-left: 5px; }
 .heading .tabs, .interests .tabs { gap: 14px; }
 
-/* The summary is also the row of switches: one number per type. */
-.summary-row { display: flex; border-top: 1px solid var(--line); }
-.types {
-  flex: 1; display: flex; gap: 18px; overflow-x: auto; padding: 6px var(--gutter) 8px; scrollbar-width: none;
-  mask: linear-gradient(90deg, #000 calc(100% - 24px), #0000);
-}
-.types button { flex: none; min-height: var(--tap); text-align: left; color: var(--mut); font-size: 12.5px; font-weight: 600; line-height: 1.1; }
-.types b { display: block; color: var(--ink); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; padding-top: 4px; }
-.types [aria-pressed='false'], .types [aria-pressed='false'] b { color: var(--mut); text-decoration: line-through; font-weight: 400; }
-
-.open-interests { flex: none; padding: 6px var(--gutter) 8px 10px; font-size: 12.5px; font-weight: 600; line-height: 1.1; }
+/* Another filter, over the types: the favourites alone. */
+.only { display: flex; align-items: center; gap: 7px; width: 100%; min-height: var(--tap); padding: 3px var(--gutter) 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.only .icon { width: 19px; height: 19px; margin: -3px -1px 0; }
+.only[aria-pressed='true'] .icon { fill: var(--acc); color: var(--acc); }
+/* The legend is also the row of switches. */
+.types { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 2px var(--gutter); border-bottom: 1px solid var(--line); }
+.types button, .types li { display: flex; align-items: center; gap: 7px; min-height: var(--tap); padding-top: 3px; font-weight: 600; }
+.types .type-icon { width: 17px; height: 17px; margin-top: -3px; }
+.types [aria-pressed='false'] { color: var(--mut); text-decoration: line-through; font-weight: 400; }
+.types [aria-pressed='false'] .type-icon { opacity: 0.4; }
 .radar-icon { display: block; margin: 0 auto 1px; }
 
 .heading { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); border-top: 1px solid var(--line); }
@@ -109,8 +159,8 @@
 .step[aria-pressed='true'] span { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 800; }
 /* It has no level of its own: the one of its family, in outline. */
 .step.follows[aria-pressed='true'] span { background: var(--web); border-color: var(--mut); color: var(--ink); }
-/* Above the bar of the four views. */
-.branch { scroll-margin-bottom: 64px; }
+/* Above the dates and the views. */
+.branch { scroll-margin-bottom: 112px; }
 .detail-steps { padding-left: calc(var(--gutter) + 14px); }
 .detail-steps > span { padding-top: 3px; line-height: 1.15; }
 .interests .link { white-space: normal; text-align: left; text-decoration: underline; }
@@ -120,7 +170,6 @@
 .facts .mark { color: var(--ink); }
 .mark .icon { width: 15px; height: 15px; margin-right: 3px; vertical-align: -2px; stroke-width: 2.2; }
 .mark .icon-star { fill: currentColor; }
-.types .type-icon { margin-left: 4px; }
 
 /* Asked by a source, small and always in the same place. */
 .credit { padding: 0 var(--gutter); border-top: 1px solid var(--line); font-size: 12.5px; }
@@ -169,6 +218,6 @@
 .export summary { min-height: var(--tap); padding-top: 12px; color: var(--mut); font-weight: 600; cursor: pointer; }
 .export p { padding-bottom: 10px; font-size: 14px; line-height: 1.4; }
 
-/* The four views: the name stays under the icon, *Horizon* and *Relief* are not known signs. */
+/* The views: the name stays under the icon, *Horizon* is not a known sign. */
 .explorer .displays button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 5px 0 3px; line-height: 1.2; }
 .explorer .displays .icon { width: 22px; height: 22px; }

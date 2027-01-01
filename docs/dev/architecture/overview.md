@@ -58,11 +58,13 @@ only draw.
 |--------------------|-----------------------------------------------------------------------------------------|
 | `../data.tsx`      | what the screens need: opportunities, place names, map; from the phone, then the server |
 | `address.ts`       | the place, the range, the order, the view and the open panel, in the address of the page |
-| `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
+| `moment.ts`        | turns « aujourd'hui » or two dates into a range of New Zealand time                     |
+| `Drop.tsx`         | what the bar opens over the page: the search of a place, the interests and the legend   |
+| `WhenBar.tsx`      | the button of the dates; `Calendar.tsx` is what it opens, `month.ts` the days of a month |
 | `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
 | `ideas.ts`         | puts together the sheets of one event; `duplicates.ts` says which ones are the same     |
 | `museums.ts`       | says which sheets are one museum, by name and position                                  |
-| `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
+| `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points; the map asks for any distance |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
 | `holidays.ts`      | the public holidays of a range, and of the region of a place; a year at a time          |
@@ -88,32 +90,33 @@ The map is in `page/map/`, on the same `Selection`:
 | Where in `page/map/` | Does                                                                                    |
 |----------------------|-----------------------------------------------------------------------------------------|
 | `drawing.ts`         | the only file that runs MapLibre: draws a scene, says what was touched                  |
+| `folded.ts`          | the folded model of the country as a layer of the map, seen from afar                   |
 | `style.ts`           | the colours, the widths and the names of the map, from the ground to the labels         |
 | `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
-| `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched                    |
+| `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx`: what was touched; `Credits.tsx`: thanks  |
 | `shown.ts`           | what is on the map: the selection or the favourites, and when each one is possible      |
-| `map-store.ts`       | what is chosen and where one looks, for the map and *Relief*, also after an item's page |
+| `map-store.ts`       | what is chosen, where one looks, if the map is tilted, and the days being slid          |
+| `time-layer.ts`      | tilted, what has a date over its place, on a canvas drawn with each frame of the map    |
+| `timed.ts`           | when each thing stands between the ground and the top                                   |
+| `rise.ts`            | where a place and a height are on the screen                                            |
 | `groups.ts`          | points that would overlap become one                                                    |
-| `labels.ts`          | where names find room, for *Horizon* and *Relief*; MapLibre does it for the map         |
+| `labels.ts`          | where names find room, for what `brush.ts` draws; MapLibre does it for the map          |
 | `near.ts`, `track.ts`| a name for any point; the lines of the walks                                            |
 
-The space-time views, *Horizon* and *Relief*, are in `page/spacetime/`, on the same `Selection` and the same address. They
-share the sheet of the map, and what is chosen:
+The period of the address is the height of the tilted map. `WhenBar.tsx` shows it as a button and a calendar, or as `Slider.tsx` when the
+map is tilted. While a finger pulls, only `slidStore` changes: the canvas follows it without the page. The address has it when the finger lifts.
+
+*Horizon* is in `page/spacetime/`, on the same `Selection` and the same address. It shares the sheet of the map, and what is chosen:
 
 | Where in `page/spacetime/` | Does                                                                                 |
 |----------------------------|--------------------------------------------------------------------------------------|
 | `days.ts`                  | which days each thing happens, and another first day for the same range              |
-| `SpaceTime.tsx`            | turns the selection into a scene; `Strip.tsx` is the row of days to slide            |
-| `stage.ts`                 | the two canvases, the fingers (`gestures.ts`) and what they change                   |
+| `use-happenings.ts`        | the same for the whole selection and the days around, for the tilted map too         |
+| `Horizon.tsx`              | turns the selection into a scene                                                     |
+| `stage.ts`                 | the canvas, the fingers (`gestures.ts`) and what they change                         |
 | `horizon.ts`, `depth.ts`   | days side by side, distance towards the back; latitude without a place               |
-| `relief.ts`, `model.ts`    | what goes over the model of the country, and where a position falls on the screen    |
-| `terrain.ts`               | the only file that knows three.js, loaded when *Relief* opens                        |
 | `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
-
-*Relief* and the map share a `Viewpoint`: the middle of the screen and a zoom of the web maps. Each one writes it only when
-someone moves it, so a view that could not follow all the way gives it back untouched. While nobody has moved, there is none:
-each view shows the whole area its own way. The favourites, spread over the country, always give one: *Relief* does not know
-them. `model.ts` converts it to the scale of the model.
+| `terrain.ts`, `model.ts`   | the folded model in three.js, for `folded.ts`; where its positions are on a web map  |
 
 ## Without network
 
@@ -164,7 +167,9 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [What stays where it is, from several sources](../../adr/0020-fixed-things/) ·
 [Map](../../adr/0016-map/) ·
 [Streets on the map](../../adr/0022-streets/) ·
+[Folded model on the map](../../adr/0024-folded-model-on-the-map/) ·
 [Interests by families](../../adr/0023-interest-families/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
 [Space-time views](../../adr/0018-space-time/) ·
+[Time over the map](../../adr/0025-time-over-the-map/) ·
 [Network volume and backups](../../adr/0019-network-volume-and-backups/)
