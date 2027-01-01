@@ -160,7 +160,7 @@ export function Explorer() {
         {(spot !== 'here' || !isToday) && (
           <IconButton
             icon="locate" label="Ici, aujourd’hui"
-            onClick={() => goTo('here', { moment: 'aujourd-hui' })}
+            onClick={() => goTo('here', { moment: 'aujourd-hui' }, { replace: view.panel !== null })}
           />
         )}
         <Link className="icon-button" to={{ pathname: '/carnet', search }} aria-label="Carnet" title="Carnet"><Icon name="notebook" /></Link>
