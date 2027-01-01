@@ -30,7 +30,7 @@ test('the whole model fades, and is built again only when it starts or ends', ()
   assert.ok(materials.every(({ version, transparent }, index) => version > fading[index]! && !transparent));
 });
 
-test('another projection moves the model and keeps its heights', () => {
+test('another projection moves the whole model', () => {
   const country = new Country(MODEL, ([x, y, z]) => [x + 100, y, z]);
   country.scene.traverse((one) => {
     if (!(one instanceof Mesh)) return;
