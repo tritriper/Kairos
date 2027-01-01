@@ -6,6 +6,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
 ### Added
 
 - *Voir le temps*, on *Carte*: the map tilts, and what has a date rises over its place, the later the higher. The dates become a line to slide: the days pass under the period, which stays in place. Pull one of its ends to change its length, or let the time play.
@@ -27,6 +29,10 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 - *Relief*, now part of *Carte*, and the row of days under *Horizon*. Addresses kept with it open *Carte*.
 - The buttons *Aujourd'hui*, *Demain*, *Week-end* and *7 jours*, replaced by the calendar. Addresses kept with them still work.
+
+### Fixed
+
+- *Carte* no longer stops with an error when the phone took its drawing back, for instance after a sleep.
 
 ## [0.4.0] - 2026-12-30
 
@@ -141,7 +147,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.4.0...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.5.0...dev
+[0.5.0]: https://github.com/tritriper/Kairos/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/tritriper/Kairos/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tritriper/Kairos/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/tritriper/Kairos/compare/v0.2.0...v0.2.1

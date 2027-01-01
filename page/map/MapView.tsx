@@ -217,7 +217,7 @@ export function MapView({ all, selection, view, center, now, range, interests, l
             chosen={chosen} shown={shown} center={center} now={now} range={range} places={places} onSpot={onSpot}
             onClose={() => {
               choose({});
-              drawing.current!.focus();
+              drawing.current?.focus();
             }}
           />
         </div>

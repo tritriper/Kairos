@@ -153,8 +153,6 @@ export class Drawing {
   /** The viewpoint asked, and how far the map could follow it. */
   #opened: { asked: Viewpoint; got: Camera } | null = null;
   #touch: ReturnType<typeof setTimeout> | undefined;
-  /** The style has its sources: they can be filled. */
-  #isStyled = false;
   #isGone = false;
 
   /** Throws when the browser cannot draw a map. */
@@ -231,6 +229,14 @@ export class Drawing {
   set viewpoint(asked: Viewpoint) {
     this.#map.jumpTo({ ...asked, center: toLngLat(asked.center) });
     this.#opened = { asked, got: this.#camera };
+  }
+
+  /**
+   * The style has its sources: they can be filled. Asked each time: a phone that sleeps may take the drawing back,
+   * and the style goes with it until the library loads it again.
+   */
+  get #isStyled(): boolean {
+    return this.#map.getSource('room') !== undefined;
   }
 
   get #camera(): Camera {
@@ -377,7 +383,6 @@ export class Drawing {
   }
 
   readonly #setStyle = async (): Promise<void> => {
-    this.#isStyled = false;
     await fontReady;
     if (this.#isGone) return;
     this.#time.repaint();
@@ -389,7 +394,6 @@ export class Drawing {
 
   /** A new style starts empty. */
   #fillStyle(): void {
-    this.#isStyled = true;
     this.#addRoom();
     this.#addFolded();
     this.#map.addLayer(this.#time);
