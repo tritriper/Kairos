@@ -30,6 +30,10 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *Relief*, now part of *Carte*, and the row of days under *Horizon*. Addresses kept with it open *Carte*.
 - The buttons *Aujourd'hui*, *Demain*, *Week-end* and *7 jours*, replaced by the calendar. Addresses kept with them still work.
 
+### Fixed
+
+- *Carte* no longer stops with an error when the phone took its drawing back, for instance after a sleep.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added
