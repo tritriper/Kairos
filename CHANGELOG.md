@@ -14,6 +14,7 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 ### Changed
 
 - *Carte* takes almost the whole screen. The numbers by type leave their row: the signs and their colours are explained with the interests, in one panel over the page.
+- The date of the data leaves *Carte*: it is in the settings. Who the map comes from is written at first, then behind a small « i ».
 - The place is now a search. *Carte* goes there, and always shows the whole country; *Horizon* and *Liste* still keep to a distance.
 - What is touched on the map is easier to read, with a few words about it. Alone, a point has the sign and the colour of its type.
 - *Carte* opens first, then *Horizon* and *Liste*. Touching a day in *Horizon* opens it on *Carte*.

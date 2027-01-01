@@ -59,6 +59,8 @@ zoomes. Elle suit le mode clair ou sombre du téléphone.
   intérêts. Un signe pâle n'est pas possible au moment choisi. Touche-la encore, ou choisis un autre lieu, pour revenir.
 - **Deux doigts** la zooment et la tournent. Côte à côte, vers le haut, ils l'inclinent. À la souris, c'est le bouton droit.
 - **Le cadre**, en bas à droite, revient sur le lieu choisi, ou sur tous tes favoris.
+- **Le petit i**, en bas à gauche, dit d'où viennent la carte et les tracés. C'est écrit à l'ouverture, puis ça s'efface. La date des
+  données est dans les Réglages.
 - Depuis une fiche, **la carte pliée** ouvre la carte dessus.
 
 **Sans réseau**, les rues marchent si tu les as gardées : Réglages, **Garder les rues**, environ 320 Mo pour tout le pays, en Wi-Fi de

@@ -6,6 +6,7 @@ const PATHS = {
   next: 'm9 5.5 6.5 6.5L9 18.5',
   close: 'M6 6l12 12M18 6 6 18',
   search: 'M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13ZM15.2 15.2 20.5 20.5',
+  info: 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17ZM12 11v5.5M12 7.6v.2',
   locate: 'M12 5.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13ZM12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M12 11.9v.2',
   // Not a bookmark: on the page of one opportunity, it would look like « keep this one ».
   notebook: 'M6.5 3.5H19v17H6.5ZM4 8h5M4 12h5M4 16h5M12.5 8.5h3.5M12.5 12h3.5',

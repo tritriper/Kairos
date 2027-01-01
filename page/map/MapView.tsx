@@ -8,7 +8,6 @@ import type { Tile, Track } from '../../shared/map.ts';
 import { kept } from '../data.tsx';
 import { IconButton } from '../Icon.tsx';
 import type { Spot, View } from '../explore/address.ts';
-import { Credit } from '../explore/Credit.tsx';
 import { dayOf, type Range } from '../explore/days.ts';
 import type { InterestKey } from '../explore/families.ts';
 import type { Idea } from '../explore/ideas.ts';
@@ -16,10 +15,10 @@ import type { Interests } from '../explore/interests.ts';
 import { favouritesOf } from '../explore/notebook.ts';
 import { notebookStore } from '../explore/notebook-store.ts';
 import { lookUp, type Area, type Point, type Selection } from '../explore/select.ts';
-import { instantText } from '../offline/texts.ts';
 import { useIsMaintainer } from '../person.ts';
 import { daysAround, happenings } from '../spacetime/days.ts';
 import { useHappenings } from '../spacetime/use-happenings.ts';
+import { Credits } from './Credits.tsx';
 import { Drawing, type Scene } from './drawing.ts';
 import { areaKey, askedStore, choose, chosenStore, enterArea, lastView, NOTHING, slidStore, takeAsked, tiltedStore } from './map-store.ts';
 import { Sheet } from './Sheet.tsx';
@@ -72,7 +71,6 @@ export function MapView({ all, selection, view, center, now, range, interests, l
   const places = kept.places.use().items ?? NO_PLACES;
   const runsSources = useIsMaintainer();
   const tiles = kept.tiles.use();
-  const { checkedAt } = kept.opportunities.use();
   const model = kept.model.use().items?.[0] ?? null;
   const tracks = kept.tracks.use().items ?? NO_TRACKS;
   const { saved, isReachable } = streetsStore.use();
@@ -209,12 +207,7 @@ export function MapView({ all, selection, view, center, now, range, interests, l
         {note}
         <div className="over" ref={over}>
           <div className="map-actions">
-            <div className="sources-of">
-              {checkedAt && <><Link to={settings}>Données du {instantText(checkedAt, now)}</Link><br /></>}
-              {streets && <><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>, </>}
-              relief LINZ, tracés DOC
-              <Credit ideas={all} />
-            </div>
+            <Credits hasStreets={streets !== null} ideas={all} />
             <IconButton icon="star" label="Mes favoris" className="boxed" aria-pressed={onlyFavourites} onClick={() => onOnlyFavourites(!onlyFavourites)} />
             {isAway && <IconButton icon="recenter" label="Recentrer" className="boxed" onClick={() => drawing.current!.goHome({ isSmooth: true })} />}
             {canDraw && <button className="tilts" onClick={() => drawing.current!.tilt(!isTilted)}>{isTilted ? 'À plat' : 'Voir le temps'}</button>}
