@@ -59,7 +59,7 @@ const WHOLE_COUNTRY_ZOOM = 5;
 export const foldedHeight = (zoom: number) => Math.min(1, 2 ** (WHOLE_COUNTRY_ZOOM - zoom));
 
 /** Under these names, `drawing.ts` puts what Kairos draws itself. */
-export const SOURCES = ['radius', 'tracks', 'room', 'names', 'towns'] as const;
+export const SOURCES = ['tracks', 'room', 'names', 'towns'] as const;
 
 const kind = (...kinds: string[]): Expression => ['in', ['get', 'kind'], ['literal', kinds]];
 const detail = (...kinds: string[]): Expression => ['in', ['coalesce', ['get', 'kind_detail'], ''], ['literal', kinds]];
@@ -238,7 +238,6 @@ export function mapStyle({ isDark, streets }: Look): StyleSpecification {
         },
       },
       ...(streets ? streetsOver : []),
-      { id: 'radius', type: 'line', source: 'radius', paint: { 'line-color': colour('ink'), 'line-width': 1.4, 'line-dasharray': [4, 4] } },
       {
         id: 'tracks', type: 'line', source: 'tracks', minzoom: 8, filter: ['!', ['get', 'isChosen']], layout: { 'line-join': 'round' },
         paint: { 'line-color': colour('ink'), 'line-width': 1.8, 'line-opacity': 0.75 },

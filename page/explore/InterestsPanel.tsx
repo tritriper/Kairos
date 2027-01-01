@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import type { OpportunityType } from '../../shared/vocabulary.ts';
 import { Icon } from '../Icon.tsx';
+import { TypeIcon } from '../spacetime/TypeIcon.tsx';
 import { detailsOf, FAMILY_KEYS, familyOf, LABELS, type Family, type InterestKey } from './families.ts';
 import { follow, isApart, isOn, levelOf, setLevel, toggle, type Interests } from './interests.ts';
 import { Radar } from './Radar.tsx';
+import { typeText } from './texts.ts';
 
 const MODES = { radar: 'Araignée', steps: 'Crans' } as const;
 const HINTS: Record<keyof typeof MODES, string> = {
-  radar: 'Glisse dans un secteur. Au centre : coupé. Touche un nom pour ses détails.',
+  radar: 'Glisse un point, touche un nom pour ses détails.',
   steps: 'Touche un cran, ou un nom pour ses détails.',
 };
 
@@ -16,10 +19,13 @@ interface Props {
   /** Everything shows, whatever is set here. */
   everything: boolean;
   onEverything: (everything: boolean) => void;
+  /** Those there are around here in this range, on or off. */
+  types: OpportunityType[];
+  onType: (type: OpportunityType) => void;
 }
 
-/** What each interest is worth. The list below follows at once. */
-export function InterestsPanel({ interests, onChange, everything, onEverything }: Props) {
+/** What the signs mean, and what each interest is worth. The page below follows at once. */
+export function InterestsPanel({ interests, onChange, everything, onEverything, types, onType }: Props) {
   const [mode, setMode] = useState<keyof typeof MODES>('radar');
   const [open, setOpen] = useState<Family | null>(null);
   const touch = (family: Family) => setOpen(open === family ? null : family);
@@ -28,6 +34,13 @@ export function InterestsPanel({ interests, onChange, everything, onEverything }
   );
   return (
     <section className={`interests ${everything ? 'asleep' : ''}`} aria-label="Mes intérêts">
+      <div className="types" role="group" aria-label="Types">
+        {types.map((type) => (
+          <button key={type} aria-pressed={everything || isOn(interests, type)} onClick={() => onType(type)}>
+            <TypeIcon type={type} />{typeText(type, 2)}
+          </button>
+        ))}
+      </div>
       <div className="tabs">
         {Object.entries(MODES).map(([key, label]) => (
           <button key={key} aria-pressed={mode === key} onClick={() => setMode(key as keyof typeof MODES)}>{label}</button>

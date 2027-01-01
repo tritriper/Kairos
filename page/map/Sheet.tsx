@@ -48,14 +48,15 @@ export function Sheet({ chosen: { ids, point }, shown, center, now, range, place
   const wanted = new Set(ids);
   const here = shown.filter(({ found }) => wanted.has(found.opportunity.id));
   if (here.length === 0) return null;
+  const isAlone = here.length === 1;
   const isOneDay = dayOf(range.start) === dayOf(range.end);
   // What is over keeps its own date; what comes later is seen from today.
   const firstDay = ({ found, when }: Shown) =>
     dayOf(when === 'over' ? found.slot!.start : when === 'later' ? now : range.start);
   return (
     // Another point starts at its best idea, not where the previous one was scrolled to.
-    <section key={ids.join()} className="sheet" aria-label="Au point touché">
-      <div className="heading"><h2>{here.length} idée{here.length > 1 && 's'} ici</h2>{close}</div>
+    <section key={ids.join()} className={isAlone ? 'sheet alone' : 'sheet'} aria-label="Au point touché">
+      {isAlone ? close : <div className="heading"><h2>{here.length} idées ici</h2>{close}</div>}
       {(Object.keys(TITLES) as Shown['when'][]).map((when) => {
         const rows = here.filter((one) => one.when === when);
         if (rows.length === 0) return null;
@@ -71,6 +72,7 @@ export function Sheet({ chosen: { ids, point }, shown, center, now, range, place
                   isOneDay={isOneDay && when === 'asked'}
                   firstDay={firstDay(one)}
                   isOver={when === 'over'}
+                  isAlone={isAlone}
                 />
               ))}
             </ol>

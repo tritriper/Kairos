@@ -1,6 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useLocation } from 'react-router';
 import type { PlaceName } from '../../shared/place-name.ts';
@@ -8,6 +8,7 @@ import type { Tile, Track } from '../../shared/map.ts';
 import { kept } from '../data.tsx';
 import { IconButton } from '../Icon.tsx';
 import type { Spot, View } from '../explore/address.ts';
+import { Credit } from '../explore/Credit.tsx';
 import { dayOf, type Range } from '../explore/days.ts';
 import type { InterestKey } from '../explore/families.ts';
 import type { Idea } from '../explore/ideas.ts';
@@ -53,6 +54,8 @@ interface Props {
   range: Range;
   interests: Interests;
   liked: Set<InterestKey>;
+  /** About the days, over the top of the map. */
+  note: ReactNode;
   onSpot: (spot: Spot) => void;
   onOnlyFavourites: (isOn: boolean) => void;
 }
@@ -61,7 +64,7 @@ interface Props {
  * The same opportunities as the list, on the streets and the relief of the country. Tilted, what has a date rises to its time.
  * Touching a point lists what is there.
  */
-export function MapView({ all, selection, view, center, now, range, interests, liked, onSpot, onOnlyFavourites }: Props) {
+export function MapView({ all, selection, view, center, now, range, interests, liked, note, onSpot, onOnlyFavourites }: Props) {
   const { radius, onlyFavourites, moment } = view;
   const isTilted = tiltedStore.use();
   const chosen = chosenStore.use();
@@ -110,7 +113,7 @@ export function MapView({ all, selection, view, center, now, range, interests, l
   }), [center, chosen, favourites, isOnline, isReachable, isSaved, model, places, radius, shown, streets, tiles.items, tracks]);
 
   const today = dayOf(now);
-  const area = useMemo((): Area => center && { ...center, radius }, [center, radius]);
+  const area = useMemo((): Area => center && { ...center, radius: Infinity }, [center]);
   const ofSelection = useHappenings({ all, selection, area, range, today, interests, liked, isOn: isTilted && !favourites }).events;
   const time = useMemo(() => {
     if (!isTilted) return null;
@@ -131,8 +134,8 @@ export function MapView({ all, selection, view, center, now, range, interests, l
         flushSync(() => choose({ ids, at }));
         if (isKey) over.current!.querySelector<HTMLElement>('.sheet button')?.focus();
       },
-      // A second touch beside the points closes what the first one opened.
-      onPoint: (point) => choose(over.current!.querySelector('.sheet') ? {} : { point }),
+      // A second touch beside the points closes what the first one opened. Tilted, one aims at the time, not at the far ground behind it.
+      onPoint: (point) => choose(tiltedStore.get() || over.current!.querySelector('.sheet') ? {} : { point }),
       onMove: setIsAway,
       onTilt: tiltedStore.set,
     });
@@ -202,13 +205,15 @@ export function MapView({ all, selection, view, center, now, range, interests, l
       )}
       <section className="map" aria-label="Carte">
         <div className="canvas" ref={box} />
+        {note}
         <div className="over" ref={over}>
           <div className="map-actions">
-            <small>
+            <div className="sources-of">
               {checkedAt && <><Link to={settings}>Données du {instantText(checkedAt, now)}</Link><br /></>}
               {streets && <><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>, </>}
               relief LINZ, tracés DOC
-            </small>
+              <Credit ideas={all} />
+            </div>
             <IconButton icon="star" label="Mes favoris" className="boxed" aria-pressed={onlyFavourites} onClick={() => onOnlyFavourites(!onlyFavourites)} />
             {isAway && <IconButton icon="recenter" label="Recentrer" className="boxed" onClick={() => drawing.current!.goHome({ isSmooth: true })} />}
             {canDraw && <button className="tilts" onClick={() => drawing.current!.tilt(!isTilted)}>{isTilted ? 'À plat' : 'Voir le temps'}</button>}

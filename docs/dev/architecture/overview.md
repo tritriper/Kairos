@@ -59,11 +59,12 @@ only draw.
 | `../data.tsx`      | what the screens need: opportunities, place names, map; from the phone, then the server |
 | `address.ts`       | the place, the range, the order, the view and the open panel, in the address of the page |
 | `moment.ts`        | turns « aujourd'hui » or two dates into a range of New Zealand time                     |
+| `Drop.tsx`         | what the bar opens over the page: the search of a place, the interests and the legend   |
 | `WhenBar.tsx`      | the button of the dates; `Calendar.tsx` is what it opens, `month.ts` the days of a month |
 | `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
 | `ideas.ts`         | puts together the sheets of one event; `duplicates.ts` says which ones are the same     |
 | `museums.ts`       | says which sheets are one museum, by name and position                                  |
-| `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points                 |
+| `select.ts`        | keeps what is near, possible and wanted, then ranks it by adding points; the map asks for any distance |
 | `sun.ts`           | sunrise and sunset, for the walks                                                       |
 | `opening-hours.ts` | the common part of OpenStreetMap `opening_hours`; anything else is shown « à vérifier » |
 | `holidays.ts`      | the public holidays of a range, and of the region of a place; a year at a time          |

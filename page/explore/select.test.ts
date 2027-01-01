@@ -127,6 +127,12 @@ test('only what is within the radius, or the whole country without one', () => {
   assert.equal(everywhere.always[0]!.km, null);
 });
 
+test('the map leaves nothing out, and still knows how far', () => {
+  const far = opportunity('far', { type: 'nature', place: { ...PLACE, lat: -39.2 } });
+  const [found] = select([far], { ...usual, area: { ...AREA, radius: Infinity } }).always;
+  assert.ok(found!.km! > AREA.radius && Number.isFinite(found!.points));
+});
+
 test('the distance is right', () => {
   assert.ok(Math.abs(distance({ lat: -41.2865, lon: 174.7762 }, { lat: -36.8485, lon: 174.7633 }) - 493.5) < 2);
 });

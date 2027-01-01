@@ -1,4 +1,4 @@
-import type { Feature, LineString, MultiLineString, Point as GeoPoint } from 'geojson';
+import type { Feature, MultiLineString, Point as GeoPoint } from 'geojson';
 import {
   addProtocol, LngLat, LngLatBounds, Map as Canvas, Marker, MercatorCoordinate, setWorkerUrl, type GeoJSONSource,
 } from 'maplibre-gl';
@@ -6,8 +6,10 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { PMTiles, Protocol } from 'pmtiles';
 import type { Model, Tile, Track } from '../../shared/map.ts';
 import type { PlaceName } from '../../shared/place-name.ts';
+import type { OpportunityType } from '../../shared/vocabulary.ts';
 import { idsOf, type Idea } from '../explore/ideas.ts';
 import type { Point } from '../explore/select.ts';
+import { LOOKS, outline } from '../spacetime/look.ts';
 import type { Folded } from './folded.ts';
 import { groupClose, type Group } from './groups.ts';
 import type { Viewpoint } from './map-store.ts';
@@ -69,7 +71,7 @@ export interface Pin {
 export interface Scene {
   /** Best first. */
   pins: Pin[];
-  /** The place around which to look, and how far. Null: the whole country. */
+  /** The place to open on, and how far around. Null: the whole country. */
   area: (Point & { radius: number }) | null;
   /** What to show first instead of the area. Null: the area. */
   spread: Point[] | null;
@@ -305,7 +307,7 @@ export class Drawing {
     } else if (scene.areStreetsMissing !== old.areStreetsMissing) this.#showWhatIsMissing();
     if (scene.places !== old?.places) this.#fillTowns();
     if (scene.pins !== old?.pins || scene.tracks !== old.tracks || scene.chosen !== old.chosen) this.#fillTracks();
-    if (scene.area !== old?.area || scene.spread !== old?.spread || scene.chosen !== old?.chosen) this.#drawArea();
+    if (scene.area !== old?.area || scene.chosen !== old?.chosen) this.#drawArea();
     this.#drawMarks();
   }
 
@@ -416,7 +418,7 @@ export class Drawing {
   #addFolded(): void {
     if (!this.#folded) return;
     this.#folded.paint(this.#scheme.matches);
-    this.#map.addLayer(this.#folded, 'radius');
+    this.#map.addLayer(this.#folded, 'tracks');
   }
 
   #addRoom(): void {
@@ -452,10 +454,9 @@ export class Drawing {
   }
 
   #drawArea(): void {
-    const { area, spread, chosen } = this.#scene!;
+    const { area, chosen } = this.#scene!;
     for (const mark of this.#areaMarks) mark.remove();
     this.#areaMarks = [];
-    this.#fill('radius', area && !spread ? [circle(area, area.radius)] : []);
     if (area) this.#areaMarks.push(this.#put(toLngLat(area), span('center')));
     if (chosen.point) this.#areaMarks.push(this.#put(toLngLat(chosen.point), span('point')));
   }
@@ -476,6 +477,7 @@ export class Drawing {
       const isChosen = ids.some((id) => chosen.ids.has(id));
       const pin = span(['pin', group.items.some((one) => one.isDated) && 'dated', count > 1 && 'many', group.items.every((one) => one.isLater) && 'later', isChosen && 'chosen']);
       if (count > 1) pin.textContent = String(count);
+      else pin.append(sign(group.items[0]!.opportunity.type));
       const { name: best, place } = group.items[0]!.opportunity;
       const at = toLngLat(place);
       this.#marks.push(this.#put(at, this.#button(pin, count === 1 ? best : `${count} idées, dont ${best}`, ids), isChosen ? 2 : 1));
@@ -551,6 +553,18 @@ function span(names: string | (string | false)[]): HTMLElement {
   return one;
 }
 
+/** The sign of a type, as in the legend. */
+function sign(type: OpportunityType): SVGElement {
+  const { shape, color } = LOOKS[type];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('class', color);
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', outline(shape, 10, 10, 6));
+  svg.append(path);
+  return svg;
+}
+
 const dot = ({ lng, lat }: LngLat, properties: Record<string, unknown>): Feature<GeoPoint> =>
   ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: [lng, lat] } });
 /** `size` in pixels. */
@@ -564,15 +578,4 @@ function around(point: Point, km: number): LngLatBounds {
   const north = km / KM_PER_DEGREE;
   const east = north / Math.cos((lat * Math.PI) / 180);
   return new LngLatBounds([lng - east, lat - north], [lng + east, lat + north]);
-}
-
-function circle(center: Point, km: number): Feature<LineString> {
-  const { lng, lat } = toLngLat(center);
-  const north = km / KM_PER_DEGREE;
-  const east = north / Math.cos((lat * Math.PI) / 180);
-  const coordinates = Array.from({ length: 129 }, (_, index) => {
-    const angle = (index / 128) * 2 * Math.PI;
-    return [lng + east * Math.cos(angle), lat + north * Math.sin(angle)];
-  });
-  return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates } };
 }
