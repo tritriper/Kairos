@@ -12,7 +12,12 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ### Changed
 
+- The dates are one button at the bottom of every view. It opens a calendar: touch the first day, then the last one. Hours are still there, under it.
 - *Carte* shows the folded model of the country from afar, and the streets when you come closer. Nothing to import again.
+
+### Removed
+
+- The buttons *Aujourd'hui*, *Demain*, *Week-end* and *7 jours*, replaced by the calendar. Addresses kept with them still work.
 
 ## [0.4.0] - 2026-12-30
 

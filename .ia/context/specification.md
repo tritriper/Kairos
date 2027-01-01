@@ -126,7 +126,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 | Page | Rôle | Mène à |
 |---|---|---|
 | Explorer (accueil) | Ce qu'il y a à faire, pour un lieu et un moment. Vues : Liste (par défaut), Carte (relief ou réelle), Temps (dates ou cube 3D) | Lieu et moment, Fiche, Carnet, Réglages |
-| Lieu et moment (panneau) | Choisir où et sur quelle plage. Raccourcis : aujourd'hui, demain, ce week-end, cette semaine ; sinon du … au …, avec des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
+| Lieu et moment (panneau) | Choisir où et sur quelle plage. ✔ Les dates sont un seul bouton, en bas, qui ouvre un calendrier : premier jour, dernier jour ; pas de raccourcis (demande du 01/01/2027). ➜ Des heures si besoin. « Ici, aujourd'hui » en un geste | Explorer |
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
 | Mes intérêts (panneau) | L'araignée : familles, détails, niveaux, puis profils. Ouverte au-dessus de la liste, pour la voir se réordonner | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes. ✔ Export des favoris vers Google My Maps, à la main (30/12/2026) | Fiche, Carte |
@@ -141,7 +141,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 - ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les quatre vues, Personnes, Sources.
 
 Contenu d'Explorer, première version :
-- En haut : le lieu et la plage. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».
+- En haut : le lieu. En bas : les dates. Les toucher pour les changer, un bouton pour revenir à « ici, aujourd'hui ».
 - Le résumé : « 3 événements, 1 course, 12 randos, 2 musées ». C'est aussi la rangée de types : toucher un chiffre active ou désactive ce type. À côté, l'accès à l'araignée.
 - La liste, très visible ; la carte simple avec les mêmes points.
 - Dans la fiche : infos, source et date, favori, note, « Ouvrir dans Maps ».
@@ -245,7 +245,7 @@ Point de départ : design system « Cartes NZ », https://claude.ai/artifact/1UZ
 
 ### La première version est acceptée si ➜
 Cas 1, ici et maintenant
-1. À l'ouverture, l'app montre sans rien toucher ce qu'il y a autour de ma position aujourd'hui ; « demain » est à un geste.
+1. À l'ouverture, l'app montre sans rien toucher ce qu'il y a autour de ma position aujourd'hui ; « demain » est à deux touchers : les dates, puis le jour.
 2. En fin d'après-midi, une rando de 6 h n'est pas proposée pour aujourd'hui.
 
 Cas 2, on me propose un endroit

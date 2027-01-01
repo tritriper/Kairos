@@ -3,8 +3,9 @@
 .map { position: relative; flex: 1; display: flex; min-height: 380px; border-top: 1px solid var(--line); overflow: hidden; }
 .map .canvas { flex: 1; z-index: 0; background: light-dark(#aacbe0, #0a2536); font: inherit; }
 .map .canvas:has(:focus-visible) { outline: 3px solid var(--acc); outline-offset: -3px; }
-/* Always under the thumb. */
-.explorer .displays { position: sticky; bottom: 0; z-index: 2; justify-content: space-around; margin-top: auto; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: var(--bg); }
+/* Always under the thumb: when, then the views. */
+.explorer .foot { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding-bottom: env(safe-area-inset-bottom); background: var(--bg); }
+.explorer .displays { justify-content: space-around; border-top: 1px solid var(--line); }
 .explorer .displays button { min-width: 64px; }
 .explorer .displays [aria-pressed='true'] { box-shadow: inset 0 2px var(--acc); }
 

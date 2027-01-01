@@ -58,7 +58,8 @@ only draw.
 |--------------------|-----------------------------------------------------------------------------------------|
 | `../data.tsx`      | what the screens need: opportunities, place names, map; from the phone, then the server |
 | `address.ts`       | the place, the range, the order, the view and the open panel, in the address of the page |
-| `moment.ts`        | turns « demain » or two dates into a range of New Zealand time                          |
+| `moment.ts`        | turns « aujourd'hui » or two dates into a range of New Zealand time                     |
+| `WhenBar.tsx`      | the button of the dates; `Calendar.tsx` is what it opens, `month.ts` the days of a month |
 | `place-search.ts`  | finds a town by its name with MiniSearch; `places.ts` is the only place that loads it   |
 | `ideas.ts`         | puts together the sheets of one event; `duplicates.ts` says which ones are the same     |
 | `museums.ts`       | says which sheets are one museum, by name and position                                  |

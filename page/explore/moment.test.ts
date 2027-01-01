@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { datesOf, isPossible, problemOf, rangeOf, withStart } from './moment.ts';
+import { datesOf, isPossible, momentOf, rangeOf, withHours } from './moment.ts';
 
 // 2030-02-13 is a Wednesday.
 const TODAY = '2030-02-13';
@@ -44,18 +44,21 @@ test('finer dates start from the shortcut in use', () => {
   assert.deepEqual(datesOf('week-end', NOW), { from: '2030-02-15T17:00', to: '2030-02-17' });
 });
 
-test('another start leaves the end alone when it still fits, and keeps the length otherwise', () => {
-  const before = { from: '2030-02-15T14:00', to: '2030-02-17T18:00' };
-  assert.deepEqual(withStart('2030-02-14T14:00', before), { from: '2030-02-14T14:00', to: '2030-02-17T18:00' });
-  assert.deepEqual(withStart('2030-02-27T14:00', before), { from: '2030-02-27T14:00', to: '2030-03-01T18:00' });
-  assert.deepEqual(withStart('2030-02-18', { from: '2030-02-15', to: '2030-02-10' }), { from: '2030-02-18', to: '2030-02-18' });
+test('two days touched in any order keep the hours already chosen', () => {
+  const afternoons = { from: '2030-02-15T14:00', to: '2030-02-16T18:00' };
+  assert.deepEqual(momentOf(['2030-02-22', '2030-02-20'], 'semaine', NOW), { from: '2030-02-20', to: '2030-02-22' });
+  assert.deepEqual(momentOf(['2030-02-20', '2030-02-20'], afternoons, NOW), { from: '2030-02-20T14:00', to: '2030-02-20T18:00' });
+  assert.deepEqual(momentOf(['2030-02-20', '2030-02-20'], 'week-end', NOW), { from: '2030-02-20', to: '2030-02-20' });
 });
 
-test('dates that cannot be used say why, those already begun can change', () => {
-  const inUse = { from: '2030-02-10', to: '2030-02-14' };
-  const problem = (from: string, to: string) => problemOf({ from, to }, inUse, TODAY);
-  assert.equal(problem('2030-02-10', '2030-02-20'), null);
-  assert.equal(problem('2030-01-05', '2030-02-20'), 'Ce début est déjà passé.');
-  assert.equal(problem('2030-02-16', '2030-02-15'), 'La fin doit venir après le début.');
-  assert.equal(problem('2030-02-16', '2032-02-15'), 'Un an au plus entre le début et la fin.');
+test('today alone stays « today », even read tomorrow', () => {
+  assert.equal(momentOf([TODAY, TODAY], 'semaine', NOW), 'aujourd-hui');
+  assert.deepEqual(momentOf([TODAY, '2030-02-15'], 'aujourd-hui', NOW), { from: TODAY, to: '2030-02-15' });
+});
+
+test('hours come and go on the same days', () => {
+  const day = datesOf('aujourd-hui', NOW);
+  const evening = withHours(day, ['18:00', ''], NOW);
+  assert.deepEqual(evening, { from: `${TODAY}T18:00`, to: TODAY });
+  assert.equal(withHours(datesOf(evening, NOW), ['', ''], NOW), 'aujourd-hui');
 });

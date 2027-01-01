@@ -18,8 +18,9 @@ la porte (**Sortir**), puis l'autre code. Rien ne se mélange, et chacun retrouv
 La page d'accueil répond à une question : que faire ici, à ce moment ? Elle part de la position du téléphone et de
 maintenant, dans un rayon de 30 km. Sans position, ou hors de Nouvelle-Zélande, elle montre tout le pays.
 
-- **Aujourd'hui, Demain, Week-end, 7 jours** : le week-end commence le vendredi à 17 h.
-- **Le calendrier** : du … au …, avec des heures si besoin, par exemple samedi de 14 h à 18 h. Sans heure, la journée entière.
+- **Les dates**, en bas : touche-les pour ouvrir le calendrier, puis touche le premier jour et le dernier. Un seul jour ? Un
+  toucher suffit, ferme en touchant à côté. Elles valent pour toutes les vues.
+- **Avec des heures**, sous le calendrier : par exemple samedi de 14 h à 18 h. Sans heure, la journée entière.
 - **Le nom du lieu**, tout en haut : touche-le pour en chercher un autre, voir tout le pays ou changer le rayon. La
   recherche accepte les fautes et les accents oubliés : « wanka » trouve Wānaka.
 - **La cible**, en haut, apparaît quand tu regardes ailleurs : elle revient ici, aujourd'hui. L'adresse de la page garde ton

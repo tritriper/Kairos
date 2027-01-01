@@ -1,6 +1,6 @@
 import { addDays, dayOf, daysBetween, firstMinute, lastMinute, weekdayOf, type Range } from './days.ts';
 
-/** The shortcuts stay relative: « demain » read again tomorrow is another day. */
+/** Read from the addresses kept from before the calendar, and « today » by default. They stay relative: « demain » read again tomorrow is another day. */
 export const SHORTCUTS = {
   'aujourd-hui': 'Aujourd’hui',
   demain: 'Demain',
@@ -55,17 +55,17 @@ export function datesOf(moment: Moment, now: string): Dates {
   return { from: start === now || start.endsWith('T00:00') ? dayOf(start) : start, to: dayOf(end) };
 }
 
-/** Another start. The end moves only when it would come too early: as many days later as it was `before` the change. */
-export function withStart(start: string, before: Dates): Dates {
-  const day = dayOf(start);
-  const [from, to] = [dayOf(before.from), dayOf(before.to)];
-  if (day <= to) return { from: start, to: before.to };
-  return { from: start, to: addDays(day, Math.max(0, daysBetween(from, to))) + before.to.slice(10) };
+/** Two days touched in any order, with the hours already chosen. Today alone stays relative: read tomorrow, it is another day. */
+export function momentOf(days: [string, string], inUse: Moment, now: string): Moment {
+  const [from, to] = days.toSorted() as [string, string];
+  // The Friday evening of « week-end » means nothing on another day.
+  const { from: start, to: end } = inUse === 'week-end' ? { from, to } : datesOf(inUse, now);
+  return withHours({ from, to }, [start.slice(11), end.slice(11)], now);
 }
 
-/** Why these dates cannot replace those in use, or null. A period already begun can still change. */
-export function problemOf(asked: Dates, inUse: Dates, today: string): string | null {
-  if (dayOf(asked.from) < today && dayOf(asked.from) !== dayOf(inUse.from)) return 'Ce début est déjà passé.';
-  if (firstMinute(asked.from) > lastMinute(asked.to)) return 'La fin doit venir après le début.';
-  return isPossible(asked) ? null : 'Un an au plus entre le début et la fin.';
+/** The same days with other hours, `HH:MM` or nothing. */
+export function withHours(dates: Dates, [start, end]: [string, string], now: string): Moment {
+  const [from, to] = [dayOf(dates.from), dayOf(dates.to)];
+  if (!start && !end && from === to && from === dayOf(now)) return 'aujourd-hui';
+  return { from: start ? `${from}T${start}` : from, to: end ? `${to}T${end}` : to };
 }

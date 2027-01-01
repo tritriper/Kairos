@@ -16,7 +16,6 @@ import { Holidays } from './Holidays.tsx';
 import { DEFAULT_INTERESTS, isOn, toggle, type Interests } from './interests.ts';
 import { everythingStore, interestsStore } from './interests-store.ts';
 import { InterestsPanel } from './InterestsPanel.tsx';
-import { SHORTCUTS, type Shortcut } from './moment.ts';
 import { entryOf, likedKeys } from './notebook.ts';
 import { notebookStore } from './notebook-store.ts';
 import { RadarIcon } from './Radar.tsx';
@@ -24,7 +23,7 @@ import { Row } from './Row.tsx';
 import { byDay, countOf, hiddenOf, select, widen, type Area, type Found } from './select.ts';
 import { rangeText, typeText } from './texts.ts';
 import { useView } from './use-view.ts';
-import { WhenPanel } from './WhenPanel.tsx';
+import { WhenBar } from './WhenBar.tsx';
 import { WherePanel } from './WherePanel.tsx';
 
 const NO_POSITION: Record<Extract<Here, string>, string> = {
@@ -141,8 +140,7 @@ export function Explorer() {
             <span>{place}</span>{center && <small>{radius} km</small>}
           </button>
         </h1>
-        {/* When only the moment differs, « Aujourd’hui » is just below. */}
-        {spot !== 'here' && (
+        {(spot !== 'here' || !isToday) && (
           <IconButton
             icon="locate" label="Ici, aujourd’hui"
             onClick={() => changeFromTitle({ spot: 'here', moment: 'aujourd-hui', panel: null })}
@@ -159,15 +157,6 @@ export function Explorer() {
             onSpot={(chosen) => changeFromTitle({ spot: chosen, panel: null }, { replace: true })}
             onRadius={(km) => change({ radius: km }, { replace: true })}
           />
-        )}
-        <nav className="tabs" aria-label="Quand">
-          {Object.entries(SHORTCUTS).map(([key, label]) => (
-            <button key={key} aria-pressed={moment === key} onClick={() => change({ moment: key as Shortcut, panel: view.panel === 'when' ? null : view.panel })}>{label}</button>
-          ))}
-          <button className="opens" aria-label="Dates" title="Dates" aria-pressed={typeof moment !== 'string'} {...toggler('when')}><Icon name="calendar" /></button>
-        </nav>
-        {view.panel === 'when' && (
-          <WhenPanel moment={moment} now={now} onChange={(dates) => change({ moment: dates }, { replace: true })} />
         )}
         <OldDataNotice now={now} />
         {spot === 'here' && typeof here === 'string' && (
@@ -248,13 +237,20 @@ export function Explorer() {
           </footer>
         )}
         <Credit ideas={all} />
-        <nav className="tabs displays" aria-label="Vue">
-          {(Object.keys(DISPLAYS) as Display[]).map((key) => (
-            <button key={key} aria-pressed={display === key} onClick={() => show(key)}>
-              <Icon name={DISPLAYS[key].icon} />{DISPLAYS[key].label}
-            </button>
-          ))}
-        </nav>
+        <div className="foot">
+          <WhenBar
+            moment={moment} range={range} now={now} isOpen={view.panel === 'when'}
+            onOpen={(isOpen) => change({ panel: isOpen ? 'when' : null })}
+            onChange={(chosen, isDone) => change({ moment: chosen, panel: isDone ? null : 'when' }, { replace: true })}
+          />
+          <nav className="tabs displays" aria-label="Vue">
+            {(Object.keys(DISPLAYS) as Display[]).map((key) => (
+              <button key={key} aria-pressed={display === key} onClick={() => show(key)}>
+                <Icon name={DISPLAYS[key].icon} />{DISPLAYS[key].label}
+              </button>
+            ))}
+          </nav>
+        </div>
       </main>
     </>
   );

@@ -27,7 +27,8 @@ export function useView(): Current {
   const spotPoint = spot === 'here' ? here : spot;
   return {
     view,
-    change: (part, options) => setParams(writeView(changeView(view, part)), { preventScrollReset: true, ...options }),
+    // The address is ahead of the page while it draws: two changes in a row must both count.
+    change: (part, options) => setParams(writeView(changeView(readView(new URLSearchParams(window.location.search)), part)), { preventScrollReset: true, ...options }),
     here,
     center: typeof spotPoint === 'string' ? null : spotPoint,
     now,
