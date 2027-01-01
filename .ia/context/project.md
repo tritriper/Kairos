@@ -30,7 +30,8 @@ See ADR [0007](../../docs/adr/0007-stack.md), [0009](../../docs/adr/0009-common-
 ## Deployment
 
 - Container image: `ghcr.io/tritriper/kairos:X.Y.Z`, built on each `vX.Y.Z` tag.
-- Manifests: in the maintainer's infra repository; the cluster pulls the image from GHCR.
+- Manifests: in the maintainer's infra repository, which installs each published release by itself
+  ([0026](../../docs/adr/0026-automatic-deployment.md)).
 
 ## Boundaries
 

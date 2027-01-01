@@ -118,6 +118,9 @@ they are renewed. No need to save them, one button fetches them again.
 Once a day, after 14:00 UTC, the server writes a checked copy in `backups/`, on the same volume: `kairos-1.db` on Monday to
 `kairos-7.db` on Sunday, each replaced a week later. The log says `backup: kairos-1.db written`, or `backup: failed` and why.
 
+In production, an init container also writes `avant-X.Y.Z.db` there before a new version opens the database, and keeps the last
+three. To restore one, follow the steps below with that file.
+
 These copies do not survive the volume: send them elsewhere every day, for example with a `CronJob` that mounts the volume
 read-only on the same machine. Take only `kairos-[1-7].db`, never `kairos.db` itself while the server runs. A copy holds
 personal notes and encrypted tokens: keep it private, and keep `KAIROS_SECRET_KEY` somewhere else.

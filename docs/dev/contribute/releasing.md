@@ -23,6 +23,9 @@ the version in `package.json`, which the *Réglages* page shows.
 
 First time: see [Deploying](../deploying/).
 
-The Kubernetes manifests live in the infra repository and the cluster pulls the image from GHCR.
-For now the image tag is bumped **by hand** in the infra repository after each release
-(see [ADR 0005](../../adr/0005-deployment/)). Argo CD Image Updater is the planned replacement.
+**Publishing a release deploys it.** Within the hour, a job of the infra repository sees the release, checks that its image is
+ready and bumps the version; Argo CD applies it. The database is copied before the new version opens it. The site stops for
+about a minute. See [ADR 0026](../../adr/0026-automatic-deployment/).
+
+To go back, revert the commit of that version in the infra repository. If the pod never started, delete it too: Kubernetes
+does not replace it by itself. That version is not offered again, the next one is.

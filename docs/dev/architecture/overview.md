@@ -172,4 +172,5 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [A code per person](../../adr/0017-code-per-person/) ·
 [Space-time views](../../adr/0018-space-time/) ·
 [Time over the map](../../adr/0025-time-over-the-map/) ·
+[Automatic deployment](../../adr/0026-automatic-deployment/) ·
 [Network volume and backups](../../adr/0019-network-volume-and-backups/)

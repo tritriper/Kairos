@@ -1,5 +1,5 @@
 # On a vX.Y.Z tag: check it, build and push the image to GHCR, create the GitHub Release.
-# The infra repository is updated by hand for now (docs/adr/0005-deployment.md).
+# Production then installs it by itself (docs/adr/0026-automatic-deployment.md).
 name: Release
 
 on:
@@ -88,6 +88,6 @@ jobs:
         run: |
           {
             echo "### ${GITHUB_REF_NAME} released"
-            echo "Update the image tag in the infra repository by hand: \`ghcr.io/${GITHUB_REPOSITORY,,}:${{ steps.version.outputs.version }}\`"
+            echo "Production installs it by itself within the hour."
             echo "Then back-merge \`main\` into \`dev\` (merge commit)."
           } >> "$GITHUB_STEP_SUMMARY"
