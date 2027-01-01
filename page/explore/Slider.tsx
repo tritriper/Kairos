@@ -60,27 +60,33 @@ export function Slider({ moment, range, now, onChange }: Props) {
     setWidth(line.current!.getBoundingClientRect().width);
     return () => observer.disconnect();
   }, []);
+  // Else the browser takes a button touched just after a throw for a finger that stops its own scrolling, and drops the click.
+  useEffect(() => {
+    const svg = line.current!;
+    const onTouch = (event: TouchEvent) => event.preventDefault();
+    svg.addEventListener('touchstart', onTouch, { passive: false });
+    return () => svg.removeEventListener('touchstart', onTouch);
+  }, []);
 
   /** The days in sight while an end is pulled, and until the period is back in its place or other dates are chosen. */
   const [kept, keep] = useState<Sight | null>(null);
   const sight = kept ?? sightOf(span, width);
   const asked = `${chosen.from} ${chosen.to}`;
+  const [isPlaying, setPlaying] = useState(false);
   const [keptFor, setKeptFor] = useState(asked);
   if (keptFor !== asked) {
     setKeptFor(asked);
     keep(null);
+    setPlaying(false);
   }
 
-  /** The dates that the time started to play from: others chosen elsewhere stop it. */
-  const [playing, setPlaying] = useState<string | null>(null);
-  const isPlaying = playing === asked;
   const drag = useRef<Drag | null>(null);
   const goal = useRef<Span | null>(null);
   const frame = useRef(0);
   const stop = () => {
     cancelAnimationFrame(frame.current);
     goal.current = null;
-    setPlaying(null);
+    setPlaying(false);
   };
   /** Calls back at each frame with the seconds since the last one, until it says that it is over. */
   const run = (step: (seconds: number) => boolean) => {
@@ -153,7 +159,7 @@ export function Slider({ moment, range, now, onChange }: Props) {
     }
     stop();
     keep(null);
-    setPlaying(asked);
+    setPlaying(true);
     const length = span.to - span.from;
     let from = span.to >= limits.last - 0.05 ? 0 : span.from;
     run((seconds) => {
