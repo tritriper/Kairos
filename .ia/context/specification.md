@@ -138,7 +138,7 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.
 - Les vues pas encore construites n'apparaissent pas.
 - ✔ Un filtre « Favoris » sur la carte (30/12/2026), dans le volet des intérêts (01/01/2027). ➜ Il montre tous les favoris, même hors du lieu, des dates ou des intérêts choisis.
-- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les trois vues, Personnes, Sources.
+- ✔ Des icônes plutôt que des textes pour les boutons (demande du 29/12/2026). ➜ Une icône seule pour un signe connu, une icône et son nom pour les autres : les trois vues, Personnes, Sources. ✔ Sauf « Voir le temps », une icône discrète sur la carte (demande du 01/01/2027).
 
 Contenu d'Explorer, première version :
 - ✔ En haut, une seule ligne : chercher un lieu, l'araignée, le Carnet, les Réglages. En bas : les dates. Le reste de l'écran est à la carte (demande du 01/01/2027).

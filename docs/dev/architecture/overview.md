@@ -93,7 +93,7 @@ The map is in `page/map/`, on the same `Selection`:
 | `folded.ts`          | the folded model of the country as a layer of the map, seen from afar                   |
 | `style.ts`           | the colours, the widths and the names of the map, from the ground to the labels         |
 | `streets.ts`         | reads the streets from the phone or the server; keeps them on the phone when asked      |
-| `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx` shows what was touched, `Credits.tsx` who the map comes from |
+| `MapView.tsx`        | turns the selection into a scene; `Sheet.tsx`: what was touched; `Credits.tsx`: thanks  |
 | `shown.ts`           | what is on the map: the selection or the favourites, and when each one is possible      |
 | `map-store.ts`       | what is chosen, where one looks, if the map is tilted, and the days being slid          |
 | `time-layer.ts`      | tilted, what has a date over its place, on a canvas drawn with each frame of the map    |

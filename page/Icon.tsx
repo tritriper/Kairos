@@ -54,7 +54,7 @@ interface ButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'aria-
   label: string;
 }
 
-/** A button that is only an icon. For a sign that everybody knows: any other keeps its name in words. */
+/** A button that is only an icon. For a sign that everybody knows: any other keeps its name in words, but for the time on the map, which has to stay discreet. */
 export function IconButton({ icon, label, className = '', ...rest }: ButtonProps) {
   return <button className={`icon-button ${className}`} aria-label={label} title={label} {...rest}><Icon name={icon} /></button>;
 }
