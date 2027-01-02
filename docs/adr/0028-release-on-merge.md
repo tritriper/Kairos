@@ -5,7 +5,7 @@ description: The release workflow starts on a push to main with a new version in
 
 | Status   | Date       | Deciders   |
 |----------|------------|------------|
-| Proposed | 2027-01-02 | @tritriper |
+| Accepted | 2027-01-02 | @tritriper |
 
 ## Context
 
