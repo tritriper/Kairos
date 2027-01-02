@@ -138,6 +138,9 @@ h1 { font-size: 16px; font-weight: 800; }
 .people { display: grid; gap: 14px; padding: 8px var(--gutter) calc(24px + env(safe-area-inset-bottom)); }
 .people li { padding-top: 10px; border-top: 1px solid var(--line); }
 .people li strong { margin-right: 10px; font-size: 17px; font-weight: 800; line-height: 1.2; }
+.people li .admin { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; vertical-align: -3px; }
+.people li p { margin-top: 4px; color: var(--mut); font-size: 15px; }
+.people li .admin .icon { width: 16px; height: 16px; }
 .people li .actions { gap: 0 20px; }
 .people li .link { gap: 7px; }
 .people form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }

@@ -78,6 +78,9 @@ export const api = {
   addPerson: (name: string) => call<NewCode>('POST', '/people', { name }),
   renewCode: (id: string) => call<NewCode>('POST', `${person(id)}/code`),
   takeCodeBack: (id: string) => call<PersonView>('DELETE', `${person(id)}/code`),
+  setAdmin: (id: string, isAdmin: boolean) => call<PersonView>('PUT', `${person(id)}/admin`, { isAdmin }),
+  /** Gives them a copy of the maintainer's favourites, notes and radar. */
+  giveMine: (id: string) => call<void>('POST', `${person(id)}/personal`),
   deletePerson: (id: string) => call<void>('DELETE', person(id)),
   map: () => call<MapSummary>('GET', '/map'),
   importMap: (file: File) => call<MapSummary>('POST', '/map', file),

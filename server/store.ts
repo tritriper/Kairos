@@ -66,6 +66,7 @@ const MIGRATIONS = [
    DROP TABLE notebook;`,
   // A map imported before has no model: the phone gets an empty list.
   `ALTER TABLE map ADD COLUMN model TEXT NOT NULL DEFAULT '[]';`,
+  `ALTER TABLE person ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0;`,
 ];
 
 /** What a person keeps: favourites and notes, or the levels of the radar. */
@@ -240,19 +241,19 @@ export class Store {
 
   /** Everyone but the maintainer, by name. */
   people(): PersonView[] {
-    const rows = this.#db.prepare('SELECT id, name, code_hash FROM person').all();
+    const rows = this.#db.prepare('SELECT id, name, is_admin, code_hash FROM person').all();
     return rows
       .map((row) => ({ ...toPerson(row), hasCode: row.code_hash !== null }))
       .toSorted((a, b) => a.name.localeCompare(b.name, 'fr'));
   }
 
   person(id: string): Person | null {
-    const row = this.#db.prepare('SELECT id, name FROM person WHERE id = ?').get(id);
+    const row = this.#db.prepare('SELECT id, name, is_admin FROM person WHERE id = ?').get(id);
     return row ? toPerson(row) : null;
   }
 
   personByCode(codeHash: string): Person | null {
-    const row = this.#db.prepare('SELECT id, name FROM person WHERE code_hash = ?').get(codeHash);
+    const row = this.#db.prepare('SELECT id, name, is_admin FROM person WHERE code_hash = ?').get(codeHash);
     return row ? toPerson(row) : null;
   }
 
@@ -261,13 +262,17 @@ export class Store {
     return (row?.code_hash as string | null | undefined) ?? null;
   }
 
-  addPerson({ id, name }: Person): void {
+  addPerson({ id, name }: Pick<Person, 'id' | 'name'>): void {
     this.#db.prepare('INSERT INTO person (id, name) VALUES (?, ?)').run(id, name);
   }
 
   /** Replaces the code of a person, or takes it back with null. */
   setCodeHash(id: string, codeHash: string | null): void {
     this.#db.prepare('UPDATE person SET code_hash = ? WHERE id = ?').run(codeHash, id);
+  }
+
+  setAdmin(id: string, isAdmin: boolean): void {
+    this.#db.prepare('UPDATE person SET is_admin = ? WHERE id = ?').run(Number(isAdmin), id);
   }
 
   /** Erases a person and everything they kept. */
@@ -307,4 +312,8 @@ export class Store {
   }
 }
 
-const toPerson = (row: Record<string, unknown>): Person => ({ id: row.id as string, name: row.name as string });
+const toPerson = (row: Record<string, unknown>): Person => ({
+  id: row.id as string,
+  name: row.name as string,
+  isAdmin: row.is_admin === 1,
+});

@@ -115,7 +115,7 @@ function Access() {
 
   return (
     <section className="access">
-      <p>{isMaintainer(person) ? 'Entré avec le code du mainteneur' : `Entré avec le code de ${person.name}`}</p>
+      <p>{isMaintainer(person) ? 'Entré avec le code du mainteneur' : `Entré avec le code de ${person.name}${person.isAdmin ? ', admin' : ''}`}</p>
       <IconButton icon="leave" label="Sortir" onClick={leave} />
       {error && <p className="warn" role="alert">{error}</p>}
     </section>

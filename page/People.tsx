@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import type { NewCode, PersonView } from '../shared/person.ts';
+import { isMaintainer, type NewCode, type PersonView } from '../shared/person.ts';
 import { api, isRefused } from './api.ts';
 import { Back } from './Back.tsx';
 import { forgetAll } from './data.tsx';
 import { Icon, IconButton } from './Icon.tsx';
+import { personStore } from './person.ts';
 
-/** For the maintainer: one code per person, to give or to take back. */
+/** For the admins: one code per person, to give or to take back, and who else is an admin. */
 export function People() {
   const navigate = useNavigate();
+  const me = personStore.use();
   const [people, setPeople] = useState<PersonView[] | null>(null);
   const [given, setGiven] = useState<NewCode | null>(null);
+  /** Who just received the favourites of the maintainer. */
+  const [copiedTo, setCopiedTo] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,6 +58,18 @@ export function People() {
     void act(() => api.takeCodeBack(id));
   }
 
+  function setAdmin({ id, name, isAdmin }: PersonView) {
+    const question = isAdmin
+      ? `Retirer le droit admin à ${name} ? Son code et ses favoris restent.`
+      : `Donner le droit admin à ${name} ? Son code ouvrira Sources et Personnes, comme le tien.`;
+    if (window.confirm(question)) void act(() => api.setAdmin(id, !isAdmin));
+  }
+
+  async function giveMine({ id, name }: PersonView) {
+    if (!window.confirm(`Copier tes favoris, tes notes et ton araignée chez ${name} ? Si les deux existent, le plus récent est gardé.`)) return;
+    if (await act(() => api.giveMine(id))) setCopiedTo(id);
+  }
+
   function erase({ id, name }: PersonView) {
     if (!window.confirm(`Effacer ${name}, avec ses favoris, ses notes et ses réglages ? Rien ne pourra les redonner.`)) return;
     void act(() => api.deletePerson(id));
@@ -70,20 +86,29 @@ export function People() {
         {given && <Given key={given.code} {...given} />}
         {people && (
           <>
-            <p>Un code par personne : chacun a ses favoris, ses notes et son araignée. Toi seul ouvres Sources et cette page.</p>
+            <p>Un code par personne : chacun a ses favoris, ses notes et son araignée. Seuls les admins ouvrent Sources et cette page.</p>
             <ul>
               {people.map((person) => (
                 <li key={person.id}>
                   <strong>{person.name}</strong>
+                  {person.isAdmin && <small className="admin"><Icon name="admin" />admin</small>}
                   {!person.hasCode && <small className="warn">sans code, n’entre plus</small>}
-                  <div className="actions">
+                  {person.id === me.id ? <p>C’est toi. Un autre admin, ou le code du mainteneur, peut changer cette ligne.</p> : <div className="actions">
                     <button className="link" disabled={isBusy} onClick={() => renew(person)}>
                       <Icon name="key" />{person.hasCode ? 'Nouveau code' : 'Donner un code'}
                     </button>
                     {person.hasCode
                       ? <button className="link" disabled={isBusy} onClick={() => takeBack(person)}><Icon name="ban" />Retirer le code</button>
                       : <button className="link" disabled={isBusy} onClick={() => erase(person)}><Icon name="trash" />Effacer</button>}
-                  </div>
+                    <button className="link" disabled={isBusy} onClick={() => setAdmin(person)}>
+                      <Icon name="admin" />{person.isAdmin ? 'Retirer le droit admin' : 'Donner le droit admin'}
+                    </button>
+                    {person.isAdmin && isMaintainer(me) && (
+                      <button className="link" disabled={isBusy || copiedTo === person.id} onClick={() => void giveMine(person)}>
+                        <Icon name={copiedTo === person.id ? 'check' : 'copy'} />{copiedTo === person.id ? 'Favoris copiés' : 'Lui copier mes favoris'}
+                      </button>
+                    )}
+                  </div>}
                 </li>
               ))}
             </ul>
