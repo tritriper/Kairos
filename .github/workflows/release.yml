@@ -1,5 +1,5 @@
-# On a push to main with a new version in package.json: check it, build and push the image to GHCR,
-# create the tag and the GitHub Release (docs/adr/0028-release-on-merge.md).
+# On a push to main with a new version in package.json: check it, tag it, build and push the image to GHCR,
+# create the GitHub Release (docs/adr/0028-release-on-merge.md).
 # Then tell the infra repository, which installs it (docs/adr/0026-automatic-deployment.md).
 name: Release
 
@@ -34,6 +34,9 @@ jobs:
             echo "v$version is already released: nothing to publish." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          highest=$({ git tag -l 'v[0-9]*.[0-9]*.[0-9]*'; echo "v$version"; } | sort -V | tail -1)
+          [ "$highest" = "v$version" ] \
+            || { echo "::error::package.json says $version, but $highest is already released"; exit 1; }
           grep -qF "## [$version]" CHANGELOG.md \
             || { echo "::error::CHANGELOG.md has no '## [$version]' section"; exit 1; }
           { echo "version=$version"; echo "isNew=true"; } >> "$GITHUB_OUTPUT"
@@ -65,6 +68,10 @@ jobs:
             on {print}' CHANGELOG.md > notes.md
           cat notes.md
 
+      # First, so that one commit only can take a version. Refused when the tag is on another one, harmless on a rerun.
+      - name: Tag
+        run: git push origin "$GITHUB_SHA:refs/tags/v$VERSION"
+
       - id: docker
         name: Dockerfile present?
         run: |
@@ -86,7 +93,7 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
-          tags: type=raw,value=${{ env.VERSION }}
+          tags: type=semver,pattern={{version}},value=${{ env.VERSION }}
 
       - if: steps.docker.outputs.build == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -98,12 +105,12 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # Creates the tag too. Already there on a rerun.
+      # Already there on a rerun.
       - name: GitHub Release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release view "v$VERSION" >/dev/null 2>&1 \
-            || gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
+            || gh release create "v$VERSION" --title "v$VERSION" --notes-file notes.md --verify-tag
 
       # The secret is the whole address, token included. The infra repository reads the version by itself.
       - name: Deploy

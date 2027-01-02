@@ -14,14 +14,15 @@ access to GitHub sends branches, not tags. The maintainer wants to say yes once,
 
 ## Decision
 
-`release.yml` starts on each push to `main`. When the version of `package.json` has no tag, it runs the checks of `ci.yml`, builds
-and pushes the image, then creates the tag and the GitHub Release, and tells the infra repository
-([ADR 0026](../0026-automatic-deployment/)). When the version is already tagged, it does nothing.
+`release.yml` starts on each push to `main` and compares the version of `package.json` with the tags. Higher than all of them: it runs
+the checks of `ci.yml`, creates the tag, builds and pushes the image, creates the GitHub Release, and tells the infra repository
+([ADR 0026](../0026-automatic-deployment/)). Already tagged: it does nothing. Lower: it fails and publishes nothing.
 
 ## Alternatives
 
 | Option                                  | Why not                                                                   |
 |-----------------------------------------|---------------------------------------------------------------------------|
+| The version in a variable of GitHub     | to change by hand, and it can differ from the code                        |
 | Keep the tag by hand                    | one more step for the maintainer at each version                          |
 | A token that lets agents push tags      | one more secret to keep, with more rights than this needs                 |
 | A button to start the workflow by hand  | the same step, somewhere else                                             |
@@ -30,5 +31,6 @@ and pushes the image, then creates the tag and the GitHub Release, and tells the
 ## Consequences
 
 No new secret or setting. Merging into `main` **is** publishing and deploying: what protects production is the maintainer's
-written yes before that merge, and the checks. GitHub does not enforce the yes.
-A failed run is started again from GitHub: it picks up the same version.
+written yes before that merge, and the checks. GitHub does not enforce the yes, and `main` is not protected yet.
+A failed run is started again from GitHub: it picks up the same version. Once the tag is there, other code needs another version.
+GitHub may refuse the tag if `dev` has other workflow files than `main`: cut the release from an up-to-date `dev`.

@@ -14,10 +14,11 @@ The step-by-step procedure is in `.ia/skills/git-workflow/SKILL.md` → *Release
 | PR opened or updated    | `ci.yml`       | lint, typecheck, tests, build, image build, docs build                   |
 | PR title edited         | `pr-title.yml` | checks the Conventional Commit title                                     |
 | push to `main` or `dev` | `docs.yml`     | user docs from `main` at `/`, dev docs from `dev` at `/dev/`             |
-| new version on `main`   | `release.yml`  | checks, image `ghcr.io/tritriper/kairos:X.Y.Z`, tag and GitHub Release, then production |
+| new version on `main`   | `release.yml`  | checks, tag, image `ghcr.io/tritriper/kairos:X.Y.Z`, GitHub Release, then production |
 
 The version is the one in `package.json`, which the *Réglages* page shows. When it already has a tag, nothing is published. The
-release stops before building anything if `CHANGELOG.md` has no section for it, or if a check fails.
+release stops before building anything if the version is lower than the last one, if `CHANGELOG.md` has no section for it, or if a
+check fails.
 
 ## Deploying
 
