@@ -60,6 +60,13 @@ export function pulled({ from, to }: Span, held: Held, by: number, { first, last
   }
 }
 
+/** The period once two fingers have spread by `factor`, longer when they close: the day between them, `at`, stays there. */
+export function spread({ from, to }: Span, factor: number, at: number, most: number, { first, last }: Limits): Span {
+  const length = clamp((to - from) / factor, 1, Math.min(most, last - first));
+  const start = clamp(at - ((at - from) * length) / (to - from), first, last - length);
+  return { from: start, to: start + length };
+}
+
 /** Thrown, the days go on for this long. */
 export const THROW_MS = 650;
 
