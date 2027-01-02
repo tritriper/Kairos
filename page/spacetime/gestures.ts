@@ -24,7 +24,7 @@ export interface Gestures {
 const STILL = 8;
 /** A thumb and a finger are seldom level: they spread up and down only when it is clear. */
 const STEEP = 1.7;
-/** Side by side, two fingers never stay exactly as far from each other: across, this many pixels are not a spread. */
+/** Side by side, two fingers never stay exactly as far from each other: this many pixels are not a spread. */
 const LOOSE = 24;
 /** A wheel does not say when it ends: after this long without turning, in milliseconds. */
 const WHEEL_MS = 160;
@@ -83,7 +83,7 @@ export function listen(element: HTMLElement, { onTouch, onDrag, onPinch, onEnd }
       if (!along && Math.max(x, y) < STILL) return;
       along ??= y > x * STEEP ? 'y' : 'x';
       const more = after.gap - met.gap;
-      const spread = along === 'y' ? more : Math.sign(more) * Math.max(0, Math.abs(more) - LOOSE);
+      const spread = Math.sign(more) * Math.max(0, Math.abs(more) - LOOSE);
       onPinch({ isFirst, factor: (met.gap + spread) / met.gap, x: met.x, by: after.x - met.x }, along);
       isFirst = false;
     }

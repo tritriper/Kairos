@@ -131,6 +131,12 @@ test('a third finger, then two others: they meet again', () => {
   assert.deepEqual([asked.factor, asked.by, asked.meetings], [1, 10, 1]);
 });
 
+test('one notch of a mouse wheel is enough to go from one day to two', () => {
+  const { asked, turn } = canvas();
+  turn(0, 100, true);
+  assert.ok(1 / asked.factor >= 1.5);
+});
+
 test('a finger laid while the wheel turns ends it first', () => {
   const { asked, send, turn } = canvas();
   turn(40, 0);
