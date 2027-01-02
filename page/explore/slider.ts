@@ -1,5 +1,5 @@
 import type { Span } from '../map/timed.ts';
-import { addDays, dayOf } from './days.ts';
+import { addDays, dayOf, type Range } from './days.ts';
 import { datesOf, MAX_DAYS, momentOf, type Moment } from './moment.ts';
 import { dayParts } from './texts.ts';
 
@@ -60,6 +60,13 @@ export function pulled({ from, to }: Span, held: Held, by: number, { first, last
   }
 }
 
+/** The period once two fingers have spread by `factor`, longer when they close: the day between them, `at`, stays there. */
+export function spread({ from, to }: Span, factor: number, at: number, most: number, { first, last }: Limits): Span {
+  const length = clamp((to - from) / factor, 1, Math.min(most, last - first));
+  const start = clamp(at - ((at - from) * length) / (to - from), first, last - length);
+  return { from: start, to: start + length };
+}
+
 /** Thrown, the days go on for this long. */
 export const THROW_MS = 650;
 
@@ -89,6 +96,9 @@ export function settledAround(span: Span, at: number | null): Span {
   const by = at === null ? 0 : at < near.from ? Math.floor(span.from) - near.from : at >= near.to ? Math.ceil(span.from) - near.from : 0;
   return { from: near.from + by, to: near.to + by };
 }
+
+/** The dates of whole days. */
+export const rangeIn = ({ from, to }: Span, today: string): Range => ({ start: `${addDays(today, from)}T00:00`, end: `${addDays(today, to - 1)}T23:59` });
 
 /** What the address becomes once the days have slid: the hours stay, except the Friday evening of « week-end » on another day. */
 export function slidMoment(to: Span, chosen: Span, moment: Moment, now: string): Moment {

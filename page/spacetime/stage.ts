@@ -1,15 +1,17 @@
-import { addDays, daysBetween } from '../explore/days.ts';
+import { pulled, settled, spread } from '../explore/slider.ts';
+import type { Span } from '../map/timed.ts';
 import { Brush, readColors, type Colors, type Touch } from './brush.ts';
-import { listen } from './gestures.ts';
+import { MAX_SHOWN } from './days.ts';
+import { listen, type Pinch } from './gestures.ts';
 import { drawHorizon, groundOf } from './horizon.ts';
 import type { Scene } from './scene.ts';
 
 export interface Listener {
   /** Null: touched where nothing is. */
   onTouch: (touch: Touch | null) => void;
-  /** The finger slid to another first day. */
-  onDay: (day: string) => void;
-  /** Two fingers: closer or further. */
+  /** Where the fingers bring the days shown: whole days once `isDone`, the same as before when they came back. */
+  onSpan: (span: Span, isDone: boolean) => void;
+  /** Two fingers, up and down: closer or further. */
   onRadius: (step: 1 | -1) => void;
 }
 
@@ -28,9 +30,9 @@ export class Stage {
   #brush: Brush | null = null;
   #isGone = false;
   #frame = 0;
-  /** Days the finger moved, before the page follows. */
-  #slide = 0;
-  #settling: { from: number; to: number; since: number } | null = null;
+  /** The days under the fingers, before the page follows. */
+  #span: Span | null = null;
+  #settling: { from: Span; to: Span; since: number } | null = null;
   #pinch = 1;
   #hasPinched = false;
 
@@ -40,7 +42,7 @@ export class Stage {
     this.#stop = listen(canvas, {
       onTouch: (at) => this.#listener.onTouch(this.#brush?.at(at) ?? null),
       onDrag: ({ x }, along) => along === 'x' && this.#drag(x),
-      onPinch: (factor) => this.#onPinch(factor),
+      onPinch: (pinch, along) => (along === 'x' || !this.#scene?.area ? this.#spread(pinch) : this.#onPinch(pinch.factor)),
       onEnd: () => this.#end(),
     });
     this.#isDark.addEventListener('change', this.#repaint);
@@ -59,7 +61,8 @@ export class Stage {
   }
 
   show(scene: Scene): void {
-    if (scene.days[0] !== this.#scene?.days[0]) [this.#slide, this.#settling] = [0, null];
+    const old = this.#scene?.span;
+    if (scene.span.from !== old?.from || scene.span.to !== old.to) [this.#span, this.#settling] = [null, null];
     this.#scene = scene;
     this.#draw();
   }
@@ -71,12 +74,28 @@ export class Stage {
 
   #drag(x: number): void {
     if (!this.#scene) return;
-    const { days, firstDay, lastDay } = this.#scene;
-    const { unit } = groundOf(this.#canvas.clientWidth, this.#canvas.clientHeight, days.length);
-    this.#settling = null;
-    const [min, max] = [daysBetween(days[0]!, firstDay), daysBetween(days.at(-1)!, lastDay)];
-    this.#slide = Math.max(min, Math.min(max, this.#slide - x / unit));
+    const span = this.#span ?? this.#scene.span;
+    this.#follow(pulled(span, 'days', -x / this.#groundOf(span).unit, this.#scene.limits));
+  }
+
+  /** The days stay under the fingers: these may also move side by side. */
+  #spread({ factor, x, by }: Pinch): void {
+    if (!this.#scene) return;
+    const { limits } = this.#scene;
+    const span = this.#span ?? this.#scene.span;
+    const { unit, first } = this.#groundOf(span);
+    const at = Math.max(span.from, Math.min(span.to, span.from + (x - by) / unit - first));
+    this.#follow(pulled(spread(span, factor, at, MAX_SHOWN, limits), 'days', -by / unit, limits));
+  }
+
+  #follow(span: Span): void {
+    [this.#span, this.#settling] = [span, null];
+    this.#listener.onSpan(span, false);
     this.#redraw();
+  }
+
+  #groundOf({ from, to }: Span) {
+    return groundOf(this.#canvas.clientWidth, this.#canvas.clientHeight, to - from);
   }
 
   #onPinch(factor: number): void {
@@ -89,9 +108,9 @@ export class Stage {
 
   #end(): void {
     [this.#pinch, this.#hasPinched] = [1, false];
-    if (this.#slide === 0) return;
+    if (!this.#span) return;
     const { matches: isStill } = matchMedia('(prefers-reduced-motion: reduce)');
-    this.#settling = { from: this.#slide, to: Math.round(this.#slide), since: isStill ? 0 : performance.now() };
+    this.#settling = { from: this.#span, to: settled(this.#span, 'days'), since: isStill ? 0 : performance.now() };
     this.#redraw();
   }
 
@@ -104,18 +123,21 @@ export class Stage {
     });
   }
 
-  /** After the finger: slides to a whole day, then the page follows. */
+  /** After the fingers: goes to whole days, then the page follows. */
   #settle(now: number): void {
     if (!this.#settling || !this.#scene) return;
     const { from, to, since } = this.#settling;
     const part = Math.min(1, Math.max(0, now - since) / SETTLE_MS);
-    this.#slide = from + (to - from) * (1 - (1 - part) ** 3);
+    const mix = (a: number, b: number) => a + (b - a) * (1 - (1 - part) ** 3);
+    this.#span = { from: mix(from.from, to.from), to: mix(from.to, to.to) };
     if (part < 1) {
       this.#redraw();
       return;
     }
+    const { span } = this.#scene;
     this.#settling = null;
-    if (to !== 0) this.#listener.onDay(addDays(this.#scene.days[0]!, to));
+    this.#span = to.from === span.from && to.to === span.to ? null : to;
+    this.#listener.onSpan(to, true);
   }
 
   #draw(): void {
@@ -130,6 +152,6 @@ export class Stage {
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.#colors ??= readColors(this.#canvas.parentElement!);
     this.#brush = new Brush(context, { width, height }, this.#colors, this.#scene.chosen);
-    drawHorizon(this.#brush, this.#scene, this.#slide);
+    drawHorizon(this.#brush, this.#scene, this.#span ?? this.#scene.span);
   }
 }

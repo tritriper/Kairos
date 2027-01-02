@@ -6,6 +6,10 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+### Added
+
+- On *Horizon*, two fingers that spread or close across the screen shorten or lengthen the period, and the dates below follow. Up and down, they still change the distance. A touchpad does the same.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added

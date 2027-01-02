@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { START, heldAt, labelsOf, pulled, settled, settledAround, sightOf, slidMoment, thrown, toDay, toPixel, touched } from './slider.ts';
+import { START, heldAt, labelsOf, pulled, rangeIn, settled, settledAround, sightOf, slidMoment, spread, thrown, toDay, toPixel, touched } from './slider.ts';
 
 const LIMITS = { first: 0, last: 60 };
 const PERIOD = { from: 7, to: 12 };
@@ -79,4 +79,17 @@ test('the time stops on the day of what was touched, even when another one is cl
   assert.deepEqual(settledAround({ from: 12.4, to: 13.4 }, 13.2), { from: 13, to: 14 });
   assert.deepEqual(settledAround({ from: 12.4, to: 13.4 }, 12.8), { from: 12, to: 13 });
   assert.deepEqual(settledAround({ from: 12.6, to: 13.6 }, null), { from: 13, to: 14 });
+});
+
+test('two fingers that spread shorten the period around the day between them', () => {
+  assert.deepEqual(spread({ from: 10, to: 20 }, 2, 15, 31, LIMITS), { from: 12.5, to: 17.5 });
+  assert.deepEqual(spread({ from: 10, to: 20 }, 2, 10, 31, LIMITS), { from: 10, to: 15 });
+  // Never less than a day, more than what is shown, or out of the days one can slide to.
+  assert.deepEqual(spread({ from: 10, to: 12 }, 9, 11, 31, LIMITS), { from: 10.5, to: 11.5 });
+  assert.deepEqual(spread({ from: 10, to: 30 }, 0.1, 20, 30, LIMITS), { from: 5, to: 35 });
+  assert.deepEqual(spread({ from: 1, to: 5 }, 0.5, 3, 31, LIMITS), { from: 0, to: 8 });
+});
+
+test('whole days have their dates', () => {
+  assert.deepEqual(rangeIn({ from: 1, to: 3 }, '2030-02-13'), { start: '2030-02-14T00:00', end: '2030-02-15T23:59' });
 });

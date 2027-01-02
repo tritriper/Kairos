@@ -113,7 +113,7 @@ map is tilted. While a finger pulls, only `slidStore` changes: the canvas follow
 | `days.ts`                  | which days each thing happens, and another first day for the same range              |
 | `use-happenings.ts`        | the same for the whole selection and the days around, for the tilted map too         |
 | `Horizon.tsx`              | turns the selection into a scene                                                     |
-| `stage.ts`                 | the canvas, the fingers (`gestures.ts`) and what they change                         |
+| `stage.ts`                 | the canvas, and what the fingers (`gestures.ts`) do to the period and the distance    |
 | `horizon.ts`, `depth.ts`   | days side by side, distance towards the back; latitude without a place               |
 | `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
 | `terrain.ts`, `model.ts`   | the folded model in three.js, for `folded.ts`; where its positions are on a web map  |

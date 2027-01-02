@@ -1,9 +1,11 @@
 import { useRef } from 'react';
 import { Icon } from '../Icon.tsx';
+import { slidStore } from '../map/map-store.ts';
 import { Calendar } from './Calendar.tsx';
-import type { Range } from './days.ts';
+import { dayOf, type Range } from './days.ts';
 import type { Moment } from './moment.ts';
 import { Slider } from './Slider.tsx';
+import { rangeIn, settled } from './slider.ts';
 import { shortRangeText } from './texts.ts';
 
 interface Props {
@@ -21,8 +23,10 @@ interface Props {
 /** When: the dates in use, as one button that opens a calendar over the page, or as a slider in its place. */
 export function WhenBar({ moment, range, now, isOpen, isTilted, onOpen, onChange }: Props) {
   const button = useRef<HTMLButtonElement>(null);
+  const held = slidStore.use();
   if (isTilted) return <div className="when"><Slider moment={moment} range={range} now={now} onChange={(slid) => onChange(slid, true)} /></div>;
-  const text = shortRangeText(range, now);
+  // The dates follow the fingers on Horizon.
+  const text = shortRangeText(held ? rangeIn(settled(held, 'days'), dayOf(now)) : range, now);
   return (
     <div
       className="when"

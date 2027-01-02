@@ -39,3 +39,10 @@ test('the ground narrows towards the back and stays on the screen', () => {
     assert.ok(back.y < right.y && back.y > 0 && back.x < right.x);
   }
 });
+
+test('from a number of days to the next, the ground never jumps', () => {
+  for (const days of [1, 2, 7, 8, 14]) {
+    const [whole, near] = [groundOf(390, 480, days), groundOf(390, 480, days + 1e-6)];
+    assert.ok(Math.abs(whole.first - near.first) < 1e-3 && Math.abs(whole.unit - near.unit) < 1e-3, String(days));
+  }
+});
