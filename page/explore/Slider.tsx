@@ -3,9 +3,9 @@ import { IconButton } from '../Icon.tsx';
 import { chosenStore, slidStore } from '../map/map-store.ts';
 import { daysIn, type Span } from '../map/timed.ts';
 import { daysAround } from '../spacetime/days.ts';
-import { dayOf, type Range } from './days.ts';
+import { addDays, dayOf, type Range } from './days.ts';
 import type { Moment } from './moment.ts';
-import { heldAt, labelsOf, pulled, rangeIn, settled, settledAround, sightOf, slidMoment, THROW_MS, thrown, toDay, toPixel, touched, type Held, type Sight } from './slider.ts';
+import { heldAt, labelsOf, pulled, settled, settledAround, sightOf, slidMoment, THROW_MS, thrown, toDay, toPixel, touched, type Held, type Sight } from './slider.ts';
 import { shortRangeText } from './texts.ts';
 
 const HEIGHT = 50;
@@ -243,7 +243,7 @@ export function Slider({ moment, range, now, onChange }: Props) {
       <svg
         ref={line} height={HEIGHT} role="slider" tabIndex={0} aria-label="Période : faire glisser les dates"
         aria-valuemin={limits.first} aria-valuemax={limits.last} aria-valuenow={shown.from}
-        aria-valuetext={shortRangeText(rangeIn(shown, today), now)}
+        aria-valuetext={shortRangeText({ start: `${addDays(today, shown.from)}T00:00`, end: `${addDays(today, shown.to - 1)}T23:59` }, now)}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onKeyDown={onKeyDown}
       >
         {labelsOf(sight, width, limits, today).map(({ day, x, above, number }) => (

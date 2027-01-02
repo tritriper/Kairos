@@ -32,8 +32,9 @@ export class Stage {
   #frame = 0;
   /** The days under the fingers, before the page follows. */
   #span: Span | null = null;
+  /** The same when two fingers met. */
+  #met: Span | null = null;
   #settling: { from: Span; to: Span; since: number } | null = null;
-  #pinch = 1;
   #hasPinched = false;
 
   constructor(canvas: HTMLCanvasElement, listener: Listener) {
@@ -42,10 +43,11 @@ export class Stage {
     this.#stop = listen(canvas, {
       onTouch: (at) => this.#listener.onTouch(this.#brush?.at(at) ?? null),
       onDrag: ({ x }, along) => along === 'x' && this.#drag(x),
-      onPinch: (pinch, along) => (along === 'x' || !this.#scene?.area ? this.#spread(pinch) : this.#onPinch(pinch.factor)),
+      onPinch: (pinch, along) => (along === 'x' || !this.#scene?.area ? this.#spread(pinch) : this.#onPinch(pinch)),
       onEnd: () => this.#end(),
     });
     this.#isDark.addEventListener('change', this.#repaint);
+    document.addEventListener('pointerdown', this.#onButton, true);
     this.#resize = new ResizeObserver(() => this.#draw());
     this.#resize.observe(canvas);
     // Names are measured: they must be again once the font is there.
@@ -57,6 +59,7 @@ export class Stage {
     cancelAnimationFrame(this.#frame);
     this.#stop();
     this.#isDark.removeEventListener('change', this.#repaint);
+    document.removeEventListener('pointerdown', this.#onButton, true);
     this.#resize.disconnect();
   }
 
@@ -79,13 +82,15 @@ export class Stage {
   }
 
   /** The days stay under the fingers: these may also move side by side. */
-  #spread({ factor, x, by }: Pinch): void {
+  #spread({ isFirst, factor, x, by }: Pinch): void {
     if (!this.#scene) return;
     const { limits } = this.#scene;
-    const span = this.#span ?? this.#scene.span;
-    const { unit, first } = this.#groundOf(span);
-    const at = Math.max(span.from, Math.min(span.to, span.from + (x - by) / unit - first));
-    this.#follow(pulled(spread(span, factor, at, MAX_SHOWN, limits), 'days', -by / unit, limits));
+    if (isFirst || !this.#met) this.#met = this.#span ?? this.#scene.span;
+    const { from, to } = this.#met;
+    const { unit, first } = this.#groundOf(this.#met);
+    const at = Math.max(from, Math.min(to, from + x / unit - first));
+    const span = spread(this.#met, factor, at, MAX_SHOWN, limits);
+    this.#follow(pulled(span, 'days', -by / this.#groundOf(span).unit, limits));
   }
 
   #follow(span: Span): void {
@@ -98,16 +103,20 @@ export class Stage {
     return groundOf(this.#canvas.clientWidth, this.#canvas.clientHeight, to - from);
   }
 
-  #onPinch(factor: number): void {
-    this.#pinch *= factor;
-    if (this.#hasPinched || (this.#pinch < PINCHED && this.#pinch > 1 / PINCHED)) return;
+  #onPinch({ isFirst, factor }: Pinch): void {
+    if (isFirst) this.#hasPinched = false;
+    if (this.#hasPinched || (factor < PINCHED && factor > 1 / PINCHED)) return;
     // One step for each gesture, or the distance runs away.
     this.#hasPinched = true;
-    this.#listener.onRadius(this.#pinch > 1 ? -1 : 1);
+    this.#listener.onRadius(factor > 1 ? -1 : 1);
   }
 
+  /** A button touched while the days still glide, to another view for instance, finds them where they were going. */
+  readonly #onButton = ({ target }: Event): void => {
+    if (this.#span && (target as Element).closest('a, button')) this.#finish(settled(this.#span, 'days'));
+  };
+
   #end(): void {
-    [this.#pinch, this.#hasPinched] = [1, false];
     if (!this.#span) return;
     const { matches: isStill } = matchMedia('(prefers-reduced-motion: reduce)');
     this.#settling = { from: this.#span, to: settled(this.#span, 'days'), since: isStill ? 0 : performance.now() };
@@ -134,7 +143,11 @@ export class Stage {
       this.#redraw();
       return;
     }
-    const { span } = this.#scene;
+    this.#finish(to);
+  }
+
+  #finish(to: Span): void {
+    const { span } = this.#scene!;
     this.#settling = null;
     this.#span = to.from === span.from && to.to === span.to ? null : to;
     this.#listener.onSpan(to, true);

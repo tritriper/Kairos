@@ -92,7 +92,7 @@ le haut est le nord du pays.
 - **Glisse** d'un côté à l'autre pour changer de jour.
 - **Écarte deux doigts** d'un côté à l'autre pour voir moins de jours, rapproche-les pour en voir plus. Les dates, en bas, suivent tes
   doigts, et la période reste la même sur Carte et Liste. Sur un ordinateur, fais pareil sur le pavé tactile, ou tourne la molette avec Ctrl.
-- **Écarte-les de haut en bas** pour regarder plus près du lieu choisi.
+- **Écarte-les de haut en bas** pour regarder plus près du lieu choisi. Sans lieu, tout change la période.
 - **Touche un signe** pour voir ce que c'est, ou **un jour**, en bas, pour l'ouvrir sur la carte.
 - **Un jour seul** se lit mieux avec les suivants : touche **Voir 7 jours**. Au plus, 31 jours à la fois.
 

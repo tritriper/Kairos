@@ -7,14 +7,14 @@ const add = (to: Pixel, { x, y }: Pixel) => Object.assign(to, { x: to.x + x, y: 
 
 /** A canvas without a browser, and what the fingers on it asked. */
 function canvas() {
-  const asked = { touches: 0, drag: { x: 0, y: 0 }, factor: 1, by: 0, ends: 0, along: '' };
+  const asked = { touches: 0, drag: { x: 0, y: 0 }, factor: 1, by: 0, ends: 0, along: '', meetings: 0 };
   const element = Object.assign(new EventTarget(), { setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0 }) });
   listen(element as unknown as HTMLElement, {
     onTouch: () => (asked.touches += 1),
     onDrag: (move) => add(asked.drag, move),
-    onPinch({ factor, by }, along) {
-      asked.factor *= factor;
-      asked.by += by;
+    onPinch({ isFirst, factor, by }, along) {
+      if (isFirst) asked.meetings += 1;
+      [asked.factor, asked.by] = [factor, by];
       asked.along = along;
     },
     onEnd: () => (asked.ends += 1),
@@ -66,7 +66,7 @@ test('a finger that trembles still touches, the right button does not', () => {
 test('two fingers spread, and move nothing', () => {
   const { asked, two } = canvas();
   two(path((i) => [150 - 3 * i, 200]), path((i) => [250 + 3 * i, 200]));
-  assert.ok(asked.factor > 2.1 && asked.factor < 2.3, String(asked.factor));
+  assert.equal(asked.factor, 1.96);
   assert.deepEqual(asked.drag, { x: 0, y: 0 });
   assert.deepEqual([asked.along, asked.by, asked.ends], ['x', 0, 1]);
 });
@@ -90,15 +90,17 @@ test('two fingers side by side slide, and the one that stays does nothing', () =
   const { asked, send } = canvas();
   send('pointerdown', 1, [100, 200]);
   send('pointerdown', 2, [200, 200]);
+  // A real hand never keeps them exactly as far apart.
   for (const x of [20, 40, 60]) {
     send('pointermove', 1, [100 + x, 200]);
-    send('pointermove', 2, [200 + x, 200]);
+    send('pointermove', 2, [200 + x * 1.2, 200]);
   }
+  assert.equal(asked.factor, 1);
+  send('pointermove', 2, [260, 200]);
   send('pointerup', 1, [160, 200]);
   send('pointermove', 2, [200, 200]);
   assert.equal(asked.ends, 0);
   send('pointerup', 2, [200, 200]);
-  assert.ok(Math.abs(asked.factor - 1) < 1e-9);
   assert.deepEqual([asked.by, asked.drag, asked.ends], [60, { x: 0, y: 0 }, 1]);
 });
 
@@ -109,4 +111,31 @@ test('on a touchpad, two fingers slide and spread; up and down, the page scrolls
   assert.ok(asked.factor > 1.2 && asked.factor < 1.25);
   await new Promise((done) => setTimeout(done, 250));
   assert.equal(asked.ends, 1);
+});
+
+test('two fingers that come back have spread nothing', () => {
+  const { asked, two } = canvas();
+  const there = path((i) => [150 - 7 * i, 200]);
+  const here = path((i) => [200 + 7 * i, 200]);
+  two([...there, ...there.toReversed()], [...here, ...here.toReversed()]);
+  assert.deepEqual([asked.factor, asked.by, asked.meetings], [1, 0, 1]);
+});
+
+test('a third finger, then two others: they meet again', () => {
+  const { asked, send } = canvas();
+  send('pointerdown', 1, [100, 200]);
+  send('pointerdown', 2, [200, 200]);
+  send('pointerdown', 3, [300, 200]);
+  send('pointerup', 1, [100, 200]);
+  send('pointermove', 3, [320, 200]);
+  assert.deepEqual([asked.factor, asked.by, asked.meetings], [1, 10, 1]);
+});
+
+test('a finger laid while the wheel turns ends it first', () => {
+  const { asked, send, turn } = canvas();
+  turn(40, 0);
+  send('pointerdown', 1, [100, 100]);
+  assert.equal(asked.ends, 1);
+  turn(40, 0);
+  assert.deepEqual(asked.drag, { x: -40, y: 0 });
 });
