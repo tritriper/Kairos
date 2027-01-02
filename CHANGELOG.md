@@ -6,6 +6,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 
 ## [Unreleased]
 
+## [0.5.1] - 2027-01-02
+
 ### Added
 
 - On *Horizon*, two fingers that spread or close across the screen shorten or lengthen the period, and the dates below follow. Up and down, they still change the distance from the chosen place. A touchpad does the same.
@@ -152,7 +154,8 @@ One change per line, written for users. Sections: Added, Changed, Deprecated, Re
 - *État* page: whose code this phone has, and « Sortir ».
 - *État* page: the version of Kairos this phone has.
 
-[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.5.0...dev
+[Unreleased]: https://github.com/tritriper/Kairos/compare/v0.5.1...dev
+[0.5.1]: https://github.com/tritriper/Kairos/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/tritriper/Kairos/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/tritriper/Kairos/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tritriper/Kairos/compare/v0.2.1...v0.3.0
