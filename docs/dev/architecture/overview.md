@@ -80,7 +80,7 @@ What a person keeps (notebook, radar) is read and written on the phone, under a 
 | `person.ts`        | who entered their code; someone else on the same phone gets a page opened again         |
 | `personal-sync.ts` | exchanges one kind of thing with the server; the phone never waits for it               |
 | `personal.ts`      | when to do it: opening, return to the page, network back                                |
-| `People.tsx`       | *Personnes* page, where the maintainer gives and takes back the codes                   |
+| `People.tsx`       | *Personnes* page, where the admins give and take back the codes and the admin right      |
 
 The pages opened from *Explorer* start with `Back.tsx`: the page before, or the parent when opened from a link. `Settings.tsx` leads to
 *Sources* and *Personnes*. The signs of the buttons are drawn in `Icon.tsx`.
@@ -113,7 +113,7 @@ map is tilted. While a finger pulls, only `slidStore` changes: the canvas follow
 | `days.ts`                  | which days each thing happens, and another first day for the same range              |
 | `use-happenings.ts`        | the same for the whole selection and the days around, for the tilted map too         |
 | `Horizon.tsx`              | turns the selection into a scene                                                     |
-| `stage.ts`                 | the canvas, the fingers (`gestures.ts`) and what they change                         |
+| `stage.ts`                 | the canvas, and what the fingers (`gestures.ts`) do to the period and the distance    |
 | `horizon.ts`, `depth.ts`   | days side by side, distance towards the back; latitude without a place               |
 | `brush.ts`, `look.ts`      | marks, names and what is under the finger; one shape and one colour per type         |
 | `terrain.ts`, `model.ts`   | the folded model in three.js, for `folded.ts`; where its positions are on a web map  |
@@ -152,7 +152,7 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 
 - A failing source blocks nothing: the last good answer and its date are kept.
 - A partial update never replaces the copy in place.
-- Nothing is readable without a personal code. Only the maintainer's opens *Sources* and *Personnes*.
+- Nothing is readable without a personal code. Only an admin's, the maintainer's being one, opens *Sources* and *Personnes*.
 
 ## Decisions
 
@@ -170,6 +170,8 @@ An *opportunity* is a place, a time rule and a duration. Fields and time rules a
 [Folded model on the map](../../adr/0024-folded-model-on-the-map/) ·
 [Interests by families](../../adr/0023-interest-families/) ·
 [A code per person](../../adr/0017-code-per-person/) ·
+[Admins](../../adr/0027-admins/) ·
 [Space-time views](../../adr/0018-space-time/) ·
 [Time over the map](../../adr/0025-time-over-the-map/) ·
+[Automatic deployment](../../adr/0026-automatic-deployment/) ·
 [Network volume and backups](../../adr/0019-network-volume-and-backups/)

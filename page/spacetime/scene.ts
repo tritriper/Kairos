@@ -1,14 +1,15 @@
 import type { Area, Found } from '../explore/select.ts';
 import { distanceText } from '../explore/texts.ts';
+import type { Limits } from '../explore/slider.ts';
+import type { Span } from '../map/timed.ts';
 import type { Happening } from './days.ts';
 
 /** Everything that Horizon draws. */
 export interface Scene {
-  /** The days shown, in order. The first one is the chosen day. */
-  days: string[];
-  /** The days one can slide to. */
-  firstDay: string;
-  lastDay: string;
+  today: string;
+  /** The days shown, and those one can slide to, in days since today. */
+  span: Span;
+  limits: Limits;
   happenings: Happening[];
   /** There every day, and what is only possible tomorrow. */
   always: { found: Found; isLater: boolean }[];

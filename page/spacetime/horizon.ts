@@ -1,5 +1,6 @@
 import { addDays, daysBetween, weekdayOf } from '../explore/days.ts';
 import type { Found } from '../explore/select.ts';
+import type { Span } from '../map/timed.ts';
 import { dayParts } from '../explore/texts.ts';
 import type { Pixel } from '../map/groups.ts';
 import { pathOf, type Brush } from './brush.ts';
@@ -29,9 +30,13 @@ export interface Ground {
   front: number;
 }
 
-/** A ground seen in perspective: near at the bottom, far at the top. */
+/** Width of the lane of what is always there, in lanes. */
+const firstOf = (count: number, width: number) => (count > 7 ? (count * NAME_WIDTH) / (width - NAME_WIDTH) : count > 1 ? 1.35 : 0.4);
+
+/** A ground seen in perspective: near at the bottom, far at the top. Part of a day while the fingers change how many there are. */
 export function groundOf(width: number, height: number, dayCount: number): Ground {
-  const first = dayCount > 7 ? (dayCount * NAME_WIDTH) / (width - NAME_WIDTH) : dayCount > 1 ? 1.35 : 0.4;
+  const whole = Math.floor(dayCount);
+  const first = firstOf(whole, width) + (firstOf(Math.ceil(dayCount), width) - firstOf(whole, width)) * (dayCount - whole);
   const unit = width / (first + dayCount);
   const front = height - FOOT;
   const vanishing = (HEAD - FAR_SCALE * front) / (1 - FAR_SCALE);
@@ -44,17 +49,17 @@ export function groundOf(width: number, height: number, dayCount: number): Groun
   };
 }
 
-/** The days side by side, the distance towards the back. `slide`: days the finger has already moved. */
-export function drawHorizon(brush: Brush, scene: Scene, slide: number): void {
+/** The days side by side, the distance towards the back. `span`: the days where the fingers have brought them. */
+export function drawHorizon(brush: Brush, scene: Scene, span: Span): void {
   const { c, colors, width, height } = brush;
-  const { days, area } = scene;
-  const count = days.length;
-  const ground = groundOf(width, height, count);
+  const { today, area } = scene;
+  const count = Math.round(span.to - span.from);
+  const ground = groundOf(width, height, span.to - span.from);
   const { at, first } = ground;
-  const end = first + count;
-  const laneOf = (day: string) => first + daysBetween(days[0]!, day) - slide;
-  const from = addDays(days[0]!, Math.max(daysBetween(days[0]!, scene.firstDay), Math.ceil(slide - 0.5)));
-  const to = addDays(days[0]!, Math.floor(slide + count - 0.5));
+  const end = first + span.to - span.from;
+  const laneOf = (day: string) => first + daysBetween(today, day) - span.from;
+  const from = addDays(today, Math.max(scene.limits.first, Math.ceil(span.from - 0.5)));
+  const to = addDays(today, Math.floor(span.to - 0.5));
   const shown = Array.from({ length: daysBetween(from, to) + 1 }, (_, index) => addDays(from, index));
 
   for (const day of shown) {
@@ -81,8 +86,8 @@ export function drawHorizon(brush: Brush, scene: Scene, slide: number): void {
     brush.plate(text, Math.max(1, x - c.measureText(text).width - 16), y - 9);
   }
 
-  drawFoot(brush, scene, ground, shown, laneOf);
-  drawAlways(brush, scene, ground, depth);
+  drawFoot(brush, count, ground, shown, laneOf);
+  drawAlways(brush, scene, count, ground, depth);
 
   // The furthest first, so that what is near stays in front.
   const events = scene.happenings
@@ -90,15 +95,15 @@ export function drawHorizon(brush: Brush, scene: Scene, slide: number): void {
     .toSorted((a, b) => depth.of(b.found) - depth.of(a.found));
   const drawn: Pixel[] = [];
   let drawChosen: (() => void) | null = null;
-  for (const { found, ...span } of events) {
+  for (const { found, ...when } of events) {
     const z = Math.min(1, depth.of(found));
-    const [start, last] = [span.from < from ? from : span.from, span.to > to ? to : span.to];
+    const [start, last] = [when.from < from ? from : when.from, when.to > to ? to : when.to];
     const weight = weightOf(found);
     const offset = freeOffset(found, (part) => at(Math.max(first + 0.12, laneOf(start) + part), z), drawn);
     const here = at(Math.max(first + 0.12, laneOf(start) + offset), z);
     drawn.push(here);
     const color = colors[LOOKS[found.opportunity.type].color];
-    const isMore = span.to > to;
+    const isMore = when.to > to;
     if (last > start || isMore) {
       const tip = at(isMore ? end - 0.2 : Math.min(end - 0.12, laneOf(last) + offset), z);
       brush.line([here, tip], color, 7);
@@ -106,7 +111,7 @@ export function drawHorizon(brush: Brush, scene: Scene, slide: number): void {
       if (isMore) arrow(brush, tip, 1, color);
       else brush.mark(found, tip, 5);
     }
-    if (span.from < from) {
+    if (when.from < from) {
       const tip = at(first + 0.2, z);
       brush.line([tip, here], color, 7);
       arrow(brush, tip, -1, color);
@@ -121,8 +126,7 @@ export function drawHorizon(brush: Brush, scene: Scene, slide: number): void {
   brush.writeNames(16);
 }
 
-function drawFoot(brush: Brush, { days }: Scene, { first, unit, front }: Ground, shown: string[], laneOf: (day: string) => number): void {
-  const count = days.length;
+function drawFoot(brush: Brush, count: number, { first, unit, front }: Ground, shown: string[], laneOf: (day: string) => number): void {
   brush.keepFree({ x: 0, y: front, width: brush.width, height: FOOT });
   if (count > 1) {
     const x = Math.max(30, (first * unit) / 2);
@@ -143,9 +147,9 @@ function drawFoot(brush: Brush, { days }: Scene, { first, unit, front }: Ground,
   }
 }
 
-function drawAlways(brush: Brush, { always, days }: Scene, { at, first, unit }: Ground, depth: ReturnType<typeof depthOf>): void {
-  const width = days.length > 1 ? first : 0.4;
-  if (always.length <= MANY && days.length > 1) {
+function drawAlways(brush: Brush, { always }: Scene, count: number, { at, first, unit }: Ground, depth: ReturnType<typeof depthOf>): void {
+  const width = count > 1 ? first : 0.4;
+  if (always.length <= MANY && count > 1) {
     for (const { found, isLater } of always) {
       const here = at(0.14 + hash(found) * (width - 0.55), Math.min(1, depth.of(found)));
       const isChosen = brush.isChosen([found.opportunity.id]);

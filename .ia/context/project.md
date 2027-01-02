@@ -11,7 +11,7 @@ place and a time range, best first. It is not a planner.
 ## Users
 
 A few travellers, on a phone, often without network. The site is private; the code is public.
-One of them, the maintainer, also runs the *Sources* page.
+The maintainer, and whoever they make an admin, also run the *Sources* page.
 
 ## Languages
 
@@ -30,7 +30,8 @@ See ADR [0007](../../docs/adr/0007-stack.md), [0009](../../docs/adr/0009-common-
 ## Deployment
 
 - Container image: `ghcr.io/tritriper/kairos:X.Y.Z`, built on each `vX.Y.Z` tag.
-- Manifests: in the maintainer's infra repository; the cluster pulls the image from GHCR.
+- Manifests: in the maintainer's infra repository, which installs each published release by itself
+  ([0026](../../docs/adr/0026-automatic-deployment.md)).
 
 ## Boundaries
 

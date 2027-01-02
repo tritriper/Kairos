@@ -89,7 +89,10 @@ le haut est le nord du pays.
 
 - **Un signe plein** n'a lieu que ces jours-là ; une barre dit qu'il dure. Un contour vide est toujours là.
 - **La forme et la couleur** disent le type : touche l'araignée, en haut, pour savoir lequel. Plus c'est gros, plus ça te ressemble.
-- **Glisse** d'un côté à l'autre pour changer de jour, écarte deux doigts pour regarder plus près.
+- **Glisse** d'un côté à l'autre pour changer de jour.
+- **Écarte deux doigts** d'un côté à l'autre pour voir moins de jours, rapproche-les pour en voir plus. Les dates, en bas, suivent tes
+  doigts, et la période reste la même sur Carte et Liste. Sur un ordinateur, fais pareil sur le pavé tactile, ou tourne la molette avec Ctrl.
+- **Écarte-les de haut en bas** pour regarder plus près du lieu choisi. Sans lieu, tout change la période.
 - **Touche un signe** pour voir ce que c'est, ou **un jour**, en bas, pour l'ouvrir sur la carte.
 - **Un jour seul** se lit mieux avec les suivants : touche **Voir 7 jours**. Au plus, 31 jours à la fois.
 
@@ -176,23 +179,36 @@ Sources demandent du réseau.
 
 ## Les Réglages
 
-La roue dentée, en haut de la page d'accueil. On y trouve **Sources** et **Personnes**, pour le mainteneur seulement, puis ce que
+La roue dentée, en haut de la page d'accueil. On y trouve **Sources** et **Personnes**, pour les admins seulement, puis ce que
 le téléphone garde pour marcher sans réseau, la version de Kairos et la porte pour **sortir**.
 
 L'araignée n'y est pas : elle reste à côté, en haut de la page d'accueil, pour la régler en un geste.
 
 ## La page Personnes
 
-Réservée au mainteneur, depuis les Réglages.
+Réservée aux admins, depuis les Réglages. Le code du mainteneur est toujours admin.
 
 - **Le plus** ajoute une personne et montre son code, une seule fois. Copie-le et envoie-le avec l'adresse du site.
 - **Nouveau code** remplace l'ancien, par exemple s'il est perdu. Il est demandé sur tous les téléphones de la personne.
 - **Retirer le code** ferme l'accès dès que son téléphone retrouve du réseau. Ses favoris et ses réglages attendent un nouveau code.
+- **Donner le droit admin** : son code ouvre aussi Sources et Personnes. Le droit arrive sur son téléphone quand il revient sur Kairos
+  avec du réseau, et se retire de la même façon. Un admin peut redonner un code à n'importe qui, donc entrer à sa place et lire ses
+  notes : ne donne ce droit qu'à quelqu'un de confiance.
+- **Lui copier mes favoris**, avec le code du mainteneur seulement : copie favoris, notes et araignée chez un admin. Si les deux existent,
+  le plus récent est gardé. C'est une copie faite une fois : ensuite, chacun a les siens.
 - **Effacer**, une fois le code retiré, supprime la personne et tout ce qu'elle gardait sur le serveur.
+
+Personne ne peut changer sa propre ligne, pour ne pas se fermer la porte : un autre admin le fait, ou le code du mainteneur.
+
+### Passer du code du mainteneur à ton propre code
+
+1. Avec le code du mainteneur, ajoute-toi dans Personnes et copie ton code.
+2. Touche **Donner le droit admin**, puis **Lui copier mes favoris**.
+3. Dans les Réglages, touche **Sortir**, puis entre ton propre code. Garde celui du mainteneur en secours.
 
 ## La page Sources
 
-Réservée au mainteneur, depuis les Réglages. Une ligne par site d'où viennent les informations. Touche une ligne pour l'ouvrir.
+Réservée aux admins, depuis les Réglages. Une ligne par site d'où viennent les informations. Touche une ligne pour l'ouvrir.
 
 | Case        | Ce que ça veut dire                                       |
 |-------------|-----------------------------------------------------------|

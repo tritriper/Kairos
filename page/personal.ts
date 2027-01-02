@@ -14,6 +14,12 @@ export async function copyPersonal(): Promise<void> {
   await Promise.all([notebookSync.now(), interestsSync.now()]);
 }
 
+/** True when the server has all that this phone keeps, once asked. */
+export async function isAllCopied(): Promise<boolean> {
+  await copyPersonal();
+  return [notebookSync, interestsSync].every(({ state }) => state.get() === 'copied');
+}
+
 /** Does it when the page opens, comes back, or finds a network. */
 export function keepPersonalCopied(): void {
   void copyPersonal();

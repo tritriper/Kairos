@@ -32,7 +32,7 @@ Avant de soigner les pages, le projet doit arriver vite dans un état où il **r
 - ➜ Le dépôt étant public, il ne contient pas non plus de dates de voyage, de prénoms, de codes personnels ni de détails du réseau du mainteneur.
 
 ### La page Sources ➜
-Réservée au mainteneur. C'est le tableau de bord de la récupération, et la première page construite.
+Réservée aux admins. C'est le tableau de bord de la récupération, et la première page construite.
 - Une ligne par source : nom, lien, ce qu'elle apporte, case (Automatique, Une fois, À débloquer, Pas réussi), dernière récupération, nombre d'éléments, erreur éventuelle.
 - Un interrupteur : une source ne tourne que si le mainteneur l'a activée.
 - « Tester » : une petite récupération réelle, qui montre un exemple, les champs trouvés et l'erreur s'il y en a une. Elle n'affiche jamais le token.
@@ -76,7 +76,7 @@ Règles :
 - Une source en panne ne bloque rien : on garde la dernière bonne réponse et sa date.
 - Une mise à jour incomplète ne remplace jamais la copie en place.
 - Rien n'est lisible sans identifiant : ni les données, ni le paquet hors ligne. Le site n'apparaît pas dans les moteurs de recherche.
-- ➜ Un code personnel par personne, saisi une fois à l'installation. Il sépare les favoris et réglages de chacun, permet de les retrouver après réinstallation, et peut être retiré. Seul celui du mainteneur ouvre la page Sources.
+- ➜ Un code personnel par personne, saisi une fois à l'installation. Il sépare les favoris et réglages de chacun, permet de les retrouver après réinstallation, et peut être retiré. ✔ Celui du mainteneur ouvre Sources et Personnes, et il peut donner ce droit admin à une personne (demande du 02/01/2027).
 - L'adresse web est fixée avant la première installation : en changer efface les données du téléphone.
 - Toutes les heures sont en heure néo-zélandaise (`Pacific/Auckland`).
 
@@ -130,9 +130,9 @@ On garde ce qui remplit ces conditions, sans limite de nombre :
 | Fiche | Infos, source et date, favori, fait, note | Carnet, Maps |
 | Mes intérêts (panneau) | ✔ La légende des formes et des couleurs, qui coupe aussi un type, puis l'araignée : familles, détails, niveaux, puis profils (demande du 01/01/2027). Ouverte par-dessus la page | Explorer |
 | Carnet | Ce que je garde : favoris, faits, notes. ✔ Export des favoris vers Google My Maps, à la main (30/12/2026) | Fiche, Carte |
-| Réglages | Sources et Personnes pour le mainteneur, puis l'état : prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Sources, Personnes, Explorer |
-| Sources (mainteneur) | Section 2 | Réglages |
-| Personnes (mainteneur) | Donner un code à chacun, le retirer | Réglages |
+| Réglages | Sources et Personnes pour les admins, puis l'état : prêt hors ligne ou non, date de chaque source, sources en panne, mise à jour | Sources, Personnes, Explorer |
+| Sources (admins) | Section 2 | Réglages |
+| Personnes (admins) | Donner un code à chacun, le retirer, donner le droit admin | Réglages |
 
 - Changer de vue garde le lieu, le moment, les filtres et la sélection.
 - Le lieu, le moment et la vue sont dans l'adresse de la page : le bouton retour marche comme attendu.

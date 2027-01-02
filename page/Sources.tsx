@@ -11,7 +11,7 @@ import { SourceRow } from './SourceRow.tsx';
 
 const POLL_MS = 1500;
 
-/** The maintainer's dashboard: what is fetched, and what is missing. */
+/** The dashboard of the admins: what is fetched, and what is missing. */
 export function Sources() {
   const navigate = useNavigate();
   const [sources, setSources] = useState<SourceView[] | null>(null);

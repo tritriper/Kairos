@@ -3,9 +3,9 @@ title: "0005: Deployment through GHCR and a separate infra repository"
 description: CD stops at the image; the infra repository is updated by hand for now.
 ---
 
-| Status   | Date       | Deciders   |
-|----------|------------|------------|
-| Accepted | 2026-11-07 | @tritriper |
+| Status             | Date       | Deciders   |
+|--------------------|------------|------------|
+| Superseded by 0026 | 2026-11-07 | @tritriper |
 
 ## Context
 

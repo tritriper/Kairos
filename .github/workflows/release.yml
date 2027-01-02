@@ -1,5 +1,5 @@
 # On a vX.Y.Z tag: check it, build and push the image to GHCR, create the GitHub Release.
-# The infra repository is updated by hand for now (docs/adr/0005-deployment.md).
+# Then tell the infra repository, which installs it (docs/adr/0026-automatic-deployment.md).
 name: Release
 
 on:
@@ -84,10 +84,22 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
           fi
 
+      # The secret is the whole address, token included. The infra repository reads the version by itself.
+      - name: Deploy
+        env: { DEPLOY_HOOK_URL: '${{ secrets.DEPLOY_HOOK_URL }}' }
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::warning::No DEPLOY_HOOK_URL secret: production is not updated"
+            exit 0
+          fi
+          # Silent: an error of curl would name the host in a public log.
+          code=$(curl -s --max-time 60 --retry 3 -o "$RUNNER_TEMP/deploy" -w '%{http_code}' -X POST "$DEPLOY_HOOK_URL") || true
+          [ "$code" = 201 ] || { echo "::error::The infra repository was not told (HTTP $code)"; exit 1; }
+          echo "Production installs ${GITHUB_REF_NAME} in a few minutes." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Next step
         run: |
           {
             echo "### ${GITHUB_REF_NAME} released"
-            echo "Update the image tag in the infra repository by hand: \`ghcr.io/${GITHUB_REPOSITORY,,}:${{ steps.version.outputs.version }}\`"
-            echo "Then back-merge \`main\` into \`dev\` (merge commit)."
+            echo "Back-merge \`main\` into \`dev\` (merge commit)."
           } >> "$GITHUB_STEP_SUMMARY"
