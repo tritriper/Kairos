@@ -93,7 +93,7 @@ jobs:
             exit 0
           fi
           # Silent: an error of curl would name the host in a public log.
-          code=$(curl -s --retry 3 -o "$RUNNER_TEMP/deploy" -w '%{http_code}' -X POST "$DEPLOY_HOOK_URL") || true
+          code=$(curl -s --max-time 60 --retry 3 -o "$RUNNER_TEMP/deploy" -w '%{http_code}' -X POST "$DEPLOY_HOOK_URL") || true
           [ "$code" = 201 ] || { echo "::error::The infra repository was not told (HTTP $code)"; exit 1; }
           echo "Production installs ${GITHUB_REF_NAME} in a few minutes." >> "$GITHUB_STEP_SUMMARY"
 

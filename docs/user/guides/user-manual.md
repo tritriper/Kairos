@@ -192,7 +192,8 @@ Réservée aux admins, depuis les Réglages. Le code du mainteneur est toujours 
 - **Nouveau code** remplace l'ancien, par exemple s'il est perdu. Il est demandé sur tous les téléphones de la personne.
 - **Retirer le code** ferme l'accès dès que son téléphone retrouve du réseau. Ses favoris et ses réglages attendent un nouveau code.
 - **Donner le droit admin** : son code ouvre aussi Sources et Personnes. Le droit arrive sur son téléphone quand il revient sur Kairos
-  avec du réseau, et se retire de la même façon.
+  avec du réseau, et se retire de la même façon. Un admin peut redonner un code à n'importe qui, donc entrer à sa place et lire ses
+  notes : ne donne ce droit qu'à quelqu'un de confiance.
 - **Lui copier mes favoris**, avec le code du mainteneur seulement : copie favoris, notes et araignée chez un admin. Si les deux existent,
   le plus récent est gardé. C'est une copie faite une fois : ensuite, chacun a les siens.
 - **Effacer**, une fois le code retiré, supprime la personne et tout ce qu'elle gardait sur le serveur.
