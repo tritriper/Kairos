@@ -6,7 +6,7 @@ import { Icon, IconButton, type IconName } from '../Icon.tsx';
 import { askedStore, tiltedStore } from '../map/map-store.ts';
 import { MapView } from '../map/MapView.tsx';
 import { OldDataNotice, StatusLink } from '../offline/StatusLink.tsx';
-import { useIsMaintainer } from '../person.ts';
+import { useIsAdmin } from '../person.ts';
 import { Horizon } from '../spacetime/Horizon.tsx';
 import { RADIUSES, type Display, type Panel, type Spot, type View } from './address.ts';
 import { Credit } from './Credit.tsx';
@@ -47,7 +47,7 @@ export function Explorer() {
   const all = useIdeas();
   const mine = interestsStore.use();
   const notebook = notebookStore.use();
-  const runsSources = useIsMaintainer();
+  const runsSources = useIsAdmin();
   const { view, change, open, here, center, now, range } = useView();
   const { spot, radius, moment, display } = view;
   const isMap = display === 'map';

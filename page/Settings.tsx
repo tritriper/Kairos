@@ -2,11 +2,11 @@ import { Link } from 'react-router';
 import { Back } from './Back.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { Status } from './offline/Status.tsx';
-import { useIsMaintainer } from './person.ts';
+import { useIsAdmin } from './person.ts';
 
 /** Everything that is set once: where the data comes from, who may enter, and what this phone keeps. */
 export function Settings() {
-  const isMaintainer = useIsMaintainer();
+  const isAdmin = useIsAdmin();
   return (
     <>
       <header className="bar">
@@ -14,7 +14,7 @@ export function Settings() {
         <h1>Réglages</h1>
       </header>
       <main>
-        {isMaintainer && (
+        {isAdmin && (
           <nav aria-label="Réglages">
             <ul className="settings">
               <Entry to="/sources" icon="sources" name="Sources" gives="Activer un site, importer un fichier, coller un token" />

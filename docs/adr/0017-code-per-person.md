@@ -3,9 +3,9 @@ title: "0017: A code per person"
 description: How each person gets a code, and keeps their own favourites and radar.
 ---
 
-| Status   | Date       | Deciders   |
-|----------|------------|------------|
-| Accepted | 2026-12-26 | @tritriper |
+| Status                               | Date       | Deciders   |
+|--------------------------------------|------------|------------|
+| Accepted, superseded in part by 0027 | 2026-12-26 | @tritriper |
 
 ## Context
 

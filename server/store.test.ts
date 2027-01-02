@@ -41,6 +41,24 @@ test('the favourites kept when there was a single code stay with the maintainer'
   }
 });
 
+test('the people added before there were admins enter as before, without the right', async () => {
+  const folder = await mkdtemp(path.join(tmpdir(), 'kairos-'));
+  try {
+    new Store(folder).close();
+    const old = new DatabaseSync(path.join(folder, 'kairos.db'));
+    old.exec(`
+      ALTER TABLE person DROP COLUMN is_admin;
+      INSERT INTO person VALUES ('kiri', 'Kiri', 'a-hash');
+      PRAGMA user_version = 6;`);
+    old.close();
+    const store = new Store(folder);
+    assert.deepEqual(store.personByCode('a-hash'), { id: 'kiri', name: 'Kiri', isAdmin: false });
+    store.close();
+  } finally {
+    await rm(folder, { recursive: true });
+  }
+});
+
 test('a database left in WAL mode is read, then changed to the mode for a network volume', async () => {
   const folder = await mkdtemp(path.join(tmpdir(), 'kairos-'));
   try {

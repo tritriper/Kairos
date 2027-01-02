@@ -11,7 +11,7 @@ place and a time range, best first. It is not a planner.
 ## Users
 
 A few travellers, on a phone, often without network. The site is private; the code is public.
-One of them, the maintainer, also runs the *Sources* page.
+The maintainer, and whoever they make an admin, also run the *Sources* page.
 
 ## Languages
 
