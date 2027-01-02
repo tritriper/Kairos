@@ -29,7 +29,7 @@ test('a copy put back in place gives everything back', async (t) => {
   const other = await newFolder(t);
   await copyFile(path.join(folder, 'backups', copy!), path.join(other, 'kairos.db'));
   const restored = new Store(other);
-  assert.deepEqual(restored.people(), [{ id: 'a', name: 'Alex', hasCode: false }]);
+  assert.deepEqual(restored.people(), [{ id: 'a', name: 'Alex', isAdmin: false, hasCode: false }]);
   assert.deepEqual(restored.personal('a', 'notebook'), { 'example:lake': note });
   assert.deepEqual([...restored.secrets('example').token!], [1, 2, 3]);
   restored.close();

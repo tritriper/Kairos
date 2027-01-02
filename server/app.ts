@@ -13,7 +13,7 @@ import { etag } from 'hono/etag';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
-import { isMaintainer, type NewCode, type Person, type PersonView } from '../shared/person.ts';
+import { isMaintainer, MAINTAINER, type NewCode, type Person, type PersonView } from '../shared/person.ts';
 import { PART_BYTES } from '../shared/streets.ts';
 import { messageOf } from './reader.ts';
 import type { Runner } from './runner.ts';
@@ -30,6 +30,8 @@ const MAX_IMPORT_BYTES = 1024 ** 3;
 
 // Always the same length: the instants are compared as text.
 const changedAt = z.iso.datetime({ precision: 3 });
+
+const PERSONAL_KINDS = ['notebook', 'interests'] as const;
 
 /** What a phone sends of each kind. */
 const personalSchemas = {
@@ -182,7 +184,7 @@ export function createApp({ store, streets, runner, sessions, importDir, pageDir
     return c.body(bytes, 200, { 'Content-Type': 'application/octet-stream' });
   });
 
-  for (const kind of ['notebook', 'interests'] as const) {
+  for (const kind of PERSONAL_KINDS) {
     // One exchange in both directions: the phone sends all it keeps, and gets everything back.
     api.post(`/personal/:person/${kind}`, bodyLimit({ maxSize: MAX_PERSONAL_BYTES }), async (c) => {
       const { id } = c.get('person');
@@ -195,9 +197,9 @@ export function createApp({ store, streets, runner, sessions, importDir, pageDir
 
   api.get('/failing-sources', (c) => c.json(runner.views().filter((source) => source.lastError).map((source) => source.title ?? source.name)));
 
-  // Everything below is for the maintainer only.
+  // Everything below is for the admins only, the maintainer being one.
   api.use(async (c, next) => {
-    if (!isMaintainer(c.get('person'))) throw new HTTPException(403, { message: 'Réservé au mainteneur.' });
+    if (!c.get('person').isAdmin) throw new HTTPException(403, { message: 'Réservé aux admins.' });
     await next();
   });
 
@@ -224,6 +226,11 @@ export function createApp({ store, streets, runner, sessions, importDir, pageDir
     if (!person) throw new HTTPException(404, { message: 'Personne inconnue.' });
     return person;
   };
+  // Nobody can lose their own access or right by a slip: another admin, or the maintainer's code, does it.
+  api.on(['POST', 'PUT', 'DELETE'], ['/people/:id', '/people/:id/*'], async (c, next) => {
+    if (c.req.param('id') === c.get('person').id) throw refuse('Tu ne peux pas changer ta propre ligne.');
+    await next();
+  });
   const giveCode = (id: string): NewCode => {
     const code = newCode();
     store.setCodeHash(id, hashCode(code));
@@ -245,6 +252,21 @@ export function createApp({ store, streets, runner, sessions, importDir, pageDir
     const { id } = findPerson(c.req.param('id'));
     store.setCodeHash(id, null);
     return c.json(findPerson(id));
+  });
+
+  api.put('/people/:id/admin', async (c) => {
+    const { id } = findPerson(c.req.param('id'));
+    const { isAdmin } = await body(c.req.raw, z.object({ isAdmin: z.boolean() }));
+    store.setAdmin(id, isAdmin);
+    return c.json(findPerson(id));
+  });
+
+  // For the maintainer who goes on under their own name. Only a copy: nothing newer is replaced.
+  api.post('/people/:id/personal', (c) => {
+    if (!isMaintainer(c.get('person'))) throw new HTTPException(403, { message: 'Réservé au code du mainteneur.' });
+    const { id } = findPerson(c.req.param('id'));
+    for (const kind of PERSONAL_KINDS) store.mergePersonal(id, kind, store.personal(MAINTAINER.id, kind));
+    return c.body(null, 204);
   });
 
   api.delete('/people/:id', (c) => {

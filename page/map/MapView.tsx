@@ -15,7 +15,7 @@ import type { Interests } from '../explore/interests.ts';
 import { favouritesOf } from '../explore/notebook.ts';
 import { notebookStore } from '../explore/notebook-store.ts';
 import { lookUp, type Area, type Point, type Selection } from '../explore/select.ts';
-import { useIsMaintainer } from '../person.ts';
+import { useIsAdmin } from '../person.ts';
 import { daysAround, happenings } from '../spacetime/days.ts';
 import { useHappenings } from '../spacetime/use-happenings.ts';
 import { Credits } from './Credits.tsx';
@@ -70,7 +70,7 @@ export function MapView({ all, selection, view, center, now, range, interests, l
   const chosen = chosenStore.use();
   const settings = { pathname: '/reglages', search: useLocation().search };
   const places = kept.places.use().items ?? NO_PLACES;
-  const runsSources = useIsMaintainer();
+  const runsSources = useIsAdmin();
   const tiles = kept.tiles.use();
   const model = kept.model.use().items?.[0] ?? null;
   const tracks = kept.tracks.use().items ?? NO_TRACKS;

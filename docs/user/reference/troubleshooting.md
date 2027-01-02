@@ -18,7 +18,7 @@ téléphone. En navigation privée, rien n'est gardé.
 
 ## La carte est floue, ou « Rues indisponibles sans réseau »
 
-Il manque les rues. Si la carte dit **Pas encore de rues**, le mainteneur les récupère dans la page Sources, sur la ligne **Carte**. Sinon c'est le
+Il manque les rues. Si la carte dit **Pas encore de rues**, un admin les récupère dans la page Sources, sur la ligne **Carte**. Sinon c'est le
 réseau : elles reviennent avec lui, ou restent toujours là si tu les gardes sur le téléphone, dans les **Réglages**.
 
 ## Pas de relief

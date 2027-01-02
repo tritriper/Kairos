@@ -33,12 +33,14 @@ function setUp(...sources: Parameters<typeof exampleSource>[0][]) {
   return { app, runner, store, streets, importDir };
 }
 
-const FOR_THE_MAINTAINER: [string, string][] = [
+const FOR_THE_ADMINS: [string, string][] = [
   ['GET', '/api/people'],
   ['POST', '/api/people'],
   ['POST', '/api/people/:id/code'],
   ['DELETE', '/api/people/:id/code'],
   ['DELETE', '/api/people/:id'],
+  ['PUT', '/api/people/:id/admin'],
+  ['POST', '/api/people/:id/personal'],
   ['GET', '/api/map'],
   ['POST', '/api/map'],
   ['GET', '/api/map/streets'],
@@ -89,7 +91,7 @@ test('nothing can be read or changed without a personal code', async () => {
     ['POST', '/api/personal/maintainer/notebook'],
     ['POST', '/api/personal/maintainer/interests'],
     ['GET', '/api/failing-sources'],
-    ...FOR_THE_MAINTAINER,
+    ...FOR_THE_ADMINS,
   ];
   for (const [method, url] of calls) {
     assert.equal((await app.request(url, { method })).status, 401, url);
@@ -97,16 +99,16 @@ test('nothing can be read or changed without a personal code', async () => {
   }
 });
 
-test('everyone reads the opportunities, only the maintainer opens Sources and Personnes', async () => {
+test('everyone reads the opportunities, only the admins open Sources and Personnes', async () => {
   const { app, store } = setUp({});
   const guest = await addPerson(app, await logIn(app), 'Kiri');
   for (const url of ['/api/opportunities', '/api/map/tiles', '/api/map/tracks', '/api/map/model', '/api/failing-sources']) {
     assert.equal((await app.request(url, { headers: guest.headers })).status, 200, url);
   }
-  for (const [method, url] of FOR_THE_MAINTAINER) {
+  for (const [method, url] of FOR_THE_ADMINS) {
     assert.equal((await app.request(url.replace(':id', guest.id), { method, headers: guest.headers })).status, 403, url);
   }
-  assert.deepEqual(store.people(), [{ id: guest.id, name: 'Kiri', hasCode: true }]);
+  assert.deepEqual(store.people(), [{ id: guest.id, name: 'Kiri', isAdmin: false, hasCode: true }]);
 });
 
 test('too many wrong codes close the door for a while, even to the right one', async () => {
@@ -267,6 +269,62 @@ test('a page still open for someone else does not mix what they keep', async () 
   const answer = await app.request('/api/personal/maintainer/notebook', json('POST', mixed, guest.headers));
   assert.equal(answer.status, 409);
   assert.deepEqual([store.personal(guest.id, 'notebook'), store.personal('maintainer', 'notebook')], [{}, {}]);
+});
+
+const setAdmin = (app: Hono, headers: Record<string, string>, id: string, isAdmin: boolean) =>
+  app.request(`/api/people/${id}/admin`, json('PUT', { isAdmin }, headers));
+
+test('an admin runs the site with their own code, until the right is taken back', async () => {
+  const { app } = setUp({});
+  const maintainer = await logIn(app);
+  const guest = await addPerson(app, maintainer, 'Kiri');
+  const read = async (url: string) => (await app.request(url, { headers: guest.headers })).status;
+  const all = async () => [await read('/api/sources'), await read('/api/people'), await read('/api/map')];
+
+  assert.equal((await (await setAdmin(app, maintainer, guest.id, true)).json()).isAdmin, true);
+  assert.deepEqual(await all(), [200, 200, 200]);
+  assert.equal((await (await app.request('/api/session', { headers: guest.headers })).json()).isAdmin, true);
+  const other = await addPerson(app, guest.headers, 'Ari');
+  assert.equal((await setAdmin(app, guest.headers, other.id, true)).status, 200);
+
+  assert.equal((await setAdmin(app, other.headers, guest.id, false)).status, 200);
+  assert.deepEqual(await all(), [403, 403, 403]);
+  assert.equal((await setAdmin(app, guest.headers, guest.id, true)).status, 403);
+});
+
+test('an admin cannot lose their own code or right by a slip', async () => {
+  const { app, store } = setUp();
+  const maintainer = await logIn(app);
+  const guest = await addPerson(app, maintainer, 'Kiri');
+  await setAdmin(app, maintainer, guest.id, true);
+  const calls: [string, string][] = [['POST', '/code'], ['DELETE', '/code'], ['DELETE', ''], ['PUT', '/admin']];
+  for (const [method, end] of calls) {
+    const answer = await app.request(`/api/people/${guest.id}${end}`, json(method, { isAdmin: false }, guest.headers));
+    assert.equal(answer.status, 409, `${method} ${end}`);
+  }
+  assert.deepEqual(store.people(), [{ id: guest.id, name: 'Kiri', isAdmin: true, hasCode: true }]);
+  assert.equal((await app.request('/api/session', { headers: guest.headers })).status, 200);
+});
+
+test('the maintainer copies what they keep to someone, and nothing newer is lost', async () => {
+  const { app, store } = setUp();
+  const maintainer = await logIn(app);
+  const guest = await addPerson(app, maintainer, 'Kiri');
+  await setAdmin(app, maintainer, guest.id, true);
+  const mine = { 'example:lake': entry('mine', 1), 'example:beach': entry('mine', 1) };
+  store.mergePersonal('maintainer', 'notebook', mine);
+  store.mergePersonal('maintainer', 'interests', radar(5));
+  store.mergePersonal(guest.id, 'notebook', { 'example:lake': entry('hers', 2) });
+
+  const copy = (headers: Record<string, string>, id: string) => app.request(`/api/people/${id}/personal`, { method: 'POST', headers });
+  const other = await addPerson(app, maintainer, 'Ari');
+  assert.equal((await copy(guest.headers, other.id)).status, 403);
+  assert.deepEqual(store.personal(other.id, 'notebook'), {});
+
+  assert.equal((await copy(maintainer, guest.id)).status, 204);
+  assert.deepEqual(store.personal(guest.id, 'notebook'), { 'example:lake': entry('hers', 2), 'example:beach': entry('mine', 1) });
+  assert.deepEqual(store.personal(guest.id, 'interests'), radar(5));
+  assert.deepEqual(store.personal('maintainer', 'notebook'), mine);
 });
 
 test('a code taken back closes the door at once, and a new one gives everything back', async () => {
