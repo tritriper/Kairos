@@ -1,15 +1,16 @@
-# Checks every pull request. The Makefile targets are the contract.
+# Checks every pull request, and every version before it is published. The Makefile targets are the contract.
 name: CI
 
 on:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -16,7 +16,7 @@ description: Branching model, Conventional Commits, pull requests and the releas
 | `release/vX.Y.Z`    | `dev`  | `main`      | PR, **merge commit**        |
 | `main` (back-merge) | —      | `dev`       | PR, **merge commit**        |
 
-- Agents never push to `main` or `dev`. `main` is protected (PR, checks, no force-push);
+- Agents never push to `main` or `dev`. GitHub does not protect `main` yet, and what reaches it is deployed;
   `dev` allows direct and force pushes by the maintainer only.
 - `<slug>` is short kebab-case English: `feat/csv-export`, `fix/login-timeout`.
 - Keep branches short-lived; rebase on `dev` (or merge `dev` in) before asking for review.
@@ -59,7 +59,7 @@ The next version comes from the commits since the last tag (highest bump wins).
 
 ## Release procedure
 
-Agents may prepare steps 1 to 3. **Tagging (step 5) is the maintainer's call: it also deploys.**
+Agents may prepare steps 1 to 3. **Merging (step 4) publishes and deploys: only with the maintainer's written yes for this version.**
 
 1. `git switch dev && git pull`, then `git switch -c release/vX.Y.Z`.
 2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add an empty
@@ -68,11 +68,10 @@ Agents may prepare steps 1 to 3. **Tagging (step 5) is the maintainer's call: it
    Only release fixes go on this branch, no features.
 3. Commit `chore(release): vX.Y.Z`, push, open a PR `release/vX.Y.Z` → `main`.
 4. Once green and approved: **merge commit** (not squash) into `main`.
-5. Tag the merge commit on `main`: `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`.
-   The `release` workflow then checks the tag is on `main`, in the CHANGELOG and the same as in
-   `package.json`, builds the Docker image, pushes `ghcr.io/<owner>/<repo>:X.Y.Z`, creates the GitHub Release and deploys it.
-   Without a terminal: Releases → Draft a new release → new tag `vX.Y.Z` on `main` → Publish;
-   the workflow then fills in the notes from the CHANGELOG.
+5. Nothing to do. The `release` workflow sees a version without a tag, runs the checks again, creates the tag, builds and
+   pushes `ghcr.io/<owner>/<repo>:X.Y.Z`, creates the GitHub Release with the notes of the CHANGELOG, and deploys it.
+   If it fails, rerun it. If GitHub refuses the tag because the workflows of `main` and `dev` differ, or if the code has to change
+   once the tag is there, release the next version from `dev`. A push to `main` that keeps the version publishes nothing.
 6. Back-merge: open a PR `main` → `dev`, **merge commit**. Delete `release/vX.Y.Z`.
 7. Deployment: nothing to do. Production installs the published release by itself a few minutes later, after a copy of the
    database (`docs/adr/0026-automatic-deployment.md`). Check that *Réglages* shows the new version.

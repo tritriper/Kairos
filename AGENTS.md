@@ -34,7 +34,7 @@ Claude Code finds the skills, and the agents of [`.ia/agents/`](.ia/agents/) (`r
   as they emerge. Write only what an agent would not do by itself.
 - **Finish what was asked**, and report minor side effects instead of stopping for them.
 - **Ask first** for anything irreversible or outward-facing: releases, tags, deployments, deleting data,
-  force-pushing, CI secrets. Tagging a release is the maintainer's call.
+  force-pushing, CI secrets. Merging a release into `main` publishes and deploys it: only with the maintainer's written yes for that version.
 
 ## Commands
 

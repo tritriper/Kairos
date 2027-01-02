@@ -20,7 +20,7 @@ which may be ahead of the released version described in the user docs.
 flowchart LR
   feat["feat/… · fix/…"] -- PR squash --> dev
   dev -- release/vX.Y.Z --> main
-  main -- tag vX.Y.Z --> ghcr[(GHCR image)]
+  main -- new version --> ghcr[(GHCR image)]
   main -. back-merge .-> dev
   dev -. push .-> devdocs[/dev docs/]
   main -. push .-> userdocs[/user docs/]
