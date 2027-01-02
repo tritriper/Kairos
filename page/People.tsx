@@ -6,6 +6,7 @@ import { Back } from './Back.tsx';
 import { forgetAll } from './data.tsx';
 import { Icon, IconButton } from './Icon.tsx';
 import { personStore } from './person.ts';
+import { isAllCopied } from './personal.ts';
 
 /** For the admins: one code per person, to give or to take back, and who else is an admin. */
 export function People() {
@@ -67,7 +68,12 @@ export function People() {
 
   async function giveMine({ id, name }: PersonView) {
     if (!window.confirm(`Copier tes favoris, tes notes et ton araignée chez ${name} ? Si les deux existent, le plus récent est gardé.`)) return;
-    if (await act(() => api.giveMine(id))) setCopiedTo(id);
+    const isGiven = await act(async () => {
+      // The server copies what it has: this phone may still hold something newer.
+      if (!(await isAllCopied())) throw new Error('Tes derniers favoris ne sont pas encore sur le serveur. Réessaie dans une minute.');
+      await api.giveMine(id);
+    });
+    if (isGiven) setCopiedTo(id);
   }
 
   function erase({ id, name }: PersonView) {
