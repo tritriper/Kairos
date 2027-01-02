@@ -5,7 +5,7 @@ description: Branching model, merge strategies, SemVer and the tag-driven releas
 
 | Status   | Date       | Deciders   |
 |----------|------------|------------|
-| Accepted | 2026-11-07 | @tritriper |
+| Accepted, superseded in part by 0028 | 2026-11-07 | @tritriper |
 
 ## Context
 

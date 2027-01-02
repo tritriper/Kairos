@@ -1,45 +1,76 @@
-# On a vX.Y.Z tag: check it, build and push the image to GHCR, create the GitHub Release.
+# On a push to main with a new version in package.json: check it, tag it, build and push the image to GHCR,
+# create the GitHub Release (docs/adr/0028-release-on-merge.md).
 # Then tell the infra repository, which installs it (docs/adr/0026-automatic-deployment.md).
 name: Release
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    branches: [main]
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  release:
+  version:
+    name: New version?
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      isNew: ${{ steps.version.outputs.isNew }}
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
 
+      # A rerun on the commit already tagged goes on: the end may be what failed.
       - id: version
-        name: Check tag
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          git fetch origin main
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
-            || { echo "::error::Tag $GITHUB_REF_NAME is not on main"; exit 1; }
-          grep -q "^## \[$version\]" CHANGELOG.md \
+          version=$(jq -r .version package.json)
+          tagged=$(git rev-parse -q --verify "refs/tags/v$version^{commit}" || true)
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "v$version is already tagged: nothing to publish." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          highest=$({ git tag -l 'v[0-9]*.[0-9]*.[0-9]*'; echo "v$version"; } | sort -V | tail -1)
+          [ "$highest" = "v$version" ] \
+            || { echo "::error::package.json says $version, but $highest is already released"; exit 1; }
+          grep -qF "## [$version]" CHANGELOG.md \
             || { echo "::error::CHANGELOG.md has no '## [$version]' section"; exit 1; }
-          app=$(jq -r .version package.json)
-          [ "$app" = "$version" ] \
-            || { echo "::error::package.json says $app, the tag says $version"; exit 1; }
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          { echo "version=$version"; echo "isNew=true"; } >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: version
+    if: needs.version.outputs.isNew == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Publish and deploy
+    needs: [version, checks]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
 
       - name: Extract release notes
         run: |
-          awk -v v="${{ steps.version.outputs.version }}" '
+          awk -v v="$VERSION" '
             $0 ~ "^## \\[" v "\\]" {on=1; next}
             on && /^## \[/ {exit}
             on && /^\[[^]]+\]: / {exit}
             on && /^<!--/ {exit}
             on {print}' CHANGELOG.md > notes.md
           cat notes.md
+
+      # First, so that one commit only can take a version. Refused when the tag is on another one, harmless on a rerun.
+      - name: Tag
+        run: git push origin "$GITHUB_SHA:refs/tags/v$VERSION"
 
       - id: docker
         name: Dockerfile present?
@@ -62,7 +93,7 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
-          tags: type=semver,pattern={{version}}
+          tags: type=semver,pattern={{version}},value=${{ env.VERSION }}
 
       - if: steps.docker.outputs.build == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -74,15 +105,12 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # Updates the notes when the release was already published from the GitHub UI.
+      # Already there on a rerun.
       - name: GitHub Release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
-          else
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
-          fi
+          gh release view "v$VERSION" >/dev/null 2>&1 \
+            || gh release create "v$VERSION" --title "v$VERSION" --notes-file notes.md --verify-tag
 
       # The secret is the whole address, token included. The infra repository reads the version by itself.
       - name: Deploy
@@ -95,11 +123,11 @@ jobs:
           # Silent: an error of curl would name the host in a public log.
           code=$(curl -s --max-time 60 --retry 3 -o "$RUNNER_TEMP/deploy" -w '%{http_code}' -X POST "$DEPLOY_HOOK_URL") || true
           [ "$code" = 201 ] || { echo "::error::The infra repository was not told (HTTP $code)"; exit 1; }
-          echo "Production installs ${GITHUB_REF_NAME} in a few minutes." >> "$GITHUB_STEP_SUMMARY"
+          echo "Production installs v$VERSION in a few minutes." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Next step
         run: |
           {
-            echo "### ${GITHUB_REF_NAME} released"
+            echo "### v$VERSION released"
             echo "Back-merge \`main\` into \`dev\` (merge commit)."
           } >> "$GITHUB_STEP_SUMMARY"
